@@ -565,6 +565,9 @@ export function ImageLab() {
           <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
             Lehentasunez →
           </Link>
+          <Link href="/irudiak/aurrerapena" className="lab-tab-link" title="Zer dakizun irudiz irudi eta gaika; ahulenak eta gerorako utzitakoak">
+            Nire irudiak →
+          </Link>
           <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
             Irudi-eskema (gaika) →
           </Link>

@@ -6,17 +6,19 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'eratorriak' | 'egiturak';
+export type StudySection = 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
-const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?: boolean }[] = [
+/** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
+const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?: boolean; pick?: boolean; small?: boolean }[] = [
   { id: 'ikasgela', href: '/ikasgela', label: 'Ikasgelak', note: 'gai bakoitzaren mapa, taulak eta fitxak' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
-  { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'etiketarik gabeko irudiak' },
-  { id: 'lehentasunak', href: '/irudiak/lehentasunak', label: 'Irudiak lehentasunez', note: 'irudi guztiak, lehentasun handienetik (15. gaitik)', sub: true },
-  { id: 'eskema', href: '/irudiak/gaia/15', label: 'Irudi-eskema', note: 'apunteak + irudiak batera (15. gaitik)', sub: true },
-  { id: 'egiturak', href: '/egiturak', label: 'Egiturak', note: 'egitura guztien atlasa', sub: true },
+  { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'PDFetako irudiak, izenak estalita: markatu eta errepasatu', pick: true },
+  { id: 'nireirudiak', href: '/irudiak/aurrerapena', label: 'Nire irudiak', note: 'zer dakizun, gaika; ahulenak eta gerorakoak', sub: true },
+  { id: 'lehentasunak', href: '/irudiak/lehentasunak', label: 'Irudiak lehentasunez', note: 'irudi guztiak, lehentasun handienetik (15. gaitik)', sub: true, small: true },
+  { id: 'eskema', href: '/irudiak/gaia/15', label: 'Irudi-eskema', note: 'apunteak + irudiak batera (15. gaitik)', sub: true, small: true },
+  { id: 'egiturak', href: '/egiturak', label: 'Egiturak', note: 'egitura guztien atlasa', sub: true, small: true },
   { id: 'fitxak', href: '/fitxak', label: 'Fitxak', note: 'irudiak zenbakiekin' },
 ];
 
@@ -75,9 +77,20 @@ export function StudyMenu({ current }: { current?: string }) {
           </Link>
           <hr className="nav-menu-phone" />
           {ITEMS.map((i) => (
-            <Link key={i.id} role="menuitem" href={i.href} className={i.sub ? 'is-sub' : undefined} aria-current={i.id === current ? 'page' : undefined} onClick={() => setOpen(false)}>
-              <b>{i.label}</b>
-              <small>{i.note}</small>
+            <Link
+              key={i.id}
+              role="menuitem"
+              href={i.href}
+              className={[i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
+              title={i.small ? i.note : undefined}
+              aria-current={i.id === current ? 'page' : undefined}
+              onClick={() => setOpen(false)}
+            >
+              <b>
+                {i.label}
+                {i.pick && <span className="nav-menu-pick">gomendatua</span>}
+              </b>
+              {!i.small && <small>{i.note}</small>}
             </Link>
           ))}
           <hr />

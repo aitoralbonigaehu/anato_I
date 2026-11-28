@@ -99,5 +99,7 @@ test('uses one write for fresh ratings and keeps legacy data available after a f
   expect(fresh.saved).toBe(true);
   expect(readFigureProgress(keys)).toEqual({
     marks: { 'a-1-1': 1 }, known: { 'a-1-2': 1 }, pending: {},
+    // each changed label is stamped, so an account's devices merge to the latest rating
+    at: { 'a-1-1': expect.any(Number), 'a-1-2': expect.any(Number) },
   });
 });

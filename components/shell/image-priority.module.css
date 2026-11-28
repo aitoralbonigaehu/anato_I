@@ -264,6 +264,7 @@ details[open] > summary.groupHead::after {
 }
 
 .card {
+  position: relative;
   display: grid;
   gap: 8px;
   padding: 10px;
@@ -462,8 +463,51 @@ details[open] > summary.groupHead::after {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  align-items: center;
+  gap: 8px 16px;
   margin: 0;
+}
+
+/* ——— "Gerorako": put an image aside ——— */
+
+.laterBtn[data-on] {
+  border-color: #e0a10b;
+  background: color-mix(in srgb, #f5b800 16%, var(--surface));
+}
+
+.laterSmall {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--text-3);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.laterSmall:hover {
+  color: #c98a00;
+  border-color: #e0a10b;
+}
+
+.laterSmall[data-on] {
+  color: #c98a00;
+  border-color: #e0a10b;
+  background: #fff6db;
+}
+
+.chips button.laterChip {
+  margin-left: 8px;
 }
 
 .links a {

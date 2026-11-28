@@ -252,3 +252,23 @@ least priority. **The app never says why** ([[no-past-exams]] rule): it speaks o
     (OCR quirks).
 
 Shots: `docs/handover/shots/lehentasunak-*.png`.
+
+## Nire irudiak, Gerorako and image progress in the account (2026-11-28)
+
+- **Page:** `/irudiak/aurrerapena` (`components/shell/ImageProgress.tsx`, `image-progress.module.css`). One summary box
+  (known / to review / put aside, one bar, "▶ Errepasatu ahulenak" + "★ Gerorakoak errepasatu"), a row per topic
+  (known and to-review bars, Irudi-eskema %, "ahulena" tag, a review button), the 12 weakest images, the "Gerorako" ones.
+  - Weak = PDF tab red (1) + orange (0.5) inside the figure's crop (boxes via `groupLabels` of the page JSON),
+    +2 if its last Lehentasunak answer was a miss, +1 if the figure deck has more misses than hits; a plate = its
+    structures answered wrong and not yet in box ≥ KNOWN. Weak > 0 → "errepasatzeko"; answered, nothing wrong → known.
+  - Every review button opens `/irudiak/lehentasunak?hasi=<id>,<id>` (a run named "Errepasoa"); `?gaia=N` opens a topic.
+- **Gerorako:** `lib/image-later.ts`, key `enbrioatlas:irudiak:gerorako`, `{on, t}` per image (removals kept).
+  ☆ on every Lehentasunak card, in the run's top bar, and on Nire irudiak cards; a "★ Gerorako (N)" chip filters the list.
+- **Account sync:** `lib/image-progress-sync.ts` adds the image stores to `SYNC_KEYS` (one JSON per account in
+  `user_progress`, no new table needed): PDF tab ratings `irudiak-pdf-progress-v3` (latest rating per label wins via
+  the new `at` stamps written by `updateFigureProgress`; migration moves are not stamped), Lehentasunak answers (`t`),
+  figure deck, Irudi-eskema weeks 15–30, Gerorako. Tests: `tests/image-progress-sync.test.ts`.
+- Shots: `docs/handover/shots/nire-irudiak*.png`, `lehentasunak-gerorako.png`.
+- **Menu (same day):** owner said the recommended way to study images is the PDF tab. Ikasgela menu: "Irudiak"
+  (opens the PDF tab) marked "gomendatua", "Nire irudiak" under it, then Lehentasunez / Irudi-eskema / Egiturak as
+  small one-line entries (note on hover). `pick` / `small` in NavMenu.tsx ITEMS; styles `.is-pick`, `.is-small`.

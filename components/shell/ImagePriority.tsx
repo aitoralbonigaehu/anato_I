@@ -7,6 +7,7 @@ import figIndex from '@/content/course-figures-index.json';
 import { readCourseFigureMarks } from '@/lib/course-figure-progress';
 import { grade, KNOWN, readCards, writeCards, type Cards } from '@/lib/belortzioakCards';
 import type { PriorityImage } from '@/lib/image-priority';
+import { LATER_EVENT, readLater, setLater } from '@/lib/image-later';
 import { studyKey } from '@/lib/study/storage-scope';
 import { LandFoot, LandNav } from './LandNav';
 import { Spot } from './BelSpot';
@@ -31,10 +32,10 @@ const BEL_MARKS = 'enbrioatlas:belortzioak:marks';
 /** Read only from event handlers, never while rendering. */
 const clock = () => Date.now();
 
-type PdfScore = Record<string, { last: 'ok' | 'miss'; ok: number; n: number }>;
+type PdfScore = Record<string, { last: 'ok' | 'miss'; ok: number; n: number; t?: number }>;
 type State = 'known' | 'learning' | 'new';
 const STATE_TEXT: Record<State, string> = { known: 'Badakizu', learning: 'Errepasatzeko', new: 'Berria' };
-const GROUP = ['', 'Lehenik', 'Gero', 'Denbora baduzu'];
+const GROUP = ['Errepasoa', 'Lehenik', 'Gero', 'Denbora baduzu'];
 const GROUP_NOTE = ['', 'lehentasun handieneko irudiak', 'hurrengo irudiak', 'gainerako irudi guztiak'];
 
 function readJson<T>(key: string, fallback: T): T {
@@ -71,7 +72,7 @@ function Lazy({ children, ratio }: { children: React.ReactNode; ratio: string })
 }
 
 /** The image small, names showing (the list and the "next" panel). */
-function Thumb({ x }: { x: PriorityImage }) {
+export function Thumb({ x }: { x: PriorityImage }) {
   const f = x.kind === 'pdf' ? FIGS.get(x.ref) : undefined;
   const p = x.kind === 'bel' ? PLATES.get(x.ref) : undefined;
   if (f)
@@ -88,6 +89,22 @@ function Thumb({ x }: { x: PriorityImage }) {
       </Lazy>
     );
   return null;
+}
+
+/** "Gerorako": put an image aside to review later (★ when it is). */
+function LaterButton({ id, on, small }: { id: string; on: boolean; small?: boolean }) {
+  return (
+    <button
+      className={small ? m.laterSmall : `btn small ${m.laterBtn}`}
+      data-on={on || undefined}
+      aria-pressed={on}
+      onClick={() => setLater(id, !on)}
+      title={on ? 'Gerorako zerrendatik kendu' : 'Gerorako utzi: gero errepasatzeko'}
+    >
+      {on ? '★' : '☆'}
+      {small ? '' : on ? ' Gerorako utzita' : ' Gerorako'}
+    </button>
+  );
 }
 
 interface Run {
@@ -114,6 +131,9 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
   const [lift, setLift] = useState<Record<string, number>>({});
   const [topic, setTopic] = useState<number | null>(null);
   const [run, setRun] = useState<Run | null>(null);
+  /** "Gerorako": images put aside (lib/image-later.ts), and whether the list shows only them. */
+  const [later, setLaterIds] = useState<string[]>([]);
+  const [onlyLater, setOnlyLater] = useState(false);
 
   // progress and the student's own marks (kept in this browser)
   useEffect(() => {
@@ -133,9 +153,19 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       }
       setLift(lifted);
     };
-    const raf = requestAnimationFrame(load);
+    const loadLater = () => setLaterIds(readLater());
+    const raf = requestAnimationFrame(() => (load(), loadLater()));
+    // a sync from the account (or another tab) rewrites the stores: read them again
+    const onStorage = () => (load(), loadLater());
     window.addEventListener('focus', load);
-    return () => (cancelAnimationFrame(raf), window.removeEventListener('focus', load));
+    window.addEventListener('storage', onStorage);
+    window.addEventListener(LATER_EVENT, loadLater);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('focus', load);
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(LATER_EVENT, loadLater);
+    };
   }, []);
 
   const stateOf = (x: PriorityImage): State => {
@@ -152,7 +182,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     const at = new Map(list.map((x, i) => [x.id, i]));
     return [...list].sort((a, b) => at.get(a.id)! - (lift[a.id] ?? 0) * 40 - (at.get(b.id)! - (lift[b.id] ?? 0) * 40));
   }, [list, lift]);
-  const shown = ordered.filter((x) => topic === null || x.topics.includes(topic));
+  const shown = ordered.filter((x) => (topic === null || x.topics.includes(topic)) && (!onlyLater || later.includes(x.id)));
   const byId = useMemo(() => new Map(list.map((x) => [x.id, x])), [list]);
   const rankOf = useMemo(() => new Map(ordered.map((x, i) => [x.id, i + 1])), [ordered]);
   const groups = [1, 2, 3].map((t) => ({ t, xs: shown.filter((x) => x.tier === t) }));
@@ -179,6 +209,21 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     const rest = todo(tier);
     begin(tier, first ? [first, ...rest.filter((r) => r !== first)] : rest);
   };
+  // links from "Nire irudiak": ?hasi=<id>,<id> starts a review of those images, ?gaia=N opens a topic
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const t = Number(q.get('gaia'));
+    const ids = (q.get('hasi') ?? '').split(',').filter((id) => byId.has(id));
+    const raf = requestAnimationFrame(() => {
+      if (topics.includes(t)) setTopic(t);
+      if (q.get('gerorako') === '1') setOnlyLater(true);
+      if (ids.length) begin(0, ids);
+    });
+    return () => cancelAnimationFrame(raf);
+    // once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const cur = run && run.at < run.queue.length ? byId.get(run.queue[run.at]) : undefined;
   const curPlate = cur?.kind === 'bel' ? PLATES.get(cur.ref) : undefined;
   const curItem = curPlate && run ? curPlate.items.find((it) => it.key === run.items[run.ii]) : undefined;
@@ -187,7 +232,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
   const ratePdf = (ok: boolean) => {
     if (!run || !cur) return;
     const prev = pdfScore[cur.ref];
-    const nextScore = { ...pdfScore, [cur.ref]: { last: ok ? 'ok' : 'miss', ok: (prev?.ok ?? 0) + Number(ok), n: (prev?.n ?? 0) + 1 } } as PdfScore;
+    const nextScore = { ...pdfScore, [cur.ref]: { last: ok ? 'ok' : 'miss', ok: (prev?.ok ?? 0) + Number(ok), n: (prev?.n ?? 0) + 1, t: clock() } } as PdfScore;
     setPdfScore(nextScore);
     try {
       window.localStorage.setItem(studyKey(PDF_KEY), JSON.stringify(nextScore));
@@ -239,7 +284,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       <section className={`ln-hero lab-hero ${m.hero}${run ? ` ${m.hidden}` : ''}`}>
         <p className="eyebrow">Irudiak · 15. gaitik aurrera</p>
         <h1>Irudiak, lehentasunez</h1>
-        <p className="hero-lead">Irudi guztiak ordenatuta: goikoak lehenik. Sakatu botoia eta app-ak erakutsiko dizu zein irudi ikasi orain.</p>
+        <p className="hero-lead">Irudi guztiak ordenatuta: goikoak lehenik. Sakatu botoia eta app-ak erakutsiko dizu zein irudi ikasi orain. <Link href="/irudiak/aurrerapena">Nire irudiak: zer dakizun eta zer ez →</Link></p>
       </section>
 
       <section className={`lab ${m.body}`}>
@@ -255,6 +300,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
               <span className={m.progress} aria-hidden>
                 <span style={{ width: `${(run.at / runLen) * 100}%` }} />
               </span>
+              {cur && <LaterButton id={cur.id} on={later.includes(cur.id)} />}
             </header>
 
             {cur ? (
@@ -335,12 +381,10 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                     Hurrengoa →
                   </button>
                 )}
-                {cur.sections[0] && (
-                  <p className={m.links}>
-                    <Link href={`/irudiak/gaia/${cur.sections[0]}`}>Apunteetan ikusi ↗</Link>
-                    {cur.kind === 'bel' && <Link href={`/belortzioak?irudia=${cur.ref}`}>Belortzioetan ikusi ↗</Link>}
-                  </p>
-                )}
+                <p className={m.links}>
+                  {cur.sections[0] && <Link href={`/irudiak/gaia/${cur.sections[0]}`}>Apunteetan ikusi ↗</Link>}
+                  {cur.kind === 'bel' && <Link href={`/belortzioak?irudia=${cur.ref}`}>Belortzioetan ikusi ↗</Link>}
+                </p>
               </>
             ) : (
               <div className={m.done}>
@@ -422,7 +466,11 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                   {t}.
                 </button>
               ))}
+              <button className={`${m.laterChip}${onlyLater ? ` ${m.isOn}` : ''}`} onClick={() => setOnlyLater((v) => !v)} aria-pressed={onlyLater} title="Gerorako utzitako irudiak bakarrik">
+                ★ Gerorako ({later.length})
+              </button>
             </nav>
+            {onlyLater && !shown.length && <p className={m.soft}>Ez duzu irudirik gerorako utzi. Ikasten ari zarenean, sakatu &quot;☆ Gerorako&quot; irudi bat hemen gordetzeko.</p>}
 
             {groups.map(({ t, xs }) => {
               if (!xs.length) return null;
@@ -446,6 +494,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                     const st = stateOf(x);
                     return (
                       <li key={x.id} className={`${m.card} ${m[st]}`}>
+                        <LaterButton id={x.id} on={later.includes(x.id)} small />
                         <button className={m.open} onClick={() => startGroup(t, x.id)} aria-label={`Ikasi: ${x.name}`}>
                           <Thumb x={x} />
                         </button>
@@ -465,7 +514,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                   })}
                 </ol>
               );
-              return t < 3 ? (
+              return t < 3 || onlyLater ? (
                 <section key={t} className={m.group}>
                   <header className={m.groupHead}>{head}</header>
                   {grid}

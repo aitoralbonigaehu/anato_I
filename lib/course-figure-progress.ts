@@ -15,6 +15,22 @@ export interface FigureProgress {
   marks: Marks;
   known: Known;
   pending: Record<string, PendingPage>;
+  /** When each label's rating last changed (ms), so an account's devices merge to the latest rating
+   * (lib/account/snapshot.ts): a "Badakit" on one device beats an older red on another. */
+  at?: Record<string, number>;
+}
+
+const isTimes = (value: unknown): value is Record<string, number> =>
+  isRecord(value) && Object.values(value).every(t => typeof t === 'number');
+
+/** Stamp the labels whose rating changed between two versions. */
+function stamped(before: FigureProgress, after: FigureProgress, now: number): FigureProgress {
+  const ids = new Set([...Object.keys(before.marks), ...Object.keys(after.marks), ...Object.keys(before.known), ...Object.keys(after.known)]);
+  let at: Record<string, number> | undefined;
+  for (const id of ids)
+    // a page moved out of `pending` (old box numbers) is not a new rating: it keeps no time, so any rated copy wins
+    if (!Object.hasOwn(before.pending, id.slice(0, id.lastIndexOf('-'))) && (before.marks[id] !== after.marks[id] || before.known[id] !== after.known[id])) (at ??= { ...after.at })[id] = now;
+  return at ? { ...after, at } : after;
 }
 
 export const COURSE_FIGURE_PROGRESS_KEY = 'irudiak-pdf-progress-v3';
@@ -63,7 +79,7 @@ export function readFigureProgress(keys: ProgressKeys): FigureProgress | null {
       const data: unknown = JSON.parse(saved);
       if (isRecord(data) && isMarks(data.marks) && isKnown(data.known) &&
         isRecord(data.pending) && Object.values(data.pending).every(isPendingPage)) {
-        return { marks: data.marks, known: data.known, pending: data.pending as FigureProgress['pending'] };
+        return { marks: data.marks, known: data.known, pending: data.pending as FigureProgress['pending'], ...(isTimes(data.at) ? { at: data.at } : {}) };
       }
       return null;
     }
@@ -117,7 +133,8 @@ export async function updateFigureProgress(
     if (keys.current !== figureProgressKeys().current) return { value: fallback, saved: false };
     const stored = readFigureProgress(keys);
     const current = stored ?? fallback;
-    const next = update(current);
+    const updated = update(current);
+    const next = updated === current ? current : stamped(current, updated, Date.now());
     if (!stored) return { value: next, saved: false };
     try {
       if (next !== current) window.localStorage.setItem(keys.current, JSON.stringify(next));

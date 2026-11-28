@@ -7,6 +7,7 @@
 import { studyKey } from '@/lib/study/storage-scope';
 import { ACTIVITY_KEY, mergeActivity, parseActivity } from '@/lib/study/activity';
 import { mergeSceneMarks, SCENE_MARKS_KEY } from '@/lib/study/scene-marks';
+import { IMAGE_MERGE, IMAGE_SYNC_KEYS } from '@/lib/image-progress-sync';
 
 export type Snapshot = Record<string, unknown>;
 
@@ -27,7 +28,9 @@ export const SYNC_KEYS = [
   'enbrioatlas:belortzioak',
   'enbrioatlas:belortzioak:marks',
   'enbrioatlas.scheme-review.v1',
-] as const;
+  // image study: PDF tab ratings, Lehentasunak answers, figure deck, Irudi-eskema, "Gerorako"
+  ...IMAGE_SYNC_KEYS,
+];
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -67,6 +70,7 @@ const MERGE: Record<string, (local: unknown, remote: unknown) => unknown> = {
     const unwrap = (v: unknown) => (isObj(v) && 'version' in v && isObj(v.progress) ? v.progress : v);
     return byEntry(unwrap(a), unwrap(b), (x, y) => (n(y, 'lastReviewed') > n(x, 'lastReviewed') ? y : x));
   },
+  ...IMAGE_MERGE,
 };
 
 /** Merges the cloud copy into this device's copy. Unknown keys are kept as they are. */
