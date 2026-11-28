@@ -36,9 +36,14 @@ const documents: { title: string; pages: number; file?: string }[] = [
 ];
 type Counts = { total: number; known: number; red: number; orange: number };
 const noCounts: Counts = { total: 0, known: 0, red: 0, orange: 0 };
-/** A figure (panel) of a page with names marked red or orange, in course order. */
+/** A figure (panel) of a page with names matching the current review filter, in course order. */
 type Target = { doc: number; page: number; panel: number; labels: string[] };
 type Rating = Mark | 'known' | null;
+type ReviewFilter = 'red' | 'red-orange';
+
+function matchesReview(mark: Mark | undefined, filter: ReviewFilter) {
+  return mark === 1 || (mark === 2 && filter === 'red-orange');
+}
 
 function withRating(progress: FigureProgress, id: string, rating: Rating): FigureProgress {
   const marks = { ...progress.marks };
@@ -78,12 +83,13 @@ function labelsOf(page: string) {
   return request;
 }
 
-/** The figures holding names marked red or orange, in the order of the documents. */
-async function targetsOf(marks: Marks): Promise<Target[]> {
+/** The figures holding names matching the selected review marks, in document order. */
+async function targetsOf(marks: Marks, filter: ReviewFilter): Promise<Target[]> {
   const where = new Map<string, [number, number]>();
   documents.forEach((d, doc) => { for (let p = 1; p <= d.pages; p++) where.set(pageId(doc, p), [doc, p]); });
   const byPage = new Map<string, number[]>();
-  for (const key of Object.keys(marks)) {
+  for (const [key, mark] of Object.entries(marks)) {
+    if (!matchesReview(mark, filter)) continue;
     const page = key.replace(/-\d+$/, '');
     byPage.set(page, [...(byPage.get(page) ?? []), Number(key.slice(page.length + 1))]);
   }
@@ -125,7 +131,7 @@ function CourseFigure({
   revealed,
   known,
   coverKnown,
-  focus,
+  reviewFilter,
   activeIndex,
   onMark,
   onReveal,
@@ -146,8 +152,7 @@ function CourseFigure({
   /** Names rated "Badakit" (saved): shown uncovered with a green edge, unless `coverKnown`. */
   known: Known;
   coverKnown: boolean;
-  /** "Hutsak bakarrik": only the names marked red or orange are boxes; the rest of the figure reads as printed. */
-  focus: boolean;
+  reviewFilter: ReviewFilter | null;
   activeIndex: number | null;
   onMark: (index: number) => void;
   onReveal: (index: number) => void;
@@ -184,7 +189,9 @@ function CourseFigure({
   const inFigure = lines
     .map((line, index) => ({ line, index }))
     .filter(({ line }) => inCrop(line, crop));
-  const visibleLines = focus ? inFigure.filter(({ index }) => marks[`${id}-${index}`]) : inFigure;
+  const visibleLines = reviewFilter
+    ? inFigure.filter(({ index }) => matchesReview(marks[`${id}-${index}`], reviewFilter))
+    : inFigure;
 
   // what this figure's names stand at (saved ratings), for the bar above
   const total = inFigure.length;
@@ -355,7 +362,7 @@ function CourseFigure({
 export function CourseFigures() {
   const [{ doc, page, panel }, setSelection] = useState({ doc: 0, page: 1, panel: 0 });
   const [markingEnabled, setMarkingEnabled] = useState(true);
-  const [studyMode, setStudyMode] = useState(false);
+  const [studyMode, setStudyMode] = useState(true);
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
   /** "Ezkutatu denak": the names already known are covered too, until the figure changes. */
   const [coverKnown, setCoverKnown] = useState(false);
@@ -365,8 +372,9 @@ export function CourseFigures() {
   const unsaved = useRef(new Map<string, Rating>());
   const writeQueue = useRef(Promise.resolve());
   const [retry, setRetry] = useState(0);
-  /** "Hutsak bakarrik": straight to the names marked red or orange, figure after figure. */
+  /** "Hutsak bakarrik": review the selected marks, figure after figure. */
   const [focus, setFocus] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('red-orange');
   const [targets, setTargets] = useState<Target[] | null>(null);
 
   const withUnsaved = useCallback((saved: FigureProgress) => {
@@ -412,7 +420,9 @@ export function CourseFigures() {
   const { marks, known, pending } = progress ?? emptyFigureProgress;
   const progressReady = progress !== null;
   const needsMigration = Object.hasOwn(pending, id);
-  const pendingRatings = Object.values(pending).some(page => Object.keys(page.marks).length > 0);
+  const pendingRatings = Object.values(pending).some(page =>
+    Object.values(page.marks).some(mark => matchesReview(mark, reviewFilter)),
+  );
 
   useEffect(() => {
     if (!progressReady) return;
@@ -433,12 +443,12 @@ export function CourseFigures() {
     return () => { live = false; };
   }, [id, progressReady, retry, withUnsaved]);
 
-  // "Hutsak bakarrik": the figures with red or orange names, kept current as names get rated
+  // Keep the review figures current as the ratings or filter change.
   const jumpPending = useRef(false);
   useEffect(() => {
     if (!focus) return;
     let live = true;
-    targetsOf(marks).then(list => {
+    targetsOf(marks, reviewFilter).then(list => {
       if (!live) return;
       setTargets(list);
       if (jumpPending.current && list.length > 0) {
@@ -450,7 +460,7 @@ export function CourseFigures() {
     return () => { live = false; };
     // the figure shown is read only for the first jump
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus, marks, retry]);
+  }, [focus, marks, retry, reviewFilter]);
   const order = (t: { doc: number; page: number; panel: number }) => t.doc * 1e6 + t.page * 1e3 + t.panel;
   const here = order({ doc, page, panel });
   const prevTarget = targets?.filter(t => order(t) < here).at(-1);
@@ -468,6 +478,13 @@ export function CourseFigures() {
     setTargets(null);
     setFocus(true);
     setStudyMode(true);
+  }
+
+  function changeReviewFilter(filter: ReviewFilter) {
+    clearStudySession();
+    jumpPending.current = true;
+    setTargets(null);
+    setReviewFilter(filter);
   }
 
   function clearStudySession() {
@@ -537,18 +554,23 @@ export function CourseFigures() {
     setActiveIndex(null);
   }
 
-  function toggleStudyMode() {
+  function changeStudyMode(enabled: boolean) {
+    if (enabled === studyMode) return;
     clearStudySession();
-    if (studyMode) setFocus(false);
-    setStudyMode(enabled => {
-      const next = !enabled;
-      if (!next) setMarkingEnabled(true);
-      return next;
-    });
+    if (!enabled) {
+      setFocus(false);
+      setMarkingEnabled(true);
+    }
+    setStudyMode(enabled);
   }
 
   return (
     <div className={styles.root}>
+      <div className={styles.modePicker} role="group" aria-label="Irudiak erabiltzeko modua">
+        <button type="button" className={`${styles.control} ${styles.markingToggle}`} aria-pressed={studyMode} onClick={() => changeStudyMode(true)}>Ikasi</button>
+        <button type="button" className={`${styles.control} ${styles.markingToggle}`} aria-pressed={!studyMode} onClick={() => changeStudyMode(false)}>Arakatu</button>
+        <p>{studyMode ? 'Izenak estalita. Sakatu kaxak gogoratzen duzuna egiaztatzeko.' : 'Ikusi irudiak jatorrizko izenekin eta geziekin.'}</p>
+      </div>
       <div className={styles.filters}>
         <label>
           Dokumentua
@@ -580,47 +602,64 @@ export function CourseFigures() {
       <div className={styles.markingBar}>
         <button
           type="button"
-          className={`${styles.control} ${styles.markingToggle}`}
-          aria-pressed={studyMode}
-          onClick={toggleStudyMode}
-        >
-          <span aria-hidden="true" />
-          Ikasketa modua
-        </button>
-        <button
-          type="button"
           className={`${styles.control} ${styles.markingToggle} ${styles.focusToggle}`}
           aria-pressed={focus}
           onClick={toggleFocus}
-          title="Gorriz eta laranjaz markatutako izenak bakarrik, irudiz irudi"
+          title="Berrikusi markatutako izenak, irudiz irudi"
         >
           <span aria-hidden="true" />
           Hutsak bakarrik{focus && targets ? ` (${gaps})` : ''}
         </button>
+        {focus && (
+          <div className={styles.reviewControls}>
+            <label className={styles.reviewFilter}>
+              Berrikusteko markak
+              <select
+                className={styles.control}
+                value={reviewFilter}
+                onChange={event => changeReviewFilter(event.target.value === 'red' ? 'red' : 'red-orange')}
+              >
+                <option value="red-orange">Ez dakit + Erdizka</option>
+                <option value="red">Ez dakit bakarrik</option>
+              </select>
+            </label>
+            {targets?.[0] && (
+              <button type="button" className={styles.control} onClick={() => selectFigure(targets[0])}>
+                Hasi berriro
+              </button>
+            )}
+          </div>
+        )}
         {studyMode ? (
           <>
-            <p className={styles.legend}>
+            <p className={styles.legend} aria-live="polite">
               {focus && targets && targets.length === 0 ? (
                 pendingRatings
                   ? <span>Gordetako marka batzuk egokitzeko daude.</span>
-                  : <span>Ez daukazu izenik gorriz edo laranjaz markatuta. Ikasketa moduan &quot;Ez dakit&quot; edo &quot;Erdizka&quot; sakatzen dituzunak hemen agertuko dira.</span>
+                  : <span>{reviewFilter === 'red'
+                    ? 'Ez dago «Ez dakit» gisa markatutako izenik.'
+                    : 'Ez dago «Ez dakit» edo «Erdizka» gisa markatutako izenik.'}</span>
               ) : (
-                <span>{focus ? 'Gorriz eta laranjaz markatutakoak bakarrik daude estalita.' : 'Sakatu kaxa bat izena ikusteko eta baloratzeko.'}</span>
+                <span>{focus
+                  ? reviewFilter === 'red'
+                    ? 'Gorriz markatutako izenak daude estalita.'
+                    : 'Gorriz eta laranjaz markatutako izenak daude estalita.'
+                  : 'Sakatu kaxa bat izena ikusteko eta baloratzeko.'}</span>
               )}
               {counts.total > 0 && !needsMigration && (
                 <span className={styles.tally} aria-label="Irudi honetako izenak">
-                  <span className={styles.legendStep}><i className={styles.green} aria-hidden="true" /> {counts.known}</span>
+                  {!focus && <span className={styles.legendStep}><i className={styles.green} aria-hidden="true" /> {counts.known}</span>}
                   <span className={styles.legendStep}><i className={styles.red} aria-hidden="true" /> {counts.red}</span>
-                  <span className={styles.legendStep}><i className={styles.orange} aria-hidden="true" /> {counts.orange}</span>
-                  <span className={styles.studyCount}>{counts.known}/{counts.total} badakizu</span>
+                  {(!focus || reviewFilter === 'red-orange') && <span className={styles.legendStep}><i className={styles.orange} aria-hidden="true" /> {counts.orange}</span>}
+                  {!focus && <span className={styles.studyCount}>{counts.known}/{counts.total} badakizu</span>}
                 </span>
               )}
             </p>
             <button
               type="button"
               className={`${styles.control} ${styles.resetBtn}`}
-              disabled={revealed.size === 0 && (coverKnown || counts.known === 0)}
-              onClick={() => { clearStudySession(); setCoverKnown(true); }}
+              disabled={revealed.size === 0 && (focus || coverKnown || counts.known === 0)}
+              onClick={() => { clearStudySession(); setCoverKnown(!focus); }}
             >
               Ezkutatu denak
             </button>
@@ -662,7 +701,7 @@ export function CourseFigures() {
         revealed={revealed}
         known={known}
         coverKnown={coverKnown}
-        focus={focus && studyMode}
+        reviewFilter={focus && studyMode ? reviewFilter : null}
         activeIndex={activeIndex}
         onMark={mark}
         onReveal={revealSpot}

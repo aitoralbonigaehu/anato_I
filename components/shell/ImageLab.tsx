@@ -215,11 +215,12 @@ export function ImageLab() {
   const [color, setColor] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [score, setScore] = useState({ ok: 0, n: 0 });
-  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak' | 'nagusiak'>('geureak');
-  // `/irudiak#nagusiak` opens the deck of the PDFs' main figures.
+  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak' | 'nagusiak'>('orriak');
+  // Preserve explicit links to the main figures and individual atlas images.
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       if (window.location.hash === '#nagusiak') setTab('nagusiak');
+      else if (decode(new URLSearchParams(window.location.search).get('irudia'))) setTab('geureak');
     });
     return () => cancelAnimationFrame(raf);
   }, []);
@@ -553,10 +554,10 @@ export function ImageLab() {
 
       <section className="lab">
         <div className="lab-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
           <button role="tab" aria-selected={tab === 'geureak'} className={tab === 'geureak' ? 'is-on' : ''} onClick={() => setTab('geureak')}>
             Atlaseko irudiak
           </button>
-          <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
           <button role="tab" aria-selected={tab === 'nagusiak'} className={tab === 'nagusiak' ? 'is-on' : ''} onClick={() => setTab('nagusiak')} title="PDFetako irudi garrantzitsuenak eta errepikatuak, izenak estalita, errepasorako">
             Irudi nagusiak
           </button>

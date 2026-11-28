@@ -4,6 +4,16 @@
   padding-block: clamp(.75rem, 2vw, 1.5rem);
 }
 
+.modePicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modePicker button { min-height: 44px; }
+.modePicker p { margin: 0; font-size: .85rem; }
+
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -177,6 +187,18 @@
 .focusToggle[aria-pressed="true"] > span {
   border-color: #ef4a4d;
   background: #ef4a4d;
+}
+
+.reviewControls,
+.reviewFilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+}
+
+.reviewFilter {
+  color: var(--text-2);
 }
 
 .focusPos {
