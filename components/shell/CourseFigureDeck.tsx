@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import index from '@/content/course-figures-index.json';
+import { readCourseFigureMarks } from '@/lib/course-figure-progress';
 import { studyKey } from '@/lib/study/storage-scope';
+import { groupLabels } from '@/lib/figure-label-groups';
 import { noteRecall } from '@/lib/study/activity';
 import d from './course-figure-deck.module.css';
 
@@ -25,7 +27,6 @@ interface Score { ok: number; n: number }
 const DATA = index as { docs: { title: string; file: string | null }[]; figures: Fig[] };
 const BY_ID = new Map(DATA.figures.map((f) => [f.id, f]));
 const SCORE_KEY = 'enbrioatlas:irudiak:nagusiak';
-const MARK_KEY = 'irudiak-pdf-marks-v1';
 const src = (page: string) => `/irudiak-pdf/${page}.jpg`;
 /** This year's document wins among copies of one drawing; otherwise the first printed. */
 const THIS_YEAR = DATA.docs.findIndex((x) => x.title.includes('2026'));
@@ -43,7 +44,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 /** Pages with labels the student marked (red or orange) in the PDF figures tab. */
 const markedPages = (): Map<string, number> => {
-  const marks = readJson<Record<string, number>>(MARK_KEY, {});
+  const marks = readCourseFigureMarks();
   const m = new Map<string, number>();
   for (const k of Object.keys(marks)) {
     const page = k.replace(/-\d+$/, '');
@@ -57,47 +58,7 @@ const weight = (f: Fig, marked: Map<string, number>) =>
 
 // ---- one figure, its labels covered ---------------------------------------------------------------------------
 
-/** A label printed on two or three lines is one label: a line that overlaps the one above sideways, nearly
- * touches it and carries on from it joins its box, uncovered together. It carries on when it starts in lower case
- * or with "(", when the line above ends in a hyphen, or when the two are centred on each other (a capital line
- * aligned with the one above on its left or right edge is the next label of a column, a box of its own). */
-const carriesOn = (above: Line, line: Line) => {
-  const up = above.text.trim();
-  if (/^[a-zñç(]/.test(line.text.trim()) || /-$/.test(up)) return true;
-  // "Hasierako / Hozi-zelulak": a word that needs its noun; "EPIPLOI / TXIKIA": one capital word, then more
-  if (/(ko|ren|en)$/i.test(up) && !/\s/.test(up)) return true;
-  if (!/\s/.test(up) && up === up.toUpperCase() && /[A-Z]/.test(up) && line.text.trim() === line.text.trim().toUpperCase()) return true;
-  // centred on each other: the middles meet, the edges do not
-  const tol = 0.4 * line.h;
-  const centred = Math.abs(above.x + above.w / 2 - (line.x + line.w / 2)) < 1.5 * line.h;
-  return centred && Math.abs(above.x - line.x) > tol && Math.abs(above.x + above.w - (line.x + line.w)) > tol;
-};
-function groups(lines: Line[]): Line[] {
-  const out: Line[] = [];
-  /** Each box's last line (the one the next line carries on from). */
-  const last = new Map<Line, Line>();
-  for (const ln of [...lines].sort((a, b) => a.y - b.y || a.x - b.x)) {
-    const g = out.find((o) => {
-      const over = Math.min(o.x + o.w, ln.x + ln.w) - Math.max(o.x, ln.x);
-      return over > 0.4 * Math.min(o.w, ln.w) && ln.y - (o.y + o.h) < 0.8 * ln.h && ln.y >= o.y && carriesOn(last.get(o) ?? o, ln);
-    });
-    if (!g) {
-      const box = { ...ln };
-      out.push(box);
-      last.set(box, ln);
-      continue;
-    }
-    last.set(g, ln);
-    const x1 = Math.max(g.x + g.w, ln.x + ln.w);
-    const y1 = Math.max(g.y + g.h, ln.y + ln.h);
-    g.x = Math.min(g.x, ln.x);
-    g.y = Math.min(g.y, ln.y);
-    g.w = x1 - g.x;
-    g.h = y1 - g.y;
-    g.text = `${g.text} ${ln.text}`;
-  }
-  return out;
-}
+const groups = (lines: Line[]): Line[] => groupLabels(lines);
 
 export function Plate({ fig, covered, onToggle, glow }: { fig: Fig; covered: (i: number, text: string) => boolean; onToggle?: (i: number) => void; glow?: (text: string) => boolean }) {
   const [size, setSize] = useState<[number, number] | null>(null);

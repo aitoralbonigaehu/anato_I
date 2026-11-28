@@ -68,6 +68,12 @@ def carries_on(above, ln):
     """A line carries on the label above it: lower case or "(" first, a hyphen above, or the two centred on each
     other (a capital line aligned with the one above on its left or right edge is the next label of a column)."""
     up = above['text'].strip()
+    # Two arrows in Mesonefrosa, and a time caption below the deferent duct.
+    if (above['text'], ln['text']) in {
+        ('Atzeko z. kardinala', 'Hodi mesonefrikoa'),
+        ('(hodi deferentea)', 'hilabeterako: Sertoli-ren euspen-zelulak'),
+    }:
+        return False
     if re.match(r'[a-zñç(]', ln['text'].strip()) or up.endswith('-'):
         return True
     # "Hasierako / Hozi-zelulak": a word that needs its noun; "EPIPLOI / TXIKIA": one capital word, then more
@@ -76,7 +82,7 @@ def carries_on(above, ln):
     if ' ' not in up and up.isupper() and ln['text'].strip().isupper():
         return True
     tol = 0.4 * ln['h']
-    centred = abs(above['x'] + above['w'] / 2 - ln['x'] - ln['w'] / 2) < 1.5 * ln['h']
+    centred = abs(above['x'] + above['w'] / 2 - ln['x'] - ln['w'] / 2) < 0.6 * ln['h']
     return centred and abs(above['x'] - ln['x']) > tol and abs(above['x'] + above['w'] - ln['x'] - ln['w']) > tol
 
 

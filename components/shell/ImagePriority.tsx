@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BEL_PLATES } from '@/content/belortzioak';
 import figIndex from '@/content/course-figures-index.json';
+import { readCourseFigureMarks } from '@/lib/course-figure-progress';
 import { grade, KNOWN, readCards, writeCards, type Cards } from '@/lib/belortzioakCards';
 import type { PriorityImage } from '@/lib/image-priority';
 import { studyKey } from '@/lib/study/storage-scope';
@@ -26,7 +27,6 @@ import m from './image-priority.module.css';
 const FIGS = new Map((figIndex as { figures: Fig[] }).figures.map((f) => [f.id, f]));
 const PLATES = new Map(BEL_PLATES.map((p) => [p.id, p]));
 const PDF_KEY = 'enbrioatlas:irudiak:lehentasunak';
-const PDF_MARKS = 'irudiak-pdf-marks-v1';
 const BEL_MARKS = 'enbrioatlas:belortzioak:marks';
 /** Read only from event handlers, never while rendering. */
 const clock = () => Date.now();
@@ -37,9 +37,9 @@ const STATE_TEXT: Record<State, string> = { known: 'Badakizu', learning: 'Errepa
 const GROUP = ['', 'Lehenik', 'Gero', 'Denbora baduzu'];
 const GROUP_NOTE = ['', 'lehentasun handieneko irudiak', 'hurrengo irudiak', 'gainerako irudi guztiak'];
 
-function readJson<T>(key: string, fallback: T, scoped = true): T {
+function readJson<T>(key: string, fallback: T): T {
   try {
-    return (JSON.parse(window.localStorage.getItem(scoped ? studyKey(key) : key) ?? 'null') as T) ?? fallback;
+    return (JSON.parse(window.localStorage.getItem(studyKey(key)) ?? 'null') as T) ?? fallback;
   } catch {
     return fallback;
   }
@@ -121,7 +121,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       setPdfScore(readJson<PdfScore>(PDF_KEY, {}));
       setCards(readCards());
       const lifted: Record<string, number> = {};
-      const pageMarks = readJson<Record<string, number>>(PDF_MARKS, {}, false);
+      const pageMarks = readCourseFigureMarks();
       for (const k of Object.keys(pageMarks)) {
         const page = k.replace(/-\d+$/, '');
         for (const f of FIGS.values()) if (f.page === page) lifted[`pdf:${f.id}`] = Math.min(0.3, (lifted[`pdf:${f.id}`] ?? 0) + 0.1);

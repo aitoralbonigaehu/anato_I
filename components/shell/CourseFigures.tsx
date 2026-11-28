@@ -1,7 +1,18 @@
 'use client';
 
-import { studyKey } from '@/lib/study/storage-scope';
-import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
+import { groupLabels, type LabelLine as Line } from '@/lib/figure-label-groups';
+import {
+  emptyFigureProgress,
+  figureProgressKeys,
+  migrateFigurePage,
+  readFigureProgress,
+  updateFigureProgress,
+  type FigureProgress,
+  type Known,
+  type Mark,
+  type Marks,
+} from '@/lib/course-figure-progress';
+import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from 'react';
 import legacyPanels from '@/content/course-figure-panels-legacy.json';
 import recentPanels from '@/content/course-figure-panels-recent.json';
 import styles from './CourseFigures.module.css';
@@ -23,23 +34,73 @@ const documents: { title: string; pages: number; file?: string }[] = [
   { title: 'Enbriologia · nerbio-sistema (I)', pages: 6, file: 'nerbio-sistema-i' },
   { title: 'Enbriologia · nerbio-sistema (I), irudi osagarriak', pages: 4, file: 'nerbio-sistema-i-osagarriak' },
 ];
-type Line = { text: string; x: number; y: number; w: number; h: number };
-type Mark = 1 | 2;
-type Marks = Record<string, Mark>;
-const markKey = 'irudiak-pdf-marks-v1';
+type Counts = { total: number; known: number; red: number; orange: number };
+const noCounts: Counts = { total: 0, known: 0, red: 0, orange: 0 };
+/** A figure (panel) of a page with names marked red or orange, in course order. */
+type Target = { doc: number; page: number; panel: number; labels: string[] };
+type Rating = Mark | 'known' | null;
+
+function withRating(progress: FigureProgress, id: string, rating: Rating): FigureProgress {
+  const marks = { ...progress.marks };
+  const known = { ...progress.known };
+  if (rating === 1 || rating === 2) marks[id] = rating;
+  else delete marks[id];
+  if (rating === 'known') known[id] = 1;
+  else delete known[id];
+  return { ...progress, marks, known };
+}
+
+const inCrop = (line: Line, [left, top, right, bottom]: number[]) => {
+  const x = line.x + line.w / 2;
+  const y = line.y + line.h / 2;
+  return x >= left && x < right && y >= top && y < bottom;
+};
+
+/** Cache both groupings' common input. Failed requests can be retried. */
+const pageLabels = new Map<string, Promise<{ lines: Line[]; boxes: Line[] } | null>>();
+function labelsOf(page: string) {
+  const cached = pageLabels.get(page);
+  if (cached) return cached;
+  const request = fetch(`/irudiak-pdf/${page}.jpg.json`)
+    .then(response => {
+      if (!response.ok) throw new Error('OCR page unavailable');
+      return response.json();
+    })
+    .then(data => {
+      if (!Array.isArray(data?.lines) || data.lines.length === 0) throw new Error('OCR lines unavailable');
+      return { lines: data.lines as Line[], boxes: groupLabels(data.lines) };
+    })
+    .catch(() => {
+      pageLabels.delete(page);
+      return null;
+    });
+  pageLabels.set(page, request);
+  return request;
+}
+
+/** The figures holding names marked red or orange, in the order of the documents. */
+async function targetsOf(marks: Marks): Promise<Target[]> {
+  const where = new Map<string, [number, number]>();
+  documents.forEach((d, doc) => { for (let p = 1; p <= d.pages; p++) where.set(pageId(doc, p), [doc, p]); });
+  const byPage = new Map<string, number[]>();
+  for (const key of Object.keys(marks)) {
+    const page = key.replace(/-\d+$/, '');
+    byPage.set(page, [...(byPage.get(page) ?? []), Number(key.slice(page.length + 1))]);
+  }
+  const out: Target[] = [];
+  for (const [page, indexes] of byPage) {
+    const at = where.get(page);
+    const boxes = at && (await labelsOf(page))?.boxes;
+    if (!at || !boxes) continue;
+    panelsFor(page).forEach((crop, panel) => {
+      const labels = indexes.filter(i => boxes[i] && inCrop(boxes[i], crop)).map(i => `${page}-${i}`);
+      if (labels.length) out.push({ doc: at[0], page: at[1], panel, labels });
+    });
+  }
+  return out.sort((a, b) => a.doc - b.doc || a.page - b.page || a.panel - b.panel);
+}
 const panelsByPage: Record<string, number[][]> = { ...legacyPanels, ...recentPanels };
 const fullPage = [[0, 0, 1, 1]];
-
-function readMarks(): Marks | null {
-  try {
-    const stored: unknown = JSON.parse(window.localStorage.getItem(studyKey(markKey)) ?? '{}');
-    if (stored && typeof stored === 'object' && !Array.isArray(stored) &&
-      Object.values(stored).every(value => value === 1 || value === 2)) {
-      return stored as Marks;
-    }
-  } catch { /* storage unavailable */ }
-  return null;
-}
 
 function pageId(doc: number, page: number) {
   return `${documents[doc].file ?? doc + 1}-${page}`;
@@ -51,65 +112,48 @@ function panelsFor(id: string) {
 
 const percent = (fraction: number) => `${fraction * 100}%`;
 
-/** Join short, closely aligned OCR lines, such as “Hodi” / “neurala”. */
-function groupLines(lines: Line[]): Line[] {
-  const remaining = [...lines].sort((a, b) => a.y - b.y || a.x - b.x);
-  const grouped: Line[] = [];
-  while (remaining.length) {
-    const first = remaining.shift()!;
-    let result = { ...first };
-    let last = first;
-    for (let count = 1; count < 3 && result.text.length < 50; count++) {
-      if (last.text.trim().split(/\s+/).length > 3) break;
-      const index = remaining.findIndex(next => {
-        const gap = next.y - (last.y + last.h);
-        const height = Math.max(last.h, next.h);
-        return gap >= 0 && gap <= height * 0.55 && Math.abs(next.x - last.x) <= 0.012 &&
-          next.text.trim().split(/\s+/).length <= 3 && Math.abs(next.h - last.h) < height * 0.45;
-      });
-      if (index < 0) break;
-      const next = remaining.splice(index, 1)[0];
-      const x = Math.min(result.x, next.x);
-      const right = Math.max(result.x + result.w, next.x + next.w);
-      result = { text: `${result.text} ${next.text}`, x, y: result.y, w: right - x, h: next.y + next.h - result.y };
-      last = next;
-    }
-    grouped.push(result);
-  }
-  return grouped;
-}
-
 /** The crop and the OCR hit areas share the source page's coordinates. */
 function CourseFigure({
   id,
   title,
   crop,
   marks,
+  ready,
+  retry,
   markingEnabled,
   studyMode,
   revealed,
-  ratedKnown,
+  known,
+  coverKnown,
+  focus,
   activeIndex,
   onMark,
   onReveal,
   onRate,
   onClosePopover,
-  onTotalChange,
+  onCounts,
 }: {
   id: string;
   title: string;
   crop: number[];
   marks: Marks;
+  /** The saved marks for this page use the current box numbering. */
+  ready: boolean;
+  retry: number;
   markingEnabled: boolean;
   studyMode: boolean;
   revealed: Set<number>;
-  ratedKnown: Set<number>;
+  /** Names rated "Badakit" (saved): shown uncovered with a green edge, unless `coverKnown`. */
+  known: Known;
+  coverKnown: boolean;
+  /** "Hutsak bakarrik": only the names marked red or orange are boxes; the rest of the figure reads as printed. */
+  focus: boolean;
   activeIndex: number | null;
   onMark: (index: number) => void;
   onReveal: (index: number) => void;
   onRate: (index: number, value: Mark | null) => void;
   onClosePopover: () => void;
-  onTotalChange: (total: number) => void;
+  onCounts: (counts: Counts) => void;
 }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [imageSize, setImageSize] = useState<[number, number] | null>(null);
@@ -122,28 +166,34 @@ function CourseFigure({
   const src = `/irudiak-pdf/${id}.jpg`;
 
   useEffect(() => {
-    const request = new AbortController();
-    fetch(`${src}.json`, { signal: request.signal }).then(r => {
-      if (!r.ok) throw new Error('unavailable');
-      return r.json();
-    }).then(data => {
-      if (!request.signal.aborted && Array.isArray(data?.lines)) setLines(groupLines(data.lines));
-    }).catch(() => { /* The illustration is still usable without OCR. */ });
-    return () => request.abort();
-  }, [src]);
+    let live = true;
+    const load = () => {
+      void labelsOf(id).then(labels => {
+        if (live && labels) setLines(labels.boxes);
+      });
+    };
+    load();
+    window.addEventListener('online', load);
+    return () => {
+      live = false;
+      window.removeEventListener('online', load);
+    };
+  }, [id, attempt, retry]);
 
   const [left, top, right, bottom] = crop;
-  const visibleLines = lines
+  const inFigure = lines
     .map((line, index) => ({ line, index }))
-    .filter(({ line }) => {
-      const x = line.x + line.w / 2;
-      const y = line.y + line.h / 2;
-      return x >= left && x < right && y >= top && y < bottom;
-    });
+    .filter(({ line }) => inCrop(line, crop));
+  const visibleLines = focus ? inFigure.filter(({ index }) => marks[`${id}-${index}`]) : inFigure;
 
+  // what this figure's names stand at (saved ratings), for the bar above
+  const total = inFigure.length;
+  const knownN = inFigure.filter(({ index }) => known[`${id}-${index}`] && !marks[`${id}-${index}`]).length;
+  const redN = inFigure.filter(({ index }) => marks[`${id}-${index}`] === 1).length;
+  const orangeN = inFigure.filter(({ index }) => marks[`${id}-${index}`] === 2).length;
   useEffect(() => {
-    onTotalChange(visibleLines.length);
-  }, [onTotalChange, visibleLines.length]);
+    onCounts({ total, known: knownN, red: redN, orange: orangeN });
+  }, [onCounts, total, knownN, redN, orangeN]);
 
   useEffect(() => {
     const el = popoverRef.current;
@@ -192,9 +242,9 @@ function CourseFigure({
     );
   }
 
-  const showSpots = imageSize && (studyMode || markingEnabled);
+  const showSpots = imageSize && ready && (studyMode || markingEnabled);
   const activeMark = activeIndex !== null ? marks[`${id}-${activeIndex}`] : undefined;
-  const activeKnown = activeIndex !== null && activeMark === undefined && ratedKnown.has(activeIndex);
+  const activeKnown = activeIndex !== null && activeMark === undefined && Boolean(known[`${id}-${activeIndex}`]);
   const supportsPopover = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
 
   return (
@@ -215,9 +265,11 @@ function CourseFigure({
           const x0 = Math.max(line.x, left);
           const y0 = Math.max(line.y, top);
           const mark = marks[`${id}-${index}`];
-          const isHidden = studyMode && !revealed.has(index);
+          const savedKnown = mark === undefined && Boolean(known[`${id}-${index}`]);
+          // a name already known stays uncovered when coming back; red and orange ones are covered again to retry
+          const isHidden = studyMode && !revealed.has(index) && !(savedKnown && !coverKnown);
           const isActive = studyMode && activeIndex === index;
-          const isKnown = studyMode && !isHidden && mark === undefined && ratedKnown.has(index);
+          const isKnown = studyMode && !isHidden && savedKnown;
           const spotStyle: CSSProperties = {
             left: percent((x0 - left) / width),
             top: percent((y0 - top) / height),
@@ -227,7 +279,7 @@ function CourseFigure({
           };
           const markLabel = mark === 1 ? 'gorriz markatuta' : 'laranjaz markatuta';
           const ariaLabel = isHidden
-            ? 'Ezkutatutako izena. Sakatu erakusteko'
+            ? `Ezkutatutako izena${mark === 1 ? ' (ez nekien)' : mark === 2 ? ' (erdizka)' : savedKnown ? ' (banekien)' : ''}. Sakatu erakusteko`
             : mark
               ? `${line.text} (${markLabel})`
               : line.text;
@@ -237,6 +289,7 @@ function CourseFigure({
               key={index}
               className={styles.spot}
               data-mark={isHidden ? undefined : mark}
+              data-was={isHidden ? (mark ?? (savedKnown ? 'known' : undefined)) : undefined}
               data-study={studyMode ? (isHidden ? 'hidden' : 'revealed') : undefined}
               data-active={isActive ? 'true' : undefined}
               data-known={isKnown ? 'true' : undefined}
@@ -304,32 +357,122 @@ export function CourseFigures() {
   const [markingEnabled, setMarkingEnabled] = useState(true);
   const [studyMode, setStudyMode] = useState(false);
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
-  const [ratedKnown, setRatedKnown] = useState<Set<number>>(() => new Set());
+  /** "Ezkutatu denak": the names already known are covered too, until the figure changes. */
+  const [coverKnown, setCoverKnown] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [studyTotal, setStudyTotal] = useState(0);
-  const [marks, setMarks] = useState<Marks>(() => typeof window === 'undefined' ? {} : readMarks() ?? {});
-  const unsavedMarks = useRef<Marks | null>(null);
+  const [counts, setCounts] = useState<Counts>(noCounts);
+  const [progress, setProgress] = useState<FigureProgress | null>(null);
+  const unsaved = useRef(new Map<string, Rating>());
+  const writeQueue = useRef(Promise.resolve());
+  const [retry, setRetry] = useState(0);
+  /** "Hutsak bakarrik": straight to the names marked red or orange, figure after figure. */
+  const [focus, setFocus] = useState(false);
+  const [targets, setTargets] = useState<Target[] | null>(null);
+
+  const withUnsaved = useCallback((saved: FigureProgress) => {
+    let next = saved;
+    for (const [id, rating] of unsaved.current) {
+      const page = id.slice(0, id.lastIndexOf('-'));
+      if (!Object.hasOwn(saved.pending, page)) next = withRating(next, id, rating);
+    }
+    return next;
+  }, []);
 
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== null && event.key !== studyKey(markKey)) return;
-      if (unsavedMarks.current) return;
-      const stored = readMarks();
-      if (stored) setMarks(stored);
+    const keys = figureProgressKeys();
+    let live = true;
+    const load = () => {
+      if (!live) return;
+      const saved = readFigureProgress(keys);
+      if (saved) setProgress(withUnsaved(saved));
+      else setProgress(current => current ?? emptyFigureProgress);
     };
+    queueMicrotask(load);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || Object.values(keys).includes(event.key)) load();
+      if (event.key === keys.marks || event.key === keys.known || event.key === keys.grouping) {
+        setRetry(attempt => attempt + 1);
+      }
+    };
+    const retryOnConnect = () => setRetry(attempt => attempt + 1);
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
+    window.addEventListener('online', retryOnConnect);
+    return () => {
+      live = false;
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('online', retryOnConnect);
+    };
+  }, [withUnsaved]);
 
   const document = documents[doc];
   const id = pageId(doc, page);
   const panels = panelsFor(id);
   const first = page === 1 && panel === 0;
   const last = page === document.pages && panel === panels.length - 1;
+  const { marks, known, pending } = progress ?? emptyFigureProgress;
+  const progressReady = progress !== null;
+  const needsMigration = Object.hasOwn(pending, id);
+  const pendingRatings = Object.values(pending).some(page => Object.keys(page.marks).length > 0);
+
+  useEffect(() => {
+    if (!progressReady) return;
+    let live = true;
+    const keys = figureProgressKeys();
+    const saved = readFigureProgress(keys);
+    // Each page is independently usable as soon as we have its OCR data.
+    void Promise.all(Object.keys(saved?.pending ?? {}).map(async page => {
+      const labels = await labelsOf(page);
+      if (!live || !labels) return;
+      const moved = await updateFigureProgress(keys, emptyFigureProgress, current =>
+        live ? migrateFigurePage(current, page, labels.lines) : current,
+      );
+      if (live && moved.saved) {
+        setProgress(withUnsaved(readFigureProgress(keys) ?? moved.value));
+      }
+    }));
+    return () => { live = false; };
+  }, [id, progressReady, retry, withUnsaved]);
+
+  // "Hutsak bakarrik": the figures with red or orange names, kept current as names get rated
+  const jumpPending = useRef(false);
+  useEffect(() => {
+    if (!focus) return;
+    let live = true;
+    targetsOf(marks).then(list => {
+      if (!live) return;
+      setTargets(list);
+      if (jumpPending.current && list.length > 0) {
+        jumpPending.current = false;
+        const here = list.some(t => t.doc === doc && t.page === page && t.panel === panel);
+        if (!here && list[0]) selectFigure(list[0]);
+      }
+    });
+    return () => { live = false; };
+    // the figure shown is read only for the first jump
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, marks, retry]);
+  const order = (t: { doc: number; page: number; panel: number }) => t.doc * 1e6 + t.page * 1e3 + t.panel;
+  const here = order({ doc, page, panel });
+  const prevTarget = targets?.filter(t => order(t) < here).at(-1);
+  const nextTarget = targets?.find(t => order(t) > here);
+  const targetAt = targets ? targets.findIndex(t => order(t) === here) : -1;
+  const gaps = new Set(targets?.flatMap(target => target.labels)).size;
+
+  function toggleFocus() {
+    clearStudySession();
+    if (focus) {
+      setFocus(false);
+      return;
+    }
+    jumpPending.current = true;
+    setTargets(null);
+    setFocus(true);
+    setStudyMode(true);
+  }
 
   function clearStudySession() {
     setRevealed(new Set());
-    setRatedKnown(new Set());
+    setCoverKnown(false);
     setActiveIndex(null);
   }
 
@@ -339,6 +482,11 @@ export function CourseFigures() {
   }
 
   function step(direction: -1 | 1) {
+    if (focus) {
+      const to = direction > 0 ? nextTarget : prevTarget;
+      if (to) selectFigure(to);
+      return;
+    }
     const nextPanel = panel + direction;
     if (nextPanel >= 0 && nextPanel < panels.length) {
       selectFigure({ doc, page, panel: nextPanel });
@@ -349,23 +497,29 @@ export function CourseFigures() {
     selectFigure({ doc, page: nextPage, panel: direction > 0 ? 0 : panelsFor(pageId(doc, nextPage)).length - 1 });
   }
 
-  function saveMarks(next: Marks) {
-    try {
-      window.localStorage.setItem(studyKey(markKey), JSON.stringify(next));
-      unsavedMarks.current = null;
-    } catch {
-      unsavedMarks.current = next;
-    }
-    setMarks(next);
+  function saveRating(index: number, rate: (previous?: Mark) => Rating) {
+    const keys = figureProgressKeys();
+    const label = `${id}-${index}`;
+    writeQueue.current = writeQueue.current.then(async () => {
+      const result = await updateFigureProgress(keys, progress ?? emptyFigureProgress, saved => {
+        const current = withUnsaved(saved);
+        if (Object.hasOwn(current.pending, id)) return current;
+        const rating = rate(current.marks[label]);
+        unsaved.current.set(label, rating);
+        return withRating(current, label, rating);
+      });
+      if (result.saved) {
+        for (const label of unsaved.current.keys()) {
+          const page = label.slice(0, label.lastIndexOf('-'));
+          if (!Object.hasOwn(result.value.pending, page)) unsaved.current.delete(label);
+        }
+      }
+      setProgress(withUnsaved(result.saved ? readFigureProgress(keys) ?? result.value : result.value));
+    });
   }
 
   function mark(index: number) {
-    const markId = `${id}-${index}`;
-    const next = { ...(unsavedMarks.current ?? readMarks() ?? marks) };
-    if (!next[markId]) next[markId] = 1;
-    else if (next[markId] === 1) next[markId] = 2;
-    else delete next[markId];
-    saveMarks(next);
+    saveRating(index, previous => previous === 1 ? 2 : previous === 2 ? null : 1);
   }
 
   function revealSpot(index: number) {
@@ -379,22 +533,13 @@ export function CourseFigures() {
   }
 
   function rateSpot(index: number, value: Mark | null) {
-    const markId = `${id}-${index}`;
-    const next = { ...(unsavedMarks.current ?? readMarks() ?? marks) };
-    if (value === null) delete next[markId];
-    else next[markId] = value;
-    saveMarks(next);
-    setRatedKnown(prev => {
-      const nextKnown = new Set(prev);
-      if (value === null) nextKnown.add(index);
-      else nextKnown.delete(index);
-      return nextKnown;
-    });
+    saveRating(index, () => value ?? 'known');
     setActiveIndex(null);
   }
 
   function toggleStudyMode() {
     clearStudySession();
+    if (studyMode) setFocus(false);
     setStudyMode(enabled => {
       const next = !enabled;
       if (!next) setMarkingEnabled(true);
@@ -407,24 +552,29 @@ export function CourseFigures() {
       <div className={styles.filters}>
         <label>
           Dokumentua
-          <select className={styles.control} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
+          <select className={styles.control} disabled={focus} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
             {documents.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
           </select>
         </label>
         <label>
           PDFko orria
-          <select className={styles.control} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
+          <select className={styles.control} disabled={focus} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
             {Array.from({ length: document.pages }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
           </select>
         </label>
       </div>
       <nav className={styles.paging} aria-label="PDFetako irudien nabigazioa">
-        <button type="button" className={styles.control} disabled={first} onClick={() => step(-1)}>
-          <span aria-hidden="true">←</span> Aurrekoa
+        <button type="button" className={styles.control} disabled={focus ? !prevTarget : first} onClick={() => step(-1)}>
+          <span aria-hidden="true">←</span> {focus ? 'Aurreko hutsa' : 'Aurrekoa'}
         </button>
-        <span className={styles.position} aria-live="polite" aria-atomic="true">{page}. orria · {panel + 1}/{panels.length} irudia</span>
-        <button type="button" className={styles.control} disabled={last} onClick={() => step(1)}>
-          Hurrengoa <span aria-hidden="true">→</span>
+        <span className={styles.position} aria-live="polite" aria-atomic="true">
+          {page}. orria · {panel + 1}/{panels.length} irudia
+          {focus && targets && targets.length > 0 && (
+            <span className={styles.focusPos}> · hutsak dituen irudia {targetAt >= 0 ? `${targetAt + 1}/` : ''}{targets.length}</span>
+          )}
+        </span>
+        <button type="button" className={styles.control} disabled={focus ? !nextTarget : last} onClick={() => step(1)}>
+          {focus ? 'Hurrengo hutsa' : 'Hurrengoa'} <span aria-hidden="true">→</span>
         </button>
       </nav>
       <div className={styles.markingBar}>
@@ -437,19 +587,40 @@ export function CourseFigures() {
           <span aria-hidden="true" />
           Ikasketa modua
         </button>
+        <button
+          type="button"
+          className={`${styles.control} ${styles.markingToggle} ${styles.focusToggle}`}
+          aria-pressed={focus}
+          onClick={toggleFocus}
+          title="Gorriz eta laranjaz markatutako izenak bakarrik, irudiz irudi"
+        >
+          <span aria-hidden="true" />
+          Hutsak bakarrik{focus && targets ? ` (${gaps})` : ''}
+        </button>
         {studyMode ? (
           <>
             <p className={styles.legend}>
-              <span>Sakatu kaxa bat izena ikusteko eta baloratzeko</span>
-              {studyTotal > 0 && (
-                <span className={styles.studyCount}>{revealed.size}/{studyTotal}</span>
+              {focus && targets && targets.length === 0 ? (
+                pendingRatings
+                  ? <span>Gordetako marka batzuk egokitzeko daude.</span>
+                  : <span>Ez daukazu izenik gorriz edo laranjaz markatuta. Ikasketa moduan &quot;Ez dakit&quot; edo &quot;Erdizka&quot; sakatzen dituzunak hemen agertuko dira.</span>
+              ) : (
+                <span>{focus ? 'Gorriz eta laranjaz markatutakoak bakarrik daude estalita.' : 'Sakatu kaxa bat izena ikusteko eta baloratzeko.'}</span>
+              )}
+              {counts.total > 0 && !needsMigration && (
+                <span className={styles.tally} aria-label="Irudi honetako izenak">
+                  <span className={styles.legendStep}><i className={styles.green} aria-hidden="true" /> {counts.known}</span>
+                  <span className={styles.legendStep}><i className={styles.red} aria-hidden="true" /> {counts.red}</span>
+                  <span className={styles.legendStep}><i className={styles.orange} aria-hidden="true" /> {counts.orange}</span>
+                  <span className={styles.studyCount}>{counts.known}/{counts.total} badakizu</span>
+                </span>
               )}
             </p>
             <button
               type="button"
               className={`${styles.control} ${styles.resetBtn}`}
-              disabled={revealed.size === 0}
-              onClick={clearStudySession}
+              disabled={revealed.size === 0 && (coverKnown || counts.known === 0)}
+              onClick={() => { clearStudySession(); setCoverKnown(true); }}
             >
               Ezkutatu denak
             </button>
@@ -484,17 +655,29 @@ export function CourseFigures() {
         title={`${document.title}, ${page}. orria, ${panel + 1}. irudia`}
         crop={panels[panel]}
         marks={marks}
+        ready={progressReady && !needsMigration}
+        retry={retry}
         markingEnabled={markingEnabled}
         studyMode={studyMode}
         revealed={revealed}
-        ratedKnown={ratedKnown}
+        known={known}
+        coverKnown={coverKnown}
+        focus={focus && studyMode}
         activeIndex={activeIndex}
         onMark={mark}
         onReveal={revealSpot}
         onRate={rateSpot}
         onClosePopover={() => setActiveIndex(null)}
-        onTotalChange={setStudyTotal}
+        onCounts={setCounts}
       />
+      {needsMigration && (
+        <div className={styles.message}>
+          <p role="status">Orri honetako markak egokitzeko daude.</p>
+          <button type="button" className={styles.control} onClick={() => setRetry(attempt => attempt + 1)}>
+            Saiatu berriro
+          </button>
+        </div>
+      )}
       <p className={styles.note}>Markak gailu honetan gordetzen dira.</p>
     </div>
   );
