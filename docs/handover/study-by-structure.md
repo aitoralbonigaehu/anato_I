@@ -139,7 +139,85 @@ The owner asked for every image (course PDF figures and Belortzioak plates) from
 least priority. **The app never says why** ([[no-past-exams]] rule): it speaks of "lehentasuna" only.
 
 - **Page:** `/irudiak/lehentasunak` (`app/irudiak/lehentasunak/page.tsx` → `components/shell/ImagePriority.tsx`,
-  `image-priority.module.css`). It has 150 images in three tiers: ★★★ (12), ★★ (24), then ★.
+  `image-priority.module.css`). It has 150 images in three groups: Lehenik (12), Gero (24), Denbora baduzu (the rest).
+- **Order:** `lib/image-priority.ts` (`buildImagePriority`).
+  - A course figure counts once per drawing. Its score comes from:
+    - copies (×3 each);
+    - being in this year's PDF;
+    - the sections of `topic-figure-map.json` that use it;
+    - the structures it names;
+    - its label count.
+  - A Belortzioak plate scores by how many of its structures topics 15+ discuss (links `topics`) and the
+    sections that use it.
+  - Each kind is scaled by its own best.
+  - A spread pass discounts each further image of the same topics or kind, so the top covers every topic and
+    both kinds.
+  - On the page, the student's own marks lift an image (PDF page marks, Belortzioak name marks).
+  - `tests/image-priority.test.ts` checks that both kinds are in tier 1, topics 15–20 appear in tiers 1–2, and
+    repeated drawings rank above the median.
+- **Interface (second version, same day):** the owner found the first version confusing (long PDF titles, "why"
+  lines on every card, two filter rows, 150 cards at once, "1/123" in the run). Now:
+  - one "Orain ikasteko" panel on top: the next image not known yet, its plain name, its group's progress and one
+    button "▶ Ikasten hasi", plus three tiny steps;
+  - only topic chips; three groups "1 Lehenik" (12), "2 Gero" (24), "3 Denbora baduzu" (folded `<details>`);
+  - cards show the thumbnail, a plain `name` (a figure's first three structures, or the plate title), a short
+    `source` ("PDF · burua eta lepoa (2026–27), 7. or." / "Belortzioa"), topics, and a dot + Berria /
+    Errepasatzeko / Badakizu. No "why" line in the UI (`why` stays in the data);
+  - a run covers one group only (counter "1/12"); "← Zerrendara" (Esc), a progress bar, a plain instruction bar;
+    a PDF figure is titled "Izendatu irudiko egiturak" until its names are shown (the name would give them away);
+  - group end: "Hutsak berriz (N)", "Hurrengo taldea: Gero ▸", "← Zerrendara".
+- **Practice:**
+  - A course figure has its labels covered. Tap one, or Space for all, then 1 "Bai, denak" / 2 "Ez, batzuk ez".
+    Stored in `enbrioatlas:irudiak:lehentasunak`.
+  - A plate is asked structure by structure: the `Spot` lit, the name hidden. Space shows it, then 1 / 2.
+    Misses are asked once more. The answers grade the **Belortzioak cards** (`enbrioatlas:belortzioak`), one
+    progress for both pages. A plate counts as known at 80 % of its cards in box ≥ KNOWN.
+  - Each run screen links to its section in Irudi-eskema (and Belortzioak for plates).
+- **Linked from:**
+  - the NavMenu "Irudi-eskema" item;
+  - the LandNav footer;
+  - each Ikasgela room for topics 15 and up;
+  - the Belortzioak "Gaika →" tab;
+  - the ImageLab "Irudi-eskema (gaika) →" tab;
+  - Egituraka's "Irudi-eskeman ↗" note links.
+
+**Second pass (same day): every section has figures; the round remembers.**
+
+- Figure matching (`lib/topic-figure-map-build.ts`):
+  - The section heading counts as text.
+  - `rel`: a structure no figure names by itself is shown by figure names that come down to the same one telling
+    word once kind and part words (`PLAIN`: hezur, nerbio, gorputz, adar…) are dropped: "Hioidearen gorputza" →
+    "Hioide hezurra". Positions, ordinals and sizes stay telling (erdiko ≠ aurreko hestea).
+  - Cut planes ("Plano …") are not structures.
+  - A section whose text still names nothing a figure shows takes its parent section's figures, else the nearest
+    section's (`from`; the page says so with a link). The test now requires figures in every section.
+- `scripts/course-figures-index.py`: `ONLY_IN` — the atlas's one-word "Kortexa" is the ovary's, read only in the
+  genital PDF (it used to tag the brain's cortex in the nervous-system figures).
+- Page (`TopicFigureMap.tsx`):
+  - "Non dago?" asks only structures some figure of the section shows, misses first, then new, then known.
+  - After Erakutsi: Banekien / Ez nekien; keys Space (show), 1, 2, Esc. Stored per topic in
+    `enbrioatlas:irudi-eskema:<week>` (studyKey), last answer per structure.
+  - "Hutsak errepasatu (N)": the topic's misses, jumping section to section. The end of a round offers
+    "Hutsak berriro" and the next section.
+  - The outline shows a ring per section (green all known, red some missed); chips carry a green/red dot.
+  - The Belortzioak figures no longer show the answer before Erakutsi.
+  - A three-step "how to study" strip under the title.
+
+**Owed:**
+
+- Sections that borrow a neighbour's figures: 17 §2.5, §2.6; 19 §3.4; 21 §1.1, §11.
+  - Their notes text is one line or a heading; the borrowed figures are relevant but not specific.
+- No guide tour step yet.
+
+Shots: `docs/handover/shots/eskema-*.png`.
+
+## Irudiak lehentasunez (2026-11-28)
+
+The owner asked for every image (course PDF figures and Belortzioak plates) from topic 15 on, ordered from most to
+least priority. **The app never says why** ([[no-past-exams]] rule): it speaks of "lehentasuna" only.
+
+- **Page:** `/irudiak/lehentasunak` (`app/irudiak/lehentasunak/page.tsx` → `components/shell/ImagePriority.tsx`,
+  `image-priority.module.css`). It has 150 images in three groups: Lehenik (12), Gero (24), Denbora baduzu (the rest).
 - **Order:** `lib/image-priority.ts` (`buildImagePriority`).
   - A course figure counts once per drawing. Its score comes from:
     - copies (×3 each);

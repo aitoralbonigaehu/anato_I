@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BEL_PLATES, type BelPlate } from '@/content/belortzioak';
+import { BEL_PLATES } from '@/content/belortzioak';
 import figIndex from '@/content/course-figures-index.json';
 import { grade, KNOWN, readCards, writeCards, type Cards } from '@/lib/belortzioakCards';
 import type { PriorityImage } from '@/lib/image-priority';
@@ -15,9 +15,10 @@ import m from './image-priority.module.css';
 /**
  * "Irudiak lehentasunez": every image of the course from topic 15 on (course PDF figures and Belortzioak
  * figures) in one list, highest priority first (lib/image-priority.ts; the student's own marks lift an image).
- * "Hasi" walks the list from the top, skipping what is already known:
+ * The page is built to need no explaining: one "next image" panel with one button on top, three plain groups
+ * below (Lehenik / Gero / Denbora baduzu). The button runs through the images of the first group not known yet:
  *  - a course figure comes with its labels covered: recall them, uncover one (tap) or all (Space), then say
- *    whether it was known (1 / 2);
+ *    whether all were known (1 / 2);
  *  - a Belortzioak figure is asked structure by structure, as on paper: the structure lit, its name hidden.
  *    The answers are the Belortzioak cards themselves (one progress for both pages).
  */
@@ -32,9 +33,9 @@ const clock = () => Date.now();
 
 type PdfScore = Record<string, { last: 'ok' | 'miss'; ok: number; n: number }>;
 type State = 'known' | 'learning' | 'new';
-const STATE_TEXT: Record<State, string> = { known: 'Badakizu', learning: 'Ikasten', new: 'Berria' };
-const TIER_TEXT = ['', 'Lehentasun handiena', 'Ondoren', 'Gainerakoak'];
-const STARS = ['', '★★★', '★★', '★'];
+const STATE_TEXT: Record<State, string> = { known: 'Badakizu', learning: 'Errepasatzeko', new: 'Berria' };
+const GROUP = ['', 'Lehenik', 'Gero', 'Denbora baduzu'];
+const GROUP_NOTE = ['', 'lehentasun handieneko irudiak', 'hurrengo irudiak', 'gainerako irudi guztiak'];
 
 function readJson<T>(key: string, fallback: T, scoped = true): T {
   try {
@@ -42,6 +43,13 @@ function readJson<T>(key: string, fallback: T, scoped = true): T {
   } catch {
     return fallback;
   }
+}
+
+/** "17–18. gaia", "15. gaia", "15, 19. gaia". */
+function topicText(ts: number[]) {
+  if (!ts.length) return '';
+  const consecutive = ts.every((t, i) => !i || t === ts[i - 1] + 1);
+  return ts.length > 1 && consecutive ? `${ts[0]}–${ts[ts.length - 1]}. gaia` : `${ts.join(', ')}. gaia`;
 }
 
 /** Mounts its child only once it is near the screen (the list holds a hundred figures). */
@@ -62,10 +70,33 @@ function Lazy({ children, ratio }: { children: React.ReactNode; ratio: string })
   );
 }
 
+/** The image small, names showing (the list and the "next" panel). */
+function Thumb({ x }: { x: PriorityImage }) {
+  const f = x.kind === 'pdf' ? FIGS.get(x.ref) : undefined;
+  const p = x.kind === 'bel' ? PLATES.get(x.ref) : undefined;
+  if (f)
+    return (
+      <Lazy ratio={`${f.crop[2] - f.crop[0]} / ${(f.crop[3] - f.crop[1]) * 1.3}`}>
+        <Plate fig={f} covered={() => false} />
+      </Lazy>
+    );
+  if (p)
+    return (
+      <Lazy ratio={`${p.size[0]} / ${p.size[1]}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/belortzioak-irudiak/${p.id}.webp`} alt="" loading="lazy" />
+      </Lazy>
+    );
+  return null;
+}
+
 interface Run {
+  /** The group (tier) this run goes through, and its images not known yet. */
+  tier: number;
   queue: string[];
   at: number;
   ok: number;
+  missed: string[];
   /** Course figure: labels uncovered one by one, or all. */
   open: Set<number>;
   all: boolean;
@@ -82,7 +113,6 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
   const [cards, setCards] = useState<Cards>({});
   const [lift, setLift] = useState<Record<string, number>>({});
   const [topic, setTopic] = useState<number | null>(null);
-  const [kind, setKind] = useState<'all' | 'pdf' | 'bel'>('all');
   const [run, setRun] = useState<Run | null>(null);
 
   // progress and the student's own marks (kept in this browser)
@@ -116,23 +146,22 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     const known = p.items.filter((it) => (cards[it.key]?.b ?? 0) >= KNOWN).length;
     return known >= 0.8 * p.items.length ? 'known' : seen ? 'learning' : 'new';
   };
-  const plateShare = (p: BelPlate) => p.items.filter((it) => (cards[it.key]?.b ?? 0) >= KNOWN).length / p.items.length;
 
   // the order: the list's priority, the student's marks lifting an image a little
   const ordered = useMemo(() => {
     const at = new Map(list.map((x, i) => [x.id, i]));
     return [...list].sort((a, b) => at.get(a.id)! - (lift[a.id] ?? 0) * 40 - (at.get(b.id)! - (lift[b.id] ?? 0) * 40));
   }, [list, lift]);
-  const shown = ordered.filter((x) => (topic === null || x.topics.includes(topic)) && (kind === 'all' || x.kind === kind));
+  const shown = ordered.filter((x) => topic === null || x.topics.includes(topic));
   const byId = useMemo(() => new Map(list.map((x) => [x.id, x])), [list]);
   const rankOf = useMemo(() => new Map(ordered.map((x, i) => [x.id, i + 1])), [ordered]);
+  const groups = [1, 2, 3].map((t) => ({ t, xs: shown.filter((x) => x.tier === t) }));
+  const knownIn = (xs: PriorityImage[]) => xs.filter((x) => stateOf(x) === 'known').length;
+  const todo = (t: number) => shown.filter((x) => x.tier === t && stateOf(x) !== 'known').map((x) => x.id);
+  /** The first image not known yet, top down: what the big button starts with. */
+  const nextUp = shown.find((x) => stateOf(x) !== 'known');
 
   // ---- the run ----
-  const begin = (queue: string[]) => {
-    if (!queue.length) return;
-    setRun(enter({ queue, at: 0, ok: 0, open: new Set(), all: false, items: [], ii: 0, shown: false, again: [], right: 0 }, 0));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
   /** Set the run on its `at`-th image (a Belortzioak figure gets its structures, the least known first). */
   function enter(r: Run, at: number): Run {
     const x = byId.get(r.queue[at]);
@@ -140,15 +169,21 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     const items = p ? [...p.items].sort((a, b) => (cards[a.key]?.b ?? 0) - (cards[b.key]?.b ?? 0)).map((it) => it.key) : [];
     return { ...r, at, open: new Set(), all: false, items, ii: 0, shown: false, again: [], right: 0 };
   }
-  const startFrom = (id?: string) => {
-    const rest = shown.filter((x) => stateOf(x) !== 'known').map((x) => x.id);
-    begin(id ? [id, ...rest.filter((r) => r !== id)] : rest);
+  const begin = (tier: number, queue: string[]) => {
+    if (!queue.length) return;
+    setRun(enter({ tier, queue, at: 0, ok: 0, missed: [], open: new Set(), all: false, items: [], ii: 0, shown: false, again: [], right: 0 }, 0));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  /** Go through a group's images not known yet; `first` (a card tapped) goes first. */
+  const startGroup = (tier: number, first?: string) => {
+    const rest = todo(tier);
+    begin(tier, first ? [first, ...rest.filter((r) => r !== first)] : rest);
   };
   const cur = run && run.at < run.queue.length ? byId.get(run.queue[run.at]) : undefined;
   const curPlate = cur?.kind === 'bel' ? PLATES.get(cur.ref) : undefined;
   const curItem = curPlate && run ? curPlate.items.find((it) => it.key === run.items[run.ii]) : undefined;
 
-  const next = (r: Run, ok: boolean) => setRun(enter({ ...r, ok: r.ok + Number(ok) }, r.at + 1));
+  const next = (r: Run, ok: boolean) => setRun(enter({ ...r, ok: r.ok + Number(ok), missed: ok ? r.missed : [...r.missed, r.queue[r.at]] }, r.at + 1));
   const ratePdf = (ok: boolean) => {
     if (!run || !cur) return;
     const prev = pdfScore[cur.ref];
@@ -175,7 +210,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     else next({ ...run, right }, right >= 0.8 * curPlate.items.length);
   };
 
-  // keys: Space shows, 1 / 2 answer, Esc stops
+  // keys: Space shows, 1 / 2 answer, Esc back to the list
   useEffect(() => {
     if (!run) return;
     const onKey = (e: KeyboardEvent) => {
@@ -195,57 +230,64 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const tiers = [1, 2, 3].map((t) => ({ t, xs: shown.filter((x) => x.tier === t) }));
-  const knownIn = (xs: PriorityImage[]) => xs.filter((x) => stateOf(x) === 'known').length;
+  const runLen = run?.queue.length ?? 0;
+  const laterGroup = run ? [1, 2, 3].find((t) => t > run.tier && todo(t).length) : undefined;
 
   return (
     <div className="landing">
       <LandNav current="lehentasunak" />
-      <section className={`ln-hero lab-hero ${m.hero}${run ? ` ${m.heroSmall}` : ''}`}>
-        <p className="eyebrow">Irudiak · lehentasunez</p>
-        <h1 className={run ? m.hidden : undefined}>Irudi guztiak, lehentasun handienetik hasita</h1>
-        <p className={`hero-lead${run ? ` ${m.hidden}` : ''}`}>
-          15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, zerrenda bakarrean. Goian: hainbat aldiz inprimatuak, aurtengo PDFekoak, apunteetako atal askok erabiltzen dituztenak eta egitura asko dituztenak;
-          zuk markatutakoak ere gora igotzen dira. <b>Hasi</b> sakatu eta goitik behera joango zara, dagoeneko dakizkizunak saltatuz.
-        </p>
+      <section className={`ln-hero lab-hero ${m.hero}${run ? ` ${m.hidden}` : ''}`}>
+        <p className="eyebrow">Irudiak · 15. gaitik aurrera</p>
+        <h1>Irudiak, lehentasunez</h1>
+        <p className="hero-lead">Irudi guztiak ordenatuta: goikoak lehenik. Sakatu botoia eta app-ak erakutsiko dizu zein irudi ikasi orain.</p>
       </section>
 
       <section className={`lab ${m.body}`}>
         {run ? (
           <div className={m.focus}>
+            <header className={m.runHead}>
+              <button className="btn small" onClick={() => setRun(null)}>
+                ← Zerrendara <kbd>Esc</kbd>
+              </button>
+              <span className={m.runGroup}>
+                {GROUP[run.tier]} · {Math.min(run.at + 1, runLen)}/{runLen}
+              </span>
+              <span className={m.progress} aria-hidden>
+                <span style={{ width: `${(run.at / runLen) * 100}%` }} />
+              </span>
+            </header>
+
             {cur ? (
               <>
-                <header className={m.focusHead}>
-                  <div>
-                    <p className="kicker">
-                      {run.at + 1}/{run.queue.length} · {rankOf.get(cur.id)}. lehentasuna · {STARS[cur.tier]}
-                    </p>
-                    <h2 className={m.focusTitle}>{cur.title}</h2>
-                    <p className={m.why}>{cur.why.join(' · ')}</p>
-                  </div>
-                  <button className="btn small" onClick={() => setRun(null)}>
-                    Utzi <kbd>Esc</kbd>
-                  </button>
-                </header>
+                <div>
+                  <h2 className={m.focusTitle}>{cur.kind === 'pdf' && !run.all ? 'Izendatu irudiko egiturak' : cur.name}</h2>
+                  <p className={m.source}>
+                    {cur.source} · {topicText(cur.topics)}
+                  </p>
+                </div>
 
                 {cur.kind === 'pdf' && FIGS.get(cur.ref) ? (
                   <div className={m.stage}>
                     <div className={m.bar}>
                       {!run.all ? (
                         <>
-                          <span className={m.hint}>Esan izen bakoitza buruan; sakatu laukia bat ikusteko.</span>
-                          <button className="btn small primary" onClick={() => setRun({ ...run, all: true })} autoFocus>
-                            Denak erakutsi <kbd>Zuriunea</kbd>
+                          <span className={m.say}>
+                            <b>Esan buruan</b> estalitako izen bakoitza. <span className={m.soft}>Lauki bat sakatuz, izen hori bakarrik ikusiko duzu.</span>
+                          </span>
+                          <button className="btn primary" onClick={() => setRun({ ...run, all: true })} autoFocus>
+                            Erakutsi izen guztiak <kbd>Zuriunea</kbd>
                           </button>
                         </>
                       ) : (
                         <>
-                          <span className={m.hint}>Denak jakin dituzu?</span>
-                          <button className="btn small primary" onClick={() => ratePdf(true)} autoFocus>
-                            Banekien <kbd>1</kbd>
+                          <span className={m.say}>
+                            <b>Denak asmatu dituzu?</b>
+                          </span>
+                          <button className={`btn ${m.yes}`} onClick={() => ratePdf(true)} autoFocus>
+                            ✓ Bai, denak <kbd>1</kbd>
                           </button>
-                          <button className="btn small" onClick={() => ratePdf(false)}>
-                            Ez nekien <kbd>2</kbd>
+                          <button className={`btn ${m.no}`} onClick={() => ratePdf(false)}>
+                            ✗ Ez, batzuk ez <kbd>2</kbd>
                           </button>
                         </>
                       )}
@@ -258,24 +300,28 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                   <div className={m.stage}>
                     <div className={m.bar}>
                       <span className={m.count}>
-                        {Math.min(run.ii + 1, curPlate.items.length)}/{curPlate.items.length}
+                        Egitura {Math.min(run.ii + 1, curPlate.items.length)}/{curPlate.items.length}
                         {run.ii >= curPlate.items.length && ' · berriro'}
                       </span>
                       {!run.shown ? (
                         <>
-                          <span className={m.hint}>Zer da argitutakoa?</span>
-                          <button className="btn small primary" onClick={() => setRun({ ...run, shown: true })} autoFocus>
-                            Erakutsi <kbd>Zuriunea</kbd>
+                          <span className={m.say}>
+                            <b>Zer da argitutako egitura?</b> Esan buruan.
+                          </span>
+                          <button className="btn primary" onClick={() => setRun({ ...run, shown: true })} autoFocus>
+                            Erakutsi izena <kbd>Zuriunea</kbd>
                           </button>
                         </>
                       ) : (
                         <>
-                          <b className={m.answer}>{curItem.name}</b>
-                          <button className="btn small primary" onClick={() => rateItem(true)} autoFocus>
-                            Banekien <kbd>1</kbd>
+                          <span className={m.say}>
+                            <b className={m.answer}>{curItem.name}</b> <span className={m.soft}>Asmatu duzu?</span>
+                          </span>
+                          <button className={`btn ${m.yes}`} onClick={() => rateItem(true)} autoFocus>
+                            ✓ Bai <kbd>1</kbd>
                           </button>
-                          <button className="btn small" onClick={() => rateItem(false)}>
-                            Ez nekien <kbd>2</kbd>
+                          <button className={`btn ${m.no}`} onClick={() => rateItem(false)}>
+                            ✗ Ez <kbd>2</kbd>
                           </button>
                         </>
                       )}
@@ -291,118 +337,151 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
                 )}
                 {cur.sections[0] && (
                   <p className={m.links}>
-                    <Link href={`/irudiak/gaia/${cur.sections[0]}`}>Apunteetan, bere atalean ↗</Link>
-                    {cur.kind === 'bel' && <Link href={`/belortzioak?irudia=${cur.ref}`}>Belortzioetan ↗</Link>}
+                    <Link href={`/irudiak/gaia/${cur.sections[0]}`}>Apunteetan ikusi ↗</Link>
+                    {cur.kind === 'bel' && <Link href={`/belortzioak?irudia=${cur.ref}`}>Belortzioetan ikusi ↗</Link>}
                   </p>
                 )}
               </>
             ) : (
               <div className={m.done}>
-                <p>
+                <p className={m.doneBig}>
                   <b>
-                    {run.ok}/{run.queue.length}
+                    {run.ok}/{runLen}
                   </b>{' '}
-                  irudi jakinda. Ez dakizkizunak zerrendan geratzen dira, &quot;Ikasten&quot; markarekin.
+                  irudi jakinda
                 </p>
-                <button className="btn small primary" onClick={() => startFrom()} autoFocus>
-                  Jarraitu
-                </button>
-                <button className="btn small" onClick={() => setRun(null)}>
-                  Zerrendara
-                </button>
+                <p className={m.soft}>{run.missed.length ? 'Asmatu ez dituzunak "Errepasatzeko" geratzen dira zerrendan.' : 'Talde hau badakizu.'}</p>
+                <div className={m.doneActions}>
+                  {run.missed.length > 0 && (
+                    <button className="btn primary" onClick={() => begin(run.tier, run.missed)} autoFocus>
+                      Hutsak berriz ({run.missed.length})
+                    </button>
+                  )}
+                  {laterGroup && (
+                    <button className={`btn${run.missed.length ? '' : ' primary'}`} onClick={() => startGroup(laterGroup)} autoFocus={!run.missed.length}>
+                      Hurrengo taldea: {GROUP[laterGroup]} ▸
+                    </button>
+                  )}
+                  <button className="btn" onClick={() => setRun(null)}>
+                    ← Zerrendara
+                  </button>
+                </div>
               </div>
             )}
           </div>
         ) : (
           <>
-            <div className={m.controls}>
-              <nav className={m.chips} aria-label="Gaia">
-                <button className={topic === null ? m.isOn : undefined} onClick={() => setTopic(null)}>
-                  Gai guztiak
+            {/* one panel, one button: what to study now */}
+            {nextUp ? (
+              <div className={m.next}>
+                <button className={m.nextThumb} onClick={() => startGroup(nextUp.tier)} aria-label={`Ikasi: ${nextUp.name}`}>
+                  <Thumb key={nextUp.id} x={nextUp} />
                 </button>
-                {topics.map((t) => (
-                  <button key={t} className={topic === t ? m.isOn : undefined} onClick={() => setTopic(t)}>
-                    {t}. gaia
+                <div className={m.nextText}>
+                  <p className={m.nextKicker}>Orain ikasteko</p>
+                  <h2 className={m.nextName}>{nextUp.name}</h2>
+                  <p className={m.source}>
+                    {nextUp.source} · {topicText(nextUp.topics)}
+                  </p>
+                  {(() => {
+                    const g = groups.find((x) => x.t === nextUp.tier)!;
+                    return (
+                      <p className={m.nextGroup}>
+                        <span>
+                          {GROUP[g.t]}: <b>{knownIn(g.xs)}</b>/{g.xs.length} badakizu
+                        </span>
+                        <span className={m.progress} aria-hidden>
+                          <span style={{ width: `${(knownIn(g.xs) / g.xs.length) * 100}%` }} />
+                        </span>
+                      </p>
+                    );
+                  })()}
+                  <button className={`btn primary ${m.go}`} onClick={() => startGroup(nextUp.tier)}>
+                    ▶ Ikasten hasi
                   </button>
-                ))}
-              </nav>
-              <nav className={m.chips} aria-label="Mota">
-                {(
-                  [
-                    ['all', 'Denak'],
-                    ['pdf', 'PDFetakoak'],
-                    ['bel', 'Belortzioak'],
-                  ] as const
-                ).map(([k, t]) => (
-                  <button key={k} className={kind === k ? m.isOn : undefined} onClick={() => setKind(k)}>
-                    {t}
-                  </button>
-                ))}
-              </nav>
-              <button className={`btn primary ${m.start}`} onClick={() => startFrom()} disabled={!shown.some((x) => stateOf(x) !== 'known')}>
-                Hasi goitik ▸
-              </button>
-            </div>
-
-            {tiers.map(({ t, xs }) =>
-              xs.length ? (
-                <section key={t} className={m.tier}>
-                  <header className={m.tierHead}>
-                    <h2>
-                      <span className={m.stars}>{STARS[t]}</span> {TIER_TEXT[t]}
-                    </h2>
-                    <span className={m.progress}>
-                      <span style={{ width: `${(knownIn(xs) / xs.length) * 100}%` }} />
-                    </span>
-                    <span className={m.count}>
-                      {knownIn(xs)}/{xs.length} badakizu
-                    </span>
-                  </header>
-                  <ol className={m.grid}>
-                    {xs.map((x) => {
-                      const st = stateOf(x);
-                      const p = x.kind === 'bel' ? PLATES.get(x.ref) : undefined;
-                      const f = x.kind === 'pdf' ? FIGS.get(x.ref) : undefined;
-                      return (
-                        <li key={x.id} className={`${m.card} ${m[st]}`}>
-                          <span className={m.rank}>{rankOf.get(x.id)}</span>
-                          <button className={m.open} onClick={() => startFrom(x.id)} aria-label={`Ikasi: ${x.title}`}>
-                            {f ? (
-                              <Lazy ratio={`${f.crop[2] - f.crop[0]} / ${(f.crop[3] - f.crop[1]) * 1.3}`}>
-                                <Plate fig={f} covered={() => false} />
-                              </Lazy>
-                            ) : p ? (
-                              <Lazy ratio={`${p.size[0]} / ${p.size[1]}`}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={`/belortzioak-irudiak/${p.id}.webp`} alt="" loading="lazy" />
-                              </Lazy>
-                            ) : null}
-                          </button>
-                          <div className={m.meta}>
-                            <p className={m.title}>
-                              <span className={m.kind}>{x.kind === 'pdf' ? 'PDF' : 'Belortzioak'}</span> {x.title}
-                            </p>
-                            <p className={m.why}>{[...(lift[x.id] ? ['zuk markatua'] : []), ...x.why].join(' · ')}</p>
-                            <p className={m.foot}>
-                              <span className={m.state}>
-                                {STATE_TEXT[st]}
-                                {p && st !== 'new' && ` · ${Math.round(plateShare(p) * 100)}%`}
-                              </span>
-                              <span className={m.topicsOf}>{x.topics.map((t) => `${t}.`).join(' ')} gaia</span>
-                            </p>
-                          </div>
-                        </li>
-                      );
-                    })}
+                  <ol className={m.steps}>
+                    <li>Irudia izenik gabe ikusiko duzu.</li>
+                    <li>Esan izenak buruan, gero erakutsi.</li>
+                    <li>Esan asmatu duzun: app-ak gogoratuko du.</li>
                   </ol>
-                </section>
-              ) : null,
+                </div>
+              </div>
+            ) : (
+              <div className={m.done}>
+                <p className={m.doneBig}>Irudi guztiak badakizkizu{topic !== null ? ` (${topic}. gaia)` : ''}.</p>
+              </div>
             )}
+
+            <nav className={m.chips} aria-label="Gaia">
+              <span className={m.chipsLabel}>Gaia:</span>
+              <button className={topic === null ? m.isOn : undefined} onClick={() => setTopic(null)}>
+                Guztiak
+              </button>
+              {topics.map((t) => (
+                <button key={t} className={topic === t ? m.isOn : undefined} onClick={() => setTopic(t)}>
+                  {t}.
+                </button>
+              ))}
+            </nav>
+
+            {groups.map(({ t, xs }) => {
+              if (!xs.length) return null;
+              const head = (
+                <>
+                  <h2>
+                    <span className={m.groupNo}>{t}</span> {GROUP[t]}
+                    <span className={m.groupNote}>
+                      {GROUP_NOTE[t]} · {xs.length}
+                    </span>
+                  </h2>
+                  <span className={m.progress} aria-hidden>
+                    <span style={{ width: `${(knownIn(xs) / xs.length) * 100}%` }} />
+                  </span>
+                  <span className={m.count}>{knownIn(xs)} badakizu</span>
+                </>
+              );
+              const grid = (
+                <ol className={m.grid}>
+                  {xs.map((x) => {
+                    const st = stateOf(x);
+                    return (
+                      <li key={x.id} className={`${m.card} ${m[st]}`}>
+                        <button className={m.open} onClick={() => startGroup(t, x.id)} aria-label={`Ikasi: ${x.name}`}>
+                          <Thumb x={x} />
+                        </button>
+                        <div className={m.meta}>
+                          <p className={m.title}>
+                            <span className={m.rank}>{rankOf.get(x.id)}.</span> {x.name}
+                          </p>
+                          <p className={m.sourceSmall}>
+                            {x.source} · {topicText(x.topics)}
+                          </p>
+                          <p className={m.state}>
+                            <span className={m.dot} /> {STATE_TEXT[st]}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              );
+              return t < 3 ? (
+                <section key={t} className={m.group}>
+                  <header className={m.groupHead}>{head}</header>
+                  {grid}
+                </section>
+              ) : (
+                <details key={t} className={m.group}>
+                  <summary className={m.groupHead}>{head}</summary>
+                  {grid}
+                </details>
+              );
+            })}
           </>
         )}
       </section>
       <LandFoot>
-        <p>Lehentasuna irudietatik eta apunteetatik kalkulatzen da; zure markek eta erantzunek ordena eta egoera aldatzen dute gailu honetan.</p>
+        <p>Ordena irudietatik eta apunteetatik kalkulatzen da; zuk markatutako irudiak gora igotzen dira. Zure erantzunak gailu honetan gordetzen dira.</p>
       </LandFoot>
     </div>
   );

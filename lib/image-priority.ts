@@ -36,6 +36,10 @@ export interface PriorityImage {
   /** Course figure id, or Belortzioak plate id. */
   ref: string;
   title: string;
+  /** What it shows, in plain words: its main structures (a course figure) or the plate's title. */
+  name: string;
+  /** Where it comes from, short: "PDF · burua eta lepoa (2026–27), 7. or." */
+  source: string;
   topics: number[];
   /** 0–1, scaled within its kind. */
   score: number;
@@ -65,6 +69,7 @@ const TIER_1 = 12;
 const TIER_2 = 36;
 const SPREAD_TOPIC = 0.06;
 const SPREAD_KIND = 0.015;
+
 
 export function buildImagePriority(): PriorityImage[] {
   const use = usage();
@@ -97,6 +102,8 @@ export function buildImagePriority(): PriorityImage[] {
       kind: 'pdf',
       ref: f.id,
       title: `${DOCS[f.doc].title} · ${f.p}. orria`,
+      name: f.names.length ? [...new Set(f.names.map((n) => n.n.replace(/\s*\(.*?\)/g, '')))].slice(0, 3).join(', ') : `${DOCS[f.doc].title.replace(/^Enbriologia · /, '')}, ${f.p}. orria`,
+      source: `PDF · ${DOCS[f.doc].title.replace(/^Enbriologia · /, '')}, ${f.p}. or.`,
       topics,
       score: Math.max(0, raw / pdfMax),
       why,
@@ -123,7 +130,7 @@ export function buildImagePriority(): PriorityImage[] {
   }
   const belMax = Math.max(...belRaw.map((x) => x.raw));
   for (const b of belRaw)
-    out.push({ id: `bel:${b.id}`, kind: 'bel', ref: b.id, title: b.title, topics: b.topics, score: Math.max(0, b.raw / belMax), why: b.why, sections: use.bel.get(b.id) ?? [] });
+    out.push({ id: `bel:${b.id}`, kind: 'bel', ref: b.id, title: b.title, name: b.title, source: 'Belortzioa', topics: b.topics, score: Math.max(0, b.raw / belMax), why: b.why, sections: use.bel.get(b.id) ?? [] });
 
   // Spread the top over the topics and both kinds: each image already placed from the same topics (and the same
   // kind) takes a little off the next one's standing, so the first ones are the best of every topic, not twelve
