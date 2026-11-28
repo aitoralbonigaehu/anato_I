@@ -6,7 +6,7 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eratorriak' | 'egiturak';
+export type StudySection = 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'eratorriak' | 'egiturak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?: boolean }[] = [
@@ -14,6 +14,8 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
   { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'etiketarik gabeko irudiak' },
+  { id: 'lehentasunak', href: '/irudiak/lehentasunak', label: 'Irudiak lehentasunez', note: 'irudi guztiak, lehentasun handienetik (15. gaitik)', sub: true },
+  { id: 'eskema', href: '/irudiak/gaia/15', label: 'Irudi-eskema', note: 'apunteak + irudiak batera (15. gaitik)', sub: true },
   { id: 'egiturak', href: '/egiturak', label: 'Egiturak', note: 'egitura guztien atlasa', sub: true },
   { id: 'fitxak', href: '/fitxak', label: 'Fitxak', note: 'irudiak zenbakiekin' },
 ];

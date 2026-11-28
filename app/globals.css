@@ -4570,6 +4570,20 @@ a.mg-chip:hover {
   font-weight: 600;
 }
 
+/* Where a scheme starts (each origin) and where it ends (each end product), in the structure's own colour:
+   the eye reads the whole path, start → end, before the steps in between. */
+.mg-stack > .mg-b > .mg-chip[style],
+.mg-srcs .mg-row > .mg-cell:first-child > .mg-chip[style] {
+  background: color-mix(in srgb, var(--c) 16%, var(--bg));
+  border-color: color-mix(in srgb, var(--c) 60%, var(--line-2));
+  font-weight: 600;
+}
+.mg-merge > .mg-b > .mg-chip[style],
+.mg-b:not(:has(> .mg-kids)) > .mg-chip[style]:not(.is-gone):not(.is-hit):not(.is-path) {
+  box-shadow: inset 3px 0 0 var(--c);
+  font-weight: 600;
+}
+
 .mg-chip.is-hit {
   border-color: var(--signal);
   box-shadow: 0 0 0 1px var(--signal), 0 0 24px -6px rgba(255, 106, 61, 0.75);
@@ -7148,6 +7162,23 @@ button.ctx-bar[aria-expanded="true"] {
 
 .lab-tabs small {
   color: var(--text-4);
+}
+
+/* A way out of the tabs to the topic figure map (Irudi-eskema), at the bar's far end. */
+.lab-tabs .lab-tab-link {
+  margin-left: auto;
+  align-self: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--warm-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lab-tabs .lab-tab-link:hover {
+  box-shadow: inset 0 0 0 1px var(--warm);
 }
 
 .lab-controls {
@@ -16603,3 +16634,5 @@ kbd {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
+.ln-to-visual { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 12px; border-radius: var(--r-pill); border: 1px solid color-mix(in srgb, var(--signal) 45%, var(--line-2)); background: var(--signal-soft); color: var(--text); font-size: 13px; font-weight: 550; text-decoration: none; }
+.ln-to-visual:hover { border-color: var(--signal); }

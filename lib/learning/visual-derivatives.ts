@@ -1,14 +1,89 @@
 import { LEARNING_MAPS } from '@/content/eratorriak/learning-maps';
 import { flowShown, hasBlueContent, taughtFlow } from '@/content/eratorriak/taught';
+import { EARLY, LAYERS, type LNode } from '@/content/lineage';
 import { MIGRATIONS, type Flow, type MNode } from '@/content/migrations';
 import { appearances, getWeek, structures } from '@/content/registry';
 import type { StageDef, ViewDef } from '@/lib/sim/types';
 
-/** Topics 15+ have full 3D simulator models that back every derivative tree. */
-export const VISUAL_MIN_WEEK = 15;
+/** Topics 7+ show their derivative trees on the simulator's own pictures (3D from topic 12 on, 3D and drawings before). */
+export const VISUAL_MIN_WEEK = 7;
+/** From this topic on every picture behind the trees is a 3D model. */
+export const VISUAL_3D_WEEK = 12;
+/** Topics with recorded 3D simulator models for every step (the cross-topic lookup prefers them). */
+const RECENT_3D_WEEK = 15;
+
+/** The Eratorriak tab for topics 1–6 ("Ernetze orriak") uses week 0: its trees come from the lineage. */
+export const LAYERS_WEEK = 0;
 
 export function hasVisualDerivatives(week: number): boolean {
-  return week >= VISUAL_MIN_WEEK && MIGRATIONS.some((m) => m.week === week);
+  return week === LAYERS_WEEK || (week >= VISUAL_MIN_WEEK && MIGRATIONS.some((m) => m.week === week));
+}
+
+const findLineage = (node: LNode, id: string): LNode | null => {
+  if (node.id === id) return node;
+  for (const k of node.kids ?? []) {
+    const f = findLineage(k, id);
+    if (f) return f;
+  }
+  return null;
+};
+
+/** A lineage tree as scheme boxes (the text trees' trailing "→" on a process label is dropped). */
+const asScheme = (node: LNode): MNode => ({ ...node, label: node.label?.replace(/\s*→\s*$/, ''), kids: node.kids?.map(asScheme) });
+
+const EARLY_MAP = '1.–2. asteak · blastozistotik bi orriko diskora';
+const LAYERS_MAP = '3.–4. asteak · hiru ernetze orriak';
+
+/**
+ * Topics 1–6 as visual flows: the blastocyst's tree (embryoblast and trophoblast sides apart, so each stays
+ * short) and one flow per germ layer, the same trees the "Zuhaitzak" tab draws as text.
+ */
+export function layerFlows(): { flow: Flow; mapTitle: string }[] {
+  const blast = findLineage(EARLY, 'blastozistoa') ?? EARLY;
+  const side = (id: string) => blast.kids?.find((k) => k.id === id);
+  const embryo = side('enbrioblastoa');
+  const troph = side('trofoblastoa');
+  const cavity = side('blastozelea');
+  const early: { flow: Flow; mapTitle: string }[] = [];
+  if (embryo)
+    early.push({
+      mapTitle: EARLY_MAP,
+      flow: { id: 'orriak-enbrioblastoa', title: 'Enbrioblastoa: bi orriko diskoa', lead: 'Enbrioblastotik epiblastoa eta hipoblastoa; hipoblastotik Heuser mintza eta enbrioi kanpoko mesodermoa.', stage: '', roots: [asScheme(embryo)] },
+    });
+  if (cavity) early.push({ mapTitle: EARLY_MAP, flow: { id: 'orriak-blastozelea', title: 'Blastozelea: bitelo zakuak', lead: 'Blastozelea Heuser mintzak estaltzean hasierako bitelo zakua da; gero bitelo zaku sekundarioa.', stage: '', roots: [asScheme(cavity)] } });
+  if (troph) early.push({ mapTitle: EARLY_MAP, flow: { id: 'orriak-trofoblastoa', title: 'Trofoblastoa: biloxkak eta lakunak', lead: 'Zitotrofoblastotik biloxkak; sinzitiotrofoblastoan lakunak, elkartuta laku sarea.', stage: '', roots: [asScheme(troph)] } });
+  const layers = LAYERS.map((l) => ({
+    mapTitle: LAYERS_MAP,
+    flow: { id: `orriak-${l.id}`, title: structures.get(l.id)?.name ?? l.id, stage: '', roots: [asScheme({ id: l.id, kids: l.kids })] },
+  }));
+  return [...early, ...layers];
+}
+
+const norm = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+let byName: Map<string, string[]> | null = null;
+/**
+ * A box written as a plain label (some topics' schemes, e.g. 14) that is exactly a structure's name: that
+ * structure, so it can light in the picture. Only an exact name (accents and case aside), preferring a
+ * structure the topic itself shows; anything else stays a plain label.
+ */
+export function structureByLabel(label: string | undefined, week: number): string | null {
+  if (!label) return null;
+  if (!byName) {
+    byName = new Map();
+    for (const s of structures.values()) {
+      const k = norm(s.name);
+      byName.set(k, [...(byName.get(k) ?? []), s.id]);
+    }
+  }
+  const ids = byName.get(norm(label));
+  if (!ids?.length) return null;
+  return ids.find((id) => appearances.get(id)?.some((a) => a.week.week === week)) ?? ids[0];
 }
 
 export interface VisualTarget {
@@ -133,9 +208,12 @@ export function resolveVisualTarget(topicWeek: number, flowStageId: string, effe
   if (effectiveId) {
     const refs = appearances.get(effectiveId) ?? [];
     if (refs.length) {
+      // Topics 1–6: the earliest picture that focuses the structure (appearances are in chronological order).
+      const early = topicWeek < VISUAL_MIN_WEEK;
       const sorted = [...refs].sort((a, b) => {
-        const aRecent = a.week.week >= VISUAL_MIN_WEEK ? 1 : 0;
-        const bRecent = b.week.week >= VISUAL_MIN_WEEK ? 1 : 0;
+        if (early) return (stageHasFocus(b.stage, effectiveId) >= 0 ? 1 : 0) - (stageHasFocus(a.stage, effectiveId) >= 0 ? 1 : 0);
+        const aRecent = a.week.week >= RECENT_3D_WEEK ? 1 : 0;
+        const bRecent = b.week.week >= RECENT_3D_WEEK ? 1 : 0;
         if (aRecent !== bRecent) return bRecent - aRecent;
         const aFocus = stageHasFocus(a.stage, effectiveId) >= 0 ? 1 : 0;
         const bFocus = stageHasFocus(b.stage, effectiveId) >= 0 ? 1 : 0;
@@ -155,11 +233,12 @@ export function resolveVisualTarget(topicWeek: number, flowStageId: string, effe
   // 5. Topic without its own WeekDef (e.g., topic 20): match any structure id in the flow via appearances.
   for (const id of fallbackIds) {
     const refs = appearances.get(id) ?? [];
-    const best = refs.find((r) => r.week.week >= VISUAL_MIN_WEEK) ?? refs[0];
+    const best = topicWeek < VISUAL_MIN_WEEK ? refs[0] : (refs.find((r) => r.week.week >= RECENT_3D_WEEK) ?? refs[0]);
     if (best) return makeTarget(best.week.week, best.stage, effectiveId ?? id, false);
   }
 
-  // 6. Ultimate fallback for topic 20: week 19's first stage.
+  // 6. Ultimate fallback for topic 20: week 19's first stage (never for topics 1–6).
+  if (topicWeek < VISUAL_MIN_WEEK) return null;
   const w19 = getWeek(19);
   if (w19?.stages[0]) return makeTarget(19, w19.stages[0], effectiveId, false);
   return null;
@@ -190,11 +269,12 @@ function collectFlowStructureIds(flow: Flow): string[] {
 
 /** Build all interactive visual derivative trees for a topic (respecting `taughtOnly`). */
 export function buildVisualFlows(week: number, taughtOnly: boolean): VisualFlow[] {
+  const early = week === LAYERS_WEEK ? layerFlows() : null;
   const topic = MIGRATIONS.find((t) => t.week === week);
-  if (!topic) return [];
+  if (!topic && !early) return [];
 
   const filterBlue = taughtOnly && hasBlueContent(week);
-  const rawFlows = topic.flows
+  const rawFlows = early ? early.map((e) => e.flow) : topic!.flows
     .filter((f) => !filterBlue || flowShown(f))
     .map((f) => (filterBlue ? taughtFlow(f) : f))
     .filter((f) => !filterBlue || flowShown(f));
@@ -204,6 +284,7 @@ export function buildVisualFlows(week: number, taughtOnly: boolean): VisualFlow[
   for (const m of maps) {
     for (const fid of m.flowIds) mapByFlowId.set(fid, { id: m.id, title: m.title });
   }
+  for (const e of early ?? []) mapByFlowId.set(e.flow.id, { id: e.mapTitle, title: e.mapTitle });
 
   return rawFlows.map((flow) => {
     const nodes: VisualNode[] = [];
@@ -221,7 +302,7 @@ export function buildVisualFlows(week: number, taughtOnly: boolean): VisualFlow[
       isRoot: boolean,
       isJoin: boolean,
     ) => {
-      const validId = node.id && structures.has(node.id) ? node.id : null;
+      const validId = node.id && structures.has(node.id) ? node.id : node.id ? null : structureByLabel(node.label, week);
       const effectiveId = validId ?? ancestorIds[ancestorIds.length - 1] ?? null;
       const label = (validId ? structures.get(validId)?.name : undefined) ?? node.label ?? node.id ?? '';
       const descendantIds = collectDescendantIds(node);

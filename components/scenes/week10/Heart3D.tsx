@@ -193,8 +193,8 @@ type ViewProps = {
   right?: [number, number];
   /** The left column's span (top, bottom); a view can keep it above an inset (bottom left). */
   left?: [number, number];
-  /** Other axes than the body's (a section block whose up is dorsal). */
-  axes?: typeof AXES;
+  /** Other axes than the body's (a section block whose up is dorsal); null: none (a ball of cells, topic 1). */
+  axes?: typeof AXES | null;
   /** 0..1: the names and the caption (0 while a fly-in still shows the whole embryo). */
   labels?: number;
 };
@@ -237,7 +237,7 @@ export function ModelView({
   return (
     <g>
       <rect x={0} y={0} width={1000} height={640} fill="none" />
-      <Stage3D scene={scene} axes={axes} continuity={continuity} place={place} handover={handover}>
+      <Stage3D scene={scene} axes={axes ?? undefined} continuity={continuity} place={place} handover={handover}>
         {(at, view, flight = 1) => {
           const settle = settleNext.current || !live.current;
           settleNext.current = false;

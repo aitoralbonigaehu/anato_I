@@ -44,6 +44,15 @@ function Chip({ node }: { node: N }) {
   );
 }
 
+/** Opens the same tree in the "Bisualak" tab, one step at a time on the simulator's pictures. */
+function ToVisual({ flow }: { flow: string }) {
+  return (
+    <a className="ln-to-visual" href={`#orriak-bisualak/orriak-${flow}`}>
+      Ikusi irudietan <span aria-hidden>→</span>
+    </a>
+  );
+}
+
 function Tree({ nodes }: { nodes: N[] }) {
   return (
     <ul className="ln-tree">
@@ -70,7 +79,10 @@ function EarlyLayers() {
           <Chip node={EARLY[0]} />
           <div className="ln-split">
             {EARLY[0].kids!.map((k) => (
-              <Tree key={k.id} nodes={[k]} />
+              <div key={k.id}>
+                <Tree nodes={[k]} />
+                {k.id && <ToVisual flow={k.id} />}
+              </div>
             ))}
           </div>
         </div>
@@ -89,6 +101,7 @@ function EarlyLayers() {
                 <Chip node={{ id: l.id }} />
               </header>
               <Tree nodes={l.kids} />
+              <ToVisual flow={l.id} />
             </article>
           ))}
         </div>

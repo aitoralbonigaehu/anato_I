@@ -1,0 +1,381 @@
+/* Irudiak lehentasunez: one list of the course images, highest priority first, and a run through it. */
+
+.hero {
+  padding-bottom: 0;
+}
+
+.body {
+  display: grid;
+  gap: 22px;
+}
+
+.controls {
+  position: sticky;
+  top: 64px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, none);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  padding: 5px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.chips button:hover {
+  border-color: var(--line-3);
+  color: var(--text);
+}
+
+.chips button.isOn {
+  background: var(--warm-soft);
+  border-color: var(--warm);
+  color: var(--text);
+}
+
+.start {
+  margin-left: auto;
+}
+
+/* ——— tiers ——— */
+
+.tier {
+  display: grid;
+  gap: 12px;
+}
+
+.tierHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tierHead h2 {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.stars {
+  color: #e8661c;
+  letter-spacing: 1px;
+}
+
+.progress {
+  flex: 0 1 220px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.3s;
+}
+
+.count {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: start;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.card.known {
+  border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+}
+
+.card.learning {
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+}
+
+.rank {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #1d1a17;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.open {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.open:hover {
+  box-shadow: 0 0 0 2px var(--warm);
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  max-height: 260px;
+  overflow: hidden;
+  background: #f4f1e8;
+}
+
+.thumb > * {
+  max-height: 260px;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.meta {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kind {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.why {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 12px;
+}
+
+.state {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.known .state {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--text);
+}
+
+.learning .state {
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  color: var(--text);
+}
+
+.topicsOf {
+  color: var(--text-3);
+}
+
+/* ——— the run ——— */
+
+.focus {
+  display: grid;
+  gap: 14px;
+}
+
+.focusHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.focusTitle {
+  margin: 2px 0 4px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.stage {
+  display: grid;
+  gap: 10px;
+}
+
+.paper {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.paper > svg {
+  max-height: calc(100svh - 290px);
+  width: auto;
+  max-width: 100%;
+}
+
+.bar {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--warm);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.bar kbd,
+.focusHead kbd {
+  margin-left: 6px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.hint {
+  flex: 1;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.answer {
+  flex: 1;
+  color: var(--text);
+  font-size: 17px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.links a {
+  color: var(--warm);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+:global(:root[data-theme='light']) .links a {
+  color: #b4561a;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+}
+
+.done p {
+  flex: 1;
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .controls {
+    position: static;
+  }
+
+  .start {
+    margin-left: 0;
+  }
+}
+
+/* during a run the page header steps aside for the figure */
+.heroSmall {
+  padding-top: 18px;
+}
+
+.heroSmall h1 {
+  font-size: clamp(20px, 1.8vw, 24px);
+}
+
+.hidden {
+  display: none;
+}

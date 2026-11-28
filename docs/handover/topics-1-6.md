@@ -1,4 +1,44 @@
-# Handover: topics 1–6 (2026-10-12)
+# Handover: topics 1–6
+
+## State on 2026-11-28 — READ THIS FIRST
+
+Goal (owner, 2026-11-28): bring the topic 1–6 simulations to the quality of the latest topics (3D models, one
+body and one camera, docs/quality/3d-quality-bar.md). Topics 1–6 were all 2D until now.
+
+**Done and looked at (headless shots at 1440, 1024×768, 768×1024):**
+- Topic 1, stages `segmentazioa`, `blastozistoa`, `habiratzea`: one 3D conceptus model
+  (`components/scenes/week1/conceptus-model.ts`, scenes `Conceptus3D.tsx`), the first view of each stage; the 2D
+  drawings stay as the second view. Same site (`conceptus`, continuity `lehen-astea-1`), so played on, each stage
+  runs on from the last: zygote with pronuclei and polar bodies → every cell divides in two (1 → 32, static unit
+  spheres placed by matrices) → compaction (mulberry morula) → cut in half: outer/inner cell masses → zona lost →
+  fluid pockets fuse into the blastocoel → outer cells go out to the wall and flatten into the trophoblast shell,
+  inner cells gather at the embryonic pole → a uterine-wall block cut by the same plane (endometrium: epithelium,
+  stroma, glands, spiral arteries; myometrium; perimetrium) → the blastocyst rises embryonic pole first and its
+  trophoblast presses between the epithelial cells.
+- HUD kept from 2D: the cell-count trail (`CellTrail`, driven by the model's divisions), days since fertilisation,
+  the tube minimap (bottom right, scaled 0.8).
+- `ModelView` (`week10/Heart3D.tsx`) takes `axes: null` (no body axes for a ball of cells).
+- `tests/anchors3d.test.ts` now also checks topic 1 (passes).
+
+**Changed but not yet seen on screen:** nothing.
+
+**Owed (highest value first):**
+1. Topic 1 `ernalkuntza` on the same model (oocyte, corona radiata, zona, sperm, cortical reaction) so the story
+   runs on from fertilisation into cleavage; `ibilbidea` as a 3D tract with the conceptus travelling (site for the
+   conceptus inside it); `terminoak` can stay 2D (planes/axes schematic).
+2. Topic 2 (implantation, bilaminar disc, lacunae, yolk sacs): continue the topic 1 wall block and blastocyst.
+3. Topic 3 (gastrulation: 3D disc with streak and node, cells ingressing; villi), topic 4 (folding and
+   neurulation in 3D), topics 5–6 (external form, membranes and placenta).
+4. Flight sheet (`scripts/quality/flight-sheet.mjs 1 … --stages segmentazioa,blastozistoa,habiratzea`, forwards and
+   `--back`) not run yet. Note: `stage-sheet.mjs` lists stage ids by 4-space indentation and finds topic 1's
+   structures, not its stages (its stages sit at 6 spaces); pass `--stages` or use another shooter.
+
+Known unrelated failures at this date: notes 7–8 (3), labels topic 9 (2), visibility topic 7 pleura step 8,
+anchors3d topic 17 `lehen-arkua-kartilagoak` step 2 (meckel-kartilagoa behind baraila).
+
+---
+
+## Earlier: 2026-10-12 hand-off
 
 Topics 4–6 were worked by one agent; topics 1–3 were handed over to it at the end (see `docs/handover/topics-1-3.md`
 for what landed there). Only topic 6 got real work; topics 5 and 4 got no visual changes. Nothing is committed.

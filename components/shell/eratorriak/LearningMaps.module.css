@@ -44,3 +44,28 @@
 .kontuz { margin: 0 22px 18px; padding: 12px 16px; border: 1px solid #5c4630; border-radius: var(--r-lg); background: var(--surface-2); }
 .kontuz b { color: var(--ink-warm); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .kontuz ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); font-size: 13.5px; line-height: 1.55; }
+
+/* The topic on one screen: each map as a line, start → end products; a tap opens that map below. */
+.overview { margin: 0 0 22px; padding: 18px 20px 14px; border-radius: var(--r-xl); background: var(--sheen), var(--surface); box-shadow: var(--rim), var(--highlight), var(--shadow-md); }
+.overview header h3 { margin: 0; font-family: var(--font-fraunces), Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.overview header p { margin: 4px 0 12px; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+.overview ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.overview li + li { border-top: 1px solid var(--line); }
+.root .overview button { display: flex; gap: 14px; align-items: flex-start; width: 100%; padding: 12px 6px; border: 0; border-radius: var(--r-sm); text-align: left; transition: background-color var(--dur-1) var(--ease-out); }
+.root .overview button:hover { background: rgb(var(--fg-rgb) / .035); border-color: transparent; }
+.ovNo { flex: none; display: grid; place-items: center; min-width: 30px; height: 24px; margin-top: 1px; border-radius: var(--r-pill); background: var(--signal-soft); color: var(--ink-signal); font: 600 11.5px/1 var(--font-mono); }
+.ovBody { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ovBody > b { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text); }
+.ovPath { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ovStarts, .ovEnds { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.ovArrow { color: var(--text-3); font-size: 15px; }
+.ovStart, .ovEnd, .ovMore { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px; border-radius: var(--r-xs); border: 1px solid var(--line-2); background: var(--bg); font-size: 12.5px; line-height: 1.25; color: var(--text-2); }
+.ovStart { font-weight: 600; color: var(--text); }
+.ovStart[style] { background: color-mix(in srgb, var(--c) 16%, var(--bg)); border-color: color-mix(in srgb, var(--c) 60%, var(--line-2)); }
+.ovEnd[style] { box-shadow: inset 3px 0 0 var(--c); padding-left: 11px; }
+.ovMore { border-style: dashed; color: var(--text-3); }
+
+/* From a map to the same scheme in the pictures (the Bisualak tab), step by step. */
+.toVisual { display: inline-flex; align-items: center; gap: 6px; margin: -4px 22px 10px; padding: 7px 13px; border-radius: var(--r-pill); border: 1px solid color-mix(in srgb, var(--signal) 45%, var(--line-2)); background: var(--signal-soft); color: var(--text); font-size: 13px; font-weight: 550; text-decoration: none; }
+.toVisual:hover { border-color: var(--signal); }
+@media(max-width:600px) { .overview { padding: 14px; } .toVisual { margin: -2px 14px 10px; } }

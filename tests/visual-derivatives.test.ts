@@ -1,15 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { buildVisualFlows, hasVisualDerivatives, settledBeatT, VISUAL_MIN_WEEK } from '@/lib/learning/visual-derivatives';
+import { buildVisualFlows, hasVisualDerivatives, settledBeatT, structureByLabel, VISUAL_MIN_WEEK } from '@/lib/learning/visual-derivatives';
 import { getWeek } from '@/content/registry';
 
 describe('visual-derivatives (topics 15+)', () => {
-  it('enables visual 3D derivatives only for topics 15 and above', () => {
-    expect(VISUAL_MIN_WEEK).toBe(15);
-    expect(hasVisualDerivatives(7)).toBe(false);
-    expect(hasVisualDerivatives(14)).toBe(false);
-    for (const week of [15, 16, 17, 18, 19, 20]) {
+  it('enables visual derivatives for every scheme topic from 7 on', () => {
+    expect(VISUAL_MIN_WEEK).toBe(7);
+    expect(hasVisualDerivatives(6)).toBe(false);
+    expect(hasVisualDerivatives(0)).toBe(true); // topics 1–6 ("Ernetze orriak") from the lineage
+    for (let week = 7; week <= 20; week++) {
       expect(hasVisualDerivatives(week)).toBe(true);
     }
+  });
+
+  it('places every step of topics 7–14 on a simulator picture (never a flat diagram when the stage has a picture)', () => {
+    for (let week = 7; week <= 14; week++) {
+      const flows = buildVisualFlows(week, false);
+      expect(flows.length, `week ${week}`).toBeGreaterThan(0);
+      for (const vf of flows) {
+        for (const step of vf.steps) {
+          const t = step.target;
+          expect(t, `week ${week} flow ${vf.flow.id} node ${step.key}`).not.toBeNull();
+          const stage = getWeek(t!.week)!.stages.find((s) => s.id === t!.stageId)!;
+          expect(stage).toBeDefined();
+          const view = stage.views[t!.viewIndex]!;
+          if (stage.views.some((v) => v.plane !== 'eskema')) expect(view.plane).not.toBe('eskema');
+        }
+      }
+    }
+  });
+
+  it('lights plain-label boxes whose text is exactly a structure name (topic 14 schemes are written as labels)', () => {
+    expect(structureByLabel('Enbor zeliakoa', 14)).toBeTruthy();
+    expect(structureByLabel('enbor ZELIAKOA', 14)).toBe(structureByLabel('Enbor zeliakoa', 14));
+    expect(structureByLabel('Hesteetatik gibelera doan zaina', 14)).toBeNull();
+    const steps = buildVisualFlows(14, false).flatMap((f) => f.steps);
+    expect(steps.filter((s) => s.id).length).toBeGreaterThan(10);
   });
 
   it('resolves a valid 3D simulator target for every flow and step in topics 15–20', () => {
@@ -79,5 +104,23 @@ describe('visual-derivatives (topics 15+)', () => {
       // and the few conceptual/non-stage-listed structures fall back cleanly to their flow's 3D stage.
       expect(exact / Math.max(1, withId), `week ${week} exact structure coverage (${exact}/${withId})`).toBeGreaterThanOrEqual(0.9);
     }
+  });
+
+  it('places topics 1–6 (the germ-layer trees) on the early topics own pictures', () => {
+    const flows = buildVisualFlows(0, false);
+    expect(flows.map((f) => f.flow.id)).toEqual(['orriak-enbrioblastoa', 'orriak-blastozelea', 'orriak-trofoblastoa', 'orriak-ektodermoa', 'orriak-mesodermo-intraenbrionarioa', 'orriak-endodermoa']);
+    let early = 0;
+    let all = 0;
+    for (const vf of flows) {
+      expect(vf.mapTitle).toBeTruthy();
+      for (const step of vf.steps) {
+        expect(step.target?.exact, step.label).toBe(true);
+        expect(step.label).not.toMatch(/→/);
+        all++;
+        if (step.target!.week <= 6) early++;
+      }
+    }
+    // A neural-crest derivative drawn only in a later topic may borrow that picture; the rest stay in 1–6.
+    expect(early / all).toBeGreaterThanOrEqual(0.95);
   });
 });

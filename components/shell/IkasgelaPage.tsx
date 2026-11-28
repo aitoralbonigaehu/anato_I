@@ -59,6 +59,7 @@ export function IkasgelaPage({ week }: { week: number }) {
         <div className="ik-links">
           <Link href={`/eratorriak#gaia-${week}`}>Taulak eta eskemak →</Link>
           <Link href={`/astea/${week}`}>Simulagailua →</Link>
+          {week >= 15 && <Link href={`/irudiak/gaia/${week}`}>Irudi-eskema →</Link>}
         </div>
       </header>
       <section className="land-section ik-room">{ROOMS[week]?.()}</section>

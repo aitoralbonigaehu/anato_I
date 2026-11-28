@@ -743,3 +743,74 @@
   margin: 0;
   padding-inline-start: 1.25rem;
 }
+
+/* ——— by figure | by structure ——— */
+
+.viewSwitch {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.viewSwitch button {
+  display: grid;
+  gap: 1px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.viewSwitch button b {
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.viewSwitch button span {
+  font-size: 12px;
+}
+
+.viewLink {
+  display: grid;
+  gap: 1px;
+  padding: 8px 16px;
+  border-left: 1px solid var(--line-2);
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.viewLink b {
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.viewLink span {
+  font-size: 12px;
+}
+
+.viewLink:hover b {
+  color: var(--text);
+}
+
+.viewSwitch button:hover b {
+  color: var(--text);
+}
+
+.viewSwitch button:global(.is-on) {
+  background: var(--warm-soft);
+  box-shadow: inset 0 0 0 1px var(--warm);
+}
+
+.viewSwitch button:global(.is-on) b {
+  color: var(--text);
+}

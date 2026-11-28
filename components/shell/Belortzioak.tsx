@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { studyKey } from '@/lib/study/storage-scope';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
@@ -10,6 +11,8 @@ import { StudyCard } from './BelStudyCard';
 import { GuideButton, TourHost } from './tour/TourHost';
 import { answerStudy, buildStudyQueue, flipStudy, grade, isFirstTry, KNOWN, readCards, startStudy, STORE, writeCards, type Cards, type StudySession } from '@/lib/belortzioakCards';
 import { noteRecall } from '@/lib/study/activity';
+import { BEL_STRUCTURE_KEYS, BelStructures } from './BelStructures';
+import { structKey } from '@/lib/belortzioak-structures';
 
 /**
  * Belortzioak: the course's figures where an arrow points at a structure and the name is asked.
@@ -90,7 +93,7 @@ const itemOf = (plate: BelPlate, key: string) => plate.items.find((i) => i.key =
 const findItem = (key: string) => BEL_ITEMS.find((x) => x.item.key === key);
 const SAME = new Map<string, { plate: BelPlate; item: BelItem }[]>();
 for (const x of BEL_ITEMS) {
-  const k = sameKey(x.item.name);
+  const k = structKey(x.item.name);
   SAME.set(k, [...(SAME.get(k) ?? []), x]);
 }
 
@@ -530,6 +533,8 @@ export function Belortzioak() {
   const [marks, setMarks] = useState<Marks>({});
   const [now, setNow] = useState(0);
   const [missing, setMissing] = useState(false);
+  const [view, setView] = useState<'irudiak' | 'egiturak'>('irudiak');
+  const [startKey, setStartKey] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLOListElement>(null);
 
@@ -559,6 +564,12 @@ export function Belortzioak() {
       } catch {
         // Defaults are fine.
       }
+      const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
+      if (hash) {
+        const k = hash[1] ? decodeURIComponent(hash[1]) : null;
+        setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
+        setView('egiturak');
+      }
       const want = new URLSearchParams(window.location.search).get('irudia');
       if (want && BEL_PLATES.some((p) => p.id === want)) setPlateId(want);
       const fused = want ? BEL_MERGED_PLATES.find((p) => p.id === want) : undefined;
@@ -572,6 +583,19 @@ export function Belortzioak() {
       .then((r) => setMissing(!r.ok))
       .catch(() => setMissing(true));
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // A link to `#egiturak/<key>` followed on this page (only the hash changes, nothing reloads).
+  useEffect(() => {
+    const onHash = () => {
+      const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
+      if (!hash) return;
+      const k = hash[1] ? decodeURIComponent(hash[1]) : null;
+      setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
+      setView('egiturak');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   // Another tab, or the account sync, rewrote the cards or the marks: show the stored copy.
@@ -604,6 +628,19 @@ export function Belortzioak() {
   const pctKnown = (p: BelPlate) => Math.round((100 * known(p)) / Math.max(1, p.items.length));
   const inScope = (sys: BelSystem | 'fusio') => scope === 'denak' || scope === 'fusio' || scope === sys;
   const due = BEL_ITEMS.filter((x) => inScope(x.plate.system) && cards[x.item.key] && cards[x.item.key].due <= now);
+
+  /** By figure (the plates) or by structure (one structure in all its figures); `#egiturak/<key>` keeps it. */
+  const showView = (v: 'irudiak' | 'egiturak', key?: string | null) => {
+    setView(v);
+    if (v === 'egiturak') {
+      setQuiz(null);
+      setStudy(null);
+      if (key !== undefined) setStartKey(key && BEL_STRUCTURE_KEYS.has(key) ? key : null);
+    }
+    const url = new URL(window.location.href);
+    url.hash = v === 'egiturak' ? (key ? `egiturak/${encodeURIComponent(key)}` : 'egiturak') : '';
+    window.history.replaceState(null, '', url);
+  };
 
   const open = (p: BelPlate, keep?: string) => {
     setPlateId(p.id);
@@ -819,7 +856,7 @@ export function Belortzioak() {
       // Without storage the marks last until the page closes.
     }
   };
-  const elsewhere = activeItem ? (SAME.get(sameKey(activeItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
+  const elsewhere = activeItem ? (SAME.get(structKey(activeItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
   const finished = quiz && !q;
 
   return (
@@ -831,10 +868,31 @@ export function Belortzioak() {
         <h1>Gezia → izena</h1>
         <p className="hero-lead">
           <b>Esploratu</b>: pasatu sagua izen baten gainetik, eta haren egitura argituko da. <b>Zer da?</b> eta <b>Non dago?</b>: galdetu zeure buruari irudi batean. <b>Ikasketa modua</b>: txartelak irudi
-          guztietatik; huts egindakoak berriz agertzen dira, eta zure aurrerapenean gordetzen da.
+          guztietatik; huts egindakoak berriz agertzen dira, eta zure aurrerapenean gordetzen da. <b>Egituraka</b>: egitura bat, agertzen den irudi guztietan, ondokoekin eta apunteekin.
         </p>
+        <div className={s.viewSwitch} role="tablist" aria-label="Nola ikasi">
+          <button role="tab" aria-selected={view === 'irudiak'} className={view === 'irudiak' ? 'is-on' : ''} onClick={() => showView('irudiak')}>
+            <b>Irudika</b>
+            <span>irudi bat, haren izen guztiak</span>
+          </button>
+          <button role="tab" aria-selected={view === 'egiturak'} className={view === 'egiturak' ? 'is-on' : ''} onClick={() => showView('egiturak', activeItem ? structKey(activeItem.name) : null)}>
+            <b>Egituraka</b>
+            <span>egitura bat, haren irudi guztiak</span>
+          </button>
+          <Link href="/irudiak/lehentasunak" className={s.viewLink} title="15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, lehentasun handienetik hasita">
+            <b>Lehentasunez →</b>
+            <span>irudi guztiak, goitik behera</span>
+          </Link>
+          <Link href="/irudiak/gaia/15" className={s.viewLink} title="Gaika: apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+            <b>Gaika →</b>
+            <span>apunteak + irudi guztiak</span>
+          </Link>
+        </div>
       </section>
 
+      {view === 'egiturak' ? (
+        <BelStructures key={startKey ?? ''} start={startKey} onOpen={(p, k) => (showView('irudiak'), open(p, k))} />
+      ) : (
       <section className="lab plates">
         <div className={`lab-controls ${s.controls}`}>
           <div className="qz-kinds" role="group" aria-label="Sistema" data-tour="bel-sistemak">
@@ -987,6 +1045,9 @@ export function Belortzioak() {
                         {x.plate.title}
                       </button>
                     ))}
+                    <button className="btn small" onClick={() => showView('egiturak', structKey(activeItem.name))} title="Egitura hau agertzen den irudi guztiak, ondoz ondo, ondokoekin eta apunteekin">
+                      Guztiak batera →
+                    </button>
                   </div>
                 )}
                 <div className="lab-actions">
@@ -1197,6 +1258,7 @@ export function Belortzioak() {
           </aside>
         </div>
       </section>
+      )}
       <LandFoot>
         <p>Irudiak ikasgaikoak dira. Aurrerapena nabigatzaile honetan gordetzen da (eta zure kontuan, saioa hasita baduzu).</p>
       </LandFoot>

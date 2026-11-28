@@ -14,6 +14,7 @@ import { PLANE_TEXT } from './Locator';
 import { PrivateImages, PrivateTab } from './PrivateImages';
 import { SceneView } from '@/components/kit';
 import { CourseFigures } from './CourseFigures';
+import { CourseFigureDeck } from './CourseFigureDeck';
 import { topicNo } from '@/content/topic-no';
 
 /**
@@ -214,7 +215,14 @@ export function ImageLab() {
   const [color, setColor] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [score, setScore] = useState({ ok: 0, n: 0 });
-  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak'>('geureak');
+  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak' | 'nagusiak'>('geureak');
+  // `/irudiak#nagusiak` opens the deck of the PDFs' main figures.
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      if (window.location.hash === '#nagusiak') setTab('nagusiak');
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const retries = useRef(0);
@@ -549,11 +557,22 @@ export function ImageLab() {
             Atlaseko irudiak
           </button>
           <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
+          <button role="tab" aria-selected={tab === 'nagusiak'} className={tab === 'nagusiak' ? 'is-on' : ''} onClick={() => setTab('nagusiak')} title="PDFetako irudi garrantzitsuenak eta errepikatuak, izenak estalita, errepasorako">
+            Irudi nagusiak
+          </button>
           <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
+          <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
+            Lehentasunez →
+          </Link>
+          <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+            Irudi-eskema (gaika) →
+          </Link>
         </div>
 
         {tab === 'orriak' ? (
           <CourseFigures />
+        ) : tab === 'nagusiak' ? (
+          <CourseFigureDeck />
         ) : tab === 'pribatuak' ? (
           <PrivateImages />
         ) : (

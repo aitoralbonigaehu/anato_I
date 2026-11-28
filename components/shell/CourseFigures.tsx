@@ -1,7 +1,7 @@
 'use client';
 
 import { studyKey } from '@/lib/study/storage-scope';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import legacyPanels from '@/content/course-figure-panels-legacy.json';
 import recentPanels from '@/content/course-figure-panels-recent.json';
 import styles from './CourseFigures.module.css';
@@ -24,7 +24,8 @@ const documents: { title: string; pages: number; file?: string }[] = [
   { title: 'Enbriologia · nerbio-sistema (I), irudi osagarriak', pages: 4, file: 'nerbio-sistema-i-osagarriak' },
 ];
 type Line = { text: string; x: number; y: number; w: number; h: number };
-type Marks = Record<string, 1 | 2>;
+type Mark = 1 | 2;
+type Marks = Record<string, Mark>;
 const markKey = 'irudiak-pdf-marks-v1';
 const panelsByPage: Record<string, number[][]> = { ...legacyPanels, ...recentPanels };
 const fullPage = [[0, 0, 1, 1]];
@@ -79,19 +80,47 @@ function groupLines(lines: Line[]): Line[] {
 }
 
 /** The crop and the OCR hit areas share the source page's coordinates. */
-function CourseFigure({ id, title, crop, marks, markingEnabled, onMark }: {
+function CourseFigure({
+  id,
+  title,
+  crop,
+  marks,
+  markingEnabled,
+  studyMode,
+  revealed,
+  ratedKnown,
+  activeIndex,
+  onMark,
+  onReveal,
+  onRate,
+  onClosePopover,
+  onTotalChange,
+}: {
   id: string;
   title: string;
   crop: number[];
   marks: Marks;
   markingEnabled: boolean;
+  studyMode: boolean;
+  revealed: Set<number>;
+  ratedKnown: Set<number>;
+  activeIndex: number | null;
   onMark: (index: number) => void;
+  onReveal: (index: number) => void;
+  onRate: (index: number, value: Mark | null) => void;
+  onClosePopover: () => void;
+  onTotalChange: (total: number) => void;
 }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [imageSize, setImageSize] = useState<[number, number] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const anchorName = `--study-spot-${rawId}`;
+  const popoverId = `study-rate-${rawId}`;
   const src = `/irudiak-pdf/${id}.jpg`;
+
   useEffect(() => {
     const request = new AbortController();
     fetch(`${src}.json`, { signal: request.signal }).then(r => {
@@ -104,6 +133,51 @@ function CourseFigure({ id, title, crop, marks, markingEnabled, onMark }: {
   }, [src]);
 
   const [left, top, right, bottom] = crop;
+  const visibleLines = lines
+    .map((line, index) => ({ line, index }))
+    .filter(({ line }) => {
+      const x = line.x + line.w / 2;
+      const y = line.y + line.h / 2;
+      return x >= left && x < right && y >= top && y < bottom;
+    });
+
+  useEffect(() => {
+    onTotalChange(visibleLines.length);
+  }, [onTotalChange, visibleLines.length]);
+
+  useEffect(() => {
+    const el = popoverRef.current;
+    if (!el || typeof el.showPopover !== 'function') return;
+    if (studyMode && activeIndex !== null) {
+      if (!el.matches(':popover-open')) {
+        try { el.showPopover(); } catch { /* ignore if disconnected */ }
+      }
+    } else if (el.matches(':popover-open')) {
+      try { el.hidePopover(); } catch { /* ignore */ }
+    }
+  }, [studyMode, activeIndex]);
+
+  useEffect(() => {
+    if (!studyMode || activeIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === '1') {
+        event.preventDefault();
+        onRate(activeIndex, 1);
+      } else if (event.key === '2') {
+        event.preventDefault();
+        onRate(activeIndex, 2);
+      } else if (event.key === '3') {
+        event.preventDefault();
+        onRate(activeIndex, null);
+      } else if (event.key === 'Escape') {
+        onClosePopover();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [studyMode, activeIndex, onRate, onClosePopover]);
+
   const width = right - left;
   const height = bottom - top;
   const ratio = imageSize ? (imageSize[0] * width) / (imageSize[1] * height) : 1.42 * width / height;
@@ -117,6 +191,12 @@ function CourseFigure({ id, title, crop, marks, markingEnabled, onMark }: {
       </div>
     );
   }
+
+  const showSpots = imageSize && (studyMode || markingEnabled);
+  const activeMark = activeIndex !== null ? marks[`${id}-${activeIndex}`] : undefined;
+  const activeKnown = activeIndex !== null && activeMark === undefined && ratedKnown.has(activeIndex);
+  const supportsPopover = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+
   return (
     <div className={styles.stage}>
       <figure className={styles.figure} style={{ aspectRatio: ratio }} aria-busy={!imageSize}>
@@ -131,32 +211,90 @@ function CourseFigure({ id, title, crop, marks, markingEnabled, onMark }: {
           onError={() => setFailed(true)}
         />
         {!imageSize && <span className={styles.loading} role="status">Irudia kargatzen…</span>}
-        {markingEnabled && imageSize && lines.map((line, index) => {
-          const x = line.x + line.w / 2;
-          const y = line.y + line.h / 2;
-          if (x < left || x >= right || y < top || y >= bottom) return null;
+        {showSpots && visibleLines.map(({ line, index }) => {
           const x0 = Math.max(line.x, left);
           const y0 = Math.max(line.y, top);
           const mark = marks[`${id}-${index}`];
+          const isHidden = studyMode && !revealed.has(index);
+          const isActive = studyMode && activeIndex === index;
+          const isKnown = studyMode && !isHidden && mark === undefined && ratedKnown.has(index);
+          const spotStyle: CSSProperties = {
+            left: percent((x0 - left) / width),
+            top: percent((y0 - top) / height),
+            width: percent((Math.min(line.x + line.w, right) - x0) / width),
+            height: percent((Math.min(line.y + line.h, bottom) - y0) / height),
+            ...(isActive ? ({ anchorName } as CSSProperties) : {}),
+          };
+          const markLabel = mark === 1 ? 'gorriz markatuta' : 'laranjaz markatuta';
+          const ariaLabel = isHidden
+            ? 'Ezkutatutako izena. Sakatu erakusteko'
+            : mark
+              ? `${line.text} (${markLabel})`
+              : line.text;
           return (
             <button
               type="button"
               key={index}
               className={styles.spot}
-              data-mark={mark}
-              aria-label={mark ? `${line.text} (${mark === 1 ? 'gorriz markatuta' : 'horiz markatuta'})` : line.text}
-              aria-pressed={Boolean(mark)}
-              style={{
-                left: percent((x0 - left) / width),
-                top: percent((y0 - top) / height),
-                width: percent((Math.min(line.x + line.w, right) - x0) / width),
-                height: percent((Math.min(line.y + line.h, bottom) - y0) / height),
-              }}
-              onClick={() => onMark(index)}
+              data-mark={isHidden ? undefined : mark}
+              data-study={studyMode ? (isHidden ? 'hidden' : 'revealed') : undefined}
+              data-active={isActive ? 'true' : undefined}
+              data-known={isKnown ? 'true' : undefined}
+              aria-label={ariaLabel}
+              aria-pressed={studyMode ? !isHidden : Boolean(mark)}
+              style={spotStyle}
+              onClick={() => (studyMode ? onReveal(index) : onMark(index))}
             />
           );
         })}
       </figure>
+      {studyMode && (
+        <div
+          ref={popoverRef}
+          id={popoverId}
+          popover="auto"
+          className={styles.ratePopover}
+          data-fallback-open={!supportsPopover && activeIndex !== null ? 'true' : undefined}
+          style={{ positionAnchor: anchorName } as CSSProperties}
+          onToggle={event => {
+            if (event.newState === 'closed' && !event.currentTarget.matches(':popover-open')) {
+              onClosePopover();
+            }
+          }}
+        >
+          {activeIndex !== null && (
+            <div className={styles.rateGroup} role="group" aria-label="Baloratu izena">
+              <button
+                type="button"
+                className={`${styles.rateBtn} ${styles.rateRed}`}
+                aria-pressed={activeMark === 1}
+                onClick={() => onRate(activeIndex, 1)}
+              >
+                <i className={styles.red} aria-hidden="true" />
+                Ez dakit
+              </button>
+              <button
+                type="button"
+                className={`${styles.rateBtn} ${styles.rateOrange}`}
+                aria-pressed={activeMark === 2}
+                onClick={() => onRate(activeIndex, 2)}
+              >
+                <i className={styles.orange} aria-hidden="true" />
+                Erdizka
+              </button>
+              <button
+                type="button"
+                className={`${styles.rateBtn} ${styles.rateKnown}`}
+                aria-pressed={activeKnown}
+                onClick={() => onRate(activeIndex, null)}
+              >
+                <i className={styles.green} aria-hidden="true" />
+                Badakit
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -164,6 +302,11 @@ function CourseFigure({ id, title, crop, marks, markingEnabled, onMark }: {
 export function CourseFigures() {
   const [{ doc, page, panel }, setSelection] = useState({ doc: 0, page: 1, panel: 0 });
   const [markingEnabled, setMarkingEnabled] = useState(true);
+  const [studyMode, setStudyMode] = useState(false);
+  const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
+  const [ratedKnown, setRatedKnown] = useState<Set<number>>(() => new Set());
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [studyTotal, setStudyTotal] = useState(0);
   const [marks, setMarks] = useState<Marks>(() => typeof window === 'undefined' ? {} : readMarks() ?? {});
   const unsavedMarks = useRef<Marks | null>(null);
 
@@ -184,23 +327,29 @@ export function CourseFigures() {
   const first = page === 1 && panel === 0;
   const last = page === document.pages && panel === panels.length - 1;
 
+  function clearStudySession() {
+    setRevealed(new Set());
+    setRatedKnown(new Set());
+    setActiveIndex(null);
+  }
+
+  function selectFigure(next: { doc: number; page: number; panel: number }) {
+    setSelection(next);
+    clearStudySession();
+  }
+
   function step(direction: -1 | 1) {
     const nextPanel = panel + direction;
     if (nextPanel >= 0 && nextPanel < panels.length) {
-      setSelection({ doc, page, panel: nextPanel });
+      selectFigure({ doc, page, panel: nextPanel });
       return;
     }
     const nextPage = page + direction;
     if (nextPage < 1 || nextPage > document.pages) return;
-    setSelection({ doc, page: nextPage, panel: direction > 0 ? 0 : panelsFor(pageId(doc, nextPage)).length - 1 });
+    selectFigure({ doc, page: nextPage, panel: direction > 0 ? 0 : panelsFor(pageId(doc, nextPage)).length - 1 });
   }
 
-  function mark(index: number) {
-    const markId = `${id}-${index}`;
-    const next = { ...(unsavedMarks.current ?? readMarks() ?? marks) };
-    if (!next[markId]) next[markId] = 1;
-    else if (next[markId] === 1) next[markId] = 2;
-    else delete next[markId];
+  function saveMarks(next: Marks) {
     try {
       window.localStorage.setItem(studyKey(markKey), JSON.stringify(next));
       unsavedMarks.current = null;
@@ -209,18 +358,62 @@ export function CourseFigures() {
     }
     setMarks(next);
   }
+
+  function mark(index: number) {
+    const markId = `${id}-${index}`;
+    const next = { ...(unsavedMarks.current ?? readMarks() ?? marks) };
+    if (!next[markId]) next[markId] = 1;
+    else if (next[markId] === 1) next[markId] = 2;
+    else delete next[markId];
+    saveMarks(next);
+  }
+
+  function revealSpot(index: number) {
+    setRevealed(prev => {
+      if (prev.has(index)) return prev;
+      const next = new Set(prev);
+      next.add(index);
+      return next;
+    });
+    setActiveIndex(index);
+  }
+
+  function rateSpot(index: number, value: Mark | null) {
+    const markId = `${id}-${index}`;
+    const next = { ...(unsavedMarks.current ?? readMarks() ?? marks) };
+    if (value === null) delete next[markId];
+    else next[markId] = value;
+    saveMarks(next);
+    setRatedKnown(prev => {
+      const nextKnown = new Set(prev);
+      if (value === null) nextKnown.add(index);
+      else nextKnown.delete(index);
+      return nextKnown;
+    });
+    setActiveIndex(null);
+  }
+
+  function toggleStudyMode() {
+    clearStudySession();
+    setStudyMode(enabled => {
+      const next = !enabled;
+      if (!next) setMarkingEnabled(true);
+      return next;
+    });
+  }
+
   return (
     <div className={styles.root}>
       <div className={styles.filters}>
         <label>
           Dokumentua
-          <select className={styles.control} value={doc} onChange={event => setSelection({ doc: Number(event.target.value), page: 1, panel: 0 })}>
+          <select className={styles.control} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
             {documents.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
           </select>
         </label>
         <label>
           PDFko orria
-          <select className={styles.control} value={page} onChange={event => setSelection({ doc, page: Number(event.target.value), panel: 0 })}>
+          <select className={styles.control} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
             {Array.from({ length: document.pages }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
           </select>
         </label>
@@ -238,22 +431,52 @@ export function CourseFigures() {
         <button
           type="button"
           className={`${styles.control} ${styles.markingToggle}`}
-          aria-pressed={markingEnabled}
-          onClick={() => setMarkingEnabled(enabled => !enabled)}
+          aria-pressed={studyMode}
+          onClick={toggleStudyMode}
         >
           <span aria-hidden="true" />
-          Markatu izenak
+          Ikasketa modua
         </button>
-        {markingEnabled && <p className={styles.legend}>
-          <span>Sakatu irudiko izena</span>
-          <span className={styles.legendSequence}>
-            <span className={styles.legendStep}><i className={styles.red} aria-hidden="true" /> Ez dakit</span>
-            <span aria-hidden="true">→</span>
-            <span className={styles.legendStep}><i className={styles.yellow} aria-hidden="true" /> Zalantzan</span>
-            <span aria-hidden="true">→</span>
-            <span>Kendu</span>
-          </span>
-        </p>}
+        {studyMode ? (
+          <>
+            <p className={styles.legend}>
+              <span>Sakatu kaxa bat izena ikusteko eta baloratzeko</span>
+              {studyTotal > 0 && (
+                <span className={styles.studyCount}>{revealed.size}/{studyTotal}</span>
+              )}
+            </p>
+            <button
+              type="button"
+              className={`${styles.control} ${styles.resetBtn}`}
+              disabled={revealed.size === 0}
+              onClick={clearStudySession}
+            >
+              Ezkutatu denak
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={`${styles.control} ${styles.markingToggle}`}
+              aria-pressed={markingEnabled}
+              onClick={() => setMarkingEnabled(enabled => !enabled)}
+            >
+              <span aria-hidden="true" />
+              Markatu izenak
+            </button>
+            {markingEnabled && <p className={styles.legend}>
+              <span>Sakatu irudiko izena</span>
+              <span className={styles.legendSequence}>
+                <span className={styles.legendStep}><i className={styles.red} aria-hidden="true" /> Ez dakit</span>
+                <span aria-hidden="true">→</span>
+                <span className={styles.legendStep}><i className={styles.orange} aria-hidden="true" /> Erdizka</span>
+                <span aria-hidden="true">→</span>
+                <span>Kendu</span>
+              </span>
+            </p>}
+          </>
+        )}
       </div>
       <CourseFigure
         key={id}
@@ -262,7 +485,15 @@ export function CourseFigures() {
         crop={panels[panel]}
         marks={marks}
         markingEnabled={markingEnabled}
+        studyMode={studyMode}
+        revealed={revealed}
+        ratedKnown={ratedKnown}
+        activeIndex={activeIndex}
         onMark={mark}
+        onReveal={revealSpot}
+        onRate={rateSpot}
+        onClosePopover={() => setActiveIndex(null)}
+        onTotalChange={setStudyTotal}
       />
       <p className={styles.note}>Markak gailu honetan gordetzen dira.</p>
     </div>
