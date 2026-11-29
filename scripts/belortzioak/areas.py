@@ -184,6 +184,8 @@ def colour(lab, name):
         'green': (a <= 122) & (b >= 126),
         'purple': (a >= 133) & (b <= 125),
         'brown': (b >= 134) & (L < 200),
+        # the deeper brown pencil of the bronchi drawn over the lung's own pale tan (b ≈ 140)
+        'bronze': (b >= 145) & (L < 205),
         'yellow': (b >= 140),
         # the nerves' yellow pencil over a body tinted pale yellow itself (b ≈ 138)
         'nerve': (b >= 146),

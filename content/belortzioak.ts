@@ -802,7 +802,10 @@ export const BEL_PLATES: BelPlate[] = DEFS.map((d) => {
     const targets = it.targets.length ? it.targets : [it.label];
     const key = `${d.id}:${it.id ?? it.n}`;
     // `${key}+`: the same structure in a second drawing of the plate, added to an audited trace.
-    const region = [...(REVISED_AREAS[key] ?? AREAS[key] ?? []), ...(AREAS[`${key}+`] ?? [])];
+    // An empty revised entry (an audit dropping an outline it judged wrong) is not a trace: the area spec's
+    // corrected outline stands in (scripts/belortzioak/areas_spec_v1129.py), so no named structure lights nothing.
+    const revised = REVISED_AREAS[key];
+    const region = [...(revised?.length ? revised : AREAS[key] ?? []), ...(AREAS[`${key}+`] ?? [])];
     const marks = it.marks ?? [];
     return [{ key, n: it.n, tag: it.tag ?? String(it.n), ink: it.ink, name: e.name, group: e.group, accept: e.accept, label: it.label, targets, marks, arrow: it.targets.length > 0, r: it.r.length ? it.r : [0.05], area: region?.length ? [region] : undefined }];
   });

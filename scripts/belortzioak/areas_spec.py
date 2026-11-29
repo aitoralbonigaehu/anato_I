@@ -498,3 +498,14 @@ SPEC = {
 from areas_spec_v1127 import SPEC as _V1127  # noqa: E402
 
 SPEC.update(_V1127)
+
+# The items that still lit nothing on 2026-11-29, merged item by item (they replace a plate's earlier try).
+from areas_spec_v1129 import SPEC as _V1129  # noqa: E402
+
+for _plate, _items in _V1129.items():
+    _merged = SPEC.setdefault(_plate, {})
+    for _n, _regions in _items.items():
+        if _n == '_nest':
+            _merged['_nest'] = [*_merged.get('_nest', ()), *_regions]
+        else:
+            _merged[_n] = _regions

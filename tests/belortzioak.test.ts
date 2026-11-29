@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
+import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
 import mergeJson from '@/content/belortzioak-merge.json';
 import { arrange, H } from '@/lib/belortzioakLayout';
 import { evaluateBelLocation } from '@/components/shell/Belortzioak';
@@ -134,11 +134,51 @@ describe('belortzioak: the figure set', () => {
     expect(at('p27:18')!.targets[0][1]).toBeLessThan(at('p27:19')!.targets[0][1]);
   });
 
-  it('lights every structure of the corrected plates as an area, not only a dot', () => {
-    for (const id of ['p02', 'p03', 'p04', 'p05', 'p07', 'p08', 'p27', 'p29', 'p30', 'p31', 'p32', 'p33', 'p34', 'p35']) {
-      const plate = BEL_PLATES.find((p) => p.id === id)!;
-      expect(plate.items.filter((it) => !it.area?.length).map((it) => it.key), id).toEqual([]);
+  it('lights every structure of every figure as an area, not only a dot', () => {
+    // An item without an outline dims the whole figure and lights nothing (2026-11-29 report): none may lack one,
+    // on the course figures and on the merged ones.
+    for (const plate of [...BEL_PLATES, ...BEL_MERGED_PLATES]) {
+      const unlit = plate.items.filter((it) => !it.area?.some((shape) => shape.some((ring) => ring.length >= 3)));
+      expect(unlit.map((it) => it.key), plate.id).toEqual([]);
     }
+  });
+
+  it('puts each outline where its arrow ends', () => {
+    // in figure pixels: inside the outline (even-odd), or at most a few pixels off its edge (a tip on the
+    // structure's own pencil line)
+    const inRing = (ring: [number, number][], [x, y]: [number, number]) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    const edgeDist = (ring: [number, number][], [x, y]: [number, number]) =>
+      Math.min(...ring.map(([ax, ay], i) => {
+        const [bx, by] = ring[(i + 1) % ring.length];
+        const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2));
+        return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+      }));
+    // Outlines the owner drew by hand on the 2026-11-27 corrected PDF (two flexure brackets and the cord's
+    // stroke) win over the printed arrow that ends just outside them.
+    const HAND_DRAWN = new Set(['p33:16', 'p33:17', 'p35:6.1']);
+    const far: string[] = [];
+    for (const plate of BEL_PLATES) {
+      const px = ([x, y]: [number, number]): [number, number] => [x * plate.size[0], y * plate.size[1]];
+      for (const it of plate.items) {
+        const shapes = (it.area ?? []).map((shape) => shape.map((ring) => ring.map(px)));
+        for (const t of it.targets) {
+          const p = px(t);
+          const hit = shapes.some((shape) => shape.filter((ring) => inRing(ring, p)).length % 2 === 1)
+            || Math.min(...shapes.flat().map((ring) => edgeDist(ring, p))) <= 12;
+          if (!hit && !HAND_DRAWN.has(it.key)) far.push(it.key);
+        }
+      }
+    }
+    expect(far).toEqual([]);
   });
 
   it('uses the audited anatomical landmarks in both drawings and removes extraneous leaders', () => {
