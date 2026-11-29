@@ -4602,6 +4602,37 @@ a.mg-chip:hover {
   opacity: 1;
 }
 
+/* Eratorriak trees: a click marks a box red (I don't know it), again orange (unsure), again none. Same reds and
+   oranges as the scheme cells, the simulator's names and the figure boxes. */
+button.mg-chip,
+button.ln-chip {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* The mark wins over a box's own start/end tint (those selectors are more specific). */
+.mg-chip[data-mark],
+.ln-chip[data-mark] {
+  --mark: #e5484d;
+  border: 1.5px solid var(--mark) !important;
+  background: color-mix(in srgb, var(--mark) 18%, var(--bg)) !important;
+  box-shadow: inset 3px 0 0 var(--mark);
+}
+
+.mg-chip[data-mark="orange"],
+.ln-chip[data-mark="orange"] {
+  --mark: #f08c1e;
+}
+
+.mg-chip[data-mark]:hover,
+.ln-chip[data-mark]:hover {
+  background: color-mix(in srgb, var(--mark) 28%, var(--bg)) !important;
+}
+
+.mg-chip[data-mark].is-dim {
+  opacity: 0.75;
+}
+
 .mg-merge {
   display: flex;
   align-items: center;

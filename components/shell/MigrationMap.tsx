@@ -14,6 +14,7 @@ import { VisualDerivatives } from './eratorriak/VisualDerivatives';
 import { hasVisualDerivatives, VISUAL_3D_WEEK } from '@/lib/learning/visual-derivatives';
 import { flowShown, hasBlueContent, taughtFlow } from '@/content/eratorriak/taught';
 import { hueStyle } from './topicHue';
+import { MarkChip } from './eratorriak/MarkChip';
 import { topicNo } from '@/content/topic-no';
 
 /** A topic tab (week 0 = the topics 1–6 germ-layer trees), the arch-systems tab, or one origin followed across topics. */
@@ -93,14 +94,10 @@ function Chip({ node, ctx, path, up }: { node: MNode; ctx: Ctx; path?: string; u
       </button>
     );
   const href = s ? hrefOf(s.id, ctx.week, ctx.stage) : null;
-  return href ? (
-    <Link className={cls} style={tint} href={href} title={s?.definition} data-node={node.id}>
+  return (
+    <MarkChip week={ctx.week} tree={ctx.flow} item={node} href={href} className={cls} style={tint} title={s?.definition} node={node.id}>
       {body}
-    </Link>
-  ) : (
-    <span className={cls} style={tint} title={s?.definition} data-node={node.id}>
-      {body}
-    </span>
+    </MarkChip>
   );
 }
 
@@ -562,7 +559,7 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
             <GridSchemes week={topic.week} taughtOnly={taughtOnly} />
             <header className="mg-trees-head">
               <h3>Zuhaitzak eta errepasoa</h3>
-              <p>Egitura bakoitzaren bilakaera urratsez urrats, eta bi noranzkoetako errepasoa.</p>
+              <p>Egitura bakoitzaren bilakaera urratsez urrats, eta bi noranzkoetako errepasoa. Sakatu lauki bat gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko.</p>
               {legend}
             </header>
           </>

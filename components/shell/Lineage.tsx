@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appearances, structures } from '@/content/registry';
 import { categoryColor } from '@/lib/sim/palette';
 import { LandFoot, LandNav } from './LandNav';
 import { GuideButton } from './tour/TourHost';
 import { MigrationMap } from './MigrationMap';
+import { MarkChip } from './eratorriak/MarkChip';
 import { EARLY as ROOT, LAYERS, type LNode } from '@/content/lineage';
 
 /** The page starts the early tree at the blastocyst (cleavage is shown in the simulator). */
@@ -33,14 +33,17 @@ function Chip({ node }: { node: N }) {
       {node.note && <em>{node.note}</em>}
     </>
   );
-  return first ? (
-    <Link className="ln-chip" href={`/astea/${first.week.week}?etapa=${first.stage.id}&egitura=${node.id}`} title={s?.definition}>
+  return (
+    <MarkChip
+      week={0}
+      tree="ernetze-orriak"
+      item={{ id: node.id, label: node.label }}
+      href={first ? `/astea/${first.week.week}?etapa=${first.stage.id}&egitura=${node.id}` : null}
+      className={first ? 'ln-chip' : 'ln-chip is-plain'}
+      title={s?.definition}
+    >
       {body}
-    </Link>
-  ) : (
-    <span className="ln-chip is-plain" title={s?.definition}>
-      {body}
-    </span>
+    </MarkChip>
   );
 }
 
@@ -74,6 +77,7 @@ function EarlyLayers() {
         <div className="section-head">
           <p className="eyebrow">1.–2. asteak</p>
           <h2>Blastozistotik bi orriko diskora</h2>
+          <p>Sakatu lauki bat gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko.</p>
         </div>
         <div className="ln-card">
           <Chip node={EARLY[0]} />

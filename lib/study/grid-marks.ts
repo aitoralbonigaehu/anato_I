@@ -14,6 +14,10 @@ type GridMarks = Readonly<Record<string, GridMark>>;
  */
 export const gridMarkKey = (week: number, scheme: string, col: number, text: string) => `${week}/${scheme}/${col}/${text.trim()}`;
 
+/** A tree box's mark key (Eratorriak trees): the same structure in the same tree keeps one mark. */
+export const treeMarkKey = (week: number, tree: string, node: { id?: string; label?: string }) =>
+  `zuhaitza/${week}/${tree}/${node.id ?? node.label ?? ''}`;
+
 function parseGridMarks(raw: unknown): Record<string, GridMark> {
   const marks: Record<string, GridMark> = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return marks;
