@@ -59,6 +59,13 @@
 .dim { opacity: .26; }
 .cell:focus-visible { outline: 2px solid #ff875f; outline-offset: 2px; }
 
+/* Review marks (click: red = I don't know it, again orange = unsure, again none). Same reds and oranges as the
+   simulator's names and the figure boxes; the mark stays readable while another path is lit. */
+.cell[data-mark] { --mark: #e5484d; border: 1.5px solid var(--mark); background: color-mix(in srgb, var(--mark) 16%, var(--surface-2)); box-shadow: inset 4px 0 0 var(--mark); }
+.cell[data-mark='orange'] { --mark: #f08c1e; }
+.cell[data-mark]:hover, .cell[data-mark].on { background: color-mix(in srgb, var(--mark) 26%, var(--surface-2)); border-color: var(--mark); }
+.cell[data-mark].dim { opacity: .55; }
+
 /* Path grids: an arrow into every cell after the first column. */
 .arrow::before { content: ''; position: absolute; top: 50%; left: -22px; width: 16px; border-top: 1.5px solid var(--line-3); }
 .arrow::after { content: ''; position: absolute; top: calc(50% - 4px); left: -9px; border: 4px solid transparent; border-left: 6px solid var(--line-3); border-right: 0; }

@@ -7,6 +7,7 @@
 import { studyKey } from '@/lib/study/storage-scope';
 import { ACTIVITY_KEY, mergeActivity, parseActivity } from '@/lib/study/activity';
 import { mergeSceneMarks, SCENE_MARKS_KEY } from '@/lib/study/scene-marks';
+import { GRID_MARKS_KEY, mergeGridMarks } from '@/lib/study/grid-marks';
 import { IMAGE_MERGE, IMAGE_SYNC_KEYS } from '@/lib/image-progress-sync';
 
 export type Snapshot = Record<string, unknown>;
@@ -21,6 +22,7 @@ export interface ProgressBlob {
 export const SYNC_KEYS = [
   ACTIVITY_KEY,
   SCENE_MARKS_KEY,
+  GRID_MARKS_KEY,
   'enbrioatlas:visited',
   'enbrioatlas:places',
   'enbrioatlas:last',
@@ -50,6 +52,7 @@ const lastTry = (v: unknown) => (isObj(v) && Array.isArray(v.hist) && v.hist.len
 const MERGE: Record<string, (local: unknown, remote: unknown) => unknown> = {
   [ACTIVITY_KEY]: (a, b) => mergeActivity(parseActivity(a), parseActivity(b)),
   [SCENE_MARKS_KEY]: mergeSceneMarks,
+  [GRID_MARKS_KEY]: mergeGridMarks,
   // Stages opened per topic: the union, in the order first seen.
   'enbrioatlas:visited': (a, b) =>
     byEntry(a, b, (x, y) => {
