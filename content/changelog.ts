@@ -30,6 +30,36 @@ export const KIND: Record<ChangeKind, { label: string; hue: number }> = {
 
 export const CHANGES: Change[] = [
   {
+    id: 'burua-lepoa',
+    date: '2026-11-09',
+    kind: 'gaia',
+    title: 'Bi gai berri: burua eta lepoa',
+    text: '17. gaia (kraneoa eta faringe-arkuak: arku bakoitzaren nerbioa, kartilagoa eta muskuluak) eta 18. gaia (poltsak eta arraildurak, mihia, tiroidea, aurpegia, aho sabaia eta hortzak), 3D eredu animatuekin eta apunteetako esaldiekin. Arku bakoitzak kolore bat du enbrioitik heldura: laranja ikusten baduzu, I. arkutik dator.',
+    points: [
+      'Arkuen taula osoa: arkua, nerbioa, kartilago-hezurrak eta muskuluak errenkada bakarrean',
+      'Poltsen eta arrailduren taula, paratiroideen alderantzizko izenarekin argi azalduta',
+      'Galderak, eskemak eta kronologia, bi gaietarako',
+    ],
+    href: '/astea/17',
+    cta: 'Ireki 17. gaia',
+    visual: { topic: 17 },
+  },
+  {
+    id: 'belortzio-egitura-osoa',
+    date: '2026-11-08',
+    kind: 'hobekuntza',
+    title: 'Belortzioak: egitura osoa argitzen da',
+    text: 'Zirkulazio- eta digestio-irudietan, izen baten gainetik pasatzean ez da gezi-puntako zirkulu txiki bat bakarrik argitzen: egitura osoa argitzen da, hasieratik bukaeraraino. Adibidez, eskuineko aurreko zain kardinala burutik bihotzeraino, edo heste-lakioa adar biekin. Ertz fin batek erakusten du non bukatzen den.',
+    points: [
+      'Irudian bertan egituraren edozein lekutan jarrita ere, haren izena argitzen da',
+      '«Non dago?» galderetan, egituraren edozein puntu ukitzea zuzena da',
+      'Marrazkiak bere ertzik erakusten ez duenean, lehengo zirkulua geratzen da',
+    ],
+    href: '/belortzioak?irudia=p11',
+    cta: 'Probatu zainekin',
+    visual: { topic: 13 },
+  },
+  {
     id: 'sarrera-berria',
     date: '2026-11-07',
     kind: 'berria',

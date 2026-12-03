@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { appearances, getWeek, structures } from '@/content/registry';
 import { EARLY, LAYERS, type LNode } from '@/content/lineage';
 import { MIGRATIONS, SOURCES, flowIds, sourceIds, type Flow, type MNode } from '@/content/migrations';
@@ -10,13 +10,18 @@ import { ReferenceTables, TABLE_TOPICS } from './eratorriak/ReferenceTables';
 import { hasRoom } from './eratorriak/roomWeeks';
 import { LearningMaps } from './eratorriak/LearningMaps';
 import { GridSchemes, hasGridSchemes } from './eratorriak/GridSchemes';
+import { VisualDerivatives } from './eratorriak/VisualDerivatives';
+import { hasVisualDerivatives, VISUAL_3D_WEEK } from '@/lib/learning/visual-derivatives';
+import { flowShown, hasBlueContent, taughtFlow } from '@/content/eratorriak/taught';
 import { hueStyle } from './topicHue';
+import { MarkChip } from './eratorriak/MarkChip';
+import { topicNo } from '@/content/topic-no';
 
 /** A topic tab (week 0 = the topics 1–6 germ-layer trees), the arch-systems tab, or one origin followed across topics. */
-type Mode = { week: number; part?: Part; source?: undefined; arch?: undefined } | { source: string; week?: undefined; part?: undefined; arch?: undefined } | { arch: true; week?: undefined; part?: undefined; source?: undefined };
+type Mode = { week: number; part?: Part; /** Bisualak: the scheme to open at. */ flow?: string; source?: undefined; arch?: undefined } | { source: string; week?: undefined; part?: undefined; flow?: undefined; arch?: undefined } | { arch: true; week?: undefined; part?: undefined; flow?: undefined; source?: undefined };
 
-/** Inside a topic only one part shows at a time; the short tables come first and open by default. Study rooms live at /ikasgela/N. */
-type Part = 'taulak' | 'eskemak';
+/** Inside a topic only one part shows at a time. Study rooms live at /ikasgela/N. */
+type Part = 'taulak' | 'eskemak' | 'bisualak';
 
 /** Topics 7+ in tab order: every topic with schemes or quick tables. */
 const WEEKS = [...new Set([...MIGRATIONS.map((t) => t.week), ...TABLE_TOPICS])].sort((a, b) => a - b);
@@ -24,11 +29,16 @@ const SHORT: Record<number, string> = { 14: 'Digestioa' };
 const resolveStructureName = (id: string) => structures.get(id)?.name ?? id;
 
 /** The parts a topic has, in reading order. */
-const partsOf = (week: number) =>
-  ([
+const partsOf = (week: number) => {
+  // Topics 1–6: the germ-layer trees, then the same trees on the simulator's pictures.
+  if (week === 0) return [{ id: 'eskemak', label: 'Zuhaitzak' }, { id: 'bisualak', label: 'Bisualak' }] as const;
+  const parts = ([
     ['taulak', 'Taulak', TABLE_TOPICS.includes(week)],
-    ['eskemak', 'Eskemak', MIGRATIONS.some((t) => t.week === week)],
-  ] as const).filter(([, , has]) => has).map(([id, label]) => ({ id: id as Part, label }));
+    ['bisualak', week >= VISUAL_3D_WEEK ? 'Bisualak (3D)' : 'Bisualak', hasVisualDerivatives(week)],
+    ['eskemak', week >= 15 ? 'Mapa mentalak' : 'Eskemak', MIGRATIONS.some((t) => t.week === week)],
+  ] as const).filter(([, , has]) => has).map(([id, label]) => ({ id, label }));
+  return week >= 15 ? parts.reverse() : parts;
+};
 
 /** Self-test: the boxes a structure becomes stay hidden until tapped. */
 interface Quiz {
@@ -64,10 +74,13 @@ function Chip({ node, ctx, path, up }: { node: MNode; ctx: Ctx; path?: string; u
   const hit = isHit(node, ctx);
   const key = path ? `${ctx.flow}/${path}` : null;
   const hidden = !!key && ctx.quiz.on && !ctx.quiz.shown.has(key);
-  const cls = `mg-chip${s ? '' : ' is-plain'}${node.gone ? ' is-gone' : ''}${hit ? ' is-hit' : up ? ' is-path' : ''}${ctx.lit && !hit && !up ? ' is-dim' : ''}${key ? ' is-q' : ''}${key && !hidden ? ' is-shown' : ''}`;
+  const cls = `mg-chip${s ? '' : ' is-plain'}${node.gone ? ' is-gone' : ''}${node.blue ? ' is-blue' : ''}${node.group ? ' is-group' : ''}${hit ? ' is-hit' : up ? ' is-path' : ''}${ctx.lit && !hit && !up ? ' is-dim' : ''}${key ? ' is-q' : ''}${key && !hidden ? ' is-shown' : ''}`;
+  const color = s ? (s.color ?? categoryColor[s.category]) : undefined;
+  // The box's own colour (its dot) also tints a starting box and marks an end product (globals.css).
+  const tint = color ? ({ '--c': color } as CSSProperties) : undefined;
   const body = (
     <>
-      {s ? <i style={{ background: s.color ?? categoryColor[s.category] }} /> : <i className={node.gone ? 'is-x' : 'is-o'} />}
+      {s ? <i style={{ background: color }} /> : <i className={node.gone ? 'is-x' : 'is-o'} />}
       <span>
         {label}
         {node.note && <em>{node.note}</em>}
@@ -76,19 +89,15 @@ function Chip({ node, ctx, path, up }: { node: MNode; ctx: Ctx; path?: string; u
   );
   if (hidden)
     return (
-      <button type="button" className={cls} onClick={() => ctx.quiz.reveal(key!)} aria-label="Erakutsi erantzuna">
+      <button type="button" className={cls} style={tint} data-node={node.id} onClick={() => ctx.quiz.reveal(key!)} aria-label="Erakutsi erantzuna">
         {body}
       </button>
     );
   const href = s ? hrefOf(s.id, ctx.week, ctx.stage) : null;
-  return href ? (
-    <Link className={cls} href={href} title={s?.definition}>
+  return (
+    <MarkChip week={ctx.week} tree={ctx.flow} item={node} href={href} className={cls} style={tint} title={s?.definition} node={node.id}>
       {body}
-    </Link>
-  ) : (
-    <span className={cls} title={s?.definition}>
-      {body}
-    </span>
+    </MarkChip>
   );
 }
 
@@ -109,7 +118,7 @@ function Branch({ node, ctx, path, up }: { node: MNode; ctx: Ctx; path: string; 
   const root = !path.includes('.');
   const down = up || isHit(node, ctx);
   return (
-    <div className="mg-b">
+    <div className="mg-b" data-lit={up || undefined}>
       {!root && <Edge via={node.via} move={node.move} />}
       <Chip node={node} ctx={ctx} path={root ? undefined : path} up={up} />
       {!!node.kids?.length && (
@@ -154,9 +163,16 @@ function Merge({ flow, ctx }: { flow: Flow; ctx: Ctx }) {
   );
 }
 
-function Scheme({ flow, ctx }: { flow: Flow; ctx: Ctx }) {
+function Scheme({ flow, ctx: base }: { flow: Flow; ctx: Ctx }) {
   const box = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  // Pointing at a structure lights it and everything derived from it (unless a followed source already lights the scheme).
+  const [hover, setHover] = useState<string | null>(null);
+  const ctx = useMemo(() => (hover && !base.lit ? { ...base, lit: new Set([hover]) } : base), [hover, base]);
+  const point = (e: { target: EventTarget }) => {
+    const id = (e.target as Element).closest?.('[data-node]')?.getAttribute('data-node') ?? null;
+    if (id !== hover) setHover(id);
+  };
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -172,7 +188,17 @@ function Scheme({ flow, ctx }: { flow: Flow; ctx: Ctx }) {
     };
   }, []);
   return (
-    <div className={`mg-scroll${more ? ' is-more' : ''}`} ref={box}>
+    <div
+      className={`mg-scroll${more ? ' is-more' : ''}`}
+      ref={box}
+      tabIndex={ctx.week >= 15 ? 0 : undefined}
+      role={ctx.week >= 15 ? 'region' : undefined}
+      aria-label={ctx.week >= 15 ? flow.title : undefined}
+      onMouseOver={point}
+      onMouseLeave={() => setHover(null)}
+      onFocus={point}
+      data-hover={hover ? '' : undefined}
+    >
       {flow.join ? (
         <Merge flow={flow} ctx={ctx} />
       ) : (
@@ -251,13 +277,21 @@ const legend = (
 const parseHash = (): Mode | null => {
   const h = decodeURIComponent(window.location.hash.slice(1));
   if (h === 'orriak') return { week: 0 };
+  if (h === 'orriak-bisualak') return { week: 0, part: 'bisualak' };
+  const early = /^orriak-bisualak\/(.+)$/.exec(h);
+  if (early) return { week: 0, part: 'bisualak', flow: early[1] };
   if (h === 'arku-sistemak') return { arch: true };
   const w = /^gaia-(\d+)$/.exec(h);
   if (w && WEEKS.includes(+w[1])) return { week: +w[1] };
-  // A topic's quick tables or schemes ("a14-laburrak", "a7-eskemak"); an old link into a study room ("a12-taula") goes to its page.
+  // A topic's quick tables, schemes or 3D visuals ("a14-laburrak", "a7-eskemak", "a15-bisualak"); an old link into a study room ("a12-taula") goes to its page.
   const room = /^a(\d+)-(.+)$/.exec(h);
   if (room && WEEKS.includes(+room[1])) {
-    if (room[2] === 'laburrak' || room[2] === 'eskemak') return { week: +room[1], part: room[2] === 'eskemak' ? 'eskemak' : 'taulak' };
+    // "a15-bisualak/<flow>": the 3D tab opened at one scheme (a mental map's "Ikusi irudietan").
+    const vis = /^bisualak\/(.+)$/.exec(room[2]);
+    if (vis) return { week: +room[1], part: 'bisualak', flow: vis[1] };
+    if (room[2] === 'laburrak' || room[2] === 'eskemak' || room[2] === 'bisualak') {
+      return { week: +room[1], part: room[2] === 'eskemak' ? 'eskemak' : room[2] === 'bisualak' ? 'bisualak' : 'taulak' };
+    }
     if (hasRoom(+room[1])) {
       window.location.replace(`/ikasgela/${room[1]}${room[2] === 'ikasgela' ? '' : `#${h}`}`);
       return null;
@@ -275,11 +309,41 @@ const parseHash = (): Mode | null => {
  * A self-test switch hides every derivative until it is tapped. The first tab holds the topics 1–6
  * germ-layer trees (`layers`), so nothing from them shows under a later topic.
  */
+const FULL_KEY = 'enbrioatlas:eratorriak-osoa';
+const fullListeners = new Set<() => void>();
+/** Kept in memory too, so the switch still works where storage is blocked. */
+let fullNow: boolean | null = null;
+const readFull = () => {
+  try {
+    return localStorage.getItem(FULL_KEY) === '1';
+  } catch {
+    return !!fullNow;
+  }
+};
+const subscribeFull = (fn: () => void) => {
+  fullListeners.add(fn);
+  window.addEventListener('storage', fn);
+  return () => {
+    fullListeners.delete(fn);
+    window.removeEventListener('storage', fn);
+  };
+};
+const pickFull = (on: boolean) => {
+  fullNow = on;
+  try {
+    if (on) localStorage.setItem(FULL_KEY, '1');
+    else localStorage.removeItem(FULL_KEY);
+  } catch {}
+  fullListeners.forEach((fn) => fn());
+};
+
 export function MigrationMap({ layers }: { layers: ReactNode }) {
   const [mode, setMode] = useState<Mode>({ week: MIGRATIONS[0].week });
   const [quizOn, setQuizOn] = useState(false);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const [menu, setMenu] = useState(false);
+  // Topics 15+: by default only what was taught this year (the notes' blue or grey text left out); "Osoa" shows all.
+  const full = useSyncExternalStore(subscribeFull, readFull, () => false);
   const top = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLElement>(null);
 
@@ -321,10 +385,14 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
       : m.source
         ? `iturria-${m.source}`
         : !m.week
-          ? 'orriak'
+          ? m.part === 'bisualak'
+            ? 'orriak-bisualak'
+            : 'orriak'
           : m.part === 'eskemak'
               ? `a${m.week}-eskemak`
-              : `gaia-${m.week}`;
+              : m.part === 'bisualak'
+                ? `a${m.week}-bisualak`
+                : `gaia-${m.week}`;
     history.replaceState(null, '', `#${hash}`);
     setMenu(false);
     const el = top.current;
@@ -342,20 +410,23 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
   );
 
   const topic = mode.week ? (MIGRATIONS.find((t) => t.week === mode.week) ?? null) : null;
-  const parts = mode.week ? partsOf(mode.week) : [];
-  const part: Part | null = mode.week ? (parts.find((p) => p.id === mode.part) ?? parts[0])?.id ?? null : null;
+  const parts = mode.week !== undefined ? partsOf(mode.week) : [];
+  const part: Part | null = mode.week !== undefined ? (parts.find((p) => p.id === mode.part) ?? parts[0])?.id ?? null : null;
   const src = mode.source ? bySource.find((s) => s.id === mode.source)! : null;
   const early = src ? findLineage(src.id) : null;
   const layersTab = mode.week === 0;
-  const flows = topic ? topic.flows : (src?.groups.flatMap((g) => g.flows) ?? []);
+  const blueHere = topic ? hasBlueContent(topic.week) : !!src?.groups.some((g) => hasBlueContent(g.t.week));
+  const taughtOnly = blueHere && !full;
+  const view = (flow: Flow) => (taughtOnly ? taughtFlow(flow) : flow);
+  const flows = (topic ? topic.flows : (src?.groups.flatMap((g) => g.flows) ?? [])).filter((f) => !taughtOnly || flowShown(f)).map(view).filter((f) => !taughtOnly || flowShown(f));
   const total = answersIn(flows);
-  // Topics with integrated grids show them first; the trees and their legend follow.
   const grids = !!topic && part === 'eskemak' && hasGridSchemes(topic.week);
+  const gridsFirst = grids && topic.week < 15;
   const quiz: Quiz = { on: quizOn, shown, reveal: (k) => setShown((s) => new Set(s).add(k)) };
-  const nameOf = (week: number) => MIGRATIONS.find((t) => t.week === week)?.short ?? SHORT[week] ?? `${week}. gaia`;
+  const nameOf = (week: number) => MIGRATIONS.find((t) => t.week === week)?.short ?? SHORT[week] ?? `${topicNo(week)}. gaia`;
   const mark = mode.arch ? '★' : src ? '→' : layersTab ? '1–6' : String(mode.week);
   const short = mode.arch ? 'Arku sistemak' : src ? (structures.get(src.id)?.name ?? src.id) : layersTab ? 'Ernetze orriak' : nameOf(mode.week!);
-  const eyebrow = mode.arch ? '8., 9. eta 12. gaiak' : src ? 'Iturri bat gai guztietan' : layersTab ? '1.–6. gaiak' : `${mode.week}. gaia`;
+  const eyebrow = mode.arch ? '8., 9. eta 12. gaiak' : src ? 'Iturri bat gai guztietan' : layersTab ? '1.–6. gaiak' : `${topicNo(mode.week)}. gaia`;
   const follow = (
     <select
       className={`mg-follow${src ? ' is-on' : ''}`}
@@ -400,7 +471,7 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
           </button>
           {WEEKS.map((week) => (
             <button key={week} type="button" style={hueStyle(week)} className={mode.week === week ? 'is-on' : undefined} aria-current={mode.week === week ? 'page' : undefined} onClick={() => pick({ week })}>
-              <b>{week}</b>
+              <b>{topicNo(week)}</b>
               {nameOf(week)}
             </button>
           ))}
@@ -413,16 +484,27 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
             <p className="mg-eyebrow">{eyebrow}</p>
             <h2>{short}</h2>
           </div>
-          {!layersTab && !(topic && part === 'eskemak') && (
+          {blueHere && (
+            <div className="mg-blue" role="radiogroup" aria-label="Apunteetako testu urdina (aurten eman ez dena)">
+              <button type="button" role="radio" aria-checked={!full} className={!full ? 'is-on' : undefined} onClick={() => pickFull(false)} title="Apunteetako testu urdina (aurten eman ez dena) kanpoan utzita">
+                Aurten emandakoa
+              </button>
+              <button type="button" role="radio" aria-checked={full} className={full ? 'is-on' : undefined} onClick={() => pickFull(true)} title="Dena, testu urdina barne (urdinez markatuta)">
+                <i aria-hidden />
+                Osoa
+              </button>
+            </div>
+          )}
+          {!layersTab && !(topic && (part === 'eskemak' || part === 'bisualak')) && (
             <button className={`mg-quiz${quizOn ? ' is-on' : ''}`} aria-pressed={quizOn} onClick={toggleQuiz} title="Erantzunak ezkutatu eta zeure burua probatu">
               <i aria-hidden />
               <span>Proba modua</span>
             </button>
           )}
         </header>
-        {(parts.length > 1 || (mode.week && hasRoom(mode.week))) && (
+        {(parts.length > 1 || (!!mode.week && hasRoom(mode.week))) && (
           <div className="mg-parts">
-            <div role="tablist" aria-label={`${mode.week}. gaiaren atalak`}>
+            <div role="tablist" aria-label={layersTab ? '1.–6. gaien atalak' : `${topicNo(mode.week)}. gaiaren atalak`}>
               {parts.length > 1 &&
                 parts.map((p) => (
                   <button key={p.id} role="tab" aria-selected={part === p.id} className={part === p.id ? 'is-on' : undefined} onClick={() => pick({ week: mode.week!, part: p.id })}>
@@ -438,26 +520,28 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
           </div>
         )}
 
-      <div className={`mg-list${quizOn && !(topic && part === 'eskemak') ? ' is-quiz' : ''}`} key={mode.arch ? 'arch' : (mode.source ?? `${mode.week}-${part}`)}>
-        {layersTab && <div className="mg-early">{layers}</div>}
+      <div className={`mg-list${quizOn && !(topic && (part === 'eskemak' || part === 'bisualak')) ? ' is-quiz' : ''}`} key={mode.arch ? 'arch' : (mode.source ?? `${mode.week}-${part}`)}>
+        {layersTab && part !== 'bisualak' && <div className="mg-early">{layers}</div>}
+        {layersTab && part === 'bisualak' && <VisualDerivatives key={`0${mode.flow ? `-${mode.flow}` : ''}`} week={0} taughtOnly={false} initialFlow={mode.flow} />}
         {mode.arch && <ReferenceTables scope="arkuak" quiz={quizOn} />}
         {part === 'taulak' && <ReferenceTables scope={mode.week!} quiz={quizOn} />}
+        {topic && part === 'bisualak' && (
+          <VisualDerivatives key={`${topic.week}${taughtOnly ? '' : '-osoa'}${mode.flow ? `-${mode.flow}` : ''}`} week={topic.week} taughtOnly={taughtOnly} initialFlow={mode.flow} />
+        )}
         {((topic && part === 'eskemak') || src) && (
           <header className="mg-schemes-head" id={topic ? `a${topic.week}-eskemak` : undefined}>
             <p className="mg-intro">
-              <span className="mg-intro-k">Eskemak · </span>
+              <span className="mg-intro-k">{topic && topic.week >= 15 ? 'Mapa mentalak' : 'Eskemak'}</span>
               {topic ? (
-                <>
-                  <b>{getWeek(topic.week)?.title}</b>
-                </>
+                <> · jatorritik eratorrira, apunteen ordenan</>
               ) : (
                 <>
-                  <b>{structures.get(src!.id)?.name ?? src!.id}</b> · {src!.count} eskema {src!.groups.map((g) => `${g.t.week}.`).join(', ')} gaietan. Iturritik datozen egiturak argituta.
+ · <b>{structures.get(src!.id)?.name ?? src!.id}</b> · {src!.count} eskema {src!.groups.map((g) => `${g.t.week}.`).join(', ')} gaietan. Iturritik datozen egiturak argituta.
                 </>
               )}
             </p>
             {follow}
-            {!grids && legend}
+            {!gridsFirst && legend}
             {quizOn && !topic && (
               <p className="mg-quiz-hint" aria-live="polite">
                 Sakatu lauki ezkutu bakoitza eratorria edo erlazioa ikusteko. {Math.min(shown.size, total)} / {total} agerian.
@@ -470,23 +554,30 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
             )}
           </header>
         )}
-        {topic && part === 'eskemak' && grids && (
+        {topic && gridsFirst && (
           <>
-            <GridSchemes week={topic.week} />
+            <GridSchemes week={topic.week} taughtOnly={taughtOnly} />
             <header className="mg-trees-head">
               <h3>Zuhaitzak eta errepasoa</h3>
-              <p>Egitura bakoitzaren bilakaera urratsez urrats, eta bi noranzkoetako errepasoa.</p>
+              <p>Egitura bakoitzaren bilakaera urratsez urrats, eta bi noranzkoetako errepasoa. Sakatu lauki bat gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko.</p>
               {legend}
             </header>
           </>
         )}
         {topic && part === 'eskemak' && <LearningMaps
-          key={topic.week}
+          key={`${topic.week}${taughtOnly ? '' : '-osoa'}`}
           week={topic.week}
+          taughtOnly={taughtOnly}
           resolveName={resolveStructureName}
           renderScheme={(flow) => <Scheme flow={flow} ctx={{ flow: flow.id, week: topic.week, stage: flow.stage, lit: null, quiz: { ...quiz, on: false } }} />}
           renderDetail={(flow) => <FlowCard flow={flow} week={topic.week} lit={null} quiz={{ ...quiz, on: false }} />}
         />}
+        {topic && grids && !gridsFirst && (
+          <>
+            <header className="mg-trees-head"><h3>Laburpen-taulak</h3></header>
+            <GridSchemes week={topic.week} taughtOnly={taughtOnly} />
+          </>
+        )}
         {src && (
           <>
             {early?.kids?.length ? (
@@ -503,11 +594,14 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
             {src.groups.map((g) => (
               <section key={g.t.week} className="mg-group">
                 <h4>
-                  <b>{g.t.week}. gaia</b> {g.t.short}
+                  <b>{topicNo(g.t.week)}. gaia</b> {g.t.short}
                 </h4>
-                {g.flows.map((f) => (
-                  <FlowCard key={f.id} flow={f} week={g.t.week} lit={src.lit} quiz={quiz} />
-                ))}
+                {g.flows
+                  .map((f) => (taughtOnly && hasBlueContent(g.t.week) && flowShown(f) ? taughtFlow(f) : f))
+                  .filter((f) => !(taughtOnly && hasBlueContent(g.t.week)) || flowShown(f))
+                  .map((f) => (
+                    <FlowCard key={f.id} flow={f} week={g.t.week} lit={src.lit} quiz={quiz} />
+                  ))}
               </section>
             ))}
           </>

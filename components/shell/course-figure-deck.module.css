@@ -1,0 +1,271 @@
+/* "Irudi nagusiak": one course figure at a time, its labels covered, beside what it is and links to. */
+
+.wrap {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 80px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.select {
+  height: 34px;
+  max-width: 300px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.count {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.startBtn {
+  margin-left: auto;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+}
+
+.result b {
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.empty {
+  color: var(--text-3);
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+}
+
+.stage {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.plates {
+  display: grid;
+  gap: 12px;
+}
+
+.plates.isCompare {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+}
+
+.fig {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.fig figcaption {
+  color: #5d554c;
+  font-size: 12.5px;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 230px);
+}
+
+.loading {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f1eee8, #e8e4dc, #f1eee8);
+}
+
+/* a covered label: a plain tab, as a blank on a printed worksheet */
+.cover {
+  fill: #e9dccb;
+  stroke: #c5ad8f;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.cover:hover {
+  fill: #f3c89f;
+}
+
+.uncovered {
+  fill: rgb(241 173 118 / 0.14);
+  stroke: rgb(214 120 50 / 0.5);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.cover.glow,
+.uncovered.glow {
+  fill: rgb(255 140 50 / 0.22);
+  stroke: #e8661c;
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 5px rgb(232 102 28 / 0.8));
+}
+
+.cover.glow {
+  fill: #f6b37a;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions kbd {
+  margin-left: 6px;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.hint {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.side {
+  position: sticky;
+  top: 76px;
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.sub {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badgeRep,
+.badgeMark {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badgeRep {
+  background: var(--warm-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--warm);
+}
+
+.badgeMark {
+  background: rgb(217 54 43 / 0.12);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgb(217 54 43 / 0.6);
+}
+
+.block {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.block h4 {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.copyList {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names a {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.names a:hover {
+  border-color: var(--warm);
+  color: var(--text);
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+@media (max-width: 1000px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+
+  .startBtn {
+    margin-left: 0;
+  }
+}

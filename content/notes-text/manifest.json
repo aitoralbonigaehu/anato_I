@@ -1028,22 +1028,14 @@
     ]
   },
   "15": {
-    "file": "15._GAIA_SISTEMA_UROGENITALA_Zuzenduta.pdf",
-    "pages": 13,
-    "characters": 27155,
-    "sha256": "a678255efb612ccb20b5da3dac678819c93c29853e210d7c2469ad0e10b10617",
+    "file": "15. GAIA. SISTEMA-UROGENITALA zuzenduta.pdf",
+    "pages": 14,
+    "characters": 28335,
+    "sha256": "b2d1a16ab54d56b0c193bb93eb4b6c7a9f9fee8b201f72f1d2b30877b35546a8",
     "removed": [
       {
         "page": 1,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 1,
         "text": "1"
-      },
-      {
-        "page": 2,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 2,
@@ -1051,15 +1043,7 @@
       },
       {
         "page": 3,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 3,
         "text": "3"
-      },
-      {
-        "page": 4,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 4,
@@ -1067,15 +1051,7 @@
       },
       {
         "page": 5,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 5,
         "text": "5"
-      },
-      {
-        "page": 6,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 6,
@@ -1083,15 +1059,7 @@
       },
       {
         "page": 7,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 7,
         "text": "7"
-      },
-      {
-        "page": 8,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 8,
@@ -1099,15 +1067,7 @@
       },
       {
         "page": 9,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 9,
         "text": "9"
-      },
-      {
-        "page": 10,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 10,
@@ -1115,15 +1075,7 @@
       },
       {
         "page": 11,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
-      },
-      {
-        "page": 11,
         "text": "11"
-      },
-      {
-        "page": 12,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
       },
       {
         "page": 12,
@@ -1131,19 +1083,19 @@
       },
       {
         "page": 13,
-        "text": "Medikuntza 1 GIZA ANATOMIA I 20. taldea"
+        "text": "13"
       },
       {
-        "page": 13,
-        "text": "13"
+        "page": 14,
+        "text": "14"
       }
     ]
   },
   "16": {
-    "file": "16_GAIA_SISTEMA_UROGENITALA_GONADAK_zuzenduta.pdf",
-    "pages": 16,
-    "characters": 26684,
-    "sha256": "faf35fc5df5d2db6ca6b04288a0d51ac58130750f5b583eededbb7450b80bc6e",
+    "file": "16 GAIA_SISTEMA UROGENITALA (GONADAK) (zuzenduta) fitxategiaren kopia fitxategiaren kopia (2).docx.pdf",
+    "pages": 15,
+    "characters": 26907,
+    "sha256": "3546d6762b6b3019974891c6a3668c2b4af83840d94ed6369284473f009e1477",
     "removed": [
       {
         "page": 1,
@@ -1264,14 +1216,770 @@
       {
         "page": 15,
         "text": "15"
+      }
+    ]
+  },
+  "17": {
+    "file": "17. GAIA. BURUA ETA LEPOA (ZUZENDUTA) fitxategiaren kopia (1).pdf",
+    "pages": 10,
+    "characters": 17870,
+    "sha256": "36e2ef89f2d21fed34f221f8bbe9435f28953f01091754e46c9bafed7a800779",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      }
+    ]
+  },
+  "18": {
+    "file": "18. GAIA. Burua eta lepoa ll (Zuzenduta).docx.pdf",
+    "pages": 16,
+    "characters": 29947,
+    "sha256": "d57ac15a5422c83050368e3b75e13fdb2f6e07a46a0d58c4303b39fe2fb753dd",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      },
+      {
+        "page": 11,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 11,
+        "text": "11"
+      },
+      {
+        "page": 12,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 12,
+        "text": "12"
+      },
+      {
+        "page": 13,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 13,
+        "text": "13"
+      },
+      {
+        "page": 14,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 14,
+        "text": "14"
+      },
+      {
+        "page": 15,
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
+      },
+      {
+        "page": 15,
+        "text": "15"
       },
       {
         "page": 16,
-        "text": "MEDIKUNTZA 1. MAILA GIZA ANATOMIA II 31.TALDEA"
+        "text": "1. MAILA MEDIKUNTZA GIZA ANATOMIA I 26 TALDEA"
       },
       {
         "page": 16,
         "text": "16"
+      }
+    ]
+  },
+  "19": {
+    "file": "19. gaia_ Nerbio sistema (ZUZENDU GABE).pdf",
+    "pages": 21,
+    "characters": 34370,
+    "sha256": "71684057bd756f6edafc1258f4aaf06fae6f7adeba0620f8dfe24559bf9eb055",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 1,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 2,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 3,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 4,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 5,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 6,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 7,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 8,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 9,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 10,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      },
+      {
+        "page": 11,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 11,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 11,
+        "text": "11"
+      },
+      {
+        "page": 12,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 12,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 12,
+        "text": "12"
+      },
+      {
+        "page": 13,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 13,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 13,
+        "text": "13"
+      },
+      {
+        "page": 14,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 14,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 14,
+        "text": "14"
+      },
+      {
+        "page": 15,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 15,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 15,
+        "text": "15"
+      },
+      {
+        "page": 16,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 16,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 16,
+        "text": "16"
+      },
+      {
+        "page": 17,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 17,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 17,
+        "text": "17"
+      },
+      {
+        "page": 18,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 18,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 18,
+        "text": "18"
+      },
+      {
+        "page": 19,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 19,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 19,
+        "text": "19"
+      },
+      {
+        "page": 20,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 20,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 20,
+        "text": "20"
+      },
+      {
+        "page": 21,
+        "text": "1.​ Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 21,
+        "text": "______________________________________________________________________________________________"
+      },
+      {
+        "page": 21,
+        "text": "21"
+      }
+    ]
+  },
+  "20": {
+    "file": "Copy of 20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDUTA).docx.pdf",
+    "pages": 13,
+    "characters": 22690,
+    "sha256": "d7d5b9e06535f5e6f2ef15d8af29ad4ff29b4dfbce1afdcd5b70fda0504b9ce0",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      },
+      {
+        "page": 11,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 11,
+        "text": "11"
+      },
+      {
+        "page": 12,
+        "text": "12"
+      },
+      {
+        "page": 13,
+        "text": "1. Medikuntza 32. Taldea Giza Anatomia I Inmaculada Guerricagoitia"
+      },
+      {
+        "page": 13,
+        "text": "13"
+      }
+    ]
+  },
+  "21": {
+    "file": "19. GAIA. NERBIO SISTEMA (zuzenduta).docx.pdf",
+    "pages": 17,
+    "characters": 36923,
+    "sha256": "1515dad6a039967c3f3731c9f07f6581301f321a6f0446980ca91eac674defc7",
+    "removed": [
+      {
+        "page": 1,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      },
+      {
+        "page": 11,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 11,
+        "text": "11"
+      },
+      {
+        "page": 12,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 12,
+        "text": "12"
+      },
+      {
+        "page": 13,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 13,
+        "text": "13"
+      },
+      {
+        "page": 14,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 14,
+        "text": "14"
+      },
+      {
+        "page": 15,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 15,
+        "text": "15"
+      },
+      {
+        "page": 16,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 16,
+        "text": "16"
+      },
+      {
+        "page": 17,
+        "text": "Medikuntza 1.maila Giza Anatomia I 3. taldea"
+      },
+      {
+        "page": 17,
+        "text": "17"
+      }
+    ]
+  },
+  "22": {
+    "file": "20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDU GABE).docx.pdf",
+    "pages": 10,
+    "characters": 15742,
+    "sha256": "22bf83ad68e17d8e6ff5e20fcdc4caafcd3b74c2fb1a762432c6fbb77fe63cfe",
+    "removed": [
+      {
+        "page": 1,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 2,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 3,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 4,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 5,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 6,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 7,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 8,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 9,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
+      },
+      {
+        "page": 10,
+        "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
       }
     ]
   }

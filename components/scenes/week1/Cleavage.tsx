@@ -13,7 +13,7 @@ import { Conceptus, ConceptusDefs } from './conceptus';
  * lost, fluid enters between the cells and the small spaces fuse into the blastocoel.
  */
 
-const piece = (tab: [number, number][], t: number) => {
+export const piece = (tab: [number, number][], t: number) => {
   for (let i = 0; i < tab.length - 1; i++) if (t <= tab[i + 1][0]) return lerp(tab[i][1], tab[i + 1][1], seg(t, tab[i][0], tab[i + 1][0]));
   return tab[tab.length - 1][1];
 };
@@ -25,9 +25,9 @@ const S = 1.42;
 // Stage time → engine progress (gens = 5) and development day.
 // Each count holds while its step is read: 16 cells for the whole 3rd day (notes: 12–16), ~32 on the 4th.
 const P_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 2], [0.4, 3], [0.52, 4], [0.66, 5], [0.86, 5], [0.93, 5.999], [1, 5.999]];
-const D_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 1.25], [0.4, 2], [0.52, 2.5], [0.66, 3], [0.86, 3], [0.89, 4], [1, 4]];
+export const D_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 1.25], [0.4, 2], [0.52, 2.5], [0.66, 3], [0.86, 3], [0.89, 4], [1, 4]];
 
-const dayText = (d: number) => (d < 1 ? '12–24 ordu' : d < 1.5 ? '30 ordu' : `${Math.floor(d + 0.001)}. eguna`);
+export const dayText = (d: number) => (d < 1 ? '12–24 ordu' : d < 1.5 ? '30 ordu' : `${Math.floor(d + 0.001)}. eguna`);
 
 /** Stage time at which the cleavage progress first reaches `p` (inverse of P_SEG). */
 const tAtP = (p: number) => {
@@ -53,15 +53,23 @@ const TRAIL = [
 ];
 
 function Trail({ t }: { t: number }) {
-  const X0 = 372;
+  return <TrailView cur={TRAIL.reduce((k, m, i) => (t >= m.at ? i : k), 0)} />;
+}
+
+/** The same milestones lit by the 3D model's divisions (0 = zygote … 5 = 32 cells). */
+export function CellTrail({ gen, x0 = 372, y = 62 }: { gen: number; x0?: number; y?: number }) {
+  return <TrailView cur={Math.max(0, Math.min(5, Math.floor(gen + 0.4)))} x0={x0} y={y} />;
+}
+
+function TrailView({ cur, x0 = 372, y = 62 }: { cur: number; x0?: number; y?: number }) {
+  const X0 = x0;
   const DX = 80;
-  const Y = 62;
-  const cur = TRAIL.reduce((k, m, i) => (t >= m.at ? i : k), 0);
+  const Y = y;
   return (
     <g pointerEvents="none">
       {TRAIL.map((m, i) => {
         const x = X0 + i * DX;
-        const reached = t >= m.at;
+        const reached = i <= cur;
         const now = i === cur;
         return (
           <g key={m.n}>

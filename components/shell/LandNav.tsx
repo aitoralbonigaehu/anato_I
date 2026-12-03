@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { weeks } from '@/content/registry';
+import { weeks } from '@/content/registry-lite';
 import { BrandMark } from './icons';
 import atlasStyles from './structure-atlas.module.css';
-import { StudyMenu } from './NavMenu';
+import { SimLink, StudyMenu } from './NavMenu';
 import { SearchKey } from './CommandBar';
 import { ThemeKey, ThemeSwitch } from './ThemeKey';
 import { BarScroll } from './BarScroll';
 import { NewsLink } from './NewsLink';
+import { ProgressKey } from '@/components/progress/ProgressKey';
+import { WelcomeLink } from '@/components/onboarding/Welcome';
+import { LAST_TOPIC_NO } from '@/content/topic-no';
 
 /** A week whose only scenes are placeholders is still being prepared. */
 export const isWip = (w: (typeof weeks)[number]) => w.stages.every((s) => s.views.every((v) => v.description === 'Prestatzen'));
@@ -26,7 +29,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
   );
 }
 
-type Section = 'kronologia' | 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eratorriak' | 'egiturak' | 'berriak';
+type Section = 'kronologia' | 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena';
 
 /** The site bar; `current` marks the page you are on (aria-current), so the bar also says where you are. */
 export function LandNav({ current, help }: { current?: Section; help?: ReactNode }) {
@@ -48,9 +51,10 @@ export function LandNav({ current, help }: { current?: Section; help?: ReactNode
         <SearchKey />
         <ThemeKey />
         {help}
-        <Link href={`/astea/${firstReady.week}`} className="btn btn-light small" data-tour="simulagailua">
+        <ProgressKey current={current === 'aurrerapena'} />
+        <SimLink fallback={`/astea/${firstReady.week}`} className="btn btn-light small" data-tour="simulagailua">
           Ireki simulagailua
-        </Link>
+        </SimLink>
       </nav>
     </header>
   );
@@ -67,16 +71,22 @@ export function LandFoot({ children }: { children?: ReactNode }) {
         </div>
         <nav className="foot-col" aria-label="Ikasi">
           <p>Ikasi</p>
-          <Link href={`/astea/${firstReady.week}`}>Simulagailua</Link>
+          <SimLink fallback={`/astea/${firstReady.week}`}>Simulagailua</SimLink>
           <Link href="/ikasgela">Ikasgelak</Link>
           <Link href="/kronologia">Kronologia</Link>
           <Link href="/eratorriak">Eratorriak</Link>
           <Link href="/berriak">Berriak</Link>
+          <Link href="/aurrerapena">Aurrerapena</Link>
+          <WelcomeLink />
+          <WelcomeLink screen="film">EnbrioAtlas V2 · Sarrera</WelcomeLink>
         </nav>
         <nav className="foot-col" aria-label="Praktikatu">
           <p>Praktikatu</p>
           <Link href="/belortzioak">Belortzioak</Link>
           <Link href="/irudiak">Irudiak</Link>
+          <Link href="/irudiak/lehentasunak">Irudiak lehentasunez</Link>
+          <Link href="/irudiak/aurrerapena">Nire irudiak</Link>
+          <Link href="/irudiak/gaia/15">Irudi-eskema</Link>
           <Link href="/fitxak">Fitxak</Link>
           <Link href="/egiturak">Egituren atlasa</Link>
         </nav>
@@ -100,7 +110,7 @@ export function LandFoot({ children }: { children?: ReactNode }) {
       </div>
       <div className="foot-base">
         <p>
-          Iturria: Giza Anatomia I ikasgaiko apunteak (1.–{weeks.length}. gaiak) eta haietako irudiak (Langman). Simulagailu honek ez du ordezkatzen irakaslearen irizpidea.
+          Iturria: Giza Anatomia I ikasgaiko apunteak (1.–{LAST_TOPIC_NO}. gaiak) eta haietako irudiak (Langman). Simulagailu honek ez du ordezkatzen irakaslearen irizpidea.
         </p>
         {children}
       </div>

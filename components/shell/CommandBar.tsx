@@ -1,5 +1,6 @@
 'use client';
 
+import { studyKey } from '@/lib/study/storage-scope';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { openKimu } from '@/components/kimu/store';
@@ -7,6 +8,7 @@ import { ACTIONS, GROUP_LABEL, PAGES, buildIndex, search, type Command, type Com
 import { IconCell, IconHistory, IconPage, IconReturn, IconSearch, IconSpark, IconStage } from './icons';
 import { setThemePref, type ThemePref } from './theme';
 import { hueStyle } from './topicHue';
+import { topicNo } from '@/content/topic-no';
 
 /** Open the bar from anywhere (the bar's search key, a menu item). */
 export const OPEN_COMMAND = 'enbrioatlas:open-command';
@@ -17,7 +19,7 @@ export const openCommandBar = () => window.dispatchEvent(new Event(OPEN_COMMAND)
 const RECENT_KEY = 'enbrioatlas:command-recent';
 const readRecent = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return JSON.parse(localStorage.getItem(studyKey(RECENT_KEY)) ?? '[]');
   } catch {
     return [];
   }
@@ -137,7 +139,7 @@ export function CommandBar() {
     const id = c.id;
     const next = [id, ...readRecent().filter((r) => r !== id)].slice(0, 8);
     try {
-      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      localStorage.setItem(studyKey(RECENT_KEY), JSON.stringify(next));
     } catch {}
     if (c.href) {
       router.push(c.href);
@@ -229,7 +231,7 @@ export function CommandBar() {
                     onClick={() => run(c)}
                   >
                     <span className="cmdk-icon" aria-hidden>
-                      {c.week && origin !== 'ekintzak' && origin !== 'orriak' ? <b className="cmdk-week" style={hueStyle(c.week)}>{c.week}</b> : ICON[origin]}
+                      {c.week && origin !== 'ekintzak' && origin !== 'orriak' ? <b className="cmdk-week" style={hueStyle(c.week)}>{topicNo(c.week)}</b> : ICON[origin]}
                     </span>
                     <span className="cmdk-text">
                       <span className="cmdk-title">{c.title}</span>
@@ -270,7 +272,7 @@ export function CommandBar() {
 export function SearchKey({ compact = false }: { compact?: boolean }) {
   const mod = useModKey();
   return (
-    <button type="button" className={`search-key${compact ? ' is-compact' : ''}`} onClick={openCommandBar} aria-label="Bilatu (gaiak, etapak, egiturak, ekintzak)" data-tip={compact ? `Bilatu · ${mod}K` : undefined} data-tip-pos="bottom">
+    <button type="button" className={`search-key${compact ? ' is-compact' : ''}`} data-tour="bilatu" onClick={openCommandBar} aria-label="Bilatu (gaiak, etapak, egiturak, ekintzak)" data-tip={compact ? `Bilatu · ${mod}K` : undefined} data-tip-pos="bottom">
       <IconSearch size={15} />
       {!compact && <span className="search-key-t">Bilatu…</span>}
       {!compact && (

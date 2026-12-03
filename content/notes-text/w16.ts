@@ -11,7 +11,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/intro/p1/s1",
         "parts": [
           {
-            "text": "16.GAIA: SISTEMA-UROGENITALA (GONADAK)",
+            "text": "16. GAIA: SISTEMA-UROGENITALA (GONADAK)",
             "b": true
           }
         ]
@@ -355,14 +355,14 @@ export const w16: NotesBlock[] = [
             "text": "en garapena emango da; "
           },
           {
-            "text": "hodi mesonefrikoa",
+            "text": "hodi mesonefrikoa eta hodi",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "eta hodi paramesonefrikoa",
+            "text": "paramesonefrikoa",
             "b": true
           },
           {
@@ -511,7 +511,22 @@ export const w16: NotesBlock[] = [
             "b": true
           },
           {
-            "text": "izango dira."
+            "text": "izango dira (gero, garapenean, "
+          },
+          {
+            "text": "zelula genitalak ",
+            "b": true
+          },
+          {
+            "text": "bilakatuko dira). "
+          }
+        ]
+      },
+      {
+        "id": "w16/2.1/p6/s2",
+        "parts": [
+          {
+            "text": "Zelula horiek enbrioierantz sartzen hasiko dira lehenik alantoidea gida bezala erabiliz, ondoren atzeko hestea eta amaitzeko atzeko hestearen atzeko mesenteriotik pasatuko dira gonadetarantz (gandor urogenitaletan kokatuak)."
           }
         ]
       }
@@ -526,14 +541,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p7/s1",
         "parts": [
           {
-            "text": "Gero, garapenean, "
-          },
-          {
-            "text": "zelula genitalak ",
-            "b": true
-          },
-          {
-            "text": "bilakatuko dira, hau da, gonaden eraketan parte hartuko duten zelulak. "
+            "text": "Honen ostean gonadaren epitelioa loditu egiten da, eta epitelio horretatik beste zelula batzuk sartzen dira gonadaren muinerantz, hasierako sexu kordoiak eratuz. "
           }
         ]
       },
@@ -541,7 +549,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p7/s2",
         "parts": [
           {
-            "text": "Barneratuko dira eta alantoidesa gida bezala erabiliko dute horretarako, alantoideik pasatuko dira, jarraituko dute atzeko hestearen paretatik eta azkenean atzeko hestearen mesoa erabiliz sartuko dira gonada gandorretan."
+            "text": "Kordoi hauek berdinak izango dira sexu bietan."
           }
         ]
       }
@@ -554,52 +562,6 @@ export const w16: NotesBlock[] = [
     "sentences": [
       {
         "id": "w16/2.1/p8/s1",
-        "parts": [
-          {
-            "text": "Gandorreko epitelioa loditu egiten da, eta epitelio horretatik beste zelula batzuk sartzen dira muinerantz, kordoiak eratuz. "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p8/s2",
-        "parts": [
-          {
-            "text": "Gandorraren kortexeko zelula batzuk bereizi egingo dira, eta gandorraren muinerantz sartuko dira. "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p8/s3",
-        "parts": [
-          {
-            "text": "Horrela, "
-          },
-          {
-            "text": "hasierako sexu kordoiak ",
-            "b": true
-          },
-          {
-            "text": "eratuko dituzte (kordoi forman bata bestearen segidan barneratzen dira zelulak kortexetik muinerantz). "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p8/s4",
-        "parts": [
-          {
-            "text": "Kordoi hauek berdinak izango dira sexu bietan."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "2.1",
-    "id": "w16/2.1/p9",
-    "sentences": [
-      {
-        "id": "w16/2.1/p9/s1",
         "parts": [
           {
             "text": "6. asterako, "
@@ -625,10 +587,10 @@ export const w16: NotesBlock[] = [
   {
     "kind": "p",
     "section": "2.1",
-    "id": "w16/2.1/p10",
+    "id": "w16/2.1/p9",
     "sentences": [
       {
-        "id": "w16/2.1/p10/s1",
+        "id": "w16/2.1/p9/s1",
         "parts": [
           {
             "text": "Dena den, gonada hauek "
@@ -643,17 +605,17 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/2.1/p10/s2",
+        "id": "w16/2.1/p9/s2",
         "parts": [
           {
             "text": "Hortaz, "
           },
           {
-            "text": "6. eta 7. astearen",
+            "text": "6. eta 7. astearen ",
             "b": true
           },
           {
-            "text": " tarteari, "
+            "text": "tarteari, "
           },
           {
             "text": "desberdindu gabeko aroa ",
@@ -665,10 +627,37 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/2.1/p10/s3",
+        "id": "w16/2.1/p9/s3",
         "parts": [
           {
             "text": "Denbora tarte honetan ematen diren aldaketak, sexu bietan berdin-berdin gertatzen direlako, morfologikoki berdinak dira baina genetikoki (XX eta XY) ez."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "p",
+    "section": "2.1",
+    "id": "w16/2.1/p10",
+    "sentences": [
+      {
+        "id": "w16/2.1/p10/s1",
+        "parts": [
+          {
+            "text": "7. astean",
+            "b": true
+          },
+          {
+            "text": ", aldiz, behin zelula germinalak gonadetara iritsi direnean, gonadak desberdintzen hasten dira (arren eta emeen ezaugarriak era desberdinean garatzen hasiko dira). "
+          }
+        ]
+      },
+      {
+        "id": "w16/2.1/p10/s2",
+        "parts": [
+          {
+            "text": "Beraz, 7. astetik aurrera, desberdintze prozesuak desberdinak izango dira arretan eta emeetan, bakoitzak bere ezaugarriak sexualak garatuko dituelako."
           }
         ]
       }
@@ -683,19 +672,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p11/s1",
         "parts": [
           {
-            "text": "7. astean",
-            "b": true
-          },
-          {
-            "text": ", aldiz, behin zelula germinalak gonadetara iritsi direnean, gonadak desberdintzen hasten dira (arren eta emeen ezaugarriak era desberdinean garatzen hasiko dira). "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p11/s2",
-        "parts": [
-          {
-            "text": "Beraz, 7. astetik aurrera, desberdintze prozesuak desberdinak izango dira arretan eta emeetan, bakoitzak bere ezaugarriak sexualak garatuko dituelako."
+            "text": "Izan ere, kontuan izan behar dugu, nahiz eta ezaugarri sexualak une honetan garatu, berez sexua fekundazioan determinatzen da."
           }
         ]
       }
@@ -710,7 +687,8 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p12/s1",
         "parts": [
           {
-            "text": "Izan ere, kontuan izan behar dugu, nahiz eta ezaugarri sexualak une honetan garatu, berez sexua fekundazioan determinatzen da"
+            "text": "HODI PARAMESONEFRIKOA EDO MÜLLER HODIA",
+            "b": true
           }
         ]
       }
@@ -725,7 +703,31 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p13/s1",
         "parts": [
           {
-            "text": "."
+            "text": "Hodi paramesonefrikoa, mesonefrosaren barnean kokatzen da, zehazki, hodi mesonefrikoaren aurre lateralean. "
+          }
+        ]
+      },
+      {
+        "id": "w16/2.1/p13/s2",
+        "parts": [
+          {
+            "text": "Hodi horrek ez du gernu sisteman parte hartzen, baina sistema genitalean bai. "
+          }
+        ]
+      },
+      {
+        "id": "w16/2.1/p13/s3",
+        "parts": [
+          {
+            "text": "Hodi paramesonefrikoa urdinez marraztuta eta hodi mesonefrikoa gorriz. "
+          }
+        ]
+      },
+      {
+        "id": "w16/2.1/p13/s4",
+        "parts": [
+          {
+            "text": "(Hodi paramesonefrikoak mesonefrikoen gainetik pasatzen dira) (une honetarako mesonefrosa endekatzen hasita dago, metanefrosa edo behin betiko giltzurruna eratzeko)"
           }
         ]
       }
@@ -740,8 +742,18 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p14/s1",
         "parts": [
           {
-            "text": "HODI PARAMESONEFRIKOA EDO MÜLLER HODIA",
+            "text": "Hodi paramesonefrikoa ",
             "b": true
+          },
+          {
+            "text": "egitura "
+          },
+          {
+            "text": "bilaterala ",
+            "b": true
+          },
+          {
+            "text": "da, eskuinekoa eta ezkerrekoa bereizten baitira."
           }
         ]
       }
@@ -756,31 +768,14 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p15/s1",
         "parts": [
           {
-            "text": "Hodi paramesonefrikoa, mesonefrosaren barnean kokatzen da, zehazki, hodi mesonefrikoaren aurre lateralean. "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p15/s2",
-        "parts": [
+            "text": "Enbrioaren goikaldean barneko zelomara irekita dago, hemendik, "
+          },
           {
-            "text": "Hodi horrek ez du gernu sisteman parte hartzen, baina sistema genitalean bai. "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p15/s3",
-        "parts": [
+            "text": "falopioen tronpak ",
+            "b": true
+          },
           {
-            "text": "Hodi paramesonefrikoa urdinez marraztuta eta hodi mesonefrikoa gorriz. "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p15/s4",
-        "parts": [
-          {
-            "text": "(Hodi paramesonefrikoak mesonefrikoen gainetik pasatzen dira) (une honetarako mesonefrosa endekatzen hasita dago, metanefrosa edo behin betiko giltzurruna eratzeko)"
+            "text": "garatuko dira."
           }
         ]
       }
@@ -795,53 +790,12 @@ export const w16: NotesBlock[] = [
         "id": "w16/2.1/p16/s1",
         "parts": [
           {
-            "text": "Hodi paramesonefrikoa ",
-            "b": true
-          },
-          {
-            "text": "egitura "
-          },
-          {
-            "text": "bilaterala ",
-            "b": true
-          },
-          {
-            "text": "da, eskuinekoa eta ezkerrekoa bereizten baitira. "
+            "text": "Behekaldean, sinu urogenitalaren atzeko horman batuko dira. "
           }
         ]
       },
       {
         "id": "w16/2.1/p16/s2",
-        "parts": [
-          {
-            "text": "Enbrioaren goikaldean barneko zelomara irekita dago, hemendik, "
-          },
-          {
-            "text": "falopioen tronpak",
-            "b": true
-          },
-          {
-            "text": " garatuko dira."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "2.1",
-    "id": "w16/2.1/p17",
-    "sentences": [
-      {
-        "id": "w16/2.1/p17/s1",
-        "parts": [
-          {
-            "text": "Behekaldean, sinu urogenitalaren atzeko horman batuko da (alde bietakoak bai eskuma bai ezkerrekoa). "
-          }
-        ]
-      },
-      {
-        "id": "w16/2.1/p17/s2",
         "parts": [
           {
             "text": "Beraz batuta sartzen dira sinu urogenitalean"
@@ -860,10 +814,10 @@ export const w16: NotesBlock[] = [
   {
     "kind": "p",
     "section": "2.1",
-    "id": "w16/2.1/p18",
+    "id": "w16/2.1/p17",
     "sentences": [
       {
-        "id": "w16/2.1/p18/s1",
+        "id": "w16/2.1/p17/s1",
         "parts": [
           {
             "text": "Gainera, bi hodi paramesonefrikoak beherantz doazen heinean, alde medialerantz ere abiatzen dira eta azkenean bertan batuko dira, "
@@ -885,7 +839,7 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/2.1/p18/s2",
+        "id": "w16/2.1/p17/s2",
         "parts": [
           {
             "text": "Sinu urogenitalean amaitzen dira batera, sinu urogenitalaren atzeko horman sortzen den goragunean, "
@@ -896,6 +850,21 @@ export const w16: NotesBlock[] = [
           },
           {
             "text": "hain zuzen ere."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "p",
+    "section": "2.1",
+    "id": "w16/2.1/p18",
+    "sentences": [
+      {
+        "id": "w16/2.1/p18/s1",
+        "parts": [
+          {
+            "text": "Bestalde, hodi paramesonefrikoak gonaden gainetik irekita daudela ikus dezakegu (abdomen barrunbera irekita) eta hori, belortzioetan oso baliagarria izan daiteke identifikatzeko."
           }
         ]
       }
@@ -943,29 +912,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.1/p3/s1",
         "parts": [
           {
-            "text": "Hasieran, "
-          },
-          {
-            "text": "kortexeko sexu kordoiak ",
-            "b": true
-          },
-          {
-            "text": "izango ditugu. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.1/p3/s2",
-        "parts": [
-          {
-            "text": "Epiteliotik askatzean eta gonadaren muinean sartzen direnean "
-          },
-          {
-            "text": "muin kordoiak ",
-            "b": true
-          },
-          {
-            "text": "izatera pasako dira."
+            "text": "7.astetik aurrera desberdintze prozesua hasten da."
           }
         ]
       }
@@ -980,84 +927,71 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.1/p4/s1",
         "parts": [
           {
-            "text": "Epitelio eta muin kordoiaren artean, "
+            "text": "Gizonetan, hasierako kordoiak epiteliotik askatu egiten dira eta muinera sartzen. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p4/s2",
+        "parts": [
+          {
+            "text": "Gainera epitelioa loditzen da eta "
           },
           {
-            "text": "ehun konektibozko geruza ",
+            "text": "tunika albuginea",
             "b": true
           },
           {
-            "text": "bat azalduko da: "
+            "text": " izena hartuko du. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p4/s3",
+        "parts": [
+          {
+            "text": "Askatu diren kordoiak garai horretan "
           },
           {
-            "text": "tunika",
+            "text": "muin",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "albuginea ",
+            "text": "kordoia",
             "b": true
           },
           {
-            "text": "izenekoa."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.1",
-    "id": "w16/3.1/p5",
-    "sentences": [
-      {
-        "id": "w16/3.1/p5/s1",
-        "parts": [
-          {
-            "text": "Muin kordoiak ",
-            "b": true
-          },
-          {
-            "text": "barrabilaren hiloaren parean estutu eta findu egiten dira, sare bat eratuz: "
-          },
-          {
-            "text": "barrabil sarea/rete testis",
-            "b": true
-          },
-          {
-            "text": ". "
+            "text": " izena dute (muinean bertan daudelako). "
           }
         ]
       },
       {
-        "id": "w16/3.1/p5/s2",
+        "id": "w16/3.1/p4/s4",
         "parts": [
           {
-            "text": "Muin kordoiek ferra forma hartzen dute eta"
+            "text": "Muin kordoia horiek barrabilaren hilo mailan findu egiten dira sare bat eratuz: "
           },
           {
-            "text": " barrabil kordoiak",
+            "text": "barabil sarea edo rete testis. ",
             "b": true
-          },
-          {
-            "text": " eratzen dituzte, trinkoak dira eta barrabil sarearekin komunikatuta egongo dira, hasieran. "
           }
         ]
       },
       {
-        "id": "w16/3.1/p5/s3",
+        "id": "w16/3.1/p4/s5",
         "parts": [
           {
             "text": "Sare honen bidez, "
           },
           {
-            "text": "muin kordoiak ",
+            "text": "muin kordoiak",
             "b": true
           },
           {
-            "text": "eta "
+            "text": " eta "
           },
           {
             "text": "pareko hodixka mesonefrikoak ",
@@ -1073,222 +1007,13 @@ export const w16: NotesBlock[] = [
   {
     "kind": "p",
     "section": "3.1",
-    "id": "w16/3.1/p6",
+    "id": "w16/3.1/p5",
     "sentences": [
       {
-        "id": "w16/3.1/p6/s1",
+        "id": "w16/3.1/p5/s1",
         "parts": [
           {
-            "text": "Garapenean, "
-          },
-          {
-            "text": "zelula desberdinak ",
-            "b": true
-          },
-          {
-            "text": "garatuko dira kordoi hauen artean:"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "li",
-    "section": "3.1",
-    "id": "w16/3.1/p7",
-    "sentences": [
-      {
-        "id": "w16/3.1/p7/s1",
-        "parts": [
-          {
-            "text": "● 4 hilabetean, kordoi hauen artean (gonadaren barnean) "
-          },
-          {
-            "text": "Sertoliren euspen zelulak",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "(barrabilaren euspen zelulak) ",
-            "b": true
-          },
-          {
-            "text": "garatzen hasiko dira. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.1/p7/s2",
-        "parts": [
-          {
-            "text": "Zelula hauen funtsezko funtzioa "
-          },
-          {
-            "text": "euspena ",
-            "b": true
-          },
-          {
-            "text": "izango da, hau da, kordoi hauen euspen zelulak izango dira."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "li",
-    "section": "3.1",
-    "id": "w16/3.1/p8",
-    "sentences": [
-      {
-        "id": "w16/3.1/p8/s1",
-        "parts": [
-          {
-            "text": "● 4.tik 6. hilabetera, kordoien inguruko muinean beste zelula batzuk agertuko dira "
-          },
-          {
-            "text": "Leydig",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "zelulak ",
-            "b": true
-          },
-          {
-            "text": "eta hauen funtzio nagusiena, "
-          },
-          {
-            "text": "testosterona ekoiztea ",
-            "b": true
-          },
-          {
-            "text": "izango da (funtzio asko dituzte eta muinean kokatzen dira)."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.1",
-    "id": "w16/3.1/p9",
-    "sentences": [
-      {
-        "id": "w16/3.1/p9/s1",
-        "parts": [
-          {
-            "text": "Azkenik, pubertaroan, barrabil kordoiak hustuko dira, "
-          },
-          {
-            "text": "hodi bihurtuz",
-            "b": true
-          },
-          {
-            "text": ". "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.1/p9/s2",
-        "parts": [
-          {
-            "text": "Ondorioz, pubertarotik aurrera "
-          },
-          {
-            "text": "hodixka seminifero ",
-            "b": true
-          },
-          {
-            "text": "deituko dira. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.1/p9/s3",
-        "parts": [
-          {
-            "text": "Hodixka seminiferoen funtzio nagusia, "
-          },
-          {
-            "text": "espermatozoideen ekoizpena ",
-            "b": true
-          },
-          {
-            "text": "da. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.1/p9/s4",
-        "parts": [
-          {
-            "text": "Espermatozoideak sartuko dira lehendabizi hodixka seminiferoetan, barrabil sarera pasatu eta aurrerago azaltzen diren beste hodixka batzuetatik kanporatuko dira (hartzen duten bidea semen-bidea da)."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.1",
-    "id": "w16/3.1/p10",
-    "sentences": [
-      {
-        "id": "w16/3.1/p10/s1",
-        "parts": [
-          {
-            "text": "Leydig zelulek ",
-            "b": true
-          },
-          {
-            "text": "ekoitzitako testosteronaren eta "
-          },
-          {
-            "text": "Sertoli",
-            "b": true
-          },
-          {
-            "text": " zelulen hormona anti-Mülerianoaren eraginez, "
-          },
-          {
-            "text": "hodi paramesonefrikoa endekatu ",
-            "b": true
-          },
-          {
-            "text": "egingo da "
-          },
-          {
-            "text": "gizonezkoetan ",
-            "b": true
-          },
-          {
-            "text": "eta "
-          },
-          {
-            "text": "hodi mesonefrikoa",
-            "b": true
-          },
-          {
-            "text": " bakarrik geratu eta garatuko da."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.1",
-    "id": "w16/3.1/p11",
-    "sentences": [
-      {
-        "id": "w16/3.1/p11/s1",
-        "parts": [
-          {
-            "text": "BARRABILAREN HILOA",
+            "text": "HILOA",
             "b": true
           },
           {
@@ -1304,7 +1029,7 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.1/p11/s2",
+        "id": "w16/3.1/p5/s2",
         "parts": [
           {
             "text": "Egitura askok/gehienak dituzte, besteak beste; birikak, giltzurrunak, glitzurrun gaineko guruinek, errai askok…… daukate itxura bat eta gero beste atal bat apur bat finagoa dena "
@@ -1317,11 +1042,11 @@ export const w16: NotesBlock[] = [
             "text": "edo batzuetan ere "
           },
           {
-            "text": "lepoa",
+            "text": "lepoa ",
             "b": true
           },
           {
-            "text": " deitzen zaiona."
+            "text": "deitzen zaiona."
           }
         ]
       }
@@ -1330,23 +1055,16 @@ export const w16: NotesBlock[] = [
   {
     "kind": "p",
     "section": "3.1",
-    "id": "w16/3.1/p12",
+    "id": "w16/3.1/p6",
     "sentences": [
       {
-        "id": "w16/3.1/p12/s1",
+        "id": "w16/3.1/p6/s1",
         "parts": [
           {
             "text": "Hilo horietatik, beti pasatzen dira egiturara doazen "
           },
           {
-            "text": "arteriak eta nerbioak zein hodi",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "linfatikoak ",
+            "text": "arteriak eta nerbioak zein hodi linfatikoak ",
             "b": true
           },
           {
@@ -1363,10 +1081,10 @@ export const w16: NotesBlock[] = [
   {
     "kind": "p",
     "section": "3.1",
-    "id": "w16/3.1/p13",
+    "id": "w16/3.1/p7",
     "sentences": [
       {
-        "id": "w16/3.1/p13/s1",
+        "id": "w16/3.1/p7/s1",
         "parts": [
           {
             "text": "Adib: ",
@@ -1382,10 +1100,264 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.1/p13/s2",
+        "id": "w16/3.1/p7/s2",
         "parts": [
           {
             "text": "Egitura"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "p",
+    "section": "3.1",
+    "id": "w16/3.1/p8",
+    "sentences": [
+      {
+        "id": "w16/3.1/p8/s1",
+        "parts": [
+          {
+            "text": "gehiago bereizten hasiko da eta azkenean behin betiko egitura bihurtuko da."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "li",
+    "section": "3.1",
+    "id": "w16/3.1/p9",
+    "sentences": [
+      {
+        "id": "w16/3.1/p9/s1",
+        "parts": [
+          {
+            "text": "- Garapenean, "
+          },
+          {
+            "text": "zelula desberdinak ",
+            "b": true
+          },
+          {
+            "text": "garatuko dira kordoi hauen artean:"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "li",
+    "section": "3.1",
+    "id": "w16/3.1/p10",
+    "sentences": [
+      {
+        "id": "w16/3.1/p10/s1",
+        "parts": [
+          {
+            "text": "● 4 hilabetean, muin kordoiek (gonaden barnekoek) ferra forma hartzen dute eta "
+          },
+          {
+            "text": "barrabil",
+            "b": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "kordoiak",
+            "b": true
+          },
+          {
+            "text": " bilatzen dira. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p10/s2",
+        "parts": [
+          {
+            "text": "Oraindik kordoi trinkoak dira pubertarora arte: pubertaroan ferra formako kordoi horiek bakuolizatu egiten dira eta odol hodi bikatzen dira (orduan hodixka seminiferoak deituko dira). "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p10/s3",
+        "parts": [
+          {
+            "text": "Hodixka seminiferoen funtzio nagusia, "
+          },
+          {
+            "text": "espermatozoideen",
+            "b": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "ekoizpena ",
+            "b": true
+          },
+          {
+            "text": "da. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p10/s4",
+        "parts": [
+          {
+            "text": "Barrabil kordoi hauetatik zelula ezberdinak sortuko dira: beraien artean, 4. hilabeterako "
+          },
+          {
+            "text": "Sertoli zelulak ",
+            "b": true
+          },
+          {
+            "text": "aurkituko ditugu. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p10/s5",
+        "parts": [
+          {
+            "text": "Bi funtzio nagusi dituzte: "
+          },
+          {
+            "text": "euspen zelulak",
+            "b": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "(barrabilaren euspen zelulak) ",
+            "b": true
+          },
+          {
+            "text": "izatea eta"
+          },
+          {
+            "text": " espermatozoideen ekoizpena erregulatzea",
+            "b": true
+          },
+          {
+            "text": "."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "li",
+    "section": "3.1",
+    "id": "w16/3.1/p11",
+    "sentences": [
+      {
+        "id": "w16/3.1/p11/s1",
+        "parts": [
+          {
+            "text": "● 8. astean beste zelula mota bat agertuko zaigu barrabil kordoien artean: "
+          },
+          {
+            "text": "Leydig zelula",
+            "b": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "interstizialak ",
+            "b": true
+          },
+          {
+            "text": "eta hauen funtzio nagusiena, "
+          },
+          {
+            "text": "testosterona ekoiztea ",
+            "b": true
+          },
+          {
+            "text": "izango da."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "p",
+    "section": "3.1",
+    "id": "w16/3.1/p12",
+    "sentences": [
+      {
+        "id": "w16/3.1/p12/s1",
+        "parts": [
+          {
+            "text": "Sertoli",
+            "b": true
+          },
+          {
+            "text": " zelulen hormona anti-Mülerianoaren eraginez, "
+          },
+          {
+            "text": "hodi paramesonefrikoa endekatu ",
+            "b": true
+          },
+          {
+            "text": "egingo da, baina ez osoki, funtziorik gabeko (edo arazo klinikoak sortzeko soilik) bi aztarna geratuko dira: bata prostataren barnean, "
+          },
+          {
+            "text": "prostataren utrikula",
+            "b": true
+          },
+          {
+            "text": " (zakuondo txiki bat) eta bigarrena "
+          },
+          {
+            "text": "barrabil",
+            "b": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "apendizea",
+            "b": true
+          },
+          {
+            "text": "."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "kind": "p",
+    "section": "3.1",
+    "id": "w16/3.1/p13",
+    "sentences": [
+      {
+        "id": "w16/3.1/p13/s1",
+        "parts": [
+          {
+            "text": "Aztarna honek ez dute funtziorik baina batzutan arazo klinikoak ematen dituzte, apendizea bihurtu / tortzionatu egiten delako eta mina ematen du. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p13/s2",
+        "parts": [
+          {
+            "text": "Bihurketa hori ez da barrabila beraren bihurketa, bestela arazo larriak sortuko ziren (kirurgia bidez konpontzen diren arazoak). "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.1/p13/s3",
+        "parts": [
+          {
+            "text": "Apendizeko bihurketa denez, mina eta bihurketa farmakoekin kentzen da."
           }
         ]
       }
@@ -1400,27 +1372,12 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.1/p14/s1",
         "parts": [
           {
-            "text": "gehiago bereizten hasiko da eta azkenean behin betiko egitura bihurtuko da."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.1",
-    "id": "w16/3.1/p15",
-    "sentences": [
-      {
-        "id": "w16/3.1/p15/s1",
-        "parts": [
-          {
             "text": "Irudi honetan ikusten da nola semen xixkua hodi deferentearekin eta biak batera isuriko dute prostataren bidez uretrara, eta bertatik kanporatuko da likido seminala. "
           }
         ]
       },
       {
-        "id": "w16/3.1/p15/s2",
+        "id": "w16/3.1/p14/s2",
         "parts": [
           {
             "text": "Barrabil trenkada ere ikusten da, izan ere barrabilen artean trenkada bat dago eta horrela barrabil bakoitza bere atalean gelditzen da."
@@ -1447,7 +1404,7 @@ export const w16: NotesBlock[] = [
     ]
   },
   {
-    "kind": "p",
+    "kind": "li",
     "section": "3.2",
     "id": "w16/3.2/p3",
     "sentences": [
@@ -1455,7 +1412,53 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.2/p3/s1",
         "parts": [
           {
-            "text": "Garapenean, 8. astean, barrabilek bi hormona nagusien ekoizpena hasiko dute:"
+            "text": "● Hodixka mesonefrikoak garatu egingo dira eta batzuk barrabilaren goikaldean kokatuko dira: "
+          },
+          {
+            "text": "hodixka epigenitalak",
+            "b": true
+          },
+          {
+            "text": ". "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p3/s2",
+        "parts": [
+          {
+            "text": "Hodixka epigenitaletatik "
+          },
+          {
+            "text": "hodixka eferenteak",
+            "b": true
+          },
+          {
+            "text": " garatuko dira, barrabil sarea eta hodi deferentearen arteko komunikazioa. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p3/s3",
+        "parts": [
+          {
+            "text": "Espermazoideak kordoietatik uretraren kanpoko zuloraino ateratzeko bide osoa hodiz eratuta izango da. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p3/s4",
+        "parts": [
+          {
+            "text": "Espermatozoideak hodi semiferoetatik sarera pasako dira, saretik hodi eferente eta ondoren deferenteetara. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p3/s5",
+        "parts": [
+          {
+            "text": "Azken hori prostatan dagoen uretran amaituko da eta espermatozoideak (likido seminalak) kanporatuak izango dira."
           }
         ]
       }
@@ -1468,127 +1471,6 @@ export const w16: NotesBlock[] = [
     "sentences": [
       {
         "id": "w16/3.2/p4/s1",
-        "parts": [
-          {
-            "text": "● Alde batetik, "
-          },
-          {
-            "text": "Leydig zelulek",
-            "b": true
-          },
-          {
-            "text": ", "
-          },
-          {
-            "text": "testosterona ",
-            "b": true
-          },
-          {
-            "text": "ekoiztuko dute."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "li",
-    "section": "3.2",
-    "id": "w16/3.2/p5",
-    "sentences": [
-      {
-        "id": "w16/3.2/p5/s1",
-        "parts": [
-          {
-            "text": "● Bestetik, "
-          },
-          {
-            "text": "Sertoli zelulek, hormona antimüllerianoa ",
-            "b": true
-          },
-          {
-            "text": "ekoiztuko dute"
-          },
-          {
-            "text": ".",
-            "b": true
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "3.2",
-    "id": "w16/3.2/p6",
-    "sentences": [
-      {
-        "id": "w16/3.2/p6/s1",
-        "parts": [
-          {
-            "text": "Modu horretan, hodi paramesonefrikoak endekatuko dira eta HODI MESONEFRIKOTIK hurrengo egiturak garatuko dira, hodi genitalak (hodixka mesonefrikoak kokapenaren arabera bi taldetan banatuko dira):"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "li",
-    "section": "3.2",
-    "id": "w16/3.2/p7",
-    "sentences": [
-      {
-        "id": "w16/3.2/p7/s1",
-        "parts": [
-          {
-            "text": "● Barrabil parean dauden hodixka mesonefrikoak, "
-          },
-          {
-            "text": "hodixka epigenitalak ",
-            "b": true
-          },
-          {
-            "text": "deitzen dira. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.2/p7/s2",
-        "parts": [
-          {
-            "text": "Hoditxo hauek "
-          },
-          {
-            "text": "rete testis-aren/barrabil sarearen ",
-            "b": true
-          },
-          {
-            "text": "bitartez, barrabil kordoiekin (gero tubulu seminiferoak izango direnak) kontaktuan jarriko dira eta, horrela, "
-          },
-          {
-            "text": "hodixka",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "eferenteak ",
-            "b": true
-          },
-          {
-            "text": "bilakatuko dira."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "li",
-    "section": "3.2",
-    "id": "w16/3.2/p8",
-    "sentences": [
-      {
-        "id": "w16/3.2/p8/s1",
         "parts": [
           {
             "text": "● Barrabilaren alde kaudalean (beherago) dauden hodixka mesonefrikoak "
@@ -1610,10 +1492,14 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.2/p8/s2",
+        "id": "w16/3.2/p4/s2",
         "parts": [
           {
-            "text": "Hauek ez dira kontaktuan egongo rete testis-arekin, garapenean endekatuko dira eta soilik aztarna txiki bat geratuko da; "
+            "text": "Hauek ez dira kontaktuan egongo rete testis-arekin, ",
+            "u": true
+          },
+          {
+            "text": "garapenean endekatuko dira eta soilik aztarna txiki bat geratuko da; "
           },
           {
             "text": "paradidimoa",
@@ -1625,7 +1511,7 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.2/p8/s3",
+        "id": "w16/3.2/p4/s3",
         "parts": [
           {
             "text": "Ez dago argi bere funtzioa zein den (ez du funtzio handirik) eta epidimo eta barrabilaren artean kokatzen den aztarna izango da."
@@ -1637,48 +1523,34 @@ export const w16: NotesBlock[] = [
   {
     "kind": "li",
     "section": "3.2",
-    "id": "w16/3.2/p9",
+    "id": "w16/3.2/p5",
     "sentences": [
       {
-        "id": "w16/3.2/p9/s1",
+        "id": "w16/3.2/p5/s1",
         "parts": [
           {
             "text": "● "
           },
           {
-            "text": "Hodixka eferenteak ",
+            "text": "Hodixka eferente",
             "b": true
           },
           {
-            "text": "barrabiletara sartzen diren lekuaren azpian, alde kaudalean, "
+            "text": "en jarraipena "
           },
           {
-            "text": "hodi",
+            "text": "epididimoa",
             "b": true
           },
           {
-            "text": " "
-          },
-          {
-            "text": "mesonefrikoa ",
-            "b": true
-          },
-          {
-            "text": "bilakatuko da, "
-          },
-          {
-            "text": "epididimoa ",
-            "b": true
-          },
-          {
-            "text": "(hodi oso bihurritua)"
+            "text": " da,"
           },
           {
             "text": " ",
             "b": true
           },
           {
-            "text": "osatuz (bertan espermatozoideen heltze prozesu bat emango da)."
+            "text": "barrabilaren alde kaudaletik ateratzen dena (hodi oso bihurritua, bertan espermatozoideen heltze prozesu bat emango da)."
           }
         ]
       }
@@ -1687,10 +1559,10 @@ export const w16: NotesBlock[] = [
   {
     "kind": "li",
     "section": "3.2",
-    "id": "w16/3.2/p10",
+    "id": "w16/3.2/p6",
     "sentences": [
       {
-        "id": "w16/3.2/p10/s1",
+        "id": "w16/3.2/p6/s1",
         "parts": [
           {
             "text": "● Epididimotik jarraian egongo da hodi mesonefrikotik datorren "
@@ -1700,7 +1572,7 @@ export const w16: NotesBlock[] = [
             "b": true
           },
           {
-            "text": "luzea eta zuzena dena"
+            "text": "luzea, leuna eta zuzena dena"
           },
           {
             "text": ". ",
@@ -1709,10 +1581,10 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.2/p10/s2",
+        "id": "w16/3.2/p6/s2",
         "parts": [
           {
-            "text": "Prostata barnean dagoen uretra atalean amaituko da."
+            "text": "Hodi honek prostata barnean dagoen uretra atalera isurituko du barnekoa (hau da, prostatako uretra atalean amaitzen da)."
           }
         ]
       }
@@ -1721,13 +1593,13 @@ export const w16: NotesBlock[] = [
   {
     "kind": "li",
     "section": "3.2",
-    "id": "w16/3.2/p11",
+    "id": "w16/3.2/p7",
     "sentences": [
       {
-        "id": "w16/3.2/p11/s1",
+        "id": "w16/3.2/p7/s1",
         "parts": [
           {
-            "text": "● Hodi deferentearen muturrean, prostatara iritsi aurretik, beste kimu bat aterako da, "
+            "text": "● Hodi deferentearen muturrean, prostatatik oso hurbil, beste kimu txiki bat aterako da, "
           },
           {
             "text": "semen xixkua ",
@@ -1739,63 +1611,67 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.2/p11/s2",
+        "id": "w16/3.2/p7/s2",
         "parts": [
           {
-            "text": "Hodi deferentea eta semen xixkua elkartzean "
+            "text": "Semen xixkua likido seminala aberasten duen guruina da, gai batzuk isuritzen dituena. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p7/s3",
+        "parts": [
+          {
+            "text": "Prostata barnean dagoen uretraren atalera (uretra prostatikora) isuriko dituzte semen xixkuak eta hodi deferenteak euren osagaiak (likidoa eta espermatozoideak). "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p7/s4",
+        "parts": [
+          {
+            "text": "Hemendik zakil uretrara pasatuko dira azkenean kanporatuak izateko. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p7/s5",
+        "parts": [
+          {
+            "text": "Hodi deferentea eta semen xixkua elkartzean ",
+            "u": true
           },
           {
-            "text": "hodi",
+            "text": "hodi isurlea ",
+            "b": true,
+            "u": true
+          },
+          {
+            "text": "eratzen da. ",
+            "u": true
+          }
+        ]
+      },
+      {
+        "id": "w16/3.2/p7/s6",
+        "parts": [
+          {
+            "text": "Kontutan",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "isurlea ",
-            "b": true
-          },
-          {
-            "text": "eratzen da, eta azken hau uretra prostatikoan irekiko da semena prostata barnera isurtzeko. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.2/p11/s3",
-        "parts": [
-          {
-            "text": "Hona iristen dira hodi deferentetik datozen espermatozoideak. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.2/p11/s4",
-        "parts": [
-          {
-            "text": "Kontutan izan semen xixkuak egitura simetrikoak direla, hau da, eskuinekoa eta",
+            "text": "izan semen xixkuak egitura simetrikoak direla, hau da, eskuinekoa eta ezkerrekoa",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "ezkerrekoa daude.",
+            "text": "daude.",
             "b": true
-          },
-          {
-            "text": " "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.2/p11/s5",
-        "parts": [
-          {
-            "text": "Semen xixkuan ",
-            "b": true
-          },
-          {
-            "text": "(guruin antzekoak dira), likido seminalaren atalik garrantzitsuena ekoiztuko da, hemen espermatozoideak eta likido seminalaren atalik nagusiena elkartu eta elkarrekin, prostata barnean dagoen uretrara isuriko dira, ondoren, uretratik semen bidearen bidez kanporatuko dira."
           }
         ]
       }
@@ -1867,7 +1743,7 @@ export const w16: NotesBlock[] = [
             "text": "pasatuko dira "
           },
           {
-            "text": "epidimo",
+            "text": "epididimo",
             "b": true
           },
           {
@@ -1909,7 +1785,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.2.1/p2/s6",
         "parts": [
           {
-            "text": "Laburbilduz: Barrabil kordoiak → barrabil sarea → hodixka eferenteak → epididimoa (bertan metatu kanporatu arte) → hodi deferentea → uretra Bestalde, hodi paramesonefrikoa endekatzen denean, (testosterona eta hormona antimullerinoarengatik) "
+            "text": "Laburbilduz: Barrabil kordoiak/hodiak → barrabil sarea → hodixka eferenteak → epididimoa (bertan metatu kanporatu arte) → hodi deferentea → uretra Bestalde, hodi paramesonefrikoa endekatzen denean, (testosterona eta hormona antimullerinoarengatik) "
           },
           {
             "text": "bi aztarna ",
@@ -1924,7 +1800,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.2.1/p2/s7",
         "parts": [
           {
-            "text": "Beraz, urrengo egitura hauen, hodi paramesonefrikotik eratorritako egiturak dira:"
+            "text": "Beraz, hurrengo egitura hauek, hodi paramesonefrikotik eratorritako egiturak dira:"
           }
         ]
       }
@@ -1978,14 +1854,14 @@ export const w16: NotesBlock[] = [
             "text": "● Bigarrena, semen xixkuen mailan prostata barnean, ezkerreko eta eskuineko semen bideen artean dagoen zaku itsuari (irtenbiderik ez duelako), "
           },
           {
-            "text": "prostataren utrikulua",
+            "text": "prostataren utrikulua edo urtrikulu",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "edo urtrikulu prostatikoa ",
+            "text": "prostatikoa ",
             "b": true
           },
           {
@@ -2004,14 +1880,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.2.1/p5/s1",
         "parts": [
           {
-            "text": "Laranjaz dauden egiturak→ hodi paramesonefrikoa endekatzean geratzen diren",
-            "i": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "aztarnak.",
+            "text": "Laranjaz dauden egiturak→ hodi paramesonefrikoa endekatzean geratzen diren aztarnak.",
             "i": true
           },
           {
@@ -2069,18 +1938,11 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.2.1/p7/s2",
         "parts": [
           {
-            "text": "Hodi",
+            "text": "Hodi deferentea",
             "b": true
           },
           {
-            "text": " "
-          },
-          {
-            "text": "deferentea ",
-            "b": true
-          },
-          {
-            "text": "hemendik atera eta iztai hoditik (arretan kordoi sexuala kanpotik barrunbe pelbikora pasatzeko dagoen egitura) "
+            "text": " hemendik atera eta iztai hoditik (arretan kordoi sexuala kanpotik barrunbe pelbikora pasatzeko dagoen egitura) "
           },
           {
             "text": "barrunbe pelbikora ",
@@ -2098,14 +1960,7 @@ export const w16: NotesBlock[] = [
             "text": "Prostataren gainean, "
           },
           {
-            "text": "gernu",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "maskuria ",
+            "text": "gernu maskuria ",
             "b": true
           },
           {
@@ -2131,7 +1986,7 @@ export const w16: NotesBlock[] = [
             "b": true
           },
           {
-            "text": "eta elkarrekin aterako dira uretra prostatikora. "
+            "text": "(hodi deferentea + semen xixkuak elkarten diren zatia) eta elkarrekin aterako dira uretra prostatikora. "
           }
         ]
       },
@@ -2149,14 +2004,14 @@ export const w16: NotesBlock[] = [
             "text": "pasatuko da semena eta hemendik, zakilera sartuko da, "
           },
           {
-            "text": "kanpoko uretra",
+            "text": "kanpoko",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "zulotik ",
+            "text": "uretra zulotik ",
             "b": true
           },
           {
@@ -2219,14 +2074,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.3/p4/s1",
         "parts": [
           {
-            "text": "7. astetik aurrera, hasierako sexu-kordoiak epiteliotik askatzen dira eta gonada barnerantz (muinerantz) sartzen dira, baina endekatu egiten dira, "
-          },
-          {
-            "text": "obario muina ",
-            "b": true
-          },
-          {
-            "text": "eratuz gonadaren barnean. "
+            "text": "7. astetik aurrera, desberdintze-aroa hasiko da. "
           }
         ]
       },
@@ -2234,14 +2082,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.3/p4/s2",
         "parts": [
           {
-            "text": "Gonadaren paretan epitelioa loditu egiten da horri "
-          },
-          {
-            "text": "kortexa ",
-            "b": true
-          },
-          {
-            "text": "deitzen zaio. "
+            "text": "Zelula batzuk gonadaren muinean geratzen dira eta gonadaren azaleko epitelioa loditzen da. "
           }
         ]
       },
@@ -2249,33 +2090,17 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.3/p4/s3",
         "parts": [
           {
-            "text": "Kortex horretatik aterako da "
+            "text": "Hasierako sexu-kordoiak muinean sartu eta endekatzen dira, eta ondorioz, "
           },
           {
-            "text": "kortex kordoi bigarren belaunaldia, ",
+            "text": "bigarren kordoi belaunaldi",
             "b": true
           },
           {
-            "text": "muinerantz luzatuko direnak (azaleko epitelioa handituz). "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.3/p4/s4",
-        "parts": [
-          {
-            "text": "Hasieran lotuta daude baina 4. hilabetean askatu egiten dira epiteliotik eta muinean edo muinetik hurbil solte (sakabanatuta) geldituko dira zelulak. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.3/p4/s5",
-        "parts": [
-          {
-            "text": "Epiteliotik, muinean beste zelula batzuk bereiziko dira: "
+            "text": " bat eratzen da: "
           },
           {
-            "text": "folikulu zelulak",
+            "text": "kortex kordoia",
             "b": true
           },
           {
@@ -2284,33 +2109,33 @@ export const w16: NotesBlock[] = [
         ]
       },
       {
-        "id": "w16/3.3/p4/s6",
+        "id": "w16/3.3/p4/s4",
         "parts": [
           {
-            "text": "Hauek kortexetik askatu diren zelulen inguruan kokatuko dira. "
-          }
-        ]
-      },
-      {
-        "id": "w16/3.3/p4/s7",
-        "parts": [
-          {
-            "text": "Azkenean, "
+            "text": "Hasieran lotuta daude baina 4. hilabetean kortex kordoieko zelulak epiteliotik eta kordoi beratik askatu egiten dira eta muinean (sakabanatuta) geldituko dira zelulak → "
           },
           {
-            "text": "obozito primarioak ",
+            "text": "folikulu zelulak",
             "b": true
           },
           {
-            "text": "eratzeko. "
+            "text": " izaten dira. "
           }
         ]
       },
       {
-        "id": "w16/3.3/p4/s8",
+        "id": "w16/3.3/p4/s5",
         "parts": [
           {
-            "text": "Beraz, obozito primarioen barnean, kordoietatik askatutako zelulak eta inguruan zelula folikularrak egongo dira."
+            "text": "Bitelo zakuko endoteliotik etorri diren zelulak muinean finkatuta daude, eta hauek oogoniak ematen dituzte. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.3/p4/s6",
+        "parts": [
+          {
+            "text": "5. hilabetean kordoietatik ateratzen diren folikulu zelulek oogonia hauek inguratuko dituzte obozito primarioak garatuta edukiz obarioen barruan."
           }
         ]
       }
@@ -2388,14 +2213,14 @@ export const w16: NotesBlock[] = [
             "text": "Kortexetik bigarren kordoi belaunaldi bat aterako da: "
           },
           {
-            "text": "bigarren",
+            "text": "bigarren kortex",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "kortex kordoia. ",
+            "text": "kordoia. ",
             "b": true
           }
         ]
@@ -2570,7 +2395,14 @@ export const w16: NotesBlock[] = [
             "text": "(ez funtzionalak) "
           },
           {
-            "text": "geratuko dira eta mesoobarioetan kokatuko dira. ",
+            "text": "geratuko",
+            "i": true
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "dira eta mesoobarioetan kokatuko dira. ",
             "i": true
           }
         ]
@@ -2643,11 +2475,11 @@ export const w16: NotesBlock[] = [
             "text": "(obarioaren eta tronpen arteko mesoa), "
           },
           {
-            "text": "mesosalpinx",
+            "text": "mesosalpinx ",
             "b": true
           },
           {
-            "text": " (tronparen mesoa) eta "
+            "text": "(tronparen mesoa) eta "
           },
           {
             "text": "mesometrioa ",
@@ -2669,7 +2501,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p11/s1",
         "parts": [
           {
-            "text": "Mesonefros bera 0→ endekatzean lotailu bihurtu. "
+            "text": "Mesonefrosa bera → endekatzean lotailu bihurtu. "
           }
         ]
       },
@@ -2849,7 +2681,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p18/s1",
         "parts": [
           {
-            "text": "Ondorioa: baginaren barneko epitelioaren jatorria desberdina da, goiko herena mesodermikoa, hodi paramesonefrikoetatik datorrelako; eta beheko edo urruneko herenak endodermikoa, erraboi sinubaginaletik datorrelako."
+            "text": "Ondorioa: baginaren barneko epitelioaren jatorria desberdina da, goiko / hurbileko herena mesodermikoa, hodi paramesonefrikoetatik datorrelako; eta beheko edo urruneko bi herenak endodermikoa, erraboi sinubaginaletik datorrelako."
           }
         ]
       }
@@ -2864,14 +2696,14 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p19/s1",
         "parts": [
           {
-            "text": "LABURBILDUZ: Tronpa bat alde bakoitzean eta erdialdean hodi paramesonefrikoak elkartu",
+            "text": "LABURBILDUZ: Tronpa bat alde bakoitzean eta erdialdean hodi paramesonefrikoak elkartu diren",
             "i": true
           },
           {
             "text": " "
           },
           {
-            "text": "diren tokian, umetokiaren/uteroaren gorputza egongo da. ",
+            "text": "tokian, umetokiaren/uteroaren gorputza egongo da. ",
             "i": true
           }
         ]
@@ -2880,14 +2712,14 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p19/s2",
         "parts": [
           {
-            "text": "Irudian 10. astea azaltzen den",
+            "text": "Irudian 10. astea azaltzen den arren, 9.",
             "i": true
           },
           {
             "text": " "
           },
           {
-            "text": "arren, 9. astean bakuolizatzen da erraboila.",
+            "text": "astean bakuolizatzen da erraboila.",
             "i": true
           }
         ]
@@ -3053,7 +2885,7 @@ export const w16: NotesBlock[] = [
             "b": true
           },
           {
-            "text": "obulutegiaurreko zaku-hondoa. "
+            "text": "obulutegi aurreko zaku-hondoa. "
           }
         ]
       },
@@ -3061,7 +2893,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p24/s2",
         "parts": [
           {
-            "text": "Gernu maskuria eta utero artean dagoena."
+            "text": "Gernu maskuria (ez da irudian irudikatzen) eta utero artean dagoena."
           }
         ]
       }
@@ -3128,7 +2960,15 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4/p26/s2",
         "parts": [
           {
-            "text": "Eskuineko irudian, mozketa sagitala dena, eskuineko pelbis hezurra ikusten da ezkerretik ikusita."
+            "text": "Eskuineko irudian, mozketa sagitala dena, eskuineko pelbis hezurra ikusten da ezkerretik ikusita. "
+          }
+        ]
+      },
+      {
+        "id": "w16/3.4/p26/s3",
+        "parts": [
+          {
+            "text": "Bi zaku hauek garrantzi klinikoa izango dute, zutik egotean, infekziek jariatutako likidoak bertan pilatu daitezkeelako."
           }
         ]
       }
@@ -3272,11 +3112,11 @@ export const w16: NotesBlock[] = [
             "text": " "
           },
           {
-            "text": "bestibulua",
+            "text": "bestibulua ",
             "b": true
           },
           {
-            "text": " ezpain txikien artean gelditzen den eremua da."
+            "text": "ezpain txikien artean gelditzen den eremua da."
           }
         ]
       }
@@ -3383,11 +3223,11 @@ export const w16: NotesBlock[] = [
             "text": "● "
           },
           {
-            "text": "Obulutegiaren berariazko lotailua:",
+            "text": "Obulutegiaren berariazko lotailua: ",
             "b": true
           },
           {
-            "text": " obulutegiak umetoki gorputzera lotzeko."
+            "text": "obulutegiak umetoki gorputzera lotzeko."
           }
         ]
       }
@@ -3519,14 +3359,7 @@ export const w16: NotesBlock[] = [
             "text": "Bertan, bi goragune agertzea eragingo dute, "
           },
           {
-            "text": "bulbo",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "sinubaginalak",
+            "text": "bulbo sinubaginalak",
             "b": true
           },
           {
@@ -3548,14 +3381,7 @@ export const w16: NotesBlock[] = [
             "text": "Bulbo sinubaginal hauetan hazkuntza emango da alde kaudalerantz, plaka lodi bat eratuz, "
           },
           {
-            "text": "plaka",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "baginala",
+            "text": "plaka baginala",
             "b": true
           },
           {
@@ -3597,10 +3423,10 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4.1/p8/s1",
         "parts": [
           {
-            "text": "●​"
+            "text": "● "
           },
           {
-            "text": " Baginaren fornix-a: ",
+            "text": "Baginaren fornix-a: ",
             "b": true
           },
           {
@@ -3619,31 +3445,10 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4.1/p9/s1",
         "parts": [
           {
-            "text": "●​"
+            "text": "● "
           },
           {
-            "text": " Baginaren",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "gainontzeko",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "alde",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "kaudaleko atala: ",
+            "text": "Baginaren gainontzeko alde kaudaleko atala: ",
             "b": true
           },
           {
@@ -3662,24 +3467,24 @@ export const w16: NotesBlock[] = [
         "id": "w16/3.4.1/p10/s1",
         "parts": [
           {
-            "text": "●​ Baginaren alde kaudalean, "
+            "text": "● Baginaren alde kaudalean, "
           },
           {
             "text": "himen ",
             "b": true
           },
           {
-            "text": "izeneko mintz bat dago, bertan bi zelula mota ezberdin daude: ○​"
+            "text": "izeneko mintz bat dago, bertan bi zelula mota ezberdin daude: ○ "
           },
           {
-            "text": " Sinu urogetitalaren epitelio zelulak",
+            "text": "Sinu urogetitalaren epitelio zelulak",
             "b": true
           },
           {
-            "text": " ○​"
+            "text": " ○ "
           },
           {
-            "text": " Zelula baginalak ",
+            "text": "Zelula baginalak ",
             "b": true
           },
           {
@@ -3744,7 +3549,7 @@ export const w16: NotesBlock[] = [
             "b": true
           },
           {
-            "text": "agertzen zaigu (lotailu modukoa da). "
+            "text": "agertzen zaigu (lotailu modukoa da) Gonadatik larruazaleraino. "
           }
         ]
       },
@@ -3820,46 +3625,35 @@ export const w16: NotesBlock[] = [
         "id": "w16/4/p7/s1",
         "parts": [
           {
-            "text": "*Irakasleak ez du hau aipatu klasean (2023/24) baina ulertzeko lagungarria izan daiteke"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "kind": "p",
-    "section": "4",
-    "id": "w16/4/p8",
-    "sentences": [
-      {
-        "id": "w16/4/p8/s1",
-        "parts": [
-          {
-            "text": "Hodi paramesonefrikoek lehen aipatutako bidea egiten dutenean, obulutegiak ere arrastratuko dituzte beraiekin. "
+            "text": " Hodi paramesonefrikoek lehen aipatutako bidea egiten dutenean, obulutegiak ere arrastratuko dituzte beraiekin. ",
+            "u": true
           }
         ]
       },
       {
-        "id": "w16/4/p8/s2",
+        "id": "w16/4/p7/s2",
         "parts": [
           {
-            "text": "Hasieran, barrabilekin gertatzen den moduan, abdomeneko atzeko paretan garatzen dira, baina gero pelbisera jaitsi behar dira. "
+            "text": "Hasieran, barrabilekin gertatzen den moduan, abdomeneko atzeko paretan garatzen dira, baina gero pelbisera jaitsi behar dira. ",
+            "u": true
           }
         ]
       },
       {
-        "id": "w16/4/p8/s3",
+        "id": "w16/4/p7/s3",
         "parts": [
           {
-            "text": "Izan ere, giltzurrunak alde pelbikotik abdomenera igotzean, gonadak kontrako prozesua egingo dute. "
+            "text": "Izan ere, giltzurrunak alde pelbikotik abdomenera igotzean, gonadak kontrako prozesua egingo dute. ",
+            "u": true
           }
         ]
       },
       {
-        "id": "w16/4/p8/s4",
+        "id": "w16/4/p7/s4",
         "parts": [
           {
-            "text": "Horrela, gonadak hodi paramesonefrikoen alde medialeko aurrean edo alboan egotetik, atzeko aldean egotera pasatuko dira."
+            "text": "Horrela, gonadak hodi paramesonefrikoen alde medialeko aurrean edo alboan egotetik, atzeko aldean egotera pasatuko dira.",
+            "u": true
           }
         ]
       }
@@ -4006,7 +3800,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/4.1/p6/s2",
         "parts": [
           {
-            "text": "Modu honetan barrunbe pebiano eta eskrotoaren arteko komunikabidea ia guztiz ixten da. "
+            "text": "Modu honetan barrunbe pelbikoa eta eskrotoaren arteko komunikabidea ia guztiz ixten da. "
           }
         ]
       },
@@ -4069,7 +3863,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/4.2/p3/s1",
         "parts": [
           {
-            "text": "Obulutegiek ere abdomenetik pelbiserako bidea egin behar dute (nahiz eta bide hau motzagoa den). "
+            "text": "Hasiera batean iztai hodia eratzen hasten da, baina obariak barnean gelditzen direnez iztai hodia desagertzen da eta ia ez da existitzen. "
           }
         ]
       },
@@ -4077,7 +3871,15 @@ export const w16: NotesBlock[] = [
         "id": "w16/4.2/p3/s2",
         "parts": [
           {
-            "text": "Emakumeen kasuan, Gubernaculuma iztai hoditik atera eta pelbis hezurraren aurretik igaro ostean ezpain handien larruazalera lotzen da, eta ez da horrenbeste txikitzen."
+            "text": "Obulutegiek ere abdomenetik pelbiserako bidea egin behar dute (nahiz eta bide hau motzagoa den). "
+          }
+        ]
+      },
+      {
+        "id": "w16/4.2/p3/s3",
+        "parts": [
+          {
+            "text": "Emakumeen kasuan, Gubernaculuma pelbis hezurraren aurretik igaro ostean ezpain handien larruazalera lotzen da, eta ez da horrenbeste txikitzen."
           }
         ]
       }
@@ -4110,11 +3912,11 @@ export const w16: NotesBlock[] = [
             "text": "- "
           },
           {
-            "text": "Obarioaren euspen lotailua: ",
+            "text": "Lotailu utero-obarikoa: ",
             "b": true
           },
           {
-            "text": "obariotik uterora"
+            "text": "obariotik uteroaren gorputzeraino."
           }
         ]
       }
@@ -4200,15 +4002,11 @@ export const w16: NotesBlock[] = [
             "text": "4.astean, kloka mintza izango dugu trenkadatu gabe eta aurrean "
           },
           {
-            "text": "tuberkulu genitala garatuko",
+            "text": "tuberkulu genitala garatuko da.",
             "b": true
           },
           {
             "text": " "
-          },
-          {
-            "text": "da. ",
-            "b": true
           }
         ]
       },
@@ -4269,17 +4067,17 @@ export const w16: NotesBlock[] = [
         "id": "w16/5/p5/s3",
         "parts": [
           {
-            "text": "Alde batetik mintz urogenitala ikusiko dugu kanpotik eta bestetik uzki mintza (atzekaldean), "
+            "text": "Aurretik mintz urogenitala ikusiko dugu kanpotik eta atzetik uzki mintza, "
           },
           {
-            "text": "sinu urogenitala eta uzkia estaliz eta bien",
+            "text": "sinu urogenitala eta uzkia estaliz eta bien artean perinea (bi kanpoko zuloen",
             "b": true
           },
           {
             "text": " "
           },
           {
-            "text": "artean perinea (bi kanpoko zuloen artean)",
+            "text": "artean)",
             "b": true
           },
           {
@@ -4294,11 +4092,11 @@ export const w16: NotesBlock[] = [
             "text": "Ondorioz, tuberkuluak jarraitzen du baina tolespenak, ez dira kloaka tolespena deitzen → "
           },
           {
-            "text": "tolespen urogenitalak/tolespen uretralak",
+            "text": "tolespen urogenitalak/tolespen uretralak ",
             "b": true
           },
           {
-            "text": " deituko dira (sinuaren ertzetan daudelako) Alboan, bi tolespen nagusi garatu egin dira: goragune genitalak→ "
+            "text": "deituko dira (sinuaren ertzetan daudelako) Alboan, bi tolespen nagusi garatu egin dira: goragune genitalak→ "
           },
           {
             "text": "tolespen ezpain eskrotalak",
@@ -4375,18 +4173,11 @@ export const w16: NotesBlock[] = [
             "text": "Emakumeen kasuetan, tuberkulua gutxi hazten da, apur bat barnerantz tolesten da eta tuberkuluak emango du "
           },
           {
-            "text": "klitoriaren",
+            "text": "klitoriaren glandea",
             "b": true
           },
           {
-            "text": " "
-          },
-          {
-            "text": "glandea ",
-            "b": true
-          },
-          {
-            "text": "(klitoriaren kanpotik ikusten den atala)."
+            "text": " (klitoriaren kanpotik ikusten den atala)."
           }
         ]
       }
@@ -4419,25 +4210,18 @@ export const w16: NotesBlock[] = [
             "text": "Bertara iritsiko dira "
           },
           {
-            "text": "uretraren",
+            "text": "uretraren kanpoko",
             "b": true
           },
           {
-            "text": " "
+            "text": " (aurrean) "
           },
           {
-            "text": "kanpoko ",
+            "text": "zuloa eta baginaren zuloa ",
             "b": true
           },
           {
-            "text": "(aurrean) "
-          },
-          {
-            "text": "zuloa eta baginaren zuloa",
-            "b": true
-          },
-          {
-            "text": " (atzean)"
+            "text": "(atzean)"
           },
           {
             "text": ".",
@@ -4455,14 +4239,7 @@ export const w16: NotesBlock[] = [
             "text": "Kanpoan tolespen ezpaineskrotaletatik, lateralago "
           },
           {
-            "text": "ezpain",
-            "b": true
-          },
-          {
-            "text": " "
-          },
-          {
-            "text": "nagusiak ",
+            "text": "ezpain nagusiak ",
             "b": true
           },
           {
@@ -4555,15 +4332,23 @@ export const w16: NotesBlock[] = [
             "text": "Bi poltsak barnekaldetik trenkadatuta daude, kanpotik trenkada ez da ikusten baina trenkadak utzitako hastapena bai, eta ildo horri deitzen zaio "
           },
           {
-            "text": "eskroto",
+            "text": "eskroto errafea. ",
+            "b": true
+          }
+        ]
+      },
+      {
+        "id": "w16/6.2/p4/s3",
+        "parts": [
+          {
+            "text": "Gauza bera gertatzen da uretra ildoa ixterakoan, zakil behean ixte horrek marka bat utziko du, marca hau "
+          },
+          {
+            "text": "zakil errafea",
             "b": true
           },
           {
-            "text": " "
-          },
-          {
-            "text": "errafea.",
-            "b": true
+            "text": " da."
           }
         ]
       }
@@ -4578,7 +4363,7 @@ export const w16: NotesBlock[] = [
         "id": "w16/6.2/p5/s1",
         "parts": [
           {
-            "text": "Garapenean, uretra isten doa azpikaldetik, baina ez du glandea zeharkatuko. "
+            "text": "Garapenean, uretra ixten doa azpikaldetik, baina ez du glandea zeharkatuko. "
           }
         ]
       },

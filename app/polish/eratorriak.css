@@ -1,0 +1,156 @@
+/* Interface polish: eratorriak. Loaded after every other global sheet. */
+
+/* The sidebar speaks one language: "1–6" and "Arku sistemak" use the same numeral and active mark as the topics. */
+.mg-nav button:not([style*='--th']) b,
+.mg-nav button.mg-nav-arch b,
+.mg-nav button.mg-nav-arch.is-on b,
+.mg-nav button.is-on:not([style*='--th']) b {
+  min-width: 20px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--ink-signal);
+  font: 650 14px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.mg-nav button.mg-nav-arch {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.mg-nav button.mg-nav-arch:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.mg-nav button.is-on:not([style*='--th']),
+.mg-nav button.mg-nav-arch.is-on {
+  position: relative;
+  border-color: transparent;
+  background: var(--signal-soft);
+  color: var(--text);
+}
+
+.mg-nav button.is-on:not([style*='--th'])::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--signal);
+}
+
+/* Tablet topic panel: was fixed near-black, leaving dark text unreadable in the light theme. */
+.mg.is-menu .mg-nav {
+  background: var(--surface);
+}
+
+@media (min-width: 1200px) {
+  .mg.is-menu .mg-nav {
+    background: transparent;
+  }
+}
+
+/* Tablet touch sizes for the page's own controls. */
+.mg-quiz {
+  min-height: 40px;
+}
+
+.mg-quiz-hint button {
+  min-height: 32px;
+}
+
+@media (max-width: 1199px) {
+  .mg-quiz-hint button {
+    min-height: 40px;
+  }
+}
+
+/* ---- Topics 16+: "Aurten emandakoa" (default) / "Osoa". Blue = the notes' text not taught this year. ---- */
+.mg {
+  --mg-blue: #8fb0ff;
+}
+:root[data-theme='light'] .mg {
+  --mg-blue: #2448c8;
+}
+
+.mg-blue {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: rgb(var(--fg-rgb) / 0.035);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.mg-blue button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 3px);
+  background: transparent;
+  color: var(--text-3);
+  font: 500 13px/1 var(--font-ui);
+  cursor: pointer;
+  transition: color var(--dur-1), background var(--dur-1), box-shadow var(--dur-1);
+}
+.mg-blue button:hover {
+  color: var(--text);
+}
+.mg-blue button.is-on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / 0.2)), inset 0 0 0 1px var(--line-3);
+}
+.mg-blue i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--mg-blue);
+}
+.mg-head:has(.mg-blue) {
+  align-items: center;
+}
+@media (max-width: 1199px) {
+  .mg-blue button {
+    min-height: 40px;
+  }
+}
+
+/* "Osoa": the blue boxes keep the notes' blue. */
+.mg-chip.is-blue {
+  border-color: color-mix(in srgb, var(--mg-blue) 55%, transparent);
+  color: var(--mg-blue);
+}
+.mg-chip.is-blue em {
+  color: color-mix(in srgb, var(--mg-blue) 75%, var(--text-3));
+}
+
+/* A heading that sorts an arch's branches (Kartilagoak / Nerbioa / Muskuluak): a quiet label, not a structure box. */
+.mg-chip.is-group {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 2px;
+  color: var(--text-3);
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mg-chip.is-group > i {
+  display: none;
+}
+.mg-chip.is-group em {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-ui);
+  font-weight: 400;
+}

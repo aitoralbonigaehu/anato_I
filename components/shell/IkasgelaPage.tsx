@@ -13,7 +13,11 @@ import { Topic10Study } from './eratorriak/Topic10';
 import { Topic11Study } from './eratorriak/Topic11';
 import { Topic12Study } from './eratorriak/Topic12';
 import { Topic13Study } from './eratorriak/Topic13';
+import { Topic15Study } from './eratorriak/Topic15';
+import { Topic16Study } from './eratorriak/Topic16';
+import { Topic17Study } from './eratorriak/Topic17';
 import { hueStyle } from './topicHue';
+import { topicNo } from '@/content/topic-no';
 
 const ROOMS: Record<number, () => ReactNode> = {
   7: () => <Topic7Study />,
@@ -23,9 +27,12 @@ const ROOMS: Record<number, () => ReactNode> = {
   11: () => <Topic11Study />,
   12: () => <Topic12Study />,
   13: () => <Topic13Study />,
+  15: () => <Topic15Study />,
+  16: () => <Topic16Study />,
+  17: () => <Topic17Study />,
 };
 
-const nameOf = (week: number) => MIGRATIONS.find((t) => t.week === week)?.short ?? getWeek(week)?.title ?? `${week}. gaia`;
+const nameOf = (week: number) => MIGRATIONS.find((t) => t.week === week)?.short ?? getWeek(week)?.title ?? `${topicNo(week)}. gaia`;
 
 /** One topic's study room (3D, time diagram, tables, figures, flashcards) on a page of its own. */
 export function IkasgelaPage({ week }: { week: number }) {
@@ -52,6 +59,7 @@ export function IkasgelaPage({ week }: { week: number }) {
         <div className="ik-links">
           <Link href={`/eratorriak#gaia-${week}`}>Taulak eta eskemak →</Link>
           <Link href={`/astea/${week}`}>Simulagailua →</Link>
+          {week >= 15 && <Link href={`/irudiak/gaia/${week}`}>Irudi-eskema →</Link>}
         </div>
       </header>
       <section className="land-section ik-room">{ROOMS[week]?.()}</section>

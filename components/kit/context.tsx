@@ -44,6 +44,9 @@ export interface SceneContextValue {
   isSpace?: (id: string) => boolean;
   /** A whole's drawn members: pointing at the whole lights them too. */
   partsOf?: (id: string) => readonly string[];
+  reviewMark?: (id: string) => 'red' | 'orange' | null | undefined;
+  /** Cycles the review mark when the name plate itself is activated. */
+  onMarkLabel?: (id: string, name: string) => void;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
 }
@@ -158,6 +161,13 @@ export interface BridgeLook {
 export const BridgeLookContext = createContext<BridgeLook | null>(null);
 
 export const UnderlayContext = createContext<Underlay | null>(null);
+
+/**
+ * True inside the picture a scene change leaves behind to fade out (the shell's cross-fade). A 3D view that
+ * hands over to the next one by itself (Stage3D `handover`: one camera flight, the old model fading inside
+ * the new view) reads it to stay out of the way.
+ */
+export const GhostContext = createContext(false);
 
 /**
  * Inside a SceneView every <Label> hands its props to this collector instead of drawing itself; the

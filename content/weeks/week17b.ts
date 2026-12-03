@@ -1,0 +1,163 @@
+import type { StageDef } from '@/lib/sim/types';
+import { FifthArch17, Processes17, S_5, S_P, S_V, Trigeminal17 } from '@/components/scenes/week17/Arches17';
+
+const FILE = '17. GAIA. BURUA ETA LEPOA (ZUZENDUTA) fitxategiaren kopia.pdf';
+const src = (section: string) => ({ file: FILE, section });
+const ORIENT = { top: 'Kraneala', bottom: 'Kaudala' };
+const HEAD = 'Enbrioiaren burua eta lepoa 5. astean, ezkerretik ikusita (3D): aurpegia zure ezkerrean. Arku bakoitzak bere kolorea du: I laranja, II urdina, III horia, IV gorria, VI berdea; nerbioek beren arkuaren kolorea daramate, argiago. Arrastatu biratzeko.';
+const v = (scene: StageDef['views'][number]['scene'], label: string, description: string) => ({ id: '3d', label, plane: 'eskema' as const, description, orientation: ORIENT, scene, travel: false as const });
+
+export const stages17b: StageDef[] = [
+  {
+    id: 'trigeminoa',
+    day: '5. astea',
+    dayRange: [29, 35],
+    title: 'I. arkuaren nerbioa: V3, trigeminoaren hirugarren adarra',
+    subtitle: 'Gasser gongoila eta hiru adar, goitik behera: V1 eta V2 ez daude lehen arkuan; V3 bai',
+    intro: 'Faringe arku bakoitzari nerbio bat dagokio. Lehenengo arkua barail-nerbioak inerbatzen du: trigeminoaren (V) hirugarren adarra, V3. Trigeminoak Gasser gongoila du, eta hortik hiru adar ematen ditu.',
+    duration: 44,
+    source: src('2.2.2. Nerbioak'),
+    views: [v(Trigeminal17, 'Enbrioiaren burua 3D', HEAD)],
+    beats: [
+      {
+        at: S_V[0],
+        notes: ['w17/2.2.2/p2/s1', 'w17/2.2.2/p3/s1-s3', 'w17/2.2.2/p4/s1'],
+        recall: ['lehen-arkua', 'barail-luzapena'],
+        idea: 'I. arkua → barail-nerbioa (V3), trigeminoaren hirugarren adarra; gongoil nagusia: Gasser.',
+        text: 'Faringe arku bakoitzari nerbio bat dagokio. Lehenengo arkua barail-nerbioak inerbatzen du: nerbio trigeminoaren (V) hirugarren adarra, V3. Trigeminoak buruko eta lepoko sentsibilitate orokor ia guztia hartzen du (ukimena, mina, tenperatura) eta entzefalorantz bideratzen du. Gongoil nagusi bat du, Gasser gongoila, eta hortik hiru adar ematen ditu, goitik behera.',
+        plain: {
+          idea: 'I. arkua → barail-nerbioa (V3), trigeminoaren hirugarren adarra.',
+          text: 'Faringe arku bakoitzari nerbio bat dagokio. Lehenengo arkua barail-nerbioak inerbatzen du: nerbio trigeminoaren (V) hirugarren adarra, V3. Trigeminoak buruko eta lepoko sentsibilitate orokor ia guztia hartzen du (ukimena, mina, tenperatura) eta entzefalorantz bideratzen du. Hiru adar ematen ditu, goitik behera.',
+        },
+        focus: ['gasser-gongoila', 'barail-nerbioa', 'lehen-arkua'],
+        exam: 'I. arkuaren nerbioa: V3, barail-nerbioa (trigeminoaren hirugarren adarra).',
+        view: '3d',
+      },
+      {
+        at: S_V[1],
+        notes: ['w17/2.2.2/p5/s1-s3'],
+        idea: 'V1, oftalmikoa: begirantz, baina ez du ikusmena ematen. Ez dago lehen arkuan.',
+        text: 'Gongoiletik, goitik behera, aurreko adarra V1 da, oftalmikoa. Begirantz doa baina ez dauka ikusmenarekin zerikusirik. Gehien bat sentsitiboa da, baina izatez mistoa. Ez dago lehenengo faringe arkuan: horregatik ez darama arkuaren kolorea.',
+        plain: {
+          idea: 'V1, oftalmikoa: gehien bat sentsitiboa. Ez dago lehen arkuan.',
+          text: 'Goitik behera, aurreko adarra V1 da, oftalmikoa. Gehien bat sentsitiboa da. Ez dago lehenengo faringe arkuan: horregatik ez darama arkuaren kolorea.',
+          caution: null,
+        },
+        caution: 'Apunteek V1 "begiaren mugimenduetaz arduratzen dela" diote; gai berean, ordea, III., IV. eta VI. nerbioek mugitzen dute begia, eta V1 gehien bat sentsitiboa da.',
+        focus: ['nerbio-oftalmikoa', 'begia'],
+        view: '3d',
+      },
+      {
+        at: S_V[2],
+        notes: ['w17/2.2.2/p6/s1-s3'],
+        idea: 'V2, maxilarra: aurpegiaren behe erdialdea, sentsitiboa. Ez dago lehen arkuan.',
+        text: 'Tartekoa adar maxilarra da, V2: hezur maxilarrera doa, aurpegiaren behe erdikalderantz. Sentsitiboa da: aurpegiko larruazalaren sentsazioak entzefalora eramaten ditu. Hau ere ez dago lehenengo faringe arkuan.',
+        plain: {
+          idea: 'V2, maxilarra: sentsitiboa. Ez dago lehen arkuan.',
+          text: 'Tartekoa adar maxilarra da, V2. Sentsitiboa da. Hau ere ez dago lehenengo faringe arkuan.',
+        },
+        focus: ['nerbio-maxilarra', 'luzapen-maxilarra'],
+        view: '3d',
+      },
+      {
+        at: S_V[3],
+        notes: ['w17/2.2.2/p7/s1-s4'],
+        idea: 'V3, barail-nerbioa: mistoa, trigeminoaren adar motor bakarra; murtxikatzaileak mugitzen ditu.',
+        text: 'Azkeneko adarra V3 da, barail-nerbioa, barail ingururantz luzatzen dena. Sentsitiboa izateaz gain motorra ere bada, nerbio mistoa: trigeminoan osagai motorra duen adar bakarra da, V1ek eta V2k ez baitute. Aurpegiko muskulu murtxikatzaileak mugitzen ditu: maseteroa eta tenporala, baraila igotzeko. Muskulu digastrikoak, oso fina, baraila jaisteko balio du.',
+        focus: ['barail-nerbioa', 'barail-luzapena'],
+        exam: 'V3 da trigeminoaren adar motor bakarra: muskulu murtxikatzaileak (maseteroa, tenporala).',
+        ask: { q: 'Trigeminoaren zein adarrek du osagai motorra?', options: ['V1', 'V2', 'V3'], answer: 2, why: ['V1 gehien bat sentsitiboa da, eta ez dago lehen arkuan.', 'V2 sentsitiboa da, eta ez dago lehen arkuan.', 'V3 (barail-nerbioa) da osagai motorra duen bakarra: lehen arkuko muskuluak.'] },
+        view: '3d',
+      },
+      {
+        at: S_V[4],
+        notes: ['w17/2.2.2/p3/s2', 'w17/2.2.2/p5/s3', 'w17/2.2.2/p6/s3', 'w17/2.2.2/p7/s2'],
+        idea: 'Hiru adarrak batera: V3 bakarrik da lehen arkuarena.',
+        text: 'Hiru adarrak batera, goitik behera: V1, V2 eta V3. Lehenengo faringe arkuarena V3 bakarrik da, laranja; V1 eta V2 trigeminoarenak dira, baina ez arkuarenak.',
+        focus: ['nerbio-oftalmikoa', 'nerbio-maxilarra', 'barail-nerbioa'],
+        view: '3d',
+      },
+    ],
+    structures: ['gasser-gongoila', 'trigeminoa', 'nerbio-oftalmikoa', 'nerbio-maxilarra', 'barail-nerbioa', 'lehen-arkua', 'luzapen-maxilarra', 'barail-luzapena', 'begia'],
+    keyPoints: [
+      'I. arkua → V3, barail-nerbioa: trigeminoaren (V) hirugarren adarra. Gasser gongoila.',
+      'V1 oftalmikoa (begirantz, ez ikusmena) eta V2 maxilarra (sentsitiboa): ez daude lehen arkuan.',
+      'V3 mistoa da, trigeminoaren adar motor bakarra: maseteroa eta tenporala (baraila igo).',
+    ],
+    cautions: ['V1ek ez du ikusmena ematen; begia III., IV. eta VI. nerbioek mugitzen dute, apunteetako esaldiak "begiaren mugimenduetaz" dioen arren.'],
+  },
+  {
+    id: 'lehen-arkua-luzapenak',
+    day: '5. astea',
+    dayRange: [29, 35],
+    title: 'I. arkua: bi luzapen estomodeoaren inguruan',
+    subtitle: 'Luzapen maxilarra goian, barail luzapena behean',
+    intro: 'Lehen arkua sudurretik beherantz hasten da eta aurpegian daukagu. Bi luzapen ditu estomodeoaren inguruan: maxilarra (goikaldetik) eta baraila (behekaldetik).',
+    duration: 28,
+    source: src('2.2. Lehenengo arku faringeoa'),
+    views: [v(Processes17, 'Enbrioiaren burua 3D', HEAD)],
+    beats: [
+      {
+        at: S_P[0],
+        notes: ['w17/2.2/p2/s1', 'w17/2.2.2/p8/s1', 'w17/2.2.1/p4/s2'],
+        recall: ['lehen-arkua'],
+        idea: 'I. arkuak bi luzapen ditu estomodeoaren inguruan.',
+        text: 'Lehen arkua sudurretik beherantz hasten da eta aurpegian daukagu. Bi luzapen ditu estomodeoaren inguruan: luzapen maxilarra, goikaldetik, eta barail luzapena, behekaldetik.',
+        notTaught: true,
+        focus: ['luzapen-maxilarra', 'barail-luzapena', 'estomodeoa'],
+        exam: 'I. arkua: luzapen maxilarra (goian) eta barail luzapena (behean), estomodeoaren inguruan.',
+        view: '3d',
+      },
+      {
+        at: S_P[1],
+        notes: ['w17/2.2.2/p8/s2'],
+        idea: 'V3 barail luzapenera: bertan baraila.',
+        text: 'Lehenengo arku honetan V3, barail-nerbioa, barail luzapenean sartzen da: bertan garatuko da baraila.',
+        focus: ['barail-nerbioa', 'barail-luzapena'],
+        view: '3d',
+      },
+      {
+        at: S_P[2],
+        notes: ['w17/2.2.2/p8/s3', 'w17/2.2.1/p4/s1'],
+        idea: 'Alde dortsalean atal maxilarra: bertan hezur maxilarra.',
+        text: 'Arku honen alde dortsalean luzapen maxilarra dago, lehenengo arkuarekin estuki erlazionatuta. Bertan, beste batzuen artean, hezur maxilarra garatzen da.',
+        focus: ['luzapen-maxilarra'],
+        view: '3d',
+      },
+    ],
+    structures: ['lehen-arkua', 'luzapen-maxilarra', 'barail-luzapena', 'estomodeoa', 'barail-nerbioa', 'trigeminoa'],
+    keyPoints: ['I. arkuak bi luzapen ditu: maxilarra (estomodeoaren gainean) eta baraila (azpian).', 'V3 barail luzapenean; hezur maxilarra luzapen maxilarrean.'],
+  },
+  {
+    id: 'bosgarren-arkua',
+    day: '4.–5. asteak',
+    dayRange: [22, 35],
+    title: 'V. arkua: agertu eta desagertu',
+    subtitle: 'Ez du eratorririk uzten',
+    intro: 'Nahiz eta hasieran agertu, garapenean desagertu edo endekatu egiten da bosgarren arkua.',
+    duration: 16,
+    source: src('2.5. Bosgarren arku faringeoa'),
+    views: [v(FifthArch17, 'Enbrioiaren burua 3D', HEAD)],
+    beats: [
+      {
+        at: S_5[0],
+        notes: ['w17/2.5/p2/s1', 'w17/2.5/p3/s1'],
+        idea: 'V. arkua hasieran agertzen da.',
+        text: 'Nahiz eta hasieran agertu, IV. eta VI. arkuen artean, bosgarren arkuak ez du irauten.',
+        focus: ['bosgarren-arkua'],
+        view: '3d',
+      },
+      {
+        at: S_5[1],
+        notes: ['w17/2.5/p3/s1'],
+        idea: 'Endekatu egiten da: ez du ezer uzten.',
+        text: 'Garapenean desagertu edo endekatu egiten da bosgarren arkua. Ez du eratorririk uzten: horregatik IV. arkutik VI.era pasatzen da.',
+        focus: ['laugarren-arkua', 'seigarren-arkua'],
+        exam: 'V. arkua endekatu egiten da: ez du eratorririk uzten.',
+        view: '3d',
+      },
+    ],
+    structures: ['bosgarren-arkua', 'laugarren-arkua', 'seigarren-arkua'],
+    keyPoints: ['V. arkua agertu eta endekatzen da; ez du eratorririk uzten.'],
+  },
+];

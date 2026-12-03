@@ -2,6 +2,7 @@ import type { StructureDef, WeekDef } from '@/lib/sim/types';
 import { BlastocystFormation, Segmentation } from '@/components/scenes/week1/Cleavage';
 import { Fertilization } from '@/components/scenes/week1/Fertilization';
 import { Implantation } from '@/components/scenes/week1/Implantation';
+import { Blastocyst3D, Implantation3D, Segmentation3D } from '@/components/scenes/week1/Conceptus3D';
 import { PlanesAxes } from '@/components/scenes/week1/Planes';
 import { EctopicSites, TractJourney } from '@/components/scenes/week1/Tract';
 import { UterusParts } from '@/components/scenes/week1/Uterus';
@@ -311,6 +312,14 @@ export const week1: WeekDef = {
       source: src('4.3 Zigotoaren segmentazioa'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Zigotoa 3Dn, mintz peluzidoaren barruan: zelula bakoitza bitan zatitzen da (1 → 32), morula trinkotzen da eta, azkenean, erditik moztuta, kanpoko eta barruko masak. Mapa txikiak tronpan non dagoen erakusten du. Arrastatu biratzeko.',
+          scene: Segmentation3D,
+          travel: false,
+        },
+        {
           id: 'zelulak',
           label: 'Zatiketak',
           plane: 'xehetasuna',
@@ -343,6 +352,14 @@ export const week1: WeekDef = {
       source: src('4.4 Blastozistoaren eraketa'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Morula eta blastozistoa 3Dn, erditik moztuta: mintz peluzidoa galdu, likidoa zelulen artean, blastozelea; trofoblastoa berdea, enbrioblastoa urdina (mutur enbrionarioa goian). Arrastatu biratzeko.',
+          scene: Blastocyst3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Mozketa',
           plane: 'xehetasuna',
@@ -374,6 +391,15 @@ export const week1: WeekDef = {
       duration: 28,
       source: src('4.5 Blastozistoaren habiratze-prozesua'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Umetokiaren paretaren blokea eta blastozistoa 3Dn, plano berean moztuta: pareta goian (endometrioa, miometrioa, perimetrioa), barrunbea behean; blastozistoa mutur enbrionarioa aurretik igotzen da. Arrastatu biratzeko.',
+          orientation: { top: 'Perimetrioa (kanpoa)', bottom: 'Umetokiaren barrunbea' },
+          scene: Implantation3D,
+          travel: false,
+        },
         {
           id: 'endometrioa',
           label: 'Umetokiaren pareta',

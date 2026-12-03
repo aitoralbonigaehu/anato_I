@@ -1,0 +1,587 @@
+/* Belortzioak by structure: a list on the left, the structure in each of its figures, then what links to it. */
+
+.wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search,
+.select {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.search {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.askBtn {
+  margin-left: auto;
+}
+
+.n {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ——— the list ——— */
+
+.list {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100svh - 96px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.list button.isOn {
+  background: var(--warm-soft);
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--warm);
+}
+
+.list button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.times {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.dotOk,
+.dotBad {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.dotBad {
+  background: var(--bad);
+}
+
+.empty {
+  padding: 12px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+/* ——— the structure ——— */
+
+.main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 2px 0 4px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.title b {
+  color: var(--warm);
+  font-weight: 600;
+}
+
+.sub {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.score {
+  color: var(--text-2);
+}
+
+.headTools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+  color: var(--text);
+}
+
+.result b {
+  font-family: var(--font-mono);
+  font-size: 18px;
+}
+
+.copies {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: start;
+}
+
+.copy {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: opacity var(--dur-1, 0.15s), box-shadow var(--dur-1, 0.15s);
+}
+
+.copy.isCurrent {
+  box-shadow: 0 0 0 2px var(--warm);
+}
+
+.copy.isWaiting {
+  opacity: 0.45;
+}
+
+.copyHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.copyN {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.copyT {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.copyT b {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copyT span {
+  color: var(--text-3);
+}
+
+.open {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.open:hover {
+  border-color: var(--warm);
+  color: var(--text);
+}
+
+/* the figure: printed paper, as in the by-figure view */
+.spot {
+  display: block;
+  width: 100%;
+  max-height: min(68svh, 640px);
+  border-radius: 10px;
+  background: #f4f1e8;
+}
+
+.spot.isAsking {
+  cursor: crosshair;
+}
+
+.paper {
+  fill: #f4f1e8;
+}
+
+.img {
+  mix-blend-mode: multiply;
+}
+
+.faint {
+  mix-blend-mode: multiply;
+  opacity: 0.38;
+  filter: grayscale(0.6);
+}
+
+/* The structure glows along its own outline (no rings drawn round it). */
+.lit {
+  fill: rgb(241 120 40 / 0.16);
+  stroke: #e8661c;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgb(232 102 28 / 0.75));
+}
+
+g.lit {
+  fill: rgb(232 102 28 / 0.85);
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.other {
+  fill: rgb(40 120 220 / 0.16);
+  stroke: #2a73d6;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px rgb(42 115 214 / 0.6));
+}
+
+g.other {
+  fill: rgb(42 115 214 / 0.85);
+  stroke: #fff;
+}
+
+.arrow {
+  stroke: #1d1a17;
+  stroke-linecap: round;
+}
+
+.tapOk path,
+.tapBad path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.tapOk path {
+  stroke: #1f9a4b;
+}
+
+.tapBad path {
+  stroke: #d9362b;
+}
+
+.ok,
+.bad {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+:global(:root[data-theme='light']) .ok {
+  color: #1f8a45;
+}
+
+:global(:root[data-theme='light']) .bad {
+  color: #c2362c;
+}
+
+.nearLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.nearLine > span {
+  color: var(--text-3);
+}
+
+.nearLine button,
+.chips button {
+  padding: 2px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nearLine button:hover:not(:disabled),
+.chips button:hover:not(:disabled),
+.nearLine button.isNear,
+.chips button.isNear {
+  border-color: #2a73d6;
+  color: var(--text);
+  background: rgb(42 115 214 / 0.12);
+}
+
+.nearLine button:disabled,
+.chips button:disabled {
+  cursor: default;
+}
+
+.nextRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+/* ——— what links to it ——— */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.card h3 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.card .hint {
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.chips .times {
+  margin-left: 6px;
+}
+
+.notes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: grid;
+  gap: 3px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-2);
+}
+
+.where {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.notes q {
+  color: var(--text-2);
+  quotes: none;
+}
+
+.notes mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--warm-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.goRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.go,
+.links a {
+  color: var(--warm);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.go:hover,
+.links a:hover {
+  text-decoration: underline;
+}
+
+:global(:root[data-theme='light']) .go,
+:global(:root[data-theme='light']) .links a,
+:global(:root[data-theme='light']) .title b {
+  color: #b4561a;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.kontuz {
+  color: var(--bad) !important;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+/* tablet: the list becomes a strip above, two figures a row */
+@media (max-width: 1100px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .list {
+    position: static;
+    display: flex;
+    gap: 4px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .list li {
+    flex: none;
+  }
+
+  .list button {
+    white-space: nowrap;
+  }
+
+  .copies {
+    grid-template-columns: repeat(min(var(--cols, 3), 2), minmax(0, 1fr));
+  }
+
+  .askBtn {
+    margin-left: 0;
+  }
+}

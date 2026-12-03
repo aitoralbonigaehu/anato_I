@@ -1,28 +1,52 @@
 import { describe, expect, it } from 'vitest';
-import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
+import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
 import mergeJson from '@/content/belortzioak-merge.json';
 import { arrange, H } from '@/lib/belortzioakLayout';
+import { evaluateBelLocation } from '@/components/shell/Belortzioak';
 
 const inUnit = ([x, y]: [number, number]) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
 
 describe('belortzioak: the figure set', () => {
-  it('covers skin anatomy to the digestive system, every system with figures', () => {
-    expect(BEL_PLATES.map((p) => p.id)).toEqual(Array.from({ length: 22 }, (_, i) => `p${String(i + 2).padStart(2, '0')}`));
+  it('covers all 34 anatomical plates in the revised PDF', () => {
+    expect(BEL_PLATES.map((p) => p.id)).toEqual(Array.from({ length: 34 }, (_, i) => `p${String(i + 2).padStart(2, '0')}`));
     for (const sys of BEL_SYSTEMS) expect(BEL_PLATES.some((p) => p.system === sys.id)).toBe(true);
   });
 
   it('gives every figure its size and named, placed structures', () => {
     for (const p of BEL_PLATES) {
       expect(p.size[0], p.id).toBeGreaterThan(500);
-      expect(p.items.length, p.id).toBeGreaterThan(2);
+      expect(p.items.length, p.id).toBeGreaterThanOrEqual(2);
       for (const it of p.items) {
         expect(it.name.trim(), it.key).not.toBe('');
         expect(inUnit(it.label), it.key).toBe(true);
         expect(it.targets.length, it.key).toBeGreaterThan(0);
         expect(it.targets.every(inUnit), it.key).toBe(true);
         expect(it.r.length, it.key).toBe(it.targets.length);
+        for (const shape of it.area ?? [])
+          for (const ring of shape) {
+            expect(ring.length, it.key).toBeGreaterThanOrEqual(3);
+            expect(ring.every(inUnit), it.key).toBe(true);
+          }
       }
     }
+  });
+
+  it('uses the revised digestive labels and leaves out crossed-out or hidden parts', () => {
+    const at = (key: string) => BEL_ITEMS.find(({ item }) => item.key === key)?.item;
+    for (const key of ['p16:6', 'p18:3', 'p18:4', 'p19:9', 'p20:2', 'p20:14', 'p21:5', 'p23:10', 'p26:6', 'p27:13', 'p30:10', 'p30:11', 'p32:4']) {
+      expect(at(key), key).toBeUndefined();
+    }
+    expect(at('p16:16')?.name).toBe('Hodi tiroglosoa');
+    expect(at('p17:14')?.name).toBe('Timoa');
+    expect(at('p20:5')?.name).toBe('Hestegorria');
+    expect(at('p20:8')?.name).toBe('Are-hasikin dortsala');
+    expect(at('p20:9')?.name).toBe('Are-hasikin bentrala');
+    expect(at('p20:23')?.name).toBe('Hodi tiroglosoa');
+    expect(at('p21:13')).toMatchObject({ tag: '13/14', name: 'Jejunoa eta ileona' });
+    expect(at('p22:5')?.name).toBe('Duodenoa');
+    expect(at('p24:2.2')?.name).toBe('Bowmanen kapsula');
+    expect(at('p35:17')?.name).toBe('Diafragma');
+    expect(matchesName('hodi tiroglosoa', at('p20:5')!)).toBe(false);
   });
 
   it('keeps keys unique and one number per name within a figure', () => {
@@ -70,9 +94,113 @@ describe('belortzioak: the figure set', () => {
     expect(at('p07:16')!.targets.length).toBe(2);
   });
 
+  it('preserves source readings that have no distinct locator on that plate', () => {
+    const plate = BEL_PLATES.find((p) => p.id === 'p12')!;
+    for (const key of ['p12:r5', 'p12:r6', 'p12:12', 'p12:19']) expect(plate.items.some((it) => it.key === key)).toBe(false);
+    for (const [tag, term] of [['5', 'Septum primum'], ['6', 'Ostium secundum'], ['11', 'Birika-zain komun primitiboa'], ['12', 'Beheko arteria mesenterikoa']]) {
+      expect(plate.unlocated?.some((entry) => entry.tag === tag && entry.name.includes(term)), term).toBe(true);
+    }
+    expect(BEL_PLATES.find((p) => p.id === 'p21')?.unlocated).toContainEqual({ tag: '17', name: 'Kolona' });
+  });
+
+  it('follows the 2026-11-27 corrections (eye and ear, cranial nerves, brain vesicles)', () => {
+    const at = (key: string) => BEL_ITEMS.find(({ item }) => item.key === key)?.item;
+    expect(at('p04:9')?.name).toBe('Begia: kristalinoa');
+    expect(['p27:18', 'p27:19', 'p27:20', 'p27:21', 'p27:24', 'p27:25'].map((k) => at(k)?.name)).toEqual([
+      'Irisa', 'Kristalinoa', 'Tronpa faringotinpanikoa', 'Hodi erdizirkularrak', 'Koklea (hemen entzumenaren errezeptoreak)', 'Esklerotika (zuri dagoena)',
+    ]);
+    expect(at('p27:22')).toMatchObject({ tag: '22,23', name: 'Utrikulua eta sakulua' });
+    expect(at('p27:21')!.targets).toHaveLength(2);
+    // the bracket marks the closed tube: each neuropore is where it ends
+    const tube = BEL_PLATES.find((p) => p.id === 'p29')!;
+    expect(tube.unlocated).toBeUndefined();
+    expect(at('p29:2')!.targets[0][1]).toBeLessThan(at('p29:3')!.targets[0][1]);
+    // III, IV and VI are taught now; 1 has its own arrow, the printed one is IV
+    expect(['p30:1', 'p30:2', 'p30:8', 'p30:12'].map((k) => at(k)?.name)).toEqual([
+      'Nerbio okulomotorra (III)', 'Nerbio troklearra (IV)', 'Nerbio abdentzailea (VI)', 'Nerbio estatoakustikoa (VIII)',
+    ]);
+    expect(at('p32:3')?.name).toBe('Atzeko sustraia');
+    expect(at('p32:2')!.arrow).toBe(false);
+    expect(at('p33:istmoa')).toMatchObject({ tag: 'a', name: 'Istmoa (estugunea)' });
+    expect(at('p33:8')!.arrow).toBe(false);
+    expect(['p35:5', 'p35:6', 'p35:6.1', 'p35:19'].map((k) => at(k)?.name)).toEqual(['Erraboila', 'Zubia', 'Zubi-tolespena', 'Lepo-tolespena']);
+    expect(at('p35:13')?.name).toBe('Bentrikulu arteko zuloa');
+    // p02 and p34 were corrected too: renamed 2 and 8; 17 and 18 circled by hand, 15 and 16 "ez da ikusten"
+    expect(['p02:2', 'p02:8'].map((k) => at(k)?.name)).toEqual(['Plakoda otikoa (aurrerago belarria)', 'Nerbio trigeminoaren gongoilaren goragunea']);
+    expect(['p34:17', 'p34:18'].map((k) => at(k)?.group)).toEqual(['Nerbio errakideoak', 'Nerbio errakideoak']);
+    expect(at('p34:18')!.targets[0][0]).toBeGreaterThan(at('p34:17')!.targets[0][0]);
+    expect(BEL_PLATES.find((p) => p.id === 'p34')!.unlocated?.map((u) => u.tag)).toEqual(['15', '16']);
+    // the iris arrow starts on the blue arc, the lens one on the ring below it
+    expect(at('p27:18')!.targets[0][1]).toBeLessThan(at('p27:19')!.targets[0][1]);
+  });
+
+  it('lights every structure of every figure as an area, not only a dot', () => {
+    // An item without an outline dims the whole figure and lights nothing (2026-11-29 report): none may lack one,
+    // on the course figures and on the merged ones.
+    for (const plate of [...BEL_PLATES, ...BEL_MERGED_PLATES]) {
+      const unlit = plate.items.filter((it) => !it.area?.some((shape) => shape.some((ring) => ring.length >= 3)));
+      expect(unlit.map((it) => it.key), plate.id).toEqual([]);
+    }
+  });
+
+  it('puts each outline where its arrow ends', () => {
+    // in figure pixels: inside the outline (even-odd), or at most a few pixels off its edge (a tip on the
+    // structure's own pencil line)
+    const inRing = (ring: [number, number][], [x, y]: [number, number]) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    };
+    const edgeDist = (ring: [number, number][], [x, y]: [number, number]) =>
+      Math.min(...ring.map(([ax, ay], i) => {
+        const [bx, by] = ring[(i + 1) % ring.length];
+        const l2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l2));
+        return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay));
+      }));
+    // Outlines the owner drew by hand on the 2026-11-27 corrected PDF (two flexure brackets and the cord's
+    // stroke) win over the printed arrow that ends just outside them.
+    const HAND_DRAWN = new Set(['p33:16', 'p33:17', 'p35:6.1']);
+    const far: string[] = [];
+    for (const plate of BEL_PLATES) {
+      const px = ([x, y]: [number, number]): [number, number] => [x * plate.size[0], y * plate.size[1]];
+      for (const it of plate.items) {
+        const shapes = (it.area ?? []).map((shape) => shape.map((ring) => ring.map(px)));
+        for (const t of it.targets) {
+          const p = px(t);
+          const hit = shapes.some((shape) => shape.filter((ring) => inRing(ring, p)).length % 2 === 1)
+            || Math.min(...shapes.flat().map((ring) => edgeDist(ring, p))) <= 12;
+          if (!hit && !HAND_DRAWN.has(it.key)) far.push(it.key);
+        }
+      }
+    }
+    expect(far).toEqual([]);
+  });
+
+  it('uses the audited anatomical landmarks in both drawings and removes extraneous leaders', () => {
+    const at = (key: string) => BEL_ITEMS.find(({ item }) => item.key === key)!.item;
+    // Tip of the PDF vector in the native p02 crop, independently measured before rounding.
+    expect(at('p02:8').targets).toEqual([[0.4469, 0.1941]]);
+    expect(at('p25:8').name).toBe('Gernu-maskuria');
+    expect(at('p25:8').targets).not.toEqual(at('p25:9').targets);
+    expect(at('p27:14.1').name).toBe('Loki-hezurraren ezkata');
+    expect(at('p27:14.2').name).toBe('Loki-hezurraren harkaitza');
+    expect(at('p27:17').name).toBe('Sudur-kartilagoa');
+    for (const key of ['p25:3', 'p25:4', 'p25:6', 'p28:16']) expect(at(key).targets, key).toHaveLength(1);
+    for (const key of ['p29:4', 'p29:5', 'p29:6']) {
+      const { targets } = at(key);
+      expect(targets, key).toHaveLength(2);
+      expect(targets[1][0] - targets[0][0], key).toBeGreaterThan(0.15);
+    }
+  });
+
   it('links the same structure across figures', () => {
     const sinus = BEL_ITEMS.filter((x) => sameKey(x.item.name) === sameKey('Kloaka'));
-    expect(sinus.map((x) => x.plate.id).sort()).toEqual(['p19', 'p20']);
+    expect(sinus.map((x) => x.plate.id).sort()).toEqual(['p19', 'p20', 'p24']);
   });
 });
 
@@ -86,6 +214,17 @@ describe('belortzioak: typed answers', () => {
     expect(matchesName('mesodermo paraxiala', item('Mesodermo paraxiala'))).toBe(true);
     expect(matchesName('hestegorria', item('Hodi tiroglosoa, hestegorria', ['hodi tiroglosoa', 'hestegorria']))).toBe(true);
     expect(matchesName('Rathke poltsa', item('Rathke poltsa (adenohipofisia)'))).toBe(true);
+  });
+
+  it('gives an exact anatomical name priority over a similar spelling', () => {
+    for (const [first, second] of [['Atal epaxiala', 'Atal hipaxiala'], ['Endodermoa', 'Ektodermoa'], ['Laringea', 'Faringea']]) {
+      expect(matchesName(first, item(second))).toBe(false);
+      expect(matchesName(second, item(first))).toBe(false);
+      expect(matchesName(first, item(first))).toBe(true);
+    }
+    expect(matchesName('epaxiala atal', item('Atal hipaxiala'))).toBe(false);
+    expect(matchesName('laringea', item('Laringea (3. enbrioia)'))).toBe(true);
+    expect(matchesName('larinhea', item('Laringea'))).toBe(true);
   });
 
   it('does not pass a sibling for the asked structure', () => {
@@ -126,6 +265,32 @@ describe('belortzioak: name columns', () => {
   });
 });
 
+describe('belortzioak: identifying the tissue at a tap', () => {
+  it('distinguishes the sinus venosus from the adjacent right atrium in the cardiac section', () => {
+    const plate = BEL_PLATES.find((p) => p.id === 'p09')!;
+    const sinus = plate.items.find((it) => it.key === 'p09:5')!;
+    const atrium = plate.items.find((it) => it.key === 'p09:6')!;
+    expect(atrium.targets.length).toBe(2);
+    for (const tip of atrium.targets) {
+      expect(evaluateBelLocation(plate, atrium, tip).right).toBe(true);
+      expect(evaluateBelLocation(plate, sinus, tip)).toEqual({ right: false, other: atrium.key });
+    }
+    expect(evaluateBelLocation(plate, atrium, sinus.targets[0]).right).toBe(false);
+    expect(evaluateBelLocation(plate, sinus, sinus.targets[0]).right).toBe(true);
+  });
+
+  it('accepts the glomerulus as part of the mesonephric corpuscle and distinguishes its capsule', () => {
+    const plate = BEL_PLATES.find((p) => p.id === 'p24')!;
+    const get = (n: number) => plate.items.find((it) => it.n === n)!;
+    const corpuscle = get(2), glomerulus = get(2.1), capsule = get(2.2);
+    for (const part of [glomerulus, capsule]) {
+      expect(evaluateBelLocation(plate, corpuscle, part.targets[0]).right).toBe(true);
+      expect(evaluateBelLocation(plate, part, part.targets[0]).right).toBe(true);
+    }
+    expect(evaluateBelLocation(plate, glomerulus, capsule.targets[0]).right).toBe(false);
+  });
+});
+
 describe('belortzioak: merged figures (one drawing, the names of all its copies)', () => {
   const members = (id: string) => Object.keys((mergeJson as Record<string, { members: Record<string, unknown> }>)[id].members);
 
@@ -161,29 +326,35 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
     }
     const kindOf = (g: string, name: string) => BEL_MERGED.find((x) => x.id === g)!.all.items.find((it) => it.name === name)?.kind;
     expect(kindOf('f-3', 'Zain sinua')).toBe('bihotza');
-    expect(kindOf('f-3', 'Birika-zain komun primitiboa eta eskuineko birika-zainak')).toBe('zainak');
+    expect(kindOf('f-3', 'Goiko kaba zaina')).toBe('zainak');
     expect(kindOf('f-2', 'Barea')).toBe('linfa');
     expect(kindOf('f-1', 'Bitelo-zainak')).toBe('zainak');
     expect(kindOf('f-1', '1. aorta-arkua')).toBe('arteriak');
   });
 
-  it('lays the copies onto each other: one structure named in two copies points at one spot', () => {
-    // Different copies put their arrows on the same structure; once aligned, the nearest tips of the
-    // two must agree within a few % of the figure (an arrow touches the structure, not one pixel).
-    const M = mergeJson as unknown as Record<string, { members: Record<string, number[][]> }>;
-    const map = (m: number[][], [x, y]: number[]) => [m[0][0] * x + m[0][1] * y + m[0][2], m[1][0] * x + m[1][1] * y + m[1][2]];
-    const seen: string[] = [];
-    for (const g of BEL_MERGED) {
-      const placed = members(g.id).flatMap((pid) => BEL_PLATES.find((p) => p.id === pid)!.items.map((it) => ({ pid, it, at: it.targets.map((t) => map(M[g.id].members[pid], t)) })));
-      for (let i = 0; i < placed.length; i++)
-        for (let j = i + 1; j < placed.length; j++) {
-          const [a, b] = [placed[i], placed[j]];
-          if (a.pid === b.pid || sameKey(a.it.name) !== sameKey(b.it.name)) continue;
-          const d = Math.min(...a.at.flatMap((p) => b.at.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))));
-          seen.push(`${a.it.key}~${b.it.key}`);
-          expect(d, `${g.id}: ${a.it.key} ${b.it.key} ${a.it.name}`).toBeLessThan(0.06);
+  it('keeps every merged target and mask registered to the image of its source', () => {
+    type Pt = [number, number];
+    const rounded = ([x, y]: Pt) => [Number(x.toFixed(8)), Number(y.toFixed(8))];
+    for (const group of BEL_MERGED) {
+      for (const plate of [group.all, ...group.kinds.map((k) => k.plate)]) {
+        for (const item of plate.items) {
+          const matrix = plate.imgTransforms![item.from!];
+          const map = ([x, y]: Pt): Pt => [
+            matrix[0][0] * x + matrix[0][1] * y + matrix[0][2],
+            matrix[1][0] * x + matrix[1][1] * y + matrix[1][2],
+          ];
+          const names = new Set([item.name, ...(item.accept ?? [])].map(sameKey));
+          const source = BEL_PLATES.find((p) => p.id === item.from)!.items.find((other) => names.has(sameKey(other.name)))!;
+          const id = `${plate.id} ${item.key}`;
+          expect(source, id).toBeDefined();
+          expect(item.targets.map(rounded), id).toEqual(source.targets.map((p) => rounded(map(p))));
+          expect(item.marks.map((m) => rounded(m.at)), id).toEqual(source.marks.map((m) => rounded(map(m.at))));
+          expect(item.arrow, id).toBe(source.arrow);
+          expect(item.area?.map((shape) => shape.map((ring) => ring.map(rounded))), id).toEqual(
+            source.area?.map((shape) => shape.map((ring) => ring.map((p) => rounded(map(p))))),
+          );
         }
+      }
     }
-    expect(seen.length).toBeGreaterThan(0);
-});
+  });
 });

@@ -1,16 +1,24 @@
 'use client';
 
-import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import Link from 'next/link';
+import { studyKey } from '@/lib/study/storage-scope';
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
 import { LandFoot, LandNav } from './LandNav';
 import { arrange, H, type Placed } from '@/lib/belortzioakLayout';
 import s from './belortzioak.module.css';
+import { StudyCard } from './BelStudyCard';
+import { GuideButton, TourHost } from './tour/TourHost';
+import { answerStudy, buildStudyQueue, flipStudy, grade, isFirstTry, KNOWN, readCards, startStudy, STORE, writeCards, type Cards, type StudySession } from '@/lib/belortzioakCards';
+import { noteRecall } from '@/lib/study/activity';
+import { BEL_STRUCTURE_KEYS, BelStructures } from './BelStructures';
+import { structKey } from '@/lib/belortzioak-structures';
 
 /**
  * Belortzioak: the course's figures where an arrow points at a structure and the name is asked.
  *
  * - Esploratu: every name in two tidy columns, a leader to its structure; hovering a name (or the
- *   structure) lights that structure and dims the rest. Names can be covered and turned one by one,
+ *   structure) isolates its traced extent or marks the documented location. Names can be covered and turned one by one,
  *   or shown as the figure's own numbers with the legend beside it.
  * - Zer da? one arrow, as on paper: pick, recall-and-flip, or type the name.
  * - Non dago? a name: tap where it is.
@@ -27,14 +35,6 @@ type Scope = BelSystem | 'denak' | 'fusio';
 type KindPick = BelKind | 'denak' | null;
 type Pt = [number, number];
 
-interface Card {
-  /** Leitner box: 0 new … 5 well known. */
-  b: number;
-  due: number;
-  ok: number;
-  bad: number;
-}
-type Cards = Record<string, Card>;
 
 interface Q {
   plate: string;
@@ -60,40 +60,15 @@ interface Quiz {
   total: number;
 }
 
-const STORE = 'enbrioatlas:belortzioak';
 const STYLE_KEY = 'enbrioatlas:belortzioak:style';
 /** Names the student flagged: 1 red (don't know), 2 orange (shaky). Click cycles red → orange → none. */
 const MARKS_KEY = 'enbrioatlas:belortzioak:marks';
 export type Marks = Record<string, 1 | 2>;
 const markClass = (m: 1 | 2 | undefined, red: string, orange: string) => (m === 1 ? ` ${red}` : m === 2 ? ` ${orange}` : '');
-const MIN = 60_000;
-const DAY = 86_400_000;
-const INTERVAL = [0, 10 * MIN, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
-const KNOWN = 2;
 /** Read only from event handlers (grading), never while rendering. */
 const clock = () => Date.now();
 // Figures made by scripts/belortzioak/extract.py, served from public/.
 const imgOf = (id: string) => `/belortzioak-irudiak/${id}.webp`;
-
-const readCards = (): Cards => {
-  try {
-    return JSON.parse(window.localStorage.getItem(STORE) ?? '{}') as Cards;
-  } catch {
-    return {};
-  }
-};
-const writeCards = (c: Cards) => {
-  try {
-    window.localStorage.setItem(STORE, JSON.stringify(c));
-  } catch {
-    // Without storage the progress is only lost; studying still works.
-  }
-};
-const grade = (c: Card | undefined, ok: boolean, now: number): Card => {
-  const prev = c ?? { b: 0, due: 0, ok: 0, bad: 0 };
-  const b = ok ? Math.min(5, prev.b + 1) : 1;
-  return { b, due: now + (ok ? INTERVAL[b] : MIN), ok: prev.ok + (ok ? 1 : 0), bad: prev.bad + (ok ? 0 : 1) };
-};
 
 const shuffle = <T,>(xs: readonly T[]): T[] => {
   const a = [...xs];
@@ -118,7 +93,7 @@ const itemOf = (plate: BelPlate, key: string) => plate.items.find((i) => i.key =
 const findItem = (key: string) => BEL_ITEMS.find((x) => x.item.key === key);
 const SAME = new Map<string, { plate: BelPlate; item: BelItem }[]>();
 for (const x of BEL_ITEMS) {
-  const k = sameKey(x.item.name);
+  const k = structKey(x.item.name);
   SAME.set(k, [...(SAME.get(k) ?? []), x]);
 }
 
@@ -134,15 +109,108 @@ interface Stage {
   fx: number;
   /** Figure fraction → stage units. */
   at: (p: Pt) => Pt;
-  /** Spotlight radius in stage units. */
-  rad: (r: number) => number;
 }
 const stageOf = (plate: BelPlate): Stage => {
   const fw = (H * plate.size[0]) / plate.size[1];
   const fx = COL + GAP;
-  const side = Math.max(fw, H);
-  return { fw, tw: fw + 2 * (COL + GAP), fx, at: ([x, y]) => [fx + x * fw, y * H], rad: (r) => Math.max(34, r * side) };
+  return { fw, tw: fw + 2 * (COL + GAP), fx, at: ([x, y]) => [fx + x * fw, y * H] };
 };
+
+// ---- a structure's extent: hit tests and outlines ----------------------------------------------------
+
+/** Even-odd: whether a figure point lies inside a shape (its inner rings are holes). */
+const inShape = (shape: Pt[][], [x, y]: Pt) => {
+  let inside = false;
+  for (const ring of shape)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  return inside;
+};
+const inArea = (it: BelItem, p: Pt) => !!it.area?.some((sh) => inShape(sh, p));
+/** Size of an item's extent (figure fractions²), so the smaller of two nested structures is the one under the pointer. */
+const areaSize = (it: BelItem) =>
+  (it.area ?? []).reduce((a, sh) => a + Math.abs(sh.reduce((b, ring) => b + ring.reduce((c, [x, y], i) => c + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2, 0)), 0);
+/** Distance (stage units) from a point to a shape's outline. */
+const edgeDist = (st: Stage, shape: Pt[][], p: Pt) => {
+  const [px, py] = st.at(p);
+  let best = Infinity;
+  for (const ring of shape)
+    for (let i = 0; i < ring.length; i++) {
+      const [ax, ay] = st.at(ring[i]);
+      const [bx, by] = st.at(ring[(i + 1) % ring.length]);
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = dx || dy ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+      best = Math.min(best, Math.hypot(px - ax - t * dx, py - ay - t * dy));
+    }
+  return best;
+};
+const pathOf = (st: Stage, shape: Pt[][]) =>
+  shape.map((ring) => `M${ring.map((p) => st.at(p).join(' ')).join('L')}Z`).join('');
+
+const POINT_RADIUS = 5;
+const distanceTo = (st: Stage, a: Pt, b: Pt) => Math.hypot((a[0] - b[0]) * st.fw, (a[1] - b[1]) * H);
+
+/** A separate documented occurrence may lack a contour even when another occurrence has one. */
+const pointOnly = (st: Stage, it: BelItem, t: Pt) =>
+  !it.area?.length || (it.targets.length > 1 && it.area.every((shape) =>
+    !shape.some((ring) => inShape([ring], t)) && edgeDist(st, shape, t) > POINT_RADIUS));
+
+const structureAt = (items: BelItem[], st: Stage, p: Pt, dots = false): string | null => {
+  const direct = items.map((it) => ({
+    key: it.key,
+    distance: Math.min(...it.targets.map((t) => distanceTo(st, p, t))),
+  })).filter((it) => it.distance <= 1).sort((a, b) => a.distance - b.distance);
+  if (direct.length) return direct[1] && direct[1].distance - direct[0].distance < 0.001 ? null : direct[0].key;
+  const inside = dots ? undefined : items.filter((it) => inArea(it, p)).sort((a, b) => areaSize(a) - areaSize(b))[0];
+  let closest = POINT_RADIUS;
+  let key: string | null = null;
+  for (const it of items) {
+    for (const t of it.targets) {
+      const distance = distanceTo(st, p, t);
+      if (distance > closest || (!dots && !pointOnly(st, it, t))) continue;
+      // A documented point may lie on a larger structure. A tap across its outline
+      // belongs to the tissue under the pointer, even if the point is nearby.
+      if (inside && !inArea(inside, t)) continue;
+      if (distance === closest && key !== it.key) {
+        key = null;
+      } else {
+        closest = distance;
+        key = it.key;
+      }
+    }
+  }
+  return key ?? inside?.key ?? null;
+};
+
+/** A target-only annotation can identify a smaller structure drawn inside the named organ. */
+const pointPartOf = (whole: BelItem, part: BelItem) =>
+  (whole.key === 'p09:5' && part.key === 'p09:8') ||
+  (['p17:8', 'p17:9', 'p17:10'].includes(whole.key) && ['p17:6', 'p17:7'].includes(part.key));
+
+/** A smaller traced structure can be an answer for its containing organ in this view.
+ * Check the ring at this occurrence; a second view of the same structure is elsewhere. */
+const containedAt = (st: Stage, whole: BelItem, part: BelItem, p: Pt) => {
+  if (pointPartOf(whole, part)) return true;
+  const onWhole = (vertex: Pt) => inArea(whole, vertex) || whole.area!.some((shape) => edgeDist(st, shape, vertex) <= 1);
+  return !!part.area?.some((shape) => inShape(shape, p) && shape.some((ring) =>
+    inShape([ring], p) && ring.every(onWhole)));
+};
+
+export function evaluateBelLocation(plate: BelPlate, asked: BelItem, p: Pt) {
+  const st = stageOf(plate);
+  const key = structureAt(plate.items, st, p);
+  const hit = key ? itemOf(plate, key) : undefined;
+  // Each of two genuinely coincident PDF endpoints is correct for its own question.
+  const distance = Math.min(...asked.targets.map((t) => distanceTo(st, t, p)));
+  const atTip = distance <= 1 && (!hit || hit.key === asked.key ||
+    hit.targets.every((t) => distance <= distanceTo(st, t, p) + 0.001));
+  const right = atTip || key === asked.key || (inArea(asked, p) && (!hit || containedAt(st, asked, hit, p)));
+  return { right, other: right ? null : key };
+}
 
 // ---- the figure ------------------------------------------------------------------------------------
 
@@ -164,41 +232,40 @@ interface FigureProps {
   missing: boolean;
   /** The drawing's URL when it is not one of the Belortzioak figures (the image lab's PDF pages). */
   src?: string;
+  /** The guide's name for the figure (data-tour). */
+  tour?: string;
 }
 
-export function Figure({ plate, mode, numbers, covered, active, onHover, onPick, marks, onMark, asked, answered, tap, onTap, missing, src }: FigureProps) {
+export function Figure({ plate, mode, numbers, covered, active, onHover, onPick, marks, onMark, asked, answered, tap, onTap, missing, src, tour }: FigureProps) {
   const st = stageOf(plate);
   const svg = useRef<SVGSVGElement>(null);
+  const figureId = useId();
   const explore = mode === 'esploratu';
   const lit = explore ? (active ? itemOf(plate, active) : undefined) : answered ? (asked ?? undefined) : undefined;
+  const imageId = (explore ? lit : asked)?.from ?? plate.img;
+  const arrowhead = `url(#${figureId}-head)`;
+  const imageTransform = imageId ? plate.imgTransforms?.[imageId] ?? plate.imgM : undefined;
   // A crowded merged figure with every kind: coloured dots, and only the name pointed at in its column.
   const dots = explore && !numbers && !!plate.merge && !plate.merge.kind && plate.items.length > CROWDED;
   const placed = useMemo(() => (dots ? (lit ? arrange([lit]) : []) : arrange(plate.items)), [plate, dots, lit]);
   const pct = (u: number, of: number) => `${(u / of) * 100}%`;
 
-  // Pointer → the structure under it (nearest arrow tip within its light), so the figure itself answers hover too.
-  const toFig = (e: ReactPointerEvent<SVGSVGElement>): Pt | null => {
-    const el = svg.current;
-    if (!el) return null;
-    const b = el.getBoundingClientRect();
-    const ux = ((e.clientX - b.left) / b.width) * st.tw;
-    const uy = ((e.clientY - b.top) / b.height) * H;
-    const x = (ux - st.fx) / st.fw;
-    const y = uy / H;
-    return x < -0.02 || x > 1.02 || y < -0.02 || y > 1.02 ? null : [x, y];
+  // Figure hover uses the traced boundary or the visible target marker.
+  const toFig = (e: { clientX: number; clientY: number }): Pt | null => {
+    const matrix = svg.current?.getScreenCTM();
+    if (!matrix) return null;
+    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    const x = (point.x - st.fx) / st.fw;
+    const y = point.y / H;
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [x, y] : null;
   };
-  const nearest = (p: Pt): string | null => {
-    let best: { key: string; d: number } | null = null;
-    for (const it of plate.items) {
-      it.targets.forEach((t, i) => {
-        const [ax, ay] = st.at(t);
-        const [bx, by] = st.at(p);
-        const d = Math.hypot(ax - bx, ay - by);
-        if (d <= st.rad(it.r[i] ?? 0.05) * 0.8 && (!best || d < best.d)) best = { key: it.key, d };
-      });
-    }
-    return (best as { key: string } | null)?.key ?? null;
-  };
+  const nearest = (p: Pt) => structureAt(plate.items, st, p, dots);
+  const arrow = ([x1, y1]: Pt, [x2, y2]: Pt, i: number) => (
+    <g key={i}>
+      <line className={s.halo} x1={x1} y1={y1} x2={x2} y2={y2} />
+      <line className={s.core} x1={x1} y1={y1} x2={x2} y2={y2} markerEnd={arrowhead} />
+    </g>
+  );
 
   const isMark = (it: BelItem, t: Pt) => it.marks.some((m) => m.at[0] === t[0] && m.at[1] === t[1]);
   const lineEnd = (pl: Placed): Pt => [pl.side === 'l' ? COL : st.fx + st.fw + GAP, pl.y];
@@ -208,7 +275,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
   // structure itself — a short way outwards, with an arrow, so the chip does not hide what is asked.
   const chipAt = (it: BelItem): Pt => {
     const [tx, ty] = st.at(it.targets[0]);
-    if (it.arrow) return st.at(it.label);
+    if (it.arrow && distanceTo(st, it.label, it.targets[0]) >= 8) return st.at(it.label);
     const cx = st.fx + st.fw / 2;
     let dx = tx - cx;
     let dy = ty - H / 2;
@@ -219,8 +286,23 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
     return [Math.min(st.tw - 30, Math.max(30, tx + dx * d)), Math.min(H - 24, Math.max(24, ty + dy * d))];
   };
 
+  const figureImage = () =>
+    missing ? null : imageTransform && imageId ? (
+      <image
+        key={imageId}
+        href={imgOf(imageId)}
+        width={1}
+        height={1}
+        preserveAspectRatio="none"
+        className={s.img}
+        transform={`matrix(${st.fw * imageTransform[0][0]} ${H * imageTransform[1][0]} ${st.fw * imageTransform[0][1]} ${H * imageTransform[1][1]} ${st.fx + st.fw * imageTransform[0][2]} ${H * imageTransform[1][2]})`}
+      />
+    ) : (
+      <image key={plate.id} href={src ?? imgOf(plate.id)} x={st.fx} width={st.fw} height={H} className={s.img} />
+    );
+
   return (
-    <div className={`${s.stage}${missing ? ` ${s.isMissing}` : ''}${mode === 'non' && !answered ? ` ${s.isPointing}` : ''}`} style={{ aspectRatio: `${st.tw} / ${H}`, ['--ar' as string]: st.tw / H }}>
+    <div data-tour={tour} className={`${s.stage}${missing ? ` ${s.isMissing}` : ''}${mode === 'non' && !answered ? ` ${s.isPointing}` : ''}`} style={{ aspectRatio: `${st.tw} / ${H}`, ['--ar' as string]: st.tw / H }}>
       <svg
         ref={svg}
         className={s.svg}
@@ -231,11 +313,11 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
           if (!explore || e.pointerType === 'touch') return;
           const p = toFig(e);
           const k = p ? nearest(p) : null;
-          if (k !== active) onHover(k);
+          onHover(k);
         }}
         onPointerLeave={() => explore && onHover(null)}
         onClick={(e) => {
-          const p = toFig(e as unknown as ReactPointerEvent<SVGSVGElement>);
+          const p = toFig(e);
           if (!p) return;
           if (mode === 'non' && !answered) onTap(p);
           else if (explore) {
@@ -245,49 +327,43 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
         }}
       >
         <defs>
-          <radialGradient id="bel-hole">
-            <stop offset="0" stopColor="#000" />
-            <stop offset="0.62" stopColor="#000" />
-            <stop offset="1" stopColor="#fff" />
-          </radialGradient>
-          <mask id={`bel-mask-${plate.id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={st.tw} height={H}>
-            <rect width={st.tw} height={H} fill="#fff" />
-            {lit?.targets.map((t, i) => {
-              const [cx, cy] = st.at(t);
-              const r = st.rad(lit.r[i] ?? 0.05) * 1.35;
-              return <circle key={i} className={s.hole} cx={cx} cy={cy} r={r} fill="url(#bel-hole)" />;
-            })}
+          <mask id={`${figureId}-isolation`} maskUnits="userSpaceOnUse" x={st.fx} y="0" width={st.fw} height={H}>
+            {lit?.area?.map((sh, i) => <path key={i} d={pathOf(st, sh)} fill="#fff" fillRule="evenodd" />)}
           </mask>
-          <marker id="bel-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="strokeWidth">
-            <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+          <mask id={`${figureId}-rest`} maskUnits="userSpaceOnUse" x={st.fx} y="0" width={st.fw} height={H}>
+            <rect x={st.fx} width={st.fw} height={H} fill="#fff" />
+            {lit?.area?.map((sh, i) => <path key={i} d={pathOf(st, sh)} fill="#000" fillRule="evenodd" />)}
+          </mask>
+          <marker id={`${figureId}-head`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 2 L10 5 L0 8 Z" fill="context-stroke" />
           </marker>
         </defs>
 
         <rect className={s.paper} width={st.tw} height={H} rx="18" />
-        {/* keyed: a new element per figure (Chrome may keep painting the old bitmap when only href changes) */}
-        {!missing && !plate.imgM && <image key={plate.id} href={src ?? imgOf(plate.id)} x={st.fx} y={0} width={st.fw} height={H} className={s.img} />}
-        {/* a merged figure: the copy coloured for what is shown, laid exactly onto the base drawing */}
-        {!missing && plate.imgM && (
-          <>
-            <clipPath id={`bel-clip-${plate.id}`}>
-              <rect x={st.fx} y={0} width={st.fw} height={H} />
-            </clipPath>
-            <g clipPath={`url(#bel-clip-${plate.id})`}>
-              <image
-                key={plate.id}
-                href={imgOf(plate.img!)}
-                width={1}
-                height={1}
-                preserveAspectRatio="none"
-                className={s.img}
-                transform={`matrix(${st.fw * plate.imgM[0][0]} ${H * plate.imgM[1][0]} ${st.fw * plate.imgM[0][1]} ${H * plate.imgM[1][1]} ${st.fx + st.fw * plate.imgM[0][2]} ${H * plate.imgM[1][2]})`}
-              />
-            </g>
-          </>
+        <clipPath id={`${figureId}-frame`}>
+          <rect x={st.fx} width={st.fw} height={H} />
+        </clipPath>
+        {/* With a structure lit, the rest of the figure stays in view, only fainter. */}
+        {lit && !missing && (
+          <g clipPath={`url(#${figureId}-frame)`} mask={lit.area?.length ? `url(#${figureId}-rest)` : undefined} className={s.dimmed}>
+            {figureImage()}
+          </g>
         )}
-
-        {/* the light: everything but the structure dims */}
-        <rect className={`${s.dim}${lit ? ` ${s.isOn}` : ''}`} width={st.tw} height={H} rx="18" mask={`url(#bel-mask-${plate.id})`} />
+        {(!lit || !!lit.area?.length) && (
+          <g
+            clipPath={`url(#${figureId}-frame)`}
+            mask={lit ? `url(#${figureId}-isolation)` : undefined}
+            data-belor-isolation={lit?.key}
+          >
+            {figureImage()}
+          </g>
+        )}
+        {lit?.area?.map((sh, i) => <path key={`${lit.key}-${i}`} className={s.extent} mask={`url(#${figureId}-isolation)`} d={pathOf(st, sh)} fillRule="evenodd" />)}
+        {explore && numbers && lit?.targets.map((target, i) => {
+          if (!pointOnly(st, lit, target)) return null;
+          const [cx, cy] = st.at(target);
+          return <circle key={i} className={s.location} cx={cx} cy={cy} r="1.5" />;
+        })}
 
         {explore && !numbers && (
           <g className={s.leaders}>
@@ -297,16 +373,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
               const on = active === pl.key;
               return (
                 <g key={pl.key} className={`${s.leader}${on ? ` ${s.isOn}` : ''}${active && !on ? ` ${s.isFaded}` : ''}${it.kind ? ` ${s.isKind}` : ''}`} style={kindColor(it)}>
-                  {it.targets.map((t, i) => {
-                    const [x2, y2] = st.at(t);
-                    return (
-                      <Fragment key={i}>
-                        <line className={s.halo} x1={x1} y1={y1} x2={x2} y2={y2} />
-                        <line className={s.core} x1={x1} y1={y1} x2={x2} y2={y2} />
-                        <circle className={s.tip} cx={x2} cy={y2} r={on ? 5.5 : 4} />
-                      </Fragment>
-                    );
-                  })}
+                  {it.targets.map((t, i) => arrow([x1, y1], st.at(t), i))}
                 </g>
               );
             })}
@@ -320,7 +387,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
               return (
                 <g key={it.key} className={`${s.leader} ${s.isKind} ${s.isDot}${on ? ` ${s.isOn}` : ''}${active && !on ? ` ${s.isFaded}` : ''}`} style={kindColor(it)}>
                   {it.targets.map((t, i) => (
-                    <circle key={i} className={s.tip} cx={st.at(t)[0]} cy={st.at(t)[1]} r={on ? 7 : 5.5} />
+                    <circle key={i} className={s.tip} cx={st.at(t)[0]} cy={st.at(t)[1]} r={on ? 1.5 : 3} />
                   ))}
                 </g>
               );
@@ -338,12 +405,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
                   {it.targets.map((t, i) => {
                     const [x2, y2] = st.at(t);
                     if (Math.hypot(x2 - lx, y2 - ly) < 8 || isMark(it, t)) return null;
-                    return (
-                      <Fragment key={i}>
-                        <line className={s.halo} x1={lx} y1={ly} x2={x2} y2={y2} />
-                        <line className={s.core} x1={lx} y1={ly} x2={x2} y2={y2} />
-                      </Fragment>
-                    );
+                    return arrow([lx, ly], [x2, y2], i);
                   })}
                 </g>
               );
@@ -351,36 +413,9 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
           </g>
         )}
 
-        {/* quiz arrow: from where the number sat to the structure, the way the figure is printed */}
-        {mode === 'zer' && asked && (
+        {asked && (mode === 'zer' || (mode === 'non' && answered)) && (
           <g className={s.qArrow}>
-            {asked.targets.map((t, i) => {
-              const [lx, ly] = chipAt(asked);
-              const [x2, y2] = st.at(t);
-              if (Math.hypot(x2 - lx, y2 - ly) < 8 || isMark(asked, t)) return null;
-              const k = 1 - 10 / Math.hypot(x2 - lx, y2 - ly);
-              return (
-                <Fragment key={i}>
-                  <line className={s.halo} x1={lx} y1={ly} x2={lx + (x2 - lx) * k} y2={ly + (y2 - ly) * k} />
-                  <line className={s.core} x1={lx} y1={ly} x2={lx + (x2 - lx) * k} y2={ly + (y2 - ly) * k} markerEnd="url(#bel-head)" />
-                </Fragment>
-              );
-            })}
-          </g>
-        )}
-        {mode === 'non' && answered && asked && (
-          <g className={s.qArrow}>
-            {asked.targets.map((t, i) => {
-              const [lx, ly] = chipAt(asked);
-              const [x2, y2] = st.at(t);
-              if (Math.hypot(x2 - lx, y2 - ly) < 8 || isMark(asked, t)) return null;
-              return (
-                <Fragment key={i}>
-                  <line className={s.halo} x1={lx} y1={ly} x2={x2} y2={y2} />
-                  <line className={s.core} x1={lx} y1={ly} x2={x2} y2={y2} />
-                </Fragment>
-              );
-            })}
+            {asked.targets.map((target, i) => arrow(chipAt(asked), st.at(target), i))}
           </g>
         )}
         {tap && (
@@ -492,16 +527,21 @@ export function Belortzioak() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
+  /** Ikasketa modua: flashcards, one arrow at a time; null when off. */
+  const [study, setStudy] = useState<StudySession | null>(null);
   const [cards, setCards] = useState<Cards>({});
   const [marks, setMarks] = useState<Marks>({});
   const [now, setNow] = useState(0);
   const [missing, setMissing] = useState(false);
+  const [view, setView] = useState<'irudiak' | 'egiturak'>('irudiak');
+  const [startKey, setStartKey] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLOListElement>(null);
 
   const q = quiz && !quiz.total ? null : quiz?.queue[0] ?? null;
-  const shown = plateOf(q?.plate ?? plateId);
-  const asked = q ? (itemOf(shown, q.key) ?? null) : null;
+  const sq = study?.queue[0] ?? null;
+  const shown = plateOf(sq?.plate ?? q?.plate ?? plateId);
+  const asked = sq ? (itemOf(shown, sq.key) ?? null) : q ? (itemOf(shown, q.key) ?? null) : null;
   const list = scope === 'fusio' ? BEL_MERGED.map((g) => variant(g, kindPick)) : scope === 'denak' ? BEL_PLATES : BEL_PLATES.filter((p) => p.system === scope);
   const merged = mergedOf(shown);
   // A merged figure's numbers come from several copies (two "3"s), so it always shows names.
@@ -509,7 +549,8 @@ export function Belortzioak() {
   const at = list.findIndex((p) => p.id === shown.id);
   const active = hovered ?? pinned;
   const activeItem = active ? itemOf(shown, active) : undefined;
-  const quizMode: Mode = q ? q.kind : mode;
+  const quizMode: Mode = sq ? 'zer' : q ? q.kind : mode;
+  const studying = !!study && !!sq;
 
   // Progress and preferences kept in this browser; whether this computer has the figures.
   useEffect(() => {
@@ -519,9 +560,15 @@ export function Belortzioak() {
       try {
         const st = window.localStorage.getItem(STYLE_KEY);
         if (st === 'aukerak' || st === 'buruz' || st === 'idatzi') setStyle(st);
-        setMarks(JSON.parse(window.localStorage.getItem(MARKS_KEY) ?? '{}') as Marks);
+        setMarks(JSON.parse(window.localStorage.getItem(studyKey(MARKS_KEY)) ?? '{}') as Marks);
       } catch {
         // Defaults are fine.
+      }
+      const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
+      if (hash) {
+        const k = hash[1] ? decodeURIComponent(hash[1]) : null;
+        setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
+        setView('egiturak');
       }
       const want = new URLSearchParams(window.location.search).get('irudia');
       if (want && BEL_PLATES.some((p) => p.id === want)) setPlateId(want);
@@ -536,6 +583,32 @@ export function Belortzioak() {
       .then((r) => setMissing(!r.ok))
       .catch(() => setMissing(true));
     return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // A link to `#egiturak/<key>` followed on this page (only the hash changes, nothing reloads).
+  useEffect(() => {
+    const onHash = () => {
+      const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
+      if (!hash) return;
+      const k = hash[1] ? decodeURIComponent(hash[1]) : null;
+      setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
+      setView('egiturak');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Another tab, or the account sync, rewrote the cards or the marks: show the stored copy.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === null || e.key === studyKey(STORE)) setCards(readCards());
+      if (e.key === null || e.key === studyKey(MARKS_KEY))
+        try {
+          setMarks(JSON.parse(window.localStorage.getItem(studyKey(MARKS_KEY)) ?? '{}') as Marks);
+        } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // The next figure is fetched ahead, so stepping through does not flash.
@@ -556,9 +629,23 @@ export function Belortzioak() {
   const inScope = (sys: BelSystem | 'fusio') => scope === 'denak' || scope === 'fusio' || scope === sys;
   const due = BEL_ITEMS.filter((x) => inScope(x.plate.system) && cards[x.item.key] && cards[x.item.key].due <= now);
 
+  /** By figure (the plates) or by structure (one structure in all its figures); `#egiturak/<key>` keeps it. */
+  const showView = (v: 'irudiak' | 'egiturak', key?: string | null) => {
+    setView(v);
+    if (v === 'egiturak') {
+      setQuiz(null);
+      setStudy(null);
+      if (key !== undefined) setStartKey(key && BEL_STRUCTURE_KEYS.has(key) ? key : null);
+    }
+    const url = new URL(window.location.href);
+    url.hash = v === 'egiturak' ? (key ? `egiturak/${encodeURIComponent(key)}` : 'egiturak') : '';
+    window.history.replaceState(null, '', url);
+  };
+
   const open = (p: BelPlate, keep?: string) => {
     setPlateId(p.id);
     setQuiz(null);
+    setStudy(null);
     setRevealed(new Set());
     setHovered(null);
     setPinned(keep ?? null);
@@ -591,6 +678,7 @@ export function Belortzioak() {
   };
 
   const startPlate = (kind: 'zer' | 'non', only?: Q[]) => {
+    setStudy(null);
     setMode(kind);
     setHovered(null);
     setPinned(null);
@@ -612,7 +700,33 @@ export function Belortzioak() {
     const queue = shuffle(pick).map((x, i) => ({ plate: x.plate.id, key: x.item.key, kind: (i % 3 === 2 ? 'non' : 'zer') as 'zer' | 'non' }));
     setHovered(null);
     setPinned(null);
+    setStudy(null);
     setQuiz(fresh(queue, true));
+  };
+
+  /** Ikasketa modua: what is due, then what is weak, then new cards, in the systems chosen above. */
+  const startIkasketa = (only?: { plate: string; key: string }[]) => {
+    const t = clock();
+    setNow(t);
+    const items = BEL_ITEMS.filter((x) => inScope(x.plate.system)).map((x) => ({ plate: x.plate.id, key: x.item.key }));
+    setQuiz(null);
+    setHovered(null);
+    setPinned(null);
+    setStudy(startStudy(only ?? buildStudyQueue(items, cards, t)));
+  };
+
+  /** The student's verdict on the turned card: only the first try of a session moves its box. */
+  const answerIkasketa = (knew: boolean) => {
+    if (!study || !sq || !study.flipped) return;
+    if (isFirstTry(study)) {
+      const t = clock();
+      const next = { ...cards, [sq.key]: grade(cards[sq.key], knew, t) };
+      setCards(next);
+      writeCards(next);
+      setNow(t);
+    }
+    noteRecall(knew);
+    setStudy(answerStudy(study, knew));
   };
 
   const settle = (right: boolean, patch: Partial<Quiz> = {}) => {
@@ -622,6 +736,7 @@ export function Belortzioak() {
     setCards(next);
     writeCards(next);
     setNow(t);
+    noteRecall(right);
     const firstTry = !quiz.retried.includes(q.key);
     setQuiz({
       ...quiz,
@@ -662,24 +777,7 @@ export function Belortzioak() {
 
   const tapAt = (p: Pt) => {
     if (!quiz || !q || !asked) return;
-    const st = stageOf(shown);
-    const dist = (t: Pt) => Math.hypot(st.at(t)[0] - st.at(p)[0], st.at(t)[1] - st.at(p)[1]);
-    const right = asked.targets.some((t, i) => dist(t) <= Math.max(st.rad(asked.r[i] ?? 0.05), 46));
-    // A tap on another structure of the figure is named, so the miss teaches something too.
-    let other: string | null = null;
-    if (!right) {
-      let best = Infinity;
-      for (const it of shown.items) {
-        if (it.key === asked.key) continue;
-        it.targets.forEach((t, i) => {
-          const d = dist(t);
-          if (d <= st.rad(it.r[i] ?? 0.05) && d < best) {
-            best = d;
-            other = it.key;
-          }
-        });
-      }
-    }
+    const { right, other } = evaluateBelLocation(shown, asked, p);
     settle(right, { tap: p, picked: other });
   };
 
@@ -697,6 +795,16 @@ export function Belortzioak() {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (study) {
+        if (typing) return;
+        if (e.key === 'Escape') return setStudy(null);
+        if (!sq) return;
+        if (!study.flipped && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          setStudy(flipStudy(study));
+        } else if (study.flipped && (e.key === '1' || e.key === '2')) answerIkasketa(e.key === '1');
+        return;
+      }
       if (quiz && q) {
         if (quiz.done && e.key === 'Enter') {
           e.preventDefault();
@@ -743,29 +851,51 @@ export function Belortzioak() {
     else delete next[key];
     setMarks(next);
     try {
-      window.localStorage.setItem(MARKS_KEY, JSON.stringify(next));
+      window.localStorage.setItem(studyKey(MARKS_KEY), JSON.stringify(next));
     } catch {
       // Without storage the marks last until the page closes.
     }
   };
-  const elsewhere = activeItem ? (SAME.get(sameKey(activeItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
+  const elsewhere = activeItem ? (SAME.get(structKey(activeItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
   const finished = quiz && !q;
 
   return (
     <div className="landing">
-      <LandNav current="belortzioak" />
+      <LandNav current="belortzioak" help={<GuideButton tour="bel" />} />
+      <TourHost tour="bel" />
       <section className={`ln-hero lab-hero plate-hero ${s.hero}`}>
-        <p className="eyebrow">Belortzioak · azaletik digestio-aparatura · {BEL_PLATES.length} irudi, {BEL_ITEMS.length} egitura</p>
+        <p className="eyebrow">Belortzioak · {BEL_PLATES.length} irudi, {BEL_ITEMS.length} egitura</p>
         <h1>Gezia → izena</h1>
         <p className="hero-lead">
-          <b>Esploratu</b>: pasatu sagua izen baten gainetik, eta haren egitura argituko da. <b>Zer da?</b> eta <b>Non dago?</b>: galdetu zeure buruari. <b>Errepasoa</b>: irudi guztiak nahasian, ahazten hasten
-          zarenean.
+          <b>Esploratu</b>: pasatu sagua izen baten gainetik, eta haren egitura argituko da. <b>Zer da?</b> eta <b>Non dago?</b>: galdetu zeure buruari irudi batean. <b>Ikasketa modua</b>: txartelak irudi
+          guztietatik; huts egindakoak berriz agertzen dira, eta zure aurrerapenean gordetzen da. <b>Egituraka</b>: egitura bat, agertzen den irudi guztietan, ondokoekin eta apunteekin.
         </p>
+        <div className={s.viewSwitch} role="tablist" aria-label="Nola ikasi">
+          <button role="tab" aria-selected={view === 'irudiak'} className={view === 'irudiak' ? 'is-on' : ''} onClick={() => showView('irudiak')}>
+            <b>Irudika</b>
+            <span>irudi bat, haren izen guztiak</span>
+          </button>
+          <button role="tab" aria-selected={view === 'egiturak'} className={view === 'egiturak' ? 'is-on' : ''} onClick={() => showView('egiturak', activeItem ? structKey(activeItem.name) : null)}>
+            <b>Egituraka</b>
+            <span>egitura bat, haren irudi guztiak</span>
+          </button>
+          <Link href="/irudiak/lehentasunak" className={s.viewLink} title="15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, lehentasun handienetik hasita">
+            <b>Lehentasunez →</b>
+            <span>irudi guztiak, goitik behera</span>
+          </Link>
+          <Link href="/irudiak/gaia/15" className={s.viewLink} title="Gaika: apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+            <b>Gaika →</b>
+            <span>apunteak + irudi guztiak</span>
+          </Link>
+        </div>
       </section>
 
+      {view === 'egiturak' ? (
+        <BelStructures key={startKey ?? ''} start={startKey} onOpen={(p, k) => (showView('irudiak'), open(p, k))} />
+      ) : (
       <section className="lab plates">
         <div className={`lab-controls ${s.controls}`}>
-          <div className="qz-kinds" role="group" aria-label="Sistema">
+          <div className="qz-kinds" role="group" aria-label="Sistema" data-tour="bel-sistemak">
             {(['denak', ...BEL_SYSTEMS.map((x) => x.id), 'fusio'] as Scope[]).map((sc) => (
               <button
                 key={sc}
@@ -782,18 +912,18 @@ export function Belortzioak() {
               </button>
             ))}
           </div>
-          <button className={`btn small ${s.reviewBtn}`} onClick={startReview} title="Irudi guztietako galderak nahasian: lehenik ahazten ari zarenak, gero berriak">
-            Errepasoa
+          <button className={`btn small primary ${s.reviewBtn}${study ? ' is-on' : ''}`} data-tour="ikasketa" onClick={() => startIkasketa()} title="Txartelak: gezi bat argitzen da, izena pentsatu, buelta eman eta esan asmatu duzun. Huts egindakoak berriz agertzen dira.">
+            Ikasketa modua
             {due.length > 0 && <span className={s.due}>{due.length}</span>}
           </button>
         </div>
 
-        <ol className={`plate-strip ${s.strip}`} aria-label="Irudiak" ref={strip}>
+        <ol className={`plate-strip ${s.strip}`} aria-label="Irudiak" ref={strip} data-tour="bel-irudiak">
           {list.map((p, i) => {
             const pc = pctKnown(p);
             return (
               <li key={p.id}>
-                <button className={p.id === shown.id ? 'is-on' : ''} aria-current={p.id === shown.id} onClick={() => open(p)} title={`${p.title} · ${p.items.length} egitura`} disabled={!!quiz?.review && !finished}>
+                <button className={p.id === shown.id ? 'is-on' : ''} aria-label={p.title} aria-current={p.id === shown.id} onClick={() => open(p)} title={`${p.title} · ${p.items.length} egitura`} disabled={(!!quiz?.review && !finished) || studying}>
                   <span className="plate-strip-n">{i + 1}</span>
                   <span className="plate-strip-t">{p.title}</span>
                   {pc > 0 && <span className={`plate-best${pc === 100 ? ' is-full' : ''}`}>{pc}%</span>}
@@ -815,27 +945,29 @@ export function Belortzioak() {
             marks={marks}
             onMark={mark}
             asked={asked}
-            answered={!!quiz?.done || !!quiz?.revealed}
+            answered={!!quiz?.done || !!quiz?.revealed || !!study?.flipped}
             tap={quiz?.tap ?? null}
             onTap={tapAt}
             missing={missing}
+            tour="bel-irudia"
           />
 
           <aside className={`lab-side ${s.side}`}>
             <p className="kicker">
               {merged ? 'Fusionatua' : BEL_SYSTEMS.find((x) => x.id === shown.system)?.short} · {shown.sub}
               {quiz?.review && !finished && <span className={s.reviewTag}>Errepasoa</span>}
+              {study && <span className={s.reviewTag}>Ikasketa modua</span>}
             </p>
             <h2 className="lab-q">{shown.title}</h2>
 
-            <div className={`seg ${s.modes}`} role="group" aria-label="Modua">
-              <button className={!quiz && mode === 'esploratu' ? 'is-on' : ''} onClick={() => (setMode('esploratu'), setQuiz(null))}>
+            <div className={`seg ${s.modes}`} role="group" aria-label="Modua" data-tour="bel-moduak">
+              <button className={!quiz && !study && mode === 'esploratu' ? 'is-on' : ''} onClick={() => (setMode('esploratu'), setQuiz(null), setStudy(null))}>
                 Esploratu
               </button>
-              <button className={(quiz ? q?.kind === 'zer' && !quiz.review : mode === 'zer') ? 'is-on' : ''} onClick={() => startPlate('zer')}>
+              <button className={!study && (quiz ? q?.kind === 'zer' && !quiz.review : mode === 'zer') ? 'is-on' : ''} onClick={() => startPlate('zer')}>
                 Zer da?
               </button>
-              <button className={(quiz ? q?.kind === 'non' && !quiz.review : mode === 'non') ? 'is-on' : ''} onClick={() => startPlate('non')}>
+              <button className={!study && (quiz ? q?.kind === 'non' && !quiz.review : mode === 'non') ? 'is-on' : ''} onClick={() => startPlate('non')}>
                 Non dago?
               </button>
             </div>
@@ -857,7 +989,24 @@ export function Belortzioak() {
               </div>
             )}
 
-            {!quiz && mode === 'esploratu' && (
+            {study && (
+              <StudyCard
+                study={study}
+                item={asked}
+                plate={shown}
+                onFlip={() => setStudy(flipStudy(study))}
+                onAnswer={answerIkasketa}
+                onExit={() => setStudy(null)}
+                onAgain={(only) => startIkasketa(only)}
+                onMixed={startReview}
+                onOpen={(key) => {
+                  const x = findItem(key);
+                  if (x) (setMode('esploratu'), open(x.plate, key));
+                }}
+              />
+            )}
+
+            {!quiz && !study && mode === 'esploratu' && (
               <>
                 <ol className={s.legend} onPointerLeave={() => setHovered(null)}>
                   {shown.items.map((it, i) => {
@@ -880,6 +1029,14 @@ export function Belortzioak() {
                     );
                   })}
                 </ol>
+                {!cover && !!shown.unlocated?.length && (
+                  <div className={s.unlocated}>
+                    <p>Irudian kokapen zehatzik gabe ageri dira legendan.</p>
+                    <ul>
+                      {shown.unlocated.map(({ tag, name }) => <li key={name}>{tag && `${tag}. `}{name}</li>)}
+                    </ul>
+                  </div>
+                )}
                 {elsewhere.length > 0 && activeItem && (
                   <div className={s.elsewhere}>
                     <span>«{activeItem.name}» beste irudietan:</span>
@@ -888,6 +1045,9 @@ export function Belortzioak() {
                         {x.plate.title}
                       </button>
                     ))}
+                    <button className="btn small" onClick={() => showView('egiturak', structKey(activeItem.name))} title="Egitura hau agertzen den irudi guztiak, ondoz ondo, ondokoekin eta apunteekin">
+                      Guztiak batera →
+                    </button>
                   </div>
                 )}
                 <div className="lab-actions">
@@ -900,11 +1060,16 @@ export function Belortzioak() {
                     </button>
                   )}
                 </div>
-                <p className="lab-keys">Teklak: ← → irudiak · L izenak/zenbakiak · sakatu izen bat: gorria → laranja → kendu</p>
+                <p className={s.markHint}>
+                  <i aria-hidden="true" />
+                  <i aria-hidden="true" />
+                  Sakatu izen bat: gorria → laranja → kendu
+                </p>
+                <p className={`lab-keys ${s.keysHint}`}>Teklak: ← → irudiak · L izenak/zenbakiak</p>
               </>
             )}
 
-            {!quiz && mode !== 'esploratu' && (
+            {!quiz && !study && mode !== 'esploratu' && (
               <button className="btn primary" onClick={() => startPlate(mode as 'zer' | 'non')}>
                 Hasi
               </button>
@@ -1076,13 +1241,13 @@ export function Belortzioak() {
 
             <div className="plate-foot">
               <div className="plate-nav">
-                <button className="btn small ghost" disabled={at <= 0 || (!!quiz?.review && !finished)} onClick={() => open(list[at - 1])} aria-label="Aurreko irudia">
+                <button className="btn small ghost" disabled={at <= 0 || (!!quiz?.review && !finished) || studying} onClick={() => open(list[at - 1])} aria-label="Aurreko irudia">
                   ←
                 </button>
                 <span>
                   {at + 1} / {list.length}
                 </span>
-                <button className="btn small ghost" disabled={at >= list.length - 1 || (!!quiz?.review && !finished)} onClick={() => open(list[at + 1])} aria-label="Hurrengo irudia">
+                <button className="btn small ghost" disabled={at >= list.length - 1 || (!!quiz?.review && !finished) || studying} onClick={() => open(list[at + 1])} aria-label="Hurrengo irudia">
                   →
                 </button>
               </div>
@@ -1093,8 +1258,9 @@ export function Belortzioak() {
           </aside>
         </div>
       </section>
+      )}
       <LandFoot>
-        <p>Irudiak ikasgaikoak dira. Aurrerapena nabigatzaile honetan gordetzen da.</p>
+        <p>Irudiak ikasgaikoak dira. Aurrerapena nabigatzaile honetan gordetzen da (eta zure kontuan, saioa hasita baduzu).</p>
       </LandFoot>
     </div>
   );

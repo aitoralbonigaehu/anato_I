@@ -1,9 +1,10 @@
 'use client';
 
-import { firstSentence } from '@/content/generate';
+import { firstSentence } from '@/content/sentence';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Beat, MicroQuestion, StageDef, StructureDef, ViewGuide } from '@/lib/sim/types';
 import { ModelGuide } from './ModelGuide';
+import styles from './frame-comparison.module.css';
 import { structures } from '@/content/registry';
 import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconVoice, IconVoiceOff } from './icons';
 import { Popover } from './Popover';
@@ -17,6 +18,8 @@ import type { ExamDate } from '@/content/examDates';
 interface PlayerProps {
   modelGuide?: { key: string; content: ViewGuide; onOpen: () => void };
   stage: StageDef;
+  /** "Skip blue" mode: steps whose notes are all blue (not taught this year), shown faded on the timeline. */
+  skipped?: boolean[];
   stageIndex: number;
   stageCount: number;
   nextTitle?: string;
@@ -27,6 +30,7 @@ interface PlayerProps {
   autoContinue: boolean;
   day: string;
   onSeek: (t: number) => void;
+  onCompare?: (t: number) => void;
   onTogglePlay: () => void;
   onStage: (delta: number) => void;
   onBeat: (delta: number) => void;
@@ -173,8 +177,16 @@ function Caption({
   // What is always shown beside the text: the fact to keep and the trap. The rest (the key idea, what to
   // recall, the step's structures, the longer detail) waits behind one «Gehiago» so the panel stays quiet.
   const hasMore = !!beat.key || recall.length > 0 || !!extra || !!beat.more;
+  // Closed, with no fact or trap to show: the side column would hold the «Gehiago» key alone behind
+  // its rule. The key then sits under the text, and the column opens with what it brings.
+  const sideNow = !!(beat.exam || beat.caution) || (open && (!!beat.key || recall.length > 0 || !!extra));
+  const moreBtn = hasMore && (
+    <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
+      {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
+    </button>
+  );
   return (
-    <div className={`cap-text cap-v2${side ? ' has-side' : ''}`} key={key}>
+    <div className={`cap-text cap-v2${side && sideNow ? ' has-side' : ''}`} key={key}>
       <div className="cap-main">
         {beat.idea ? (
           <p className="cap-idea">
@@ -190,8 +202,9 @@ function Caption({
         )}
         <p>{link(beat.text)}</p>
         {open && beat.more && <p className="cap-more">{beat.more}</p>}
+        {!sideNow && moreBtn}
       </div>
-      {side && (
+      {side && sideNow && (
         <div className="cap-side">
           {open && beat.key && (
             <p className="cap-note is-key">
@@ -231,11 +244,7 @@ function Caption({
             </p>
           )}
           {open && extra && <div className="cap-extra">{extra}</div>}
-          {hasMore && (
-            <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
-              {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
-            </button>
-          )}
+          {moreBtn}
         </div>
       )}
     </div>
@@ -364,6 +373,9 @@ export function Player(p: PlayerProps) {
   const [fullText, setFullText] = useState(false);
   const [hover, setHover] = useState<{ x: number; k: number } | null>(null);
   const beats = p.stage.beats;
+  const frames = useMemo(() => beats.flatMap((b) => b.compareLabel && b.completeAt !== undefined
+    ? [{ label: b.compareLabel, t: b.compareAt ?? b.completeAt }]
+    : []), [beats]);
   const n = beats.length;
   const beat = beats[p.activeBeat];
   const atEnd = p.t >= 1;
@@ -442,6 +454,27 @@ export function Player(p: PlayerProps) {
 
   return (
     <div className={`dock${p.travelling ? ' is-travel' : ''}${p.guided ? ' is-guided' : ''}${p.mode === 'azkarra' ? ' is-quick' : ''}`}>
+      {p.onCompare && frames.length > 1 && (!p.ask || p.askState === 'answered') && !p.tourCard && !p.travelling && (
+        <div className={styles.strip} role="group" aria-label="Alderatu uneak">
+          <span aria-hidden="true">Alderatu</span>
+          {frames.map(({ label, t }, i) => (
+            <button key={label} type="button" aria-pressed={!p.playing && !p.intro && Math.abs(p.t - t) < 0.0001}
+              onClick={() => p.onCompare?.(t)}
+              onKeyDown={(event) => {
+                if (event.key === ' ') event.stopPropagation();
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const next = i + (event.key === 'ArrowLeft' ? -1 : 1);
+                const target = event.currentTarget.parentElement?.querySelectorAll('button')[next];
+                if (target) { target.focus(); target.click(); }
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {/* The step's text takes the card's whole width: the pager lives in the control row below, so it
           never moves and the text wraps (and reserves) fewer lines. */}
       <div className="cap" aria-live="polite">
@@ -514,7 +547,7 @@ export function Player(p: PlayerProps) {
             return (
               <span
                 key={k}
-                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}`}
+                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}${p.skipped?.[k] ? ' is-skipped' : ''}`}
                 style={{
                   left: `${b.at * 100}%`,
                   width: `${(end - b.at) * 100}%`,
@@ -609,7 +642,7 @@ export function Player(p: PlayerProps) {
               up
               className="tp-set"
               trigger={({ open, toggle }) => (
-                <button className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
+                <button data-tour="modua" className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
                   <ModeIcon mode={p.mode} />
                   <span>{MODES.find((m) => m.id === p.mode)?.label}</span>
                   {p.speed !== 1 && <em>{p.speed}×</em>}
