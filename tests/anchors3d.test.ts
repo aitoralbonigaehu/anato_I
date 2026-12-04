@@ -147,7 +147,7 @@ const HOVER_KNOWN = new Set<string>([
 
 for (const [w, week] of weeks.entries()) {
   // Topics 1–6: only topic 1 has 3D views (its conceptus) so far.
-  if (w + 1 < 7 && w + 1 !== 1) continue;
+  if (w + 1 < 7 && w + 1 > 3) continue;
   describe(`${w + 1}. gaia: izenen puntuak beren egituraren gainean, ez aurrean dagoen beste baten gainean`, () => {
     // The embryo head mesh takes several seconds to build here (in the app a worker builds it): warm it once.
     if (w + 1 === 17) beforeAll(() => void archHead(), 60_000);

@@ -46,6 +46,10 @@ FILES = [
     'Copy of 20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDUTA).docx.pdf',
     '19. GAIA. NERBIO SISTEMA (zuzenduta).docx.pdf',
     '20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDU GABE).docx.pdf',
+    # Topics 21 (the ear) and 22 (the eye), 2026-12-03: ids 23 and 24 (21 and 22 are class 31's versions of 19–20).
+    # The DOCX were exported to PDF with Word (same name + .pdf).
+    '21. GAIA_ BELARRIA (zuzenduta).docx.pdf',
+    '22. GAIA BEGIA (zuzenduta).docx.pdf',
 ]
 
 # The nervous-system topics of both classes (their quirks are shared).
@@ -107,6 +111,8 @@ REMARKS = [
     (re.compile(r'AZTERKETARAKO:\s*'), ''),
     (re.compile(r'EZ DU AZTERKETAN GALDETUKO:\s*'), ''),
     (re.compile(r'\s*\(aurreko klasean aipatu zuen\)'), ''),
+    # Topic 21 (the ear, 2026-12-03): a remark about what will be taught next year.
+    (re.compile(r'\s*\(Datorren urtean ikasiko dugula esan du baina berez ez du esan aurten sartuko ez denik\)\.'), ''),
 ]
 
 # Topic 20's notes run some headings into the body line ("2.1.2. ZUBIA: egitura trinkoa…") or space the number
@@ -169,7 +175,7 @@ def split_sentences(parts, week=0):
         prefix = text[:m.start()]
         token = re.search(r'[\w,]+$', prefix)
         word = token.group() if token else ''
-        if word.isdigit() or re.fullmatch(r'\d+,\d+', word) or len(word) == 1 or word.lower() in {'adib', 'etab', 'etc', 'dr', 'irud', 'vs'} or (week == 12 and word == 'ezk') or (week in {9, 12, 14} | NERVE and re.fullmatch(r'[IVX]+', word)):
+        if word.isdigit() or re.fullmatch(r'\d+,\d+', word) or len(word) == 1 or word.lower() in {'adib', 'etab', 'etc', 'dr', 'irud', 'vs'} or (week == 12 and word == 'ezk') or (week in {9, 12, 14, 23, 24} | NERVE and re.fullmatch(r'[IVX]+', word)):
             continue
         ends.append(m.end())
     if not ends or ends[-1] != len(text):
@@ -274,7 +280,7 @@ def extract(path, week, part=1, counts=None):
         elif toc and week in {11, 13}:
             # Weeks 11 and 13 set each TOC number ("2.1.") on its own bold line: the TOC ends at the first body heading.
             toc = not text.startswith('1. SARRERA')
-        elif toc and heading and (line['bold'] > .75 and text.upper() == text or text.startswith('0. 2.astearen') or line['size'] >= 15.5):
+        elif toc and heading and week != 24 and (line['bold'] > .75 and text.upper() == text or text.startswith('0. 2.astearen') or line['size'] >= 15.5):
             # Some last TOC lines have an empty 22pt span: size above ignores it.
             toc = False
         runin = next((s for k, s in RUNIN.get(week, {}).items() if text.startswith(k)), None)
@@ -333,6 +339,9 @@ def extract(path, week, part=1, counts=None):
             toc = False
         # Topic 20's TOC ends at its last entry (the first body heading is set like a TOC line).
         if week in {20, 22} and toc and text.strip() == '3.2 Parasinpatikoa':
+            toc = False
+        # Topic 22 (the eye) sets its TOC entries as headings: the TOC ends at its last entry.
+        if week == 24 and toc and text.strip().endswith('Ikusmen nerbioa'):
             toc = False
         previous = line
     # A later part of the same topic numbers its blocks on from the earlier parts' (part 1's TOC already holds sections 4–6).

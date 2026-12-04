@@ -6,7 +6,7 @@
  */
 
 export interface NotesSection {
-  /** Numbering exactly as in the notes: "2", "3.1", "3.2–3.3". */
+  /** Numbering exactly as in the notes: "2", "3.1", "2.1.1", "3.2–3.3". */
   n: string;
   title: string;
   /** 0 = heading of the notes, 1 = sub-heading. */
@@ -297,6 +297,34 @@ export const NOTES: Record<number, NotesSection[]> = {
     { n: '3.1', title: 'Sinpatikoa', depth: 1, stages: ['sinpatikoa'] },
     { n: '3.2', title: 'Parasinpatikoa', depth: 1, stages: ['parasinpatikoa'] },
   ],
+  23: [
+    { n: '1', title: 'Sarrera', depth: 0, stages: ['sarrera'] },
+    { n: '2', title: 'Barneko belarria', depth: 0, stages: [] },
+    { n: '2.1', title: 'Barneko belarriaren egitura ezberdinen sorrera', depth: 1, stages: ['entzumen-plakoda', 'xixkuaren-atalak', 'labirintoak'] },
+    { n: '2.1.1', title: 'Sakulu-atala: koklea-hodia', depth: 1, stages: ['koklea-hodia', 'koklea-ebakia', 'entzumena'] },
+    { n: '2.1.2', title: 'Utrikulu-atala', depth: 1, stages: ['hodi-erdizirkularrak', 'anpulua-makula', 'gongoil-estatoakustikoa'], covers: 'A. Hodi erdizirkularrak · B. Gongoil estatoakustikoa' },
+    { n: '3', title: 'Bitarteko belarria', depth: 0, stages: ['hezurtxoak'] },
+    { n: '3.1', title: 'Tinpano kutxa', depth: 1, stages: ['tinpano-kutxa'] },
+    { n: '4', title: 'Kanpoko belarria', depth: 0, stages: ['kanpoko-belarria'], covers: '4.1 Belarriaren pabiloia' },
+  ],
+  24: [
+    { n: '1', title: 'Sarrera', depth: 0, stages: ['sarrera', 'ikusmen-ildoak'] },
+    { n: '2', title: 'Ikusmen kopa', depth: 0, stages: ['ikusmen-kopa'] },
+    { n: '2.1', title: 'Kristalinoaren garapena', depth: 1, stages: ['kristalinoa'] },
+    { n: '3', title: 'Begiaren geruzak', depth: 0, stages: [] },
+    { n: '3.1', title: 'Erretina/betsarea', depth: 1, stages: ['erretina'] },
+    { n: '3.1.1', title: 'Konoak eta bastoiak', depth: 1, stages: ['konoak-bastoiak'] },
+    { n: '3.2', title: 'Ubea', depth: 1, stages: [] },
+    { n: '3.2.1', title: 'Koroidea', depth: 1, stages: ['koroidea'] },
+    { n: '3.2.2', title: 'Irisa', depth: 1, stages: ['irisa'] },
+    { n: '3.2.3', title: 'Gorputz eta muskulu ziliarrak', depth: 1, stages: ['gorputz-ziliarra'] },
+    { n: '3.3', title: 'Esklerotika/geruza fibrosoa', depth: 1, stages: ['esklerotika'] },
+    { n: '3.3.1', title: 'Arteria', depth: 1, stages: ['arteria-hialoidea'] },
+    { n: '3.3.2', title: 'Kornearen eraketa', depth: 1, stages: ['kornea'] },
+    { n: '4', title: 'Ganbarak', depth: 0, stages: ['ganbarak'] },
+    { n: '5', title: 'Betazalak', depth: 0, stages: ['betazalak'] },
+    { n: '6', title: 'Ikusmen nerbioa', depth: 0, stages: ['ikusmen-nerbioa'] },
+  ],
 };
 
 /** The notes section a stage belongs to, and its parent heading when it is a sub-heading. */
@@ -313,4 +341,4 @@ export function sectionOf(week: number, stageId: string): { section: NotesSectio
 /** "3.1 Mesodermo paraxialean…" — the heading as the notes write it. */
 // A section numbered 0 (a recap before the first numbered section) is named by its title alone.
 export const sectionLabel = (s: NotesSection) =>
-  s.n === '0' ? s.title : `${s.n}. ${s.title}`.replace(/^(\d+\.\d+(?:–\d+\.\d+)?)\. /, '$1 ');
+  s.n === '0' ? s.title : `${s.n}. ${s.title}`.replace(/^(\d+(?:\.\d+)+(?:–\d+(?:\.\d+)+)?)\. /, '$1 ');

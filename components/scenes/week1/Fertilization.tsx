@@ -321,7 +321,7 @@ function loser(l: (typeof LOSERS)[number], t: number, i: number, wave: number): 
 // ---------------------------------------------------------------------------
 
 /** The three phases as a persistent checklist (the notes' order), lit as the camera reaches each. */
-function PhaseTrail({ t }: { t: number }) {
+export function PhaseTrail({ t, dx = 0, dy = 0 }: { t: number; dx?: number; dy?: number }) {
   const steps = [
     { n: 1, txt: 'Koroa erradiatua', a: 0.14, b: 0.3 },
     { n: 2, txt: 'Mintz peluzidoa', a: 0.3, b: 0.58 },
@@ -331,7 +331,7 @@ function PhaseTrail({ t }: { t: number }) {
   if (o <= 0.02) return null;
   return (
     <OnTop>
-      <g opacity={o} pointerEvents="none" fontSize={12}>
+      <g opacity={o} pointerEvents="none" fontSize={12} transform={dx || dy ? `translate(${dx} ${dy})` : undefined}>
         <text x={812} y={506} fill="#7c7870" fontSize={10.5} letterSpacing="0.12em" style={{ textTransform: 'uppercase' }}>
           Faseak
         </text>

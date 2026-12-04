@@ -766,14 +766,16 @@
  },
  "sudura": {
   "name": "Sudurra",
-  "mentions": 51,
+  "mentions": 53,
   "topics": [
    5,
    8,
    17,
    18,
    19,
-   20
+   20,
+   21,
+   22
   ],
   "notes": [
    {
@@ -828,7 +830,7 @@
  },
  "begia": {
   "name": "Begia",
-  "mentions": 49,
+  "mentions": 88,
   "topics": [
    3,
    5,
@@ -836,9 +838,26 @@
    17,
    18,
    19,
-   20
+   20,
+   22
   ],
   "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.2",
+    "title": "3.2.2 Irisa",
+    "text": "Irisak erdialdean duen zuloa begi ninia da, eta argia izpiak sartzeko balio du.",
+    "stage": "irisa"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.3",
+    "title": "3.2.3 Gorputz eta muskulu ziliarrak",
+    "text": "Aldiz, orain beste muskulu batzuk agertuko dira: begiaren barneko muskuluak: autonomoak, nerbio sistema sinpatiko eta parasinpatikoen eraginez.",
+    "stage": "gorputz-ziliarra"
+   },
    {
     "topic": 9,
     "week": 9,
@@ -854,22 +873,6 @@
     "title": "2.1.3.",
     "text": "III. bikotea (BOM; nerbio okulo motorea) (nerbio begi eragilea)",
     "stage": "okzipitalak"
-   },
-   {
-    "topic": 20,
-    "week": 20,
-    "section": "2.1.4",
-    "title": "2.1.4.",
-    "text": "lll: Begi eragile komuna (okulomotorea): Begiak borondatez mugitzeko funtzioa betetzen du.",
-    "stage": "bikote-kranealak"
-   },
-   {
-    "topic": 20,
-    "week": 20,
-    "section": "2.1.3",
-    "title": "2.1.3.",
-    "text": "Neurona hauek beren axoiak bidaliko dituzte III. garun nerbio bikotetik (okulomotorretik) begiraino, begia borondatez mugitzeko.",
-    "stage": "mesentzefaloa"
    }
   ],
   "id": "begia",
@@ -896,15 +899,33 @@
  },
  "belaria": {
   "name": "Belarria",
-  "mentions": 13,
+  "mentions": 31,
   "topics": [
    5,
    8,
    17,
    18,
-   19
+   19,
+   21,
+   22
   ],
   "notes": [
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "1",
+    "title": "1. Sarrera",
+    "text": "● Kanpoko belarria: tinpano mintza izango da kanpoko eta tarteko belarrien arteko muga.",
+    "stage": "sarrera"
+   },
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "3.1",
+    "title": "3.1 Tinpano kutxa",
+    "text": "Barnetik kanpoko entzumen hodia tinpano mintzean (kanpoko eta tarteko belarriaren muga) amaituko da.",
+    "stage": "tinpano-kutxa"
+   },
    {
     "topic": 5,
     "week": 5,
@@ -920,22 +941,6 @@
     "title": "2.1 Hirugarren hilabetea",
     "text": "Egiturak egongo diren lekuetan kokatzen dira: begiak aurpegiaren aurrekaldean kokatzen dira (aurpegiaren alde bentralean kokatu), sudurra begien bekaldean eta belarriak (belariraren pabiloiak) aurpegiaren alde lateraletan.",
     "stage": "hirugarren-hilabetea"
-   },
-   {
-    "topic": 8,
-    "week": 8,
-    "section": "3.2",
-    "title": "3.2 Errai kraneoa",
-    "text": "● Kartilago honetatik bitarteko belarriaren hezurtxo bat garatzen da: mailua.",
-    "stage": "errai-kraneoa"
-   },
-   {
-    "topic": 8,
-    "week": 8,
-    "section": "3.1.2",
-    "title": "3.1.2.",
-    "text": "…tz zatia (edo zati petrosoa) eta mastoide apofisia sortzen dira → Harkaitz zatian barneko belarria egongo da…",
-    "stage": "kondrokraneoa"
    }
   ]
  },
@@ -1053,11 +1058,12 @@
  },
  "oina": {
   "name": "Oina",
-  "mentions": 7,
+  "mentions": 8,
   "topics": [
    5,
    8,
-   20
+   20,
+   22
   ],
   "notes": [
    {
@@ -1168,14 +1174,15 @@
  },
  "mesodermo paraxiala": {
   "name": "Mesodermo paraxiala",
-  "mentions": 26,
+  "mentions": 27,
   "topics": [
    4,
    5,
    7,
    8,
    9,
-   17
+   17,
+   22
   ],
   "notes": [
    {
@@ -1232,7 +1239,7 @@
  },
  "ektodermoa": {
   "name": "Ektodermoa",
-  "mentions": 38,
+  "mentions": 52,
   "topics": [
    3,
    4,
@@ -1245,7 +1252,9 @@
    16,
    17,
    18,
-   19
+   19,
+   21,
+   22
   ],
   "notes": [
    {
@@ -1265,19 +1274,20 @@
     "stage": "mesodermoa-banatzen"
    },
    {
-    "topic": 3,
-    "week": 3,
+    "topic": 22,
+    "week": 24,
     "section": "1",
-    "title": "1. Hiru orriko ernetze diskoaren eraketa",
-    "text": "Epiblasto zelula geruzatik hiru zelula geruza berri agertzen dira: ektodermoa, endodermoa eta bien artean kokatzen den enbrioi barruko mesodermoa."
+    "title": "1. Sarrera",
+    "text": "*Neuroektodermo: nerbio sisteman garatzen den ektodermoari deritzo.",
+    "stage": "sarrera"
    },
    {
-    "topic": 3,
-    "week": 3,
-    "section": "2",
-    "title": "2. Notokordaren eraketa",
-    "text": "Notokorda hobitxo primitibotik (alde zefalikora abiatuz), lamina prekordaleraino (alde kaudalera) hedatzen da (ektodermo eta endodermoren artean kokaturik).",
-    "stage": "notokorda"
+    "topic": 22,
+    "week": 24,
+    "section": "2.1",
+    "title": "2.1 Kristalinoaren garapena",
+    "text": "Hasieran kristalinoaren plakoda eratzen da kanpoko ektodermoan, ikusmen koparantz sartzen dena.",
+    "stage": "kristalinoa"
    }
   ],
   "id": "ektodermoa",
@@ -1549,12 +1559,13 @@
  },
  "pedikulua": {
   "name": "Pedikulua",
-  "mentions": 21,
+  "mentions": 26,
   "topics": [
    2,
    3,
    4,
-   6
+   6,
+   22
   ],
   "notes": [
    {
@@ -2619,7 +2630,7 @@
  },
  "bentrikulua": {
   "name": "Bentrikulua",
-  "mentions": 103,
+  "mentions": 104,
   "topics": [
    9,
    10,
@@ -2627,7 +2638,8 @@
    12,
    13,
    19,
-   20
+   20,
+   21
   ],
   "notes": [
    {
@@ -4787,12 +4799,13 @@
  },
  "barea": {
   "name": "Barea",
-  "mentions": 9,
+  "mentions": 10,
   "topics": [
    3,
    12,
    13,
-   14
+   14,
+   21
   ],
   "notes": [
    {
@@ -5211,58 +5224,31 @@
  },
  "1 faringe poltsa": {
   "name": "1. faringe-poltsa",
-  "mentions": 9,
-  "loose": true,
+  "mentions": 2,
   "topics": [
-   4,
-   14,
-   17,
-   18
+   21
   ],
   "notes": [
    {
-    "topic": 18,
-    "week": 18,
-    "section": "1",
-    "title": "1. Faringe arraildurak eta faringe poltsak",
-    "text": "➢ Poltsa faringeoak barruko inbaginazioak dira, endodermikozko epitelioan, arkuen artean ere kokatzen dira arrailduren kontrako aldeetan.",
-    "stage": "arraildurak-poltsak"
-   },
-   {
-    "topic": 18,
-    "week": 18,
-    "section": "1.1.1",
-    "title": "1.1.1.",
-    "text": "Lehenengo poltsa faringeoaren endodermoa asko sakontzen da: sakonune tubotinpanikoa deritzo.",
-    "stage": "lehen-poltsa"
-   },
-   {
-    "topic": 4,
-    "week": 4,
-    "section": "4",
-    "title": "4. Endodermo geruzaren eratorriak",
-    "text": "Faringe heste honetan ere bilateralak diren ebaginazioak sortzen dira, faringe poltsak.",
-    "stage": "endodermoa"
-   },
-   {
-    "topic": 14,
-    "week": 14,
-    "section": "2.1",
-    "title": "2.1 Hasierako hestearen atalak",
-    "text": "Hemendik, bere alboko paretetatik bilateralak diren ebaginazioak agertuko dira: faringe-poltsak.",
-    "stage": "arnas-hastapena"
+    "topic": 21,
+    "week": 23,
+    "section": "3.1",
+    "title": "3.1 Tinpano kutxa",
+    "text": "1. faringe poltsa luzatu egingo da kanporantz eta muturra asko zabalduko da, hasierako tinpano kutxa eratuz.",
+    "stage": "tinpano-kutxa"
    }
   ]
  },
  "2 faringe poltsa": {
   "name": "2. faringe-poltsa",
-  "mentions": 9,
+  "mentions": 11,
   "loose": true,
   "topics": [
    4,
    14,
    17,
-   18
+   18,
+   21
   ],
   "notes": [
    {
@@ -5290,12 +5276,12 @@
     "stage": "endodermoa"
    },
    {
-    "topic": 14,
-    "week": 14,
-    "section": "2.1",
-    "title": "2.1 Hasierako hestearen atalak",
-    "text": "Hemendik, bere alboko paretetatik bilateralak diren ebaginazioak agertuko dira: faringe-poltsak.",
-    "stage": "arnas-hastapena"
+    "topic": 21,
+    "week": 23,
+    "section": "3.1",
+    "title": "3.1 Tinpano kutxa",
+    "text": "1. faringe poltsa luzatu egingo da kanporantz eta muturra asko zabalduko da, hasierako tinpano kutxa eratuz.",
+    "stage": "tinpano-kutxa"
    }
   ]
  },
@@ -5683,14 +5669,15 @@
  },
  "ahoa": {
   "name": "Ahoa",
-  "mentions": 44,
+  "mentions": 45,
   "topics": [
    4,
    8,
    15,
    17,
    18,
-   19
+   19,
+   21
   ],
   "notes": [
    {
@@ -5742,7 +5729,7 @@
  },
  "faringea": {
   "name": "Faringea",
-  "mentions": 48,
+  "mentions": 53,
   "topics": [
    4,
    5,
@@ -5752,7 +5739,8 @@
    14,
    17,
    18,
-   19
+   19,
+   21
   ],
   "notes": [
    {
@@ -5807,12 +5795,13 @@
  },
  "faringe poltsak": {
   "name": "Faringe-poltsak",
-  "mentions": 6,
+  "mentions": 8,
   "topics": [
    4,
    14,
    17,
-   18
+   18,
+   21
   ],
   "notes": [
    {
@@ -5832,12 +5821,12 @@
     "stage": "endodermoa"
    },
    {
-    "topic": 14,
-    "week": 14,
-    "section": "2.1",
-    "title": "2.1 Hasierako hestearen atalak",
-    "text": "Hemendik, bere alboko paretetatik bilateralak diren ebaginazioak agertuko dira: faringe-poltsak.",
-    "stage": "arnas-hastapena"
+    "topic": 21,
+    "week": 23,
+    "section": "3.1",
+    "title": "3.1 Tinpano kutxa",
+    "text": "1. faringe poltsa luzatu egingo da kanporantz eta muturra asko zabalduko da, hasierako tinpano kutxa eratuz.",
+    "stage": "tinpano-kutxa"
    }
   ],
   "id": "faringe-poltsak",
@@ -6602,12 +6591,13 @@
  },
  "itsua": {
   "name": "Itsua",
-  "mentions": 14,
+  "mentions": 15,
   "topics": [
    4,
    14,
    16,
-   18
+   18,
+   22
   ],
   "notes": [
    {
@@ -7947,9 +7937,10 @@
  },
  "begiaren kanpoko muskuluak": {
   "name": "Begiaren kanpoko muskuluak",
-  "mentions": 3,
+  "mentions": 4,
   "topics": [
-   9
+   9,
+   22
   ],
   "notes": [
    {
@@ -7967,6 +7958,14 @@
     "title": "2. Muskulu ildaskatuak (edo borondatezkoak)",
     "text": "Alde zefalikoko muskulu batzuk sortzen dira, begien inguruan kokatzen direnak, begiaren kanpotar muskuluak deiturikoak (hezurretan baita begian insertatzen dira).",
     "stage": "ildaskatuak"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.3",
+    "title": "3.2.3 Gorputz eta muskulu ziliarrak",
+    "text": "Begiak borondatez mugitzeko erabiltzen ditugun muskuluak begiaren kanpoko muskuluak dira, esklerotikan txertatzen direnak (III./IV./V. bikote kranealek inerbatuta).",
+    "stage": "gorputz-ziliarra"
    }
   ],
   "id": "begiaren-kanpoko-muskuluak",
@@ -8218,11 +8217,28 @@
  },
  "irisa": {
   "name": "Irisa",
-  "mentions": 1,
+  "mentions": 10,
   "topics": [
-   9
+   9,
+   22
   ],
   "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.2",
+    "title": "3.2.2 Irisa",
+    "text": "Ubearen, muskulu ziliarren eta erretinaren kanpoko geruzaren aurrealdean irisa garatuko da, pigmentuekin (kanpotik ikusten dugun begiaren koloredun zatia).",
+    "stage": "irisa"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.3",
+    "title": "3.2.3 Gorputz eta muskulu ziliarrak",
+    "text": "Irisa eta koroidearen mugan egitura berezi batzuk eratuko dira (hatz formako egiturak): gorputz ziliarra (humore urtsua ekoiztu) eta bertan kokatuko diren muskulu ziliarra.",
+    "stage": "gorputz-ziliarra"
+   },
    {
     "topic": 9,
     "week": 9,
@@ -8231,15 +8247,47 @@
     "text": "Salbuespen gisa, begietan (begi-ninian, irisean) dauden muskuluak (estutzaileak eta zabaltzaileak), titi-guruinetako hodi galaktoforoan dauden zelula mioepitelialak eta izerdi guruinetan dauden muskulu lisoak, jatorri ektodermikokoak dira.",
     "stage": "muskulu-lisoa"
    }
-  ]
+  ],
+  "id": "irisa",
+  "atlas": {
+   "definition": "Ubearen, muskulu ziliarren eta erretinaren kanpoko geruzaren aurrealdean, ikusmen koparen muturretan: begiaren koloredun zatia. Erdian begi ninia; muskuluek ninia estutu edo zabaltzen dute.",
+   "related": [
+    "Begi ninia",
+    "Begi niniaren muskuluak",
+    "Kristalinoa"
+   ]
+  },
+  "stage": {
+   "week": 24,
+   "topic": 22,
+   "id": "sarrera",
+   "title": "Begia: hiru geruza eta jatorriak"
+  }
  },
  "kristalinoa": {
   "name": "Kristalinoa",
-  "mentions": 3,
+  "mentions": 35,
   "topics": [
-   5
+   5,
+   22
   ],
   "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "1",
+    "title": "1. Sarrera",
+    "text": "Batera, kanpoko ektodermoan eta xixkuen parean loditasun batzuk agertuko dira: kristalinoaren plakodak (Adi!",
+    "stage": "ikusmen-ildoak"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "2.1",
+    "title": "2.1 Kristalinoaren garapena",
+    "text": "Kristalinoaren atzeko horman dauden zelulak mugitzen hasten dira aurrerantz, hasierako kristalino zuntzak eratzuz (itxura luzanga).",
+    "stage": "kristalinoa"
+   },
    {
     "topic": 5,
     "week": 5,
@@ -8248,7 +8296,23 @@
     "text": "Buruko ektodermoan bi motatako loditasun agertzen dira: kristalinoaren loditasuna (kristalinoaren plaka), entzumen bi loditasun (entzumen plaka).",
     "stage": "enbrioia-28-32"
    }
-  ]
+  ],
+  "id": "kristalinoa",
+  "atlas": {
+   "definition": "Begiaren \"lentea\": begi niniaren atzean, gardena. Muskulu ziliarrek euspen lotailuaren bidez haren kurbadura aldatzen dute enfokatzeko.",
+   "origin": "Azaleko ektodermoa, kristalinoaren plakodatik.",
+   "related": [
+    "Kristalinoaren xixkua",
+    "Kristalinoaren euspen lotailua",
+    "Katarata"
+   ]
+  },
+  "stage": {
+   "week": 24,
+   "topic": 22,
+   "id": "sarrera",
+   "title": "Begia: hiru geruza eta jatorriak"
+  }
  },
  "tronpa faringotinpanikoa": {
   "name": "Tronpa faringotinpanikoa",
@@ -8280,27 +8344,143 @@
  },
  "hodi erdizirkularak": {
   "name": "Hodi erdizirkularrak",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 6,
+  "topics": [
+   21
+  ],
+  "notes": [
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "2.1.2",
+    "title": "2.1.2 Utrikulu-atala",
+    "text": "A. Hodi erdizirkularren sorrera: Utrikulutik aterako dira hodi erdizirkularrak edo mintzezko laberintoak.",
+    "stage": "hodi-erdizirkularrak"
+   }
+  ],
+  "id": "hodi-erdizirkularrak",
+  "atlas": {
+   "definition": "Utrikulutik sortutako hiru hodi (aurrekoa edo goikoa, atzekoa eta albokoa), elkarren perpendikularrak, barnean endolinfa dutela. Bakoitzak anpulu bat du mutur batean: buruaren errotazioa.",
+   "origin": "Utrikulu atala.",
+   "related": [
+    "Utrikulua",
+    "Anpuluak",
+    "Hodi komuna"
+   ]
+  },
+  "stage": {
+   "week": 23,
+   "topic": 21,
+   "id": "hodi-erdizirkularrak",
+   "title": "Utrikulu-atala: hodi erdizirkularrak"
+  }
  },
  "utrikulua eta sakulua": {
   "name": "Utrikulua eta sakulua",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 7,
+  "loose": true,
+  "topics": [
+   21
+  ],
+  "notes": [
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "2.1",
+    "title": "2.1 Barneko belarriaren egitura ezberdinen sorrera",
+    "text": "Barnean, luzakina luzatzen doan heinean, xixkuan bertan, bi eremu bereizten hasten dira: utrikulu atala (alde dortsalean) eta sakulu atala (alde bentralean).",
+    "stage": "xixkuaren-atalak"
+   },
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "2.1.2",
+    "title": "2.1.2 Utrikulu-atala",
+    "text": "Hodi erdizirkularretako anpuluetan, utrikuluan eta sakuluan: oreka hartzeko ditugun egiturak egongo dira.",
+    "stage": "hodi-erdizirkularrak"
+   }
+  ]
  },
  "koklea": {
   "name": "Koklea",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 20,
+  "topics": [
+   21
+  ],
+  "notes": [
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "2.1.1",
+    "title": "2.1.1 Sakulu-atala: koklea-hodia",
+    "text": "6. astean, sakuluaren beheko muturretik ebaginazio bat hazten da eta luzatzen da hodi forma hartuz: koklea-hodia, hemen entzumenaren erraia aurkituko dugu.",
+    "stage": "koklea-hodia"
+   },
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "3",
+    "title": "3. Bitarteko belarria",
+    "text": "Aldez aurretik aipatu ditugun sakulu-atala, bentrikulu atala, koklea atala eta hodi erdi zirkularrak eratzen ari diren bitartean mesenkiman gandor neuraletako zelulak hezurtxoak eratzen hasten dira:",
+    "stage": "hezurtxoak"
+   }
+  ],
+  "id": "koklea",
+  "atlas": {
+   "definition": "Bi buelta eta erdi ardatz baten inguruan kiribildutako egitura, piramide formakoa: entzumenaren atala.",
+   "related": [
+    "Koklea-hodia",
+    "Modioloa",
+    "Corti erraia"
+   ]
+  },
+  "stage": {
+   "week": 23,
+   "topic": 21,
+   "id": "koklea-hodia",
+   "title": "Sakulu-atala: koklea-hodia"
+  }
  },
  "esklerotika": {
   "name": "Esklerotika",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 7,
+  "topics": [
+   22
+  ],
+  "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "1",
+    "title": "1. Sarrera",
+    "text": "- Kornea (esklerotikaren aurreko aldea, gardena): gandor neuraleko zelulak eta azaleko ektodermoa, esklerotika eta kornea geruza bakarra osatzen dute.",
+    "stage": "sarrera"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "3.2.3",
+    "title": "3.2.3 Gorputz eta muskulu ziliarrak",
+    "text": "Begiak borondatez mugitzeko erabiltzen ditugun muskuluak begiaren kanpoko muskuluak dira, esklerotikan txertatzen direnak (III./IV./V. bikote kranealek inerbatuta).",
+    "stage": "gorputz-ziliarra"
+   }
+  ],
+  "id": "esklerotika",
+  "atlas": {
+   "definition": "Kanpoko geruza, gogorrena: begiaren exoeskeletoa (babesa). Begiaren atal zuria; aurrean atal gardena du, kornea.",
+   "origin": "Gandor neuraleko zelulak eta mesodermo paraxiala.",
+   "related": [
+    "Kornea",
+    "Koroidea",
+    "Begiaren kanpoko muskuluak"
+   ]
+  },
+  "stage": {
+   "week": 24,
+   "topic": 22,
+   "id": "sarrera",
+   "title": "Begia: hiru geruza eta jatorriak"
+  }
  },
  "esternoia": {
   "name": "Esternoia",
@@ -8742,11 +8922,12 @@
  },
  "prosentzefaloa": {
   "name": "Prosentzefaloa",
-  "mentions": 12,
+  "mentions": 13,
   "topics": [
    4,
    19,
-   20
+   20,
+   22
   ],
   "notes": [
    {
@@ -8927,13 +9108,14 @@
  },
  "nerbio trigeminoa": {
   "name": "Nerbio trigeminoa",
-  "mentions": 12,
+  "mentions": 13,
   "topics": [
    9,
    17,
    18,
    19,
-   20
+   20,
+   22
   ],
   "notes": [
    {
@@ -9209,9 +9391,20 @@
  },
  "nerbio estatoakustikoa": {
   "name": "Nerbio estatoakustikoa",
-  "mentions": 0,
-  "topics": [],
-  "notes": [],
+  "mentions": 3,
+  "topics": [
+   21
+  ],
+  "notes": [
+   {
+    "topic": 21,
+    "week": 23,
+    "section": "2.1.2",
+    "title": "2.1.2 Utrikulu-atala",
+    "text": "B. Gongoil estatoakustikoa Entzumen xixkuaren alde medialean, VIII. bikote kranealeko (estatoakustiko/bestibulokoklearra) gongoila garatzen da, gongoil estatoakustikoa.",
+    "stage": "gongoil-estatoakustikoa"
+   }
+  ],
   "id": "nerbio-estatoakustikoa",
   "atlas": {
    "definition": "VIII. bikote kraneala: belarritik burmuinera, oreka (\"estato\") eta entzumena (\"akustiko\"); bi adar, bestibularra eta koklearra.",
@@ -9344,9 +9537,44 @@
  },
  "ikusmen kopa": {
   "name": "Ikusmen-kopa",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 9,
+  "topics": [
+   22
+  ],
+  "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "1",
+    "title": "1. Sarrera",
+    "text": "Garapenean, plakodak, jada lodiagoak, barnerantz sartzen dira eta, barnean, xixkuak kopa itxura hartuko dute, ikusmen kopak deitzera pasatuz, kristalinoa kopan txertatzea aldi berean gertatzen da.",
+    "stage": "ikusmen-ildoak"
+   },
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "2",
+    "title": "2. Ikusmen kopa",
+    "text": "Ikusmen kopan 2 geruza bereizten dira: barneko eta kanpoko geruzak eta bien hartean erretinaren barneko eremua/barrunbea (koparen muturrean) (garapenean zehar galduko dena).",
+    "stage": "ikusmen-kopa"
+   }
+  ],
+  "id": "ikusmen-kopa",
+  "atlas": {
+   "definition": "Ikusmen xixkuak kopa itxura hartzean: bi geruza (kanpokoa eta barnekoa) eta bien artean erretinaren barrunbea. Behekaldean ildo koroidea du (7. astean ixten da).",
+   "origin": "Dientzefaloko neuroektodermoa.",
+   "related": [
+    "Ikusmen pedikulua",
+    "Ildo koroidea",
+    "Kristalinoaren xixkua"
+   ]
+  },
+  "stage": {
+   "week": 24,
+   "topic": 22,
+   "id": "ikusmen-ildoak",
+   "title": "Ikusmen ildoak, xixkuak eta kopak"
+  }
  },
  "nerbio glosofaringeoaren gongoilak": {
   "name": "Nerbio glosofaringeoaren gongoilak",
@@ -9731,13 +9959,14 @@
  },
  "gongoila": {
   "name": "Gongoila",
-  "mentions": 57,
+  "mentions": 68,
   "topics": [
    4,
    9,
    17,
    19,
-   20
+   20,
+   21
   ],
   "notes": [
    {
@@ -10032,9 +10261,36 @@
  },
  "ikusmen pedikulua": {
   "name": "Ikusmen-pedikulua",
-  "mentions": 0,
-  "topics": [],
-  "notes": []
+  "mentions": 1,
+  "topics": [
+   22
+  ],
+  "notes": [
+   {
+    "topic": 22,
+    "week": 24,
+    "section": "1",
+    "title": "1. Sarrera",
+    "text": "Kopak dientzefaloarekin duten lotura hestuari ikusmen pedikulua deitzen zaio, koparen oina izango dena.",
+    "stage": "ikusmen-ildoak"
+   }
+  ],
+  "id": "ikusmen-pedikulua",
+  "atlas": {
+   "definition": "Ikusmen kopak dientzefaloarekin duen lotura hestua, koparen oina. Ikusmen nerbioa bertan eratzen da.",
+   "fate": "Ikusmen nerbioa.",
+   "related": [
+    "Ikusmen kopa",
+    "Ikusmen nerbioa (II)",
+    "Ildo koroidea"
+   ]
+  },
+  "stage": {
+   "week": 24,
+   "topic": 22,
+   "id": "ikusmen-ildoak",
+   "title": "Ikusmen ildoak, xixkuak eta kopak"
+  }
  },
  "neurohipofisia": {
   "name": "Neurohipofisia",
@@ -10144,10 +10400,11 @@
  },
  "dientzefaloa": {
   "name": "Dientzefaloa",
-  "mentions": 30,
+  "mentions": 33,
   "topics": [
    19,
-   20
+   20,
+   22
   ],
   "notes": [
    {

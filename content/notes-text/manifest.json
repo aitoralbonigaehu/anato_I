@@ -1982,5 +1982,97 @@
         "text": "8. taldea 2026-2027 ENBRIOLOGIA BEREZIA II"
       }
     ]
+  },
+  "23": {
+    "file": "21. GAIA_ BELARRIA (zuzenduta).docx.pdf",
+    "pages": 9,
+    "characters": 16230,
+    "sha256": "30b9ccfe6deb33b3c9e5ccaaf42d413f20a39c45217b4420701a79e86f975c31",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      }
+    ]
+  },
+  "24": {
+    "file": "22. GAIA BEGIA (zuzenduta).docx.pdf",
+    "pages": 10,
+    "characters": 18577,
+    "sha256": "6ddc512ec0255b654d1d3635b62cb014cb856f52652246e8e9ce6d7a3fe36ca2",
+    "removed": [
+      {
+        "page": 1,
+        "text": "1"
+      },
+      {
+        "page": 2,
+        "text": "2"
+      },
+      {
+        "page": 3,
+        "text": "3"
+      },
+      {
+        "page": 4,
+        "text": "4"
+      },
+      {
+        "page": 5,
+        "text": "5"
+      },
+      {
+        "page": 6,
+        "text": "6"
+      },
+      {
+        "page": 7,
+        "text": "7"
+      },
+      {
+        "page": 8,
+        "text": "8"
+      },
+      {
+        "page": 9,
+        "text": "9"
+      },
+      {
+        "page": 10,
+        "text": "10"
+      }
+    ]
   }
 }

@@ -56,7 +56,8 @@ try {
   const order = [...(readFileSync(`content/weeks/week${week}.ts`, 'utf8').match(/const ORDER = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
   if (order.length) stages.sort((a, b) => order.indexOf(a) - order.indexOf(b));
 } catch { /* no index file: file order */ }
-const list = only ? stages.filter((s) => only.split(',').includes(s)) : stages;
+// --stages is taken as the list itself, in its order (topics 1–6 indent their stage ids deeper than 4 spaces).
+const list = only ? only.split(',') : stages;
 if (!list.length) throw new Error(`no stages found for week ${week}`);
 
 const launchArgs = gpu === 'swiftshader' ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];

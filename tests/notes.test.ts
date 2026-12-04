@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { blockText, expandNotes, firstAnchorInSection, NOTES_EXCEPTIONS, notesOf, sectionMatches, sentence, sentenceAnchors } from '@/content/notes-text';
 
 describe('original notes and reviewed alignment', () => {
-  const lengths = [17921, 10991, 17577, 23697, 13010, 18297, 16479, 23379, 27720, 20337, 25845, 21028, 25568, 37344, 28335, 26907, 17870, 29947, 34370, 22690, 36923, 15742];
+  const lengths = [17921, 10991, 17577, 23697, 13010, 18297, 16479, 23379, 27720, 20337, 25845, 21028, 25568, 37344, 28335, 26907, 17870, 29947, 34370, 22690, 36923, 15742, 16230, 18577];
   const hashes = [
     'f8abeb46de6a656b112e6b89b9c99802bab9a7af8affd6c63ed4ac2a6e0524db',
     'fd368f4eb7b398bec5c5275cd244233a86f4f5e099f796bbf42328b3ac32994c',
@@ -35,6 +35,9 @@ describe('original notes and reviewed alignment', () => {
     // Topics 19 and 20 of class 31 (ids 21, 22): "19. GAIA. NERBIO SISTEMA (zuzenduta)" (without the note-takers' FALTAFOTO and "hau azalpenean gehitu"), "20. GAIA_ … (ZUZENDU GABE)".
     '1515dad6a039967c3f3731c9f07f6581301f321a6f0446980ca91eac674defc7',
     '22bf83ad68e17d8e6ff5e20fcdc4caafcd3b74c2fb1a762432c6fbb77fe63cfe',
+    // Topics 21 (ear) and 22 (eye), ids 23 and 24: "21. GAIA_ BELARRIA (zuzenduta)", "22. GAIA BEGIA (zuzenduta)" (DOCX).
+    '30b9ccfe6deb33b3c9e5ccaaf42d413f20a39c45217b4420701a79e86f975c31',
+    '6ddc512ec0255b654d1d3635b62cb014cb856f52652246e8e9ce6d7a3fe36ca2',
   ];
 
   it('pins the complete original text of each of the PDFs', () => {
@@ -67,7 +70,7 @@ describe('original notes and reviewed alignment', () => {
       }
       for (const id of refs) expect(sentence(id), `${key}: ${id}`).toBeDefined();
     });
-    expect(count).toBe(1759);
+    expect(count).toBe(1900);
     // The second: topic 10 stage 6's summary step (the flat map of the derivatives).
     expect(unmapped).toBe(2);
   });
@@ -121,7 +124,7 @@ describe('notes table of contents', () => {
   it('numbers sections as the notes do and explains the empty ones', () => {
     for (const [week, list] of Object.entries(NOTES)) {
       for (const s of list) {
-        expect(s.n, `${week}/${s.title}`).toMatch(/^\d+(\.\d+)?(–\d+(\.\d+)?)?$/);
+        expect(s.n, `${week}/${s.title}`).toMatch(/^\d+(\.\d+){0,2}(–\d+(\.\d+)?)?$/);
         expect(s.depth === 1, `${week}/${s.n}`).toBe(s.n.includes('.'));
         // A heading without stages either explains why, or is followed by its sub-headings.
         if (!s.stages.length) {

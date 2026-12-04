@@ -249,6 +249,12 @@ export function searchNotes(question: string, ctx: NotesContext = {}, limit = 3,
     out.push({ passage: p, score, cover: covered / q.length, best: [] });
   }
   out.sort((a, b) => b.score - a.score);
+  // The topic on screen first when it answers as fully and nearly as well: a word many topics use ("mesenkima")
+  // is answered from the topic being studied, not from another one whose wording happens to score higher.
+  if (ctx.week !== undefined && out.length > 1 && out[0].passage.week !== ctx.week) {
+    const i = out.findIndex((h) => h.passage.week === ctx.week);
+    if (i > 0 && out[i].cover >= out[0].cover && out[i].score >= 0.75 * out[0].score) out.unshift(...out.splice(i, 1));
+  }
   const top = out.slice(0, limit);
   const { passages } = index();
   for (const h of top) {

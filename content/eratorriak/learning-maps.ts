@@ -74,6 +74,12 @@ const GROUPS: Group[] = [
   [20, 'telentzefaloa', 'Telentzefaloa: hemisferioak, oinaldeko nukleoak eta komisurak', ['telentzefaloaren-eratorriak-20', 'komisurak-20']],
   [20, 'autonomoa', 'Nerbio sistema autonomoa: bide sinpatikoak eta parasinpatikoak', ['bide-sinpatikoak-20', 'bide-parasinpatikoak-20']],
   [20, 'zutabeak', 'Entzefalo-enborreko nukleoen zutabeak', ['entzefalo-enborreko-zutabeak-20']],
+  [23, 'barnekoa', 'Barneko belarria: xixkua, labirintoa eta gongoila', ['entzumen-xixkua-23', 'mintzezko-labirintoa-23', 'gongoil-estatoakustikoa-23']],
+  [23, 'koklea', 'Koklea: arrapalak, modioloa eta Corti erraia', ['koklea-ebakia-23']],
+  [23, 'tartekoa-kanpokoa', 'Tarteko eta kanpoko belarria: hezurtxoak, tinpanoa eta pabiloia', ['hezurtxoak-23', 'tinpano-kutxa-23', 'tinpano-mintza-23', 'kanpoko-belarria-23']],
+  [24, 'jatorriak', 'Begiaren atalen jatorriak eta ubea', ['begiaren-jatorriak-24', 'ubea-24']],
+  [24, 'kopa', 'Ikusmen kopa: erretina eta ikusmen nerbioa', ['ikusmen-kopa-24', 'erretina-geruzak-24', 'ikusmen-bidea-24', 'ikusmen-nerbioa-24']],
+  [24, 'kristalinoa', 'Kristalinoa, ganbarak eta humore urtsua', ['kristalinoa-24', 'humore-urtsua-24']],
 ];
 
 const clone = (node: MNode): MNode => ({ ...node, ...(node.kids ? { kids: node.kids.map(clone) } : {}) });

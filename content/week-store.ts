@@ -31,6 +31,8 @@ const LOAD: Record<number, () => Promise<WeekDef>> = {
   20: () => import('./weeks/week20').then((m) => m.week20),
   21: () => import('./weeks/week21').then((m) => m.week21),
   22: () => import('./weeks/week22').then((m) => m.week22),
+  23: () => import('./weeks/week23').then((m) => m.week23),
+  24: () => import('./weeks/week24').then((m) => m.week24),
 };
 
 const loaded = new Map<number, WeekDef>();

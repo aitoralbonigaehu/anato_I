@@ -2,7 +2,8 @@ import type { StructureDef, WeekDef } from '@/lib/sim/types';
 import { BlastocystFormation, Segmentation } from '@/components/scenes/week1/Cleavage';
 import { Fertilization } from '@/components/scenes/week1/Fertilization';
 import { Implantation } from '@/components/scenes/week1/Implantation';
-import { Blastocyst3D, Implantation3D, Segmentation3D } from '@/components/scenes/week1/Conceptus3D';
+import { Blastocyst3D, Fertilization3D, Implantation3D, Segmentation3D } from '@/components/scenes/week1/Conceptus3D';
+import { Tract3D } from '@/components/scenes/week1/Tract3D';
 import { PlanesAxes } from '@/components/scenes/week1/Planes';
 import { EctopicSites, TractJourney } from '@/components/scenes/week1/Tract';
 import { UterusParts } from '@/components/scenes/week1/Uterus';
@@ -228,6 +229,15 @@ export const week1: WeekDef = {
       source: src('4.1 Emakumearen ugal aparatua'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'koronala',
+          description: 'Umetokia eta tronpa erditik moztuta (plano koronala), aurretik ikusita, obulutegia osorik: ernetze-zelula bera tronpan barrena bidaiatzen du, egunez egun, endometrioan habiratu arte. Arrastatu biratzeko.',
+          orientation: { top: 'Kraneala', bottom: 'Kaudala' },
+          scene: Tract3D,
+          travel: false,
+        },
+        {
           id: 'aparatua',
           label: 'Ugal aparatua',
           plane: 'koronala',
@@ -275,6 +285,14 @@ export const week1: WeekDef = {
       duration: 38,
       source: src('4.2 Ernalkuntza'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Obozito sekundarioa 3Dn, erditik moztuta: koroa erradiatua, mintz peluzidoa eta zitoplasma. Espermatozoide batek hiru faseak zeharkatzen ditu; erreakzio kortikala, II. meiosiaren amaiera eta pronukleoak, zigotoa izan arte. Arrastatu biratzeko.',
+          scene: Fertilization3D,
+          travel: false,
+        },
         {
           id: 'obozitoa',
           label: 'Obozitoa',

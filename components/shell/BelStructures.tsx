@@ -356,7 +356,7 @@ export function BelStructures({ onOpen, start }: Props) {
                                 Simulazioan ↗
                               </Link>
                             )}
-                            {n.week >= 15 && n.week <= 22 && (
+                            {n.week >= 15 && n.week <= 24 && (
                               <Link className={c.go} href={`/irudiak/gaia/${n.week}#${n.section}`} title="Apunteen atal hau, bere irudi guztiekin">
                                 Irudi-eskeman ↗
                               </Link>

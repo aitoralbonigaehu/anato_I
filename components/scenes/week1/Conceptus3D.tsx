@@ -6,11 +6,12 @@ import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
 import { CellTrail, D_SEG, dayText, piece } from './Cleavage';
 import { Hud, MiniTract } from './common';
-import { CC, CP0, WALL_Y, conceptusModel, type ConceptusOpts, type ConceptusPose } from './conceptus-model';
+import { CC, CP0, FERT0, WALL_Y, conceptusModel, type ConceptusOpts, type ConceptusPose } from './conceptus-model';
+import { PhaseTrail } from './Fertilization';
 
 /**
- * Topic 1 in 3D: the cleavage, the blastocyst and implantation on one conceptus (conceptus-model.ts), one
- * camera through the three stages. Played on from the stage before, the next one runs on from where it left
+ * Topic 1 in 3D: fertilization, the cleavage, the blastocyst and implantation on one conceptus
+ * (conceptus-model.ts), one camera through the four stages. Played on from the stage before, the next one runs on from where it left
  * the model (the 16-cell morula goes on dividing, the morula becomes the blastocyst, the blastocyst rises to
  * the wall), as topics 16–19 do.
  */
@@ -42,6 +43,148 @@ const KEY_MASS = [
   { color: CC.embryo, text: 'barruko masa → enbrioblastoa' },
   { color: CC.fluid, text: 'likidoa → blastozelea' },
 ] as const;
+
+// ———————————————————————————— 4.2 Ernalkuntza ————————————————————————————
+
+export const S_FERT = [0, 0.14, 0.3, 0.46, 0.58, 0.7, 0.82, 0.92] as const;
+
+/** Where the winning sperm works its way in (upper left of the cut face). */
+const WAY: V3 = [-0.87, 0.49, 0];
+const on = (r: number): V3 => [WAY[0] * r, WAY[1] * r, 0];
+
+const KEY_FERT = [
+  { color: CC.corona, text: 'koroa erradiatua' },
+  { color: CC.zonaFert, text: 'mintz peluzidoa' },
+  { color: CC.acrosome, text: 'akrosoma' },
+  { color: CC.granule, text: 'pikor kortikalak' },
+] as const;
+
+const FERT: Spec = {
+  S: S_FERT,
+  pose: FERT0,
+  opts: {},
+  caption: 'Obozito sekundarioa erditik moztuta (3D eredua): koroa erradiatua, mintz peluzidoa eta zitoplasma',
+  steps: [
+    {
+      to: { swim: 1 },
+      run: [0.3, 1],
+      cam: cam(12, 10, 7.6),
+      glide: 0.05,
+      dim: ['obozito-sekundarioa', 'mintz-peluzidoa', 'koroa-erradiatua'],
+      names: [
+        { id: 'obozito-sekundarioa', sub: 'II. meiosiaren metafasean etenda' },
+        { id: 'mintz-peluzidoa', from: 0.2 },
+        { id: 'koroa-erradiatua', from: 0.35 },
+        { id: 'gorpuskulu-polarrak', sub: '1.a', small: true, from: 0.5 },
+      ],
+      note: 'Obulazioan ez da obulua askatzen: obozito sekundarioa (haploidea), mintz peluzidoz eta koroa erradiatuz inguratua',
+      key: KEY_FERT,
+      keyTitle: 'Ernalkuntza',
+    },
+    {
+      to: { enter: 1 },
+      run: [0.1, 0.92],
+      cam: cam(-14, 8, 3.7, on(1.22)),
+      fit: false,
+      glide: 0.06,
+      dim: ['kapazitazioa', 'espermatozoidea', 'koroa-erradiatua'],
+      names: [
+        { id: 'kapazitazioa', sub: 'mintzeko glukoproteinak galdu', from: 0.1 },
+        { id: 'koroa-erradiatua', sub: 'zelulen artetik', from: 0.3 },
+        { id: 'akrosoma', small: true, from: 0.5 },
+      ],
+      note: '1. fasea: gaitutako (kapazitatutako) espermatozoidea koroa erradiatuko zelulen artetik igarotzen da',
+      key: KEY_FERT,
+      keyTitle: 'Ernalkuntza',
+    },
+    {
+      to: { enter: 2 },
+      run: [0.08, 0.92],
+      cam: cam(-6, 8, 3.1, on(0.93)),
+      fit: false,
+      glide: 0.05,
+      dim: ['akrosoma-erreakzioa', 'akrosoma', 'espermatozoidea', 'mintz-peluzidoa'],
+      names: [
+        { id: 'akrosoma', sub: 'apurtzen da' },
+        { id: 'akrosoma-erreakzioa', sub: 'entzima litikoak', from: 0.3 },
+        { id: 'mintz-peluzidoa', from: 0.5 },
+      ],
+      note: '2. fasea: akrosoma apurtu eta entzima litikoak askatzen dira: mintz peluzidoa zeharkatzen du',
+      key: KEY_FERT,
+      keyTitle: 'Ernalkuntza',
+    },
+    {
+      to: { cortical: 1 },
+      run: [0.12, 0.9],
+      cam: cam(6, 10, 5.6),
+      fit: false,
+      glide: 0.06,
+      dim: ['erreakzio-kortikala', 'mintz-peluzidoa'],
+      names: [
+        { id: 'erreakzio-kortikala', sub: 'pikorrak askatzen dira' },
+        { id: 'mintz-peluzidoa', sub: 'iragazgaitza besteentzat', from: 0.55 },
+      ],
+      note: 'Espermatozoide BAKAR batek zeharkatzen du: erreakzio kortikalak mintz peluzidoa iragazgaitza bihurtzen du',
+      key: KEY_FERT,
+      keyTitle: 'Ernalkuntza',
+    },
+    {
+      to: { enter: 3 },
+      run: [0.08, 0.88],
+      cam: cam(-10, 6, 3.4, on(0.6)),
+      fit: false,
+      glide: 0.06,
+      dim: ['espermatozoidea', 'ernalkuntza'],
+      names: [
+        { id: 'ernalkuntza', text: 'Mintz plasmatikoen fusioa', sub: '3. fasea' },
+        { id: 'espermatozoidea', sub: 'edukia zitoplasmara', from: 0.4 },
+        { id: 'obozito-sekundarioa', small: true, from: 0.5 },
+      ],
+      note: '3. fasea: mintz plasmatikoak fusionatzen dira; espermatozoidearen edukia obozitoaren zitoplasmara sartzen da',
+    },
+    {
+      to: { meiosis: 1 },
+      run: [0.08, 0.9],
+      cam: cam(6, 12, 3.6, [0.02, 0.5, 0]),
+      fit: false,
+      glide: 0.06,
+      dim: ['obulua', 'gorpuskulu-polarrak'],
+      names: [
+        { id: 'gorpuskulu-polarrak', sub: '2.a, II. zatiketan', from: 0.45 },
+        { id: 'obulua', sub: '23 kromosoma, egitura bakunekin', from: 0.6 },
+      ],
+      note: 'Orain amaitzen du II. zatiketa meiotikoa: obulua eta bigarren gorpuskulu polarra',
+    },
+    {
+      to: { pronuclei: 1, pnMeet: 0.8 },
+      run: [0.06, 0.92],
+      cam: cam(-4, 10, 4.4, [0, 0.18, 0]),
+      fit: false,
+      glide: 0.06,
+      dim: ['pronukleoak'],
+      names: [{ id: 'pronukleoak', sub: 'emea arrosa · arra urdina', from: 0.4 }],
+      note: 'Emakumezkoaren eta gizonezkoaren pronukleoak aurkitzen dira; kromosomek DNA bikoizten dute',
+    },
+    {
+      to: { pnMeet: 1, corona: 0, sperm: 0, cut: 0 },
+      run: [0.05, 0.85],
+      cam: cam(-16, 14, 7.4),
+      glide: 0.06,
+      dim: ['zigotoa'],
+      names: [{ id: 'zigotoa', sub: '46 kromosoma, diploidea', from: 0.6 }, { id: 'mintz-peluzidoa', from: 0.7 }],
+      note: 'Zigotoa, mintz peluzidoz inguratua: garapenaren lehenengo astea hemen hasten da',
+    },
+  ],
+  over: (t) => (
+    <>
+      <Where day={0.24} />
+      <PhaseTrail t={t} dx={-572} dy={14} />
+      <Hud value="0." unit=" eguna" caption="Ernalkuntza" />
+    </>
+  ),
+};
+
+export const Fertilization3D = stage1(FERT);
 
 // ———————————————————————————— 4.3 Zigotoaren segmentazioa ————————————————————————————
 

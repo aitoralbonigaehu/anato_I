@@ -32,6 +32,13 @@ const ctx: SceneContextValue = {
  * step), so by the tour and finished frames they are gone or not yet named. `week/stage/step/id` → why.
  */
 const GONE: Record<string, string> = {
+  '23/tinpano-kutxa/3/meato-tapoia': 'zelulak apoptosi bidez hiltzen dira urrats honetan (hasieran izendatuta): hodia irekitzen da',
+  '23/hodi-erdizirkularrak/3/itsatsitako-hormak': 'urrats honetan desagertzen dira (hasieran izendatuta): zulo bat geratzen da',
+  '24/arteria-hialoidea/2/arteria-hialoidea': 'urrats honetan desagertzen da (hasieran izendatuta): kanala geratzen da',
+  '24/ikusmen-kopa/6/ildo-koroidea': '7. astean ixten da urrats honetan (hasieran izendatuta)',
+  '24/kristalinoa/1/kristalinoaren-plaka': 'barnerantz sartu eta hobitxo bihurtzen da urrats honetan (hasieran izendatuta)',
+  '24/erretina/3/erretinaren-barrunbea': 'geruzak fusionatzean desagertzen da urrats honetan (hasieran izendatuta)',
+  '24/ikusmen-nerbioa/4/arteria-hialoidea': 'desagertzen da urrats honetan; bere tokian erretinaren erdiko arteria',
   '19/metentzefaloa/6/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
   '20/zubia-garuntxoa/6/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
   '22/garuntxoa/2/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
@@ -74,6 +81,11 @@ const GONE: Record<string, string> = {
 
 /** Names a step's text says without showing them, on purpose: `week/stage/step/id` → why. */
 const MENTION_ONLY: Record<string, string> = {
+  '23/hezurtxoak/1/gandor-neuraleko-zelulak': 'metaketak bera dira gandor neuraleko zelulak: "Hezurtxoen metaketak" izenaren azpitituluan esanda',
+  '23/tinpano-kutxa/3/tinpano-mintza': '"barnetik, tinpano mintzean amaitzen da": mintza hurrengo urratsean eratzen eta izendatzen da',
+  '23/kanpoko-belarria/1/belarriaren-pabiloia': 'jatorria aipatzen da: pabiloia 3. urratsean eratzen eta izendatzen da',
+  '23/gongoil-estatoakustikoa/1/nerbio-estatoakustikoa': '"VIII. bikote kranealaren gongoila": nerbioa 4. urratsean eratzen eta izendatzen da',
+  '24/arteria-hialoidea/3/arteria-hialoidea': 'jada desagertuta: bere zati hurbila erretinaren erdiko arteria bihurtzen da',
   '19/garuneko-meningeak/2/ornomuina': 'garuna eta ornomuina alderatzen dira: ornomuineko meningeak 6. etapan ikusi dira',
   '19/garuneko-meningeak/4/ornomuina': '"bai garunean bai ornomuinean": ornomuina 6. etapan ikusi da',
   '21/garuneko-meningeak/2/ornomuina': 'garuna eta ornomuina alderatzen dira: ornomuineko meningeak aurreko etapan ikusi dira',

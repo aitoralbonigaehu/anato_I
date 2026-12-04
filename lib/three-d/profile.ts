@@ -403,3 +403,70 @@ export function cutSolid(o: CutSolid): Mesh {
   }
   return mergeMeshes(parts);
 }
+
+/**
+ * The 2D region d2(u, v) < 0 of a half-plane (u along the axis, v ≥ 0 its distance from it) turned about an axis from
+ * angle a0 to a1 (radians, about `axis` from `ref`): an eye, a lens, a cochlea's turn, a cup. Smooth sides (normals
+ * from the outline), and where the turn is not whole a flat cap on each cut plane, so an organ turned through half a
+ * circle is a solid cut open down its axis. Points of the region at v < 0 are ignored (the axis is its edge).
+ */
+export function revolveProfile(d2: F2, lo: P2, hi: P2, h: number, o: { center?: V3; axis?: V3; ref?: V3; a0?: number; a1?: number; seg?: number } = {}): Mesh {
+  const c = o.center ?? [0, 0, 0];
+  const ax = o.axis ?? [0, 0, 1];
+  const e1 = o.ref ?? [1, 0, 0];
+  const e2: V3 = [ax[1] * e1[2] - ax[2] * e1[1], ax[2] * e1[0] - ax[0] * e1[2], ax[0] * e1[1] - ax[1] * e1[0]];
+  const a0 = o.a0 ?? 0, a1 = o.a1 ?? Math.PI * 2;
+  const whole = a1 - a0 > Math.PI * 2 - 1e-6;
+  const n = o.seg ?? Math.max(8, Math.ceil(((a1 - a0) / (Math.PI * 2)) * 64));
+  const half: F2 = (u, v) => Math.max(d2(u, v), -v);
+  const loops = contourLoops(half, [lo[0], Math.max(0, lo[1])], hi, h);
+  const at = (u: number, v: number, a: number): V3 => {
+    const cs = Math.cos(a), sn = Math.sin(a);
+    return [c[0] + ax[0] * u + v * (cs * e1[0] + sn * e2[0]), c[1] + ax[1] * u + v * (cs * e1[1] + sn * e2[1]), c[2] + ax[2] * u + v * (cs * e1[2] + sn * e2[2])];
+  };
+  const dirAt = (nu: number, nv: number, a: number): V3 => {
+    const cs = Math.cos(a), sn = Math.sin(a);
+    return [ax[0] * nu + nv * (cs * e1[0] + sn * e2[0]), ax[1] * nu + nv * (cs * e1[1] + sn * e2[1]), ax[2] * nu + nv * (cs * e1[2] + sn * e2[2])];
+  };
+  const b = new Builder();
+  for (const l of loops) {
+    const m = l.length;
+    const sn = l.map((p, i) => {
+      const q = l[(i + 1) % m];
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      const len = Math.hypot(dx, dy) || 1;
+      return [dy / len, -dx / len] as P2;
+    });
+    // Vertex normals averaged with the segment before unless the turn is sharp.
+    const vn = l.map((_, i) => {
+      const a = sn[i], p = sn[(i + m - 1) % m];
+      if (a[0] * p[0] + a[1] * p[1] < 0.6) return null;
+      const x = a[0] + p[0], y = a[1] + p[1], len = Math.hypot(x, y) || 1;
+      return [x / len, y / len] as P2;
+    });
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      const ni = vn[i] ?? sn[i], nj = vn[j] ?? sn[i];
+      for (let k = 0; k < n; k++) {
+        const aa = a0 + ((a1 - a0) * k) / n, ab = a0 + ((a1 - a0) * (k + 1)) / n;
+        const A = b.v(at(l[i][0], l[i][1], aa), dirAt(ni[0], ni[1], aa));
+        const B = b.v(at(l[j][0], l[j][1], aa), dirAt(nj[0], nj[1], aa));
+        const C = b.v(at(l[j][0], l[j][1], ab), dirAt(nj[0], nj[1], ab));
+        const D = b.v(at(l[i][0], l[i][1], ab), dirAt(ni[0], ni[1], ab));
+        b.idx.push(A, B, C, A, C, D);
+      }
+    }
+  }
+  if (!whole) {
+    const { pts, tris } = fillLoops(loops);
+    for (const [a, s] of [[a0, -1], [a1, 1]] as const) {
+      const t: V3 = [s * (-Math.sin(a) * e1[0] + Math.cos(a) * e2[0]), s * (-Math.sin(a) * e1[1] + Math.cos(a) * e2[1]), s * (-Math.sin(a) * e1[2] + Math.cos(a) * e2[2])];
+      const base = b.pos.length / 3;
+      for (const p of pts) b.v(at(p[0], p[1], a), t);
+      for (let q = 0; q < tris.length; q += 3)
+        if (s > 0) b.idx.push(base + tris[q], base + tris[q + 1], base + tris[q + 2]);
+        else b.idx.push(base + tris[q], base + tris[q + 2], base + tris[q + 1]);
+    }
+  }
+  return b.mesh();
+}
