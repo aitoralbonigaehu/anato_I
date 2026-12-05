@@ -198,7 +198,7 @@ export const Cup24 = poseStage24(specCup, cup);
 
 // ———————————————————————— 2.1 Kristalinoa ————————————————————————
 
-const LENS_CAM = (dist = 3.0, yaw = 12) => SEC(dist, [-2.25, -0.05, F], yaw, 8);
+const LENS_CAM = (dist = 3.6, yaw = 4) => SEC(dist, [-2.25, -0.05, F], yaw, 5);
 export const S_LENS = [0, 0.17, 0.34, 0.5, 0.67, 0.84] as const;
 const specLens: StageSpec<ForePose, ForeOpts> = {
   S: S_LENS,
@@ -218,6 +218,7 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
       to: { lens: 2, inv: 0.8 },
       run: [0.45, 0.95],
       cam: LENS_CAM(3.4),
+      fit: false,
       glide: 0.1,
       dim: ['kristalinoaren-plaka', 'kristalinoaren-hobitxoa', 'ikusmen-kopa'],
       names: [
@@ -230,6 +231,7 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
       to: { lens: 3, inv: 1 },
       run: [0.05, 0.85],
       cam: LENS_CAM(3.2),
+      fit: false,
       glide: 0.06,
       dim: ['kristalino-xixkua', 'azaleko-ektodermoa', 'ikusmen-kopa'],
       names: [{ id: 'kristalino-xixkua', text: 'Kristalinoaren xixkua', sub: '5. astea: ektodermotik askatuta, kopa barnean', from: 0.6 }],
@@ -239,7 +241,8 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
     {
       to: { fibre: 0.4 },
       run: [0.15, 0.85],
-      cam: LENS_CAM(2.4, 10),
+      cam: LENS_CAM(2.8),
+      fit: false,
       glide: 0.08,
       dim: ['kristalino-zuntzak', 'kristalino-xixkua', 'kristalinoaren-barrunbea'],
       names: [
@@ -251,7 +254,8 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
     {
       to: { fibre: 1 },
       run: [0.05, 0.8],
-      cam: LENS_CAM(2.4, 10),
+      cam: LENS_CAM(2.8),
+      fit: false,
       glide: 0.04,
       dim: ['kristalino-zuntzak', 'kristalinoa'],
       names: [{ id: 'kristalino-zuntzak', text: 'Zuntzak aurreko hormaraino', sub: '7. astea: kristalino trinkoa', from: 0.6 }],
@@ -260,7 +264,8 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
     {
       to: { sec: 1 },
       run: [0.1, 0.8],
-      cam: LENS_CAM(2.4, 10),
+      cam: LENS_CAM(2.8),
+      fit: false,
       glide: 0.04,
       dim: ['zuntz-sekundarioak', 'kristalinoa'],
       names: [{ id: 'zuntz-sekundarioak', text: 'Zuntz sekundarioak', sub: 'bizitza osoan, batez ere erdikaldean', from: 0.4 }],
@@ -269,7 +274,8 @@ const specLens: StageSpec<ForePose, ForeOpts> = {
     {
       to: { cat: 1 },
       run: [0.15, 0.75],
-      cam: LENS_CAM(2.4, 10),
+      cam: LENS_CAM(2.8),
+      fit: false,
       glide: 0.04,
       dim: ['katarata', 'kristalinoa'],
       names: [

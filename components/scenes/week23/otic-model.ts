@@ -5,7 +5,7 @@ import type { F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
 import { OTIC_LEN } from './common';
-import { both, cap2, cellsOf, circ, clamp01, cut, ell, inter, lerp, path2, prism, putter, q, seg, shell, ss, sunion, uni, type Dim } from './kit';
+import { both, cap2, cellsOf, circ, clamp01, cut, ell, inter, lerp, path2, prism, putter, q, seg, shell, ss, uni, type Dim } from './kit';
 import { C23, G23 } from './tones';
 
 /**
@@ -58,7 +58,16 @@ const FACE = OTIC_LEN + 0.03;
 // ———————————————————————— the fixed parts (right side; `both` mirrors them) ————————————————————————
 
 /** The head, with the arch region swelling out at each side where the first cleft and the meatus sink in (so they have depth). */
-const HEAD0 = sunion(0.35, ell(0, 0.15, 2.85, 2.35), both(ell(-2.45, -0.95, 0.45, 0.55)));
+const HEAD_K = 0.35;
+/** As `sunion(HEAD_K, ell(0, 0.15, 2.85, 2.35), both(ell(-2.45, -0.95, 0.45, 0.55)))`, written out: it is sampled a lot. */
+const HEAD0: F2 = (x, y) => {
+  const a = (Math.hypot(x / 2.85, (y - 0.15) / 2.35) - 1) * 2.35;
+  const b = (Math.hypot((Math.abs(x) - 2.45) / 0.45, (y + 0.95) / 0.55) - 1) * 0.45;
+  if (b >= a + HEAD_K) return a;
+  if (a >= b + HEAD_K) return b;
+  const h = 0.5 + (0.5 * (b - a)) / HEAD_K;
+  return b + (a - b) * h - HEAD_K * h * (1 - h);
+};
 const TUBE_OUT = ell(0, 1.15, 0.62, 0.86);
 const TUBE_IN = ell(0, 1.12, 0.14, 0.58);
 const NOTO = circ(0, 0.02, 0.14);

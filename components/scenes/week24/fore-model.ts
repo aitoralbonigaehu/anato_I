@@ -178,21 +178,32 @@ export function foreModel(pose: ForePose, o: ForeOpts) {
     put('lcav', 'kristalinoaren-barrunbea', prs(`lcav${fibre}`, [], both(CAV), 0.01), mixHex(C24.vitreous, '#ffffff', 0.4), C24.vitreousDeep, { tissue: 'membrane', opacity: 0.6, calm: true });
     pts['kristalinoaren-barrunbea'] = at(lerp(lc[0] - R_LENS, xf, 0.5) + 0.02, lc[1]);
   }
+  // The fibres, the secondary fibres' rings and the cataract's cloud are cut out of each other: one prism per
+  // place, no coincident cut faces (they all run the full slab depth). The cloud takes the centre; the outer ring
+  // stays visible round it.
+  const nSec = sec > 0.02 && FIB ? Math.max(1, Math.round(sec * 3)) : 0;
+  const CAT = cat > 0.02 && FIB ? circ(lc[0] + 0.02, lc[1], 0.165) : null;
+  const SEC_RAW = nSec ? inter(uni(...[0.07, 0.13, 0.19].slice(0, nSec).map((r) => shell(circ(lc[0] + 0.02, lc[1], r), 0.014))), IN_L) : null;
+  const SEC_S = SEC_RAW && CAT ? cut(SEC_RAW, CAT) : SEC_RAW;
+  const fKey = `${fibre}-${nSec}-${CAT ? 1 : 0}`;
   if (FIB) {
     // Each fibre a long cell along x; they meet the anterior wall when fibre = 1.
     const lines = [-0.16, -0.08, 0, 0.08, 0.16].map((y) => path2([[xf, lc[1] + y], [lc[0] + R_LENS, lc[1] + y * 1.1]], 0.012));
-    put('fibre', 'kristalino-zuntzak', prs(`fibre${fibre}`, [], both(FIB)), C24.fibre, C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'] });
-    put('fibre-l', 'kristalino-zuntzak', prs(`fibrel${fibre}`, [], both(inter(uni(...lines), FIB)), 0.008), mixHex(C24.lens, '#2a5a8a', 0.25), C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'], calm: true });
+    const minus = [SEC_RAW, CAT].filter((f): f is F2 => !!f);
+    const FIB_S = minus.length ? cut(FIB, uni(...minus)) : FIB;
+    put('fibre', 'kristalino-zuntzak', prs(`fibre${fKey}`, [], both(FIB_S)), C24.fibre, C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'] });
+    put('fibre-l', 'kristalino-zuntzak', prs(`fibrel${fKey}`, [], both(inter(uni(...lines), FIB_S)), 0.008), mixHex(C24.lens, '#2a5a8a', 0.25), C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'], calm: true });
     pts['kristalino-zuntzak'] = at(lerp(xf, lc[0] + R_LENS, 0.5), lc[1] + 0.04);
   }
-  if (sec > 0.02 && FIB) {
-    const SEC = uni(...[0.07, 0.13, 0.19].slice(0, Math.max(1, Math.round(sec * 3))).map((r) => shell(circ(lc[0] + 0.02, lc[1], r), 0.014)));
-    put('sec', 'zuntz-sekundarioak', prs(`sec${sec}`, [], both(inter(SEC, IN_L))), mixHex(C24.fibre, '#5a9ad8', 0.35), C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'] });
-    pts['zuntz-sekundarioak'] = at(lc[0] + 0.02, lc[1] + 0.13);
+  if (SEC_S) {
+    put('sec', 'zuntz-sekundarioak', prs(`sec${nSec}-${CAT ? 1 : 0}`, [], both(SEC_S)), mixHex(C24.fibre, '#5a9ad8', 0.35), C24.lensDeep, { tissue: 'epithelium', groups: ['kristalinoa'] });
+    // On the middle ring; with the cloud, on the outer ring above it.
+    pts['zuntz-sekundarioak'] = CAT ? at(lc[0] + 0.02, lc[1] + 0.19) : at(lc[0] + 0.02, lc[1] + 0.13);
   }
-  if (cat > 0.02 && FIB) {
-    put('cat', 'katarata', prs('cat', [], both(circ(lc[0] + 0.02, lc[1], 0.2)), 0.01), '#c9c4bc', '#6a645a', { tissue: 'membrane', opacity: 0.85 * cat });
-    pts['katarata'] = at(lc[0] + 0.02, lc[1] - 0.08);
+  if (CAT) {
+    // Solid from the start, the fibres' colour clouding over: no hole while it fades in.
+    put('cat', 'katarata', prs('cat2', [], both(CAT), 0.01), mixHex(C24.fibre, '#c9c4bc', ss(0, 1, cat)), mixHex(C24.lensDeep, '#6a645a', ss(0, 1, cat)), { tissue: 'membrane' });
+    pts['katarata'] = at(lc[0] + 0.02, lc[1] - 0.06);
   }
 
   // ———— the mesenchyme round the cup condensing (choroid inside, sclera outside) ————

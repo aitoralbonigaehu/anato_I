@@ -37,10 +37,15 @@ Notes exceptions (`content/notes-text/index.ts`): `23/hezurtxoak` (2.1), `24/err
   the meatal plug have depth; the cleft deepens with `meat`. The cochlea scheme cuts the bone at the tympanic membrane
   and the oval window (`TM_SLOT`, `OVAL_SLOT`).
 - Labyrinth pose `see` turns the membranous walls see-through without fluid (ganglion and nerve steps).
+- Lens stage (Eye24b `kristalinoa`): `fit: false` on every step — the stage fit framed both eyes' lit lenses and
+  pulled back to the whole head. LENS_CAM frames the right eye face-on (yaw 4°, elev 5°). In fore-model the fibres,
+  the secondary rings and the cataract cloud are cut out of each other (they all run the full slab: no coincident
+  cut faces); the cloud is solid and clouds over by colour.
 - Kimu: `searchNotes` puts the on-screen topic first when it answers as fully and with ≥ 75 % of the top score (topic
   21's "mesenkiman" list lead outranked topic 7 for "mesenkima").
 
 ## Open
-- On-screen QA of both topics at 1440 and 768–1024 (stage-sheet `node scripts/quality/stage-sheet.mjs 23|24`).
+- On-screen QA at 1440 done 2026-12-04 (stage-sheet 23 and 24 at 0.5/0.95; the sheet's "no 3D" flags on section
+  stages are false alarms). Tablet 768–1024 shots not taken.
 - The two figure PDFs are not yet in the Irudiak deck (`public/irudiak-pdf`, `scripts/course-figures-index.py`, `components/shell/CourseFigures.tsx`).
 - Kimu class (Klasea) for 23–24 not built.
