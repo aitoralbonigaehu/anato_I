@@ -35,7 +35,9 @@
     "**/*.tsx",
     ".next/dev/types/**/*.ts",
     ".next-perf/types/**/*.ts",
-    ".next-perf/dev/types/**/*.ts"
+    ".next-perf/dev/types/**/*.ts",
+    ".next-perf2/types/**/*.ts",
+    ".next-perf2/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

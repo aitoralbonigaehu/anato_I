@@ -2,7 +2,7 @@ import type { V3 } from '@/lib/three-d/math';
 import type { F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex } from '@/components/scenes/week10/model3d';
-import { circ, clamp01, cut, inter, lerp, onPlane, planeSlab, putter, q, ss, uni, type Basis, type Dim } from '@/components/scenes/week23/kit';
+import { circ, clamp01, cut, inter, len, lerp, NONE, onPlane, planeSlab, putter, q, ss, uni, type Basis, type Dim } from '@/components/scenes/week23/kit';
 import { C24 } from './tones';
 
 /**
@@ -39,7 +39,7 @@ const ART: [number, number] = [0, -0.38];
 
 /** A disc with a wedge cut out underneath (the fissure), half angle `a` (radians) about −v. */
 const notched = (r: number, a: number): F2 => (u, v) => {
-  const d = Math.hypot(u, v);
+  const d = len(u, v);
   if (a <= 0.001) return d - r;
   const phi = Math.acos(Math.max(-1, Math.min(1, -v / (d || 1e-6))));
   return Math.max(d - r, -(d * Math.sin(Math.min(phi - a, Math.PI / 2))));
@@ -53,8 +53,11 @@ export function stalkModel(pose: StalkPose, o: StalkOpts) {
   const fis = q(clamp01(pose.fis), 12);
   const fuse = q(clamp01(pose.fuse), 12);
   const axons = q(clamp01(pose.axons), 12);
-  const hyal = clamp01(pose.hyal);
-  const central = clamp01(pose.central);
+  const hyal = q(clamp01(pose.hyal), 12);
+  const central = q(clamp01(pose.central), 12);
+  // The vessels stay solid: the hyaloid artery narrows away, the central vessels widen in (a short dissolve only at the very end).
+  const rH = 0.13 * lerp(0.4, 1, hyal);
+  const kC = lerp(0.4, 1, central);
   const a = 0.42 * fis;
 
   // The layers: outer (0.72..1.0), the lumen between (closing as they fuse), inner (0.2..0.52), all notched underneath.
@@ -74,17 +77,17 @@ export function stalkModel(pose: StalkPose, o: StalkOpts) {
   // The fissure, and the hyaloid artery in it.
   if (a > 0.01) {
     // The fissure itself: the wedge left open underneath, a faint fill so it reads as a gap.
-    const WEDGE = cut(circ(0, 0, R_OUT), notched(R_OUT + 0.05, a), circ(ART[0], ART[1], 0.15));
-    put('fis', 'ildo-koroidea', slab(`fis${fis}`, [], WEDGE, 0.008), '#f2e2c8', '#8a7a5a', { tissue: 'membrane', opacity: 0.35 });
+    const WEDGE = cut(circ(0, 0, R_OUT), notched(R_OUT + 0.05, a), circ(ART[0], ART[1], hyal > 0.02 ? rH + 0.02 : 0));
+    put('fis', 'ildo-koroidea', slab(`fis${fis}h${hyal}`, [], WEDGE, 0.008), '#f2e2c8', '#8a7a5a', { tissue: 'membrane', opacity: 0.35 });
     pts['ildo-koroidea'] = P(0, -0.86);
   }
   if (hyal > 0.02) {
-    put('hyal', 'arteria-hialoidea', slab('hyal', [], circ(ART[0], ART[1], 0.13), 0.01, 0.02), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: hyal });
+    put('hyal', 'arteria-hialoidea', slab(`hyal${hyal}`, [], circ(ART[0], ART[1], rH), 0.01, 0.02), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.3, hyal) });
     pts['arteria-hialoidea'] = P(ART[0], ART[1]);
   }
   if (central > 0.02) {
-    put('cra', 'erretinaren-erdiko-arteria', slab('cra', [], circ(-0.11, -0.12, 0.1), 0.01, 0.02), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: central });
-    put('crv', 'erretinaren-erdiko-zaina', slab('crv', [], circ(0.13, -0.1, 0.12), 0.01, 0.02), C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: central });
+    put('cra', 'erretinaren-erdiko-arteria', slab(`cra${central}`, [], circ(-0.11, -0.12, 0.1 * kC), 0.01, 0.02), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.3, central) });
+    put('crv', 'erretinaren-erdiko-zaina', slab(`crv${central}`, [], circ(0.13, -0.1, 0.12 * kC), 0.01, 0.02), C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: ss(0.02, 0.3, central) });
     pts['erretinaren-erdiko-arteria'] = P(-0.11, -0.12);
     pts['erretinaren-erdiko-zaina'] = P(0.13, -0.1);
   }
@@ -102,7 +105,7 @@ export function stalkModel(pose: StalkPose, o: StalkOpts) {
       dots.push(circ(u, v, 0.045));
       centres.push([u, v, rr]);
     }
-    const allIn = uni(INNER, fuse > 0.5 ? OUTER : () => 1);
+    const allIn = uni(INNER, fuse > 0.5 ? OUTER : NONE);
     put('ax', 'axoiak', slab(`ax${axons}${fuse}${fis}`, [], inter(uni(...dots), allIn), 0.008, 0.015), C24.nerve, C24.nerveDeep, { tissue: 'nerve', groups: ['nerbio-optikoa'] });
     // On one axon, the one lying most clear of the layer's edges and of its neighbours.
     const inR = lerp(0.22, 0.02, fuse), outR = fuse > 0.5 ? 0.95 : gapIn;

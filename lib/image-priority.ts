@@ -1,8 +1,9 @@
 /**
  * The course's images from topic 15 on (the course PDFs' figures and the Belortzioak figures) in one list, the
  * most worth studying first. What raises an image:
- *  - a course figure: printed more than once (the same drawing in several PDFs), in this year's PDF, used by
- *    several sections of the notes (content/topic-figure-map.json), naming many structures, with many labels;
+ *  - a course figure (only the course's selection, lib/course-doc-topics.ts): the same drawing also in the
+ *    earlier PDFs, used by several sections of the notes (content/topic-figure-map.json), naming many structures,
+ *    with many labels;
  *  - a Belortzioak figure: how many of its structures topics 15+ talk about, and how many sections of the notes
  *    use it.
  * Each kind is scaled by its own best, so both kinds share the top of the list. The page adds the student's own
@@ -13,17 +14,15 @@ import mapJson from '@/content/topic-figure-map.json';
 import linksJson from '@/content/belortzioak-links.json';
 import { BEL_PLATES } from '@/content/belortzioak';
 import { structKey } from '@/lib/belortzioak-structures';
-import { DOC_TOPICS } from '@/lib/course-doc-topics';
+import { pageTopics } from '@/lib/course-doc-topics';
+import { earlierPrintings } from '@/lib/image-carry';
 
 export const FIRST_TOPIC = 15;
 
 interface Fig { id: string; page: string; doc: number; p: number; labels: number; names: { n: string; k?: string; id?: string }[]; copies: string[] }
-const FIGS = (figJson as { figures: Fig[] }).figures;
+const FIGS = (figJson as { figures: Fig[] }).figures.filter((f) => pageTopics(f.page).some((t) => t >= FIRST_TOPIC));
 const DOCS = (figJson as { docs: { title: string; file: string | null }[] }).docs;
-const FIG = new Map(FIGS.map((f) => [f.id, f]));
-const THIS_YEAR = DOCS.findIndex((x) => x.title.includes('2026'));
-export const docTopics = (doc: number) => DOC_TOPICS[DOCS[doc].file ?? String(doc + 1)] ?? [];
-const lead = (f: Fig) => [f, ...f.copies.map((c) => FIG.get(c)!)].sort((a, b) => Number(b.doc === THIS_YEAR) - Number(a.doc === THIS_YEAR) || a.doc - b.doc)[0];
+const printings = (f: Fig) => FIGS.filter((x) => x === f || f.copies.includes(x.id));
 
 interface MapSec { n: string; pdf: string[]; bel: { plate: string }[]; from?: string }
 const MAP = mapJson as unknown as Record<string, { week: number; topic: number; sections: MapSec[] }>;
@@ -78,15 +77,16 @@ export function buildImagePriority(): PriorityImage[] {
   // course figures, one per drawing, the topic's own PDFs
   const pdfRaw: { f: Fig; raw: number; why: string[]; topics: number[] }[] = [];
   for (const f of FIGS) {
-    if (lead(f).id !== f.id) continue;
-    const all = [f, ...f.copies.map((c) => FIG.get(c)!)];
-    const topics = [...new Set(all.flatMap((x) => docTopics(x.doc)))].sort((a, b) => a - b);
-    if (!topics.some((t) => t >= FIRST_TOPIC)) continue;
+    const all = printings(f);
+    if (all[0] !== f) continue;
+    const topics = [...new Set(all.flatMap((x) => pageTopics(x.page)))].sort((a, b) => a - b);
     const secs = use.pdf.get(f.id) ?? [];
     const why: string[] = [];
     let raw = 0;
-    if (f.copies.length) (raw += 3 * f.copies.length), why.push(`${f.copies.length + 1} aldiz inprimatua`);
-    if (all.some((x) => x.doc === THIS_YEAR)) (raw += 1.5), why.push('aurtengo PDFan');
+    // twice is the rule (the topic's own PDF and the selection); more than that tells a drawing apart
+    const times = all.length + earlierPrintings(f.id);
+    raw += 1.5 * (times - 1);
+    if (times > 2) why.push(`${times} aldiz inprimatua`);
     raw += Math.min(5, secs.length);
     if (secs.length > 1) why.push(`${secs.length} ataletan`);
     raw += Math.min(10, f.names.length) * 0.35;

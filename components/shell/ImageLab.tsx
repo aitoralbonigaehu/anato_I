@@ -562,6 +562,11 @@ export function ImageLab() {
             Irudi nagusiak
           </button>
           <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
+          {/* the ways out, together: on a narrow screen they take a row of their own */}
+          <span className="lab-tab-links">
+          <Link href="/irudiak/azkar?mota=pdf" className="lab-tab-link" title="Saio labur bat: irudiak banan-banan, izenez izen, teklatuarekin">
+            Saio azkarra →
+          </Link>
           <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
             Lehentasunez →
           </Link>
@@ -571,6 +576,7 @@ export function ImageLab() {
           <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
             Irudi-eskema (gaika) →
           </Link>
+          </span>
         </div>
 
         {tab === 'orriak' ? (

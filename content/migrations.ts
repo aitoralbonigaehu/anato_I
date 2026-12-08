@@ -906,7 +906,7 @@ const CORE_MIGRATIONS: MigrationTopic[] = [
           ], { note: '2–3 minutu' }),
           n('ezkerreko-zilbor-zaina', [n('gibeleko-lotailu-borobila', undefined, { via: 'itxi' })]),
           n('hodi-benosoa', [n('gibeleko-lotailu-benosoa', undefined, { via: 'itxi' })]),
-          n('hodi-arteriosoa', [n('lotailu-arteriosoa', undefined, { via: 'itxi', note: '2–3 hilabete' })]),
+          n('hodi-arteriosoa', [n('lotailu-arteriosoa', undefined, { via: 'itxi', note: '3. hilabeterako' })]),
           n('zulo-obala', [l('Itxita', undefined, { via: 'septumak fusionatu', note: '~1 urte; %20 ez osoa' })]),
         ],
       },

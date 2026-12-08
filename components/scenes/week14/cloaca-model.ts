@@ -61,9 +61,8 @@ const SEPT_TOP: V3 = [0, 0.62, 0.02];
 const SEPT_BOT: V3 = [0, -0.42, 0.02];
 
 export function cloacaModel(pose: CloacaPose, o: CloacaOpts = {}) {
-  const dim = o.dim;
-  const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
-  const fade = (id: string, groups?: readonly string[], k = 0.75) => (lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
+  // Unlit parts keep their body and only grey (common.tsx `recede`): dropped to a quarter they read as black glass.
+  const fade = (_id: string, _groups?: readonly string[], _k = 0.75) => 1;
   const items: Item3[] = [];
   const pts: Record<string, V3> = {};
   const sept = clamp01(pose.sept);

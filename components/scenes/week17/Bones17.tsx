@@ -63,7 +63,7 @@ const spec1: StageSpec<BonesPose, BonesOpts> = {
       glide: 0.05,
       dim: ['meckel-kartilagoa', 'baraila'],
       names: [
-        { id: 'meckel-kartilagoa', sub: 'endekatzen' },
+        { id: 'meckel-kartilagoa', sub: 'endekatzen', until: 0.66 },
         { id: 'baraila', sub: 'bera geratzen da', from: 0.55 },
       ],
       note: 'KONTUZ: baraila EZ da kartilagotik ateratzen, kartilagoaren inguruan egon diren mesenkimako zeluletatik baizik. Meckel endekatu egiten da',

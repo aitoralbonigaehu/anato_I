@@ -17,6 +17,12 @@ import type { V3 } from './math';
  */
 
 export type F2 = (u: number, v: number) => number;
+/**
+ * A field made of other fields can say what it comes down to near one place: `near(x, y, r)` is a field equal to it
+ * within r of (x, y), without the parts that cannot matter there (`traceLoops` asks block by block: a head's section
+ * of thirty shapes is one or two shapes in any small block of it). Optional: a plain function is read as it is.
+ */
+export type Near2 = F2 & { near?: (x: number, y: number, r: number) => F2 };
 type P2 = [number, number];
 type MutableV3 = [number, number, number];
 
@@ -121,6 +127,186 @@ function simplify(loop: P2[], tol: number): P2[] {
   return out;
 }
 
+// ———————————————————————— the fast tracer (shapes that change while a stage plays) ————————————————————————
+
+let tVal = new Float64Array(0);
+let tStamp = new Int32Array(0);
+let tNext = new Int32Array(0);
+let tMark = new Int32Array(0);
+let tRun = 0;
+
+/**
+ * The same outlines as `contourLoops`, for shapes re-traced while a stage plays: the field is only read near its
+ * outline (blocks of cells are dropped when the value at their middle says no outline can reach them), and
+ * each outline keeps only the points it needs to stay within `tol` of the traced one (and no stretch longer than
+ * `longest`, where a name's dot looks for a place among the surface's points). 20–60 times faster, with a
+ * tenth of the triangles. The field must be distance-like: never steeper than about 1 (a distance, or anything made
+ * of distances by min, max and smooth unions).
+ */
+export function traceLoops(g: F2, lo: P2, hi: P2, h: number, tol = h * 0.05, longest = Infinity): P2[][] {
+  const u0 = lo[0] - h, v0 = lo[1] - h;
+  const nu = Math.ceil((hi[0] - lo[0]) / h) + 3, nv = Math.ceil((hi[1] - lo[1]) / h) + 3;
+  const size = nu * nv;
+  if (tVal.length < size) {
+    tVal = new Float64Array(size);
+    tStamp = new Int32Array(size);
+    tNext = new Int32Array(size * 2);
+    tMark = new Int32Array(size * 2);
+    tRun = 0;
+  }
+  // `run` marks what this trace wrote in the shared arrays (an edge linked: run, an edge walked: −run).
+  const run = ++tRun;
+  const val = tVal, stamp = tStamp, next = tNext, mark = tMark;
+  // The field as it is in the block being read.
+  let f: F2 = g;
+  const V = (i: number, j: number) => {
+    const c = i + nu * j;
+    if (stamp[c] === run) return val[c];
+    stamp[c] = run;
+    const x = f(u0 + i * h, v0 + j * h);
+    return (val[c] = i === 0 || j === 0 || i === nu - 1 || j === nv - 1 ? Math.max(1e-9, Math.abs(x)) : x);
+  };
+  const starts: number[] = [];
+  const link = (a: number, b: number) => {
+    next[a] = b;
+    mark[a] = run;
+    starts.push(a);
+  };
+  const cell = (i: number, j: number) => {
+    const a = V(i, j), b = V(i + 1, j), c = V(i + 1, j + 1), d = V(i, j + 1);
+    const code = (a < 0 ? 1 : 0) | (b < 0 ? 2 : 0) | (c < 0 ? 4 : 0) | (d < 0 ? 8 : 0);
+    if (code === 0 || code === 15) return;
+    // The cell's edges (even: horizontal, odd: vertical): bottom, right, top, left. Linked with the region on the left.
+    const o = i + nu * j;
+    const e0 = 2 * o, e1 = 2 * (o + 1) + 1, e2 = 2 * (o + nu), e3 = 2 * o + 1;
+    switch (code) {
+      case 1: return link(e0, e3);
+      case 2: return link(e1, e0);
+      case 3: return link(e1, e3);
+      case 4: return link(e2, e1);
+      case 6: return link(e2, e0);
+      case 7: return link(e2, e3);
+      case 8: return link(e3, e2);
+      case 9: return link(e0, e2);
+      case 11: return link(e1, e2);
+      case 12: return link(e3, e1);
+      case 13: return link(e0, e1);
+      case 14: return link(e3, e0);
+      // Saddles: the middle decides whether the two inside corners join.
+      case 5:
+        if (a + b + c + d < 0) link(e0, e1), link(e2, e3);
+        else link(e0, e3), link(e2, e1);
+        return;
+      default:
+        if (a + b + c + d < 0) link(e1, e2), link(e3, e0);
+        else link(e1, e0), link(e3, e2);
+    }
+  };
+  // Blocks of 64, 16 and 4 cells: one no outline can reach is dropped. The outermost ring of samples is forced
+  // outside, so a region running past the box is closed along its border: a block there is also read when it is inside.
+  const steep = 1.1;
+  const block = (g: F2, I: number, J: number, n: number) => {
+    const x = u0 + (I + n / 2) * h, y = v0 + (J + n / 2) * h, r = n * h * 0.7072 * steep;
+    const d = g(x, y);
+    if (d > r || (d < -r && I > 0 && J > 0 && I + n < nu - 2 && J + n < nv - 2)) return;
+    const i1 = Math.min(I + n, nu - 1), j1 = Math.min(J + n, nv - 1);
+    if (n === 4) {
+      f = (g as Near2).near?.(x, y, r) ?? g;
+      for (let j = J; j < j1; j++) for (let i = I; i < i1; i++) cell(i, j);
+      return;
+    }
+    const here = (g as Near2).near?.(x, y, r) ?? g;
+    const m = n / 4;
+    for (let j = J; j < j1; j += m) for (let i = I; i < i1; i += m) block(here, i, j, m);
+  };
+  for (let J = 0; J < nv - 1; J += 64) for (let I = 0; I < nu - 1; I += 64) block(g, I, J, 64);
+  const point = (id: number): P2 => {
+    const c = id >> 1, i = c % nu, j = (c - i) / nu;
+    const a = val[c], b = id & 1 ? val[c + nu] : val[c + 1];
+    const t = a / (a - b);
+    return id & 1 ? [u0 + i * h, v0 + (j + t) * h] : [u0 + (i + t) * h, v0 + j * h];
+  };
+  const loops: P2[][] = [];
+  for (const start of starts) {
+    if (mark[start] !== run) continue;
+    const loop: P2[] = [];
+    let id = start;
+    while (mark[id] === run) {
+      mark[id] = -run;
+      loop.push(point(id));
+      id = next[id];
+    }
+    if (id !== start) continue;
+    const lean = thin(loop, tol, longest);
+    if (lean.length >= 3) loops.push(lean);
+  }
+  return loops;
+}
+
+/**
+ * `traceLoops` for a region that is its own mirror image across u = 0: only the side u ≤ 0 is traced, the other is its
+ * copy. Where the region crosses the middle, the two sides meet along it (`extrudeProfile` builds no wall there).
+ */
+export function traceMirrored(g: F2, lo: P2, hi: P2, h: number): P2[][] {
+  const side: Near2 = (u, v) => Math.max(g(u, v), u);
+  side.near = (u, v, r) => {
+    const f = (g as Near2).near?.(u, v, r) ?? g;
+    return u < -r ? f : (a, b) => Math.max(f(a, b), a);
+  };
+  const left = traceLoops(side, lo, [Math.min(hi[0], 2 * h), hi[1]], h);
+  for (const l of left) for (const p of l) if (p[0] > -1e-7) p[0] = 0;
+  return [...left, ...left.map((l) => l.map(([u, v]): P2 => [u ? -u : 0, v]).reverse())];
+}
+
+/**
+ * The points a closed outline needs to stay within `tol` of itself: from each kept point, as far as one straight
+ * line passes within `tol` of everything skipped (the directions still allowed narrow point by point).
+ */
+function thin(loop: P2[], tol: number, longest: number): P2[] {
+  const n = loop.length;
+  if (n < 8) return loop;
+  // Start at the corner farthest from the first point, not in the middle of a straight run.
+  let s = 0, far = -1;
+  for (let i = 0; i < n; i++) {
+    const d = (loop[i][0] - loop[0][0]) ** 2 + (loop[i][1] - loop[0][1]) ** 2;
+    if (d > far) (far = d), (s = i);
+  }
+  const at = (k: number) => loop[(s + k) % n];
+  const out: P2[] = [at(0)];
+  let a = 0;
+  while (a < n) {
+    const A = at(a);
+    // Directions are measured from the first step's, so the angles never wrap.
+    const b0 = at(a + 1);
+    const base = Math.atan2(b0[1] - A[1], b0[0] - A[0]);
+    let lo = -1.2, hi = 1.2, best = a + 1;
+    for (let k = a + 1; k <= n; k++) {
+      const P = at(k);
+      const dx = P[0] - A[0], dy = P[1] - A[1];
+      const r = Math.sqrt(dx * dx + dy * dy);
+      if (r < 1e-12) {
+        if (k > a + 1) break;
+        continue;
+      }
+      let th = Math.atan2(dy, dx) - base;
+      if (th > Math.PI) th -= 2 * Math.PI;
+      else if (th < -Math.PI) th += 2 * Math.PI;
+      if (r > longest && k > a + 1) break;
+      if (th >= lo && th <= hi) best = k;
+      else if (k > a + 1) break;
+      if (r > tol) {
+        const w = Math.asin(tol / r);
+        lo = Math.max(lo, th - w);
+        hi = Math.min(hi, th + w);
+        if (lo > hi) break;
+      }
+    }
+    a = best;
+    if (a < n) out.push(at(a));
+  }
+  return out;
+}
+
 const area2 = (l: P2[]) => {
   let a = 0;
   for (let i = 0; i < l.length; i++) {
@@ -184,9 +370,10 @@ class Builder {
 /**
  * The 2D region d2 < 0 (x, y) extruded from z0 to z1: walls straight along z (normals from the outline, smooth
  * except at sharp corners) and two flat caps. Exact at any thinness: `h` only sets how finely the outline is traced.
+ * `trace`: `traceLoops` for a shape that changes while its stage plays.
  */
-export function extrudeProfile(d2: F2, lo: P2, hi: P2, h: number, z0: number, z1: number): Mesh {
-  const loops = contourLoops(d2, lo, hi, h);
+export function extrudeProfile(d2: F2, lo: P2, hi: P2, h: number, z0: number, z1: number, trace: (g: F2, lo: P2, hi: P2, h: number) => P2[][] = contourLoops): Mesh {
+  const loops = trace(d2, lo, hi, h);
   const b = new Builder();
   for (const l of loops) {
     const n = l.length;
@@ -197,13 +384,25 @@ export function extrudeProfile(d2: F2, lo: P2, hi: P2, h: number, z0: number, z1
       const len = Math.hypot(dx, dy) || 1;
       return [dy / len, -dx / len] as P2;
     });
+    // A traced corner is clipped by one small segment: both its turns count as sharp (a smooth outline turns far less).
+    const sharp = trace === contourLoops ? 0.6 : 0.88;
+    // At a corner (a lining cut in two parts, the midline of a mirrored one) the wall goes on bending as it did: the
+    // segment is an arc, so its normal there mirrors the one at its other end. Flat, the joint showed as a crease.
+    const bent = (seg: number, first: boolean): V3 => {
+      const a = sn[seg], o = sn[(seg + (first ? 1 : n - 1)) % n];
+      if (a[0] * o[0] + a[1] * o[1] < sharp) return [a[0], a[1], 0];
+      const x = a[0] + o[0], y = a[1] + o[1], len = Math.hypot(x, y) || 1;
+      const d = (2 * (x * a[0] + y * a[1])) / len;
+      return [d * a[0] - x / len, d * a[1] - y / len, 0];
+    };
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n;
+      if (trace === traceMirrored && l[i][0] === 0 && l[j][0] === 0) continue;
       // Vertex normals: averaged with the neighbouring segment unless the turn is sharp (then flat).
       const at = (k: number, seg: number): V3 => {
         const other = k === seg ? (seg + n - 1) % n : (seg + 1) % n;
         const a = sn[seg], o = sn[other];
-        if (a[0] * o[0] + a[1] * o[1] < 0.6) return [a[0], a[1], 0];
+        if (a[0] * o[0] + a[1] * o[1] < sharp) return trace === contourLoops ? [a[0], a[1], 0] : bent(seg, k === seg);
         const x = a[0] + o[0], y = a[1] + o[1], len = Math.hypot(x, y) || 1;
         return [x / len, y / len, 0];
       };
@@ -418,16 +617,20 @@ export function revolveProfile(d2: F2, lo: P2, hi: P2, h: number, o: { center?: 
   const a0 = o.a0 ?? 0, a1 = o.a1 ?? Math.PI * 2;
   const whole = a1 - a0 > Math.PI * 2 - 1e-6;
   const n = o.seg ?? Math.max(8, Math.ceil(((a1 - a0) / (Math.PI * 2)) * 64));
-  const half: F2 = (u, v) => Math.max(d2(u, v), -v);
-  const loops = contourLoops(half, [lo[0], Math.max(0, lo[1])], hi, h);
+  const half: Near2 = (u, v) => Math.max(d2(u, v), -v);
+  half.near = (u, v, r) => {
+    const f = (d2 as Near2).near?.(u, v, r) ?? d2;
+    return v > r ? f : (x, y) => Math.max(f(x, y), -y);
+  };
+  const loops = traceLoops(half, [lo[0], Math.max(0, lo[1])], hi, h, undefined, 10 * h);
   const at = (u: number, v: number, a: number): V3 => {
     const cs = Math.cos(a), sn = Math.sin(a);
     return [c[0] + ax[0] * u + v * (cs * e1[0] + sn * e2[0]), c[1] + ax[1] * u + v * (cs * e1[1] + sn * e2[1]), c[2] + ax[2] * u + v * (cs * e1[2] + sn * e2[2])];
   };
-  const dirAt = (nu: number, nv: number, a: number): V3 => {
-    const cs = Math.cos(a), sn = Math.sin(a);
-    return [ax[0] * nu + nv * (cs * e1[0] + sn * e2[0]), ax[1] * nu + nv * (cs * e1[1] + sn * e2[1]), ax[2] * nu + nv * (cs * e1[2] + sn * e2[2])];
-  };
+  const turns = Array.from({ length: n + 1 }, (_, k) => {
+    const a = a0 + ((a1 - a0) * k) / n, cs = Math.cos(a), sn = Math.sin(a);
+    return [cs * e1[0] + sn * e2[0], cs * e1[1] + sn * e2[1], cs * e1[2] + sn * e2[2]];
+  });
   const b = new Builder();
   for (const l of loops) {
     const m = l.length;
@@ -444,17 +647,22 @@ export function revolveProfile(d2: F2, lo: P2, hi: P2, h: number, o: { center?: 
       const x = a[0] + p[0], y = a[1] + p[1], len = Math.hypot(x, y) || 1;
       return [x / len, y / len] as P2;
     });
+    // One ring of points per outline point (two where the outline turns sharply: each side keeps its own normal).
+    const ring = (p: P2, nn: P2) => {
+      const base = b.pos.length / 3;
+      for (const d of turns) {
+        b.pos.push(c[0] + ax[0] * p[0] + p[1] * d[0], c[1] + ax[1] * p[0] + p[1] * d[1], c[2] + ax[2] * p[0] + p[1] * d[2]);
+        b.nrm.push(ax[0] * nn[0] + nn[1] * d[0], ax[1] * nn[0] + nn[1] * d[1], ax[2] * nn[0] + nn[1] * d[2]);
+      }
+      return base;
+    };
+    const smooth = l.map((p, i) => (vn[i] ? ring(p, vn[i]!) : -1));
     for (let i = 0; i < m; i++) {
       const j = (i + 1) % m;
-      const ni = vn[i] ?? sn[i], nj = vn[j] ?? sn[i];
-      for (let k = 0; k < n; k++) {
-        const aa = a0 + ((a1 - a0) * k) / n, ab = a0 + ((a1 - a0) * (k + 1)) / n;
-        const A = b.v(at(l[i][0], l[i][1], aa), dirAt(ni[0], ni[1], aa));
-        const B = b.v(at(l[j][0], l[j][1], aa), dirAt(nj[0], nj[1], aa));
-        const C = b.v(at(l[j][0], l[j][1], ab), dirAt(nj[0], nj[1], ab));
-        const D = b.v(at(l[i][0], l[i][1], ab), dirAt(ni[0], ni[1], ab));
-        b.idx.push(A, B, C, A, C, D);
-      }
+      // Along the axis itself there is no side to turn.
+      if (l[i][1] < 1e-7 && l[j][1] < 1e-7) continue;
+      const A = smooth[i] >= 0 ? smooth[i] : ring(l[i], sn[i]), B = smooth[j] >= 0 ? smooth[j] : ring(l[j], sn[i]);
+      for (let k = 0; k < n; k++) b.idx.push(A + k, B + k, B + k + 1, A + k, B + k + 1, A + k + 1);
     }
   }
   if (!whole) {

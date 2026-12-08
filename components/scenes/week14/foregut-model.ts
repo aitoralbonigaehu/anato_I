@@ -346,8 +346,11 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
   const dim = o.dim;
   const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
   const fade = (id: string, groups?: readonly string[], k = 0.8) => (lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
-  // Opaque organs stay opaque when lit (a solid tube drawn see-through shows its inside).
-  const solid = (id: string, groups?: readonly string[]) => fade(id, groups, 0.75);
+  // Opaque organs stay opaque, lit or not: an unlit one only greys (common.tsx `recede`). Dropping its opacity
+  // turned it into a near-black ghost on this background, and a solid tube drawn see-through shows its inside.
+  // Where a stage looks through the front structures (`clear`: the duodenum and the pancreas, as their captions say),
+  // unlit ones go back to see-through, else they hide what the step is about.
+  const solid = (id: string, groups?: readonly string[]) => lerp(1, fade(id, groups, 0.75), clamp01(o.clear ?? 0));
   const top = clamp01(o.topCut ?? 0);
   const clr = 1 - 0.92 * clamp01(o.clear ?? 0);
   const F = stomachFrame(pose);
@@ -468,7 +471,7 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
 
   // ———— the stomach: two painted walls ————
   {
-    const op = solid('urdaila');
+    const op = solid('urdaila', ['aurreko-hestea', 'errai-peritoneoa']);
     // From above (topCut) the stomach is cut across at its middle, as the notes' transverse section.
     const cut = 0.5 * ss(0.3, 1, top);
     items.push({ key: 'stPost', id: 'urdaila', groups: ['aurreko-hestea', 'errai-peritoneoa'], mesh: stomachHalf(pose, Math.PI, 'post', cut), color: FC.postWall, deep: FC.postWallDeep, tissue: 'epithelium', opacity: op });
@@ -711,7 +714,8 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
     }
     const s = ss(0.35, 1, lv);
     if (s > 0.01) {
-      const op = solid('gibela') * (1 - 0.65 * glass) * (1 - 0.9 * top);
+      // Opaque, unless a stage looks through it (`liverGlass`): then, as before, see-through and fainter still when unlit.
+      const op = lerp(1, fade('gibela', ['errai-peritoneoa'], 0.75), ss(0, 0.3, glass)) * (1 - 0.65 * glass) * (1 - 0.9 * top);
       items.push({ key: 'liver', id: 'gibela', groups: ['errai-peritoneoa'], ...blobParts({ center: liverC, radii: [1.02 * s, 0.5 * s, 0.76 * s], rings: 22, sides: 28, shape: LIVER_SHAPE }, 'liver14'), color: FC.liver, deep: FC.liverDeep, tissue: 'epithelium', opacity: op });
       pts['gibela'] = add(liverC, [-0.45 * s, 0.05, 0.55 * s]);
     }

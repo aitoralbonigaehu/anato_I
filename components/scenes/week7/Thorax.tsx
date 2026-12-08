@@ -2,6 +2,7 @@
 
 import { Label, Note, Part, lerp, seg, smoothPath, type Pt, type SceneProps } from '@/components/kit';
 import { CavityKey, Defs7, KEY7, P, Serosa, Sheet, f1, morph, offset, poly, resample, sm, spline, vis } from './common';
+import { AORTA, BODY, ESO, HEART, MEDIA, WALL, along, foldPts, heartPts, inset, inside, mirror, thoraxAt, wallAt, type Geo } from './thorax-shape';
 
 /**
  * 7:pleura-perikardioa — apunteen 2.2 atala eta 24. orriko irudiak. Hasierako perikardio barrunbeak torax
@@ -17,105 +18,17 @@ import { CavityKey, Defs7, KEY7, P, Serosa, Sheet, f1, morph, offset, poly, resa
 
 // ——— Transverse section of the thorax ———
 
-const BODY = spline(
-  [
-    [500, 50], [640, 62], [742, 116], [792, 214], [798, 330], [774, 440], [706, 530], [604, 580], [500, 590], [396, 580], [294, 530], [226, 440],
-    [202, 330], [208, 214], [258, 116], [360, 62],
-  ],
-  8,
-  true,
-);
 const SKIN_IN = offset(BODY, -9, true);
 
-/** Inner wall of the thoracic cavity, left half: from the ventral midline round to the dorsal midline. */
-const WALL_L = spline(
-  [[500, 560], [420, 550], [340, 514], [284, 450], [260, 362], [270, 278], [306, 212], [366, 186], [424, 200], [458, 228], [500, 236]],
-  10,
-);
-const WALL_L_R = resample(WALL_L, 241);
-const mirror = (p: Pt): Pt => [1000 - p[0], p[1]];
-const WALL = [...WALL_L, ...[...WALL_L].reverse().slice(1, -1).map(mirror)];
-/** Point and stretch of the left wall between fractions u0..u1 (0 = ventral midline, 1 = dorsal midline). */
-const wallAt = (u: number): Pt => WALL_L_R[Math.round(Math.max(0, Math.min(1, u)) * 240)];
-const wallCut = (u0: number, u1: number): Pt[] => {
-  const a = Math.round(u0 * 240);
-  const b = Math.round(u1 * 240);
-  return a <= b ? WALL_L_R.slice(a, b + 1) : WALL_L_R.slice(b, a + 1).reverse();
-};
-
-/** Mesenchyme round the oesophagus (dorsal midline), where the membranes fuse. */
-const MEDIA = spline([[452, 228], [500, 238], [548, 228], [552, 280], [536, 322], [500, 336], [464, 322], [448, 280]], 8, true);
-const ESO: Pt = [500, 272];
-const FUSE: Pt = [500, 338];
-const AORTA: Pt = [500, 206];
-const HEART: Pt = [500, 444];
-
-// Left lung (viewer's left), key shapes: bud, growing lobe, crescent round the pericardium.
-const LUNG_A = spline([[470, 264], [458, 268], [452, 280], [458, 292], [472, 294], [480, 282]], 6, true);
-const LUNG_B = spline([[456, 246], [410, 222], [352, 232], [314, 268], [312, 302], [350, 318], [410, 314], [446, 298], [462, 274]], 6, true);
-const LUNG_C = spline(
-  [[448, 236], [392, 196], [318, 214], [278, 278], [272, 362], [292, 446], [342, 508], [404, 534], [394, 488], [380, 440], [384, 394], [414, 356], [446, 330], [454, 284]],
-  6,
-  true,
-);
-
-/** The lung once it fills its pleural cavity (the cavity is then a virtual space). */
-const LUNG_D = spline(
-  [[446, 234], [390, 192], [314, 208], [272, 276], [266, 362], [290, 450], [344, 514], [414, 544], [406, 500], [398, 452], [400, 404], [424, 368], [452, 338], [452, 284]],
-  6,
-  true,
-);
-
-function area(pts: readonly Pt[]) {
-  let s = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i];
-    const b = pts[(i + 1) % pts.length];
-    s += a[0] * b[1] - b[0] * a[1];
-  }
-  return s / 2;
-}
-
-/** A closed outline moved inward by d. */
-function inset(pts: Pt[], d: number): Pt[] {
-  const a = offset(pts, d, true);
-  return Math.abs(area(a)) < Math.abs(area(pts)) ? a : offset(pts, -d, true);
-}
-
-interface Geo {
-  base: Pt;
-  tip: Pt;
-  mem: Pt[];
-  peri: Pt[];
-  pleura: Pt[];
-  lung: Pt[];
-}
-
-/** Section geometry for the left half (the right is its mirror). */
-function thorax(t: number): Geo & { grow: number; p: number; d: number; virt: number; m: number } {
+/** The section at a time of the stage. */
+function thorax(t: number) {
   const g1 = seg(t, 0.24, 0.34);
   const g2 = seg(t, 0.6, 0.7);
   const m = seg(t, 0.36, 0.42);
   const p = 0.12 * m + 0.88 * seg(t, 0.48, 0.545);
   const d = seg(t, 0.6, 0.7);
   const virt = seg(t, 0.93, 0.99);
-  const ub = lerp(0.46, 0.105, d);
-  const base = wallAt(ub);
-  // The membrane: from its base on the wall to its tip, which reaches the oesophageal mesenchyme (FUSE).
-  const start: Pt = [base[0] + 18, base[1] - 4];
-  const tip: Pt = [lerp(start[0], FUSE[0], p), lerp(start[1], FUSE[1], p)];
-  const mid0: Pt = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2 + 8];
-  const mid: Pt = [lerp(mid0[0], 408, d), lerp(mid0[1], 432, d)];
-  const mem = spline([base, mid, tip], 14);
-  // Pericardial region: both membranes + the ventral wall between their bases.
-  const memR = mem.map(mirror);
-  // Round the ventral wall: right base → ventral midline → left base (one pass, no doubling back).
-  const peri = [...mem, ...[...memR].reverse(), ...wallCut(ub, 0).map(mirror).slice(1), ...wallCut(0, ub).slice(1, -1)];
-  // Left pleural region: wall from the base round to the dorsal midline, the mediastinum, the membrane back.
-  const pleura = [...wallCut(ub, 1), ...resample(MEDIA, 60).filter((q) => q[0] <= 500 && q[1] > 236).reverse(), ...[...mem].reverse()];
-  const lung0 = g2 > 0 ? morph(LUNG_B, LUNG_C, g2, 80) : morph(LUNG_A, LUNG_B, g1, 80);
-  const lung = virt > 0 ? morph(lung0, LUNG_D, virt, 80) : lung0;
-  return { base, tip, mem, peri, pleura, lung, grow: g1, p, d, virt, m };
+  return { ...thoraxAt({ g1, g2, m, p, d, virt }), grow: g1, p, d, virt, m };
 }
 
 function Lung({ pts, coat }: { pts: Pt[]; coat: number }) {
@@ -130,16 +43,6 @@ function Lung({ pts, coat }: { pts: Pt[]; coat: number }) {
   );
 }
 
-/** Outline of the ventricles cut across: a rounded oval with the interventricular groove underneath. */
-function heartPts(s: number): Pt[] {
-  const [x, y] = HEART;
-  return Array.from({ length: 36 }, (_, k) => {
-    const a = (k / 36) * Math.PI * 2;
-    const groove = 7 * Math.exp(-((a - 1.75) ** 2) / 0.02) + 4 * Math.exp(-((a - 4.6) ** 2) / 0.03);
-    const r = 1 - groove / 60;
-    return [x + Math.cos(a) * 66 * s * r, y + 4 * s + Math.sin(a) * 54 * s * r] as Pt;
-  });
-}
 function heartD(s: number) {
   return smoothPath(heartPts(s), true, 0.3);
 }
@@ -174,37 +77,6 @@ function HeartShape({ s = 1, beating }: { s?: number; beating: boolean }) {
   );
 }
 
-/**
- * The membrane as the fold it is (the notes' "tolestura pleuroperikardikoa"): an outline round its centre
- * line that starts inside the body wall, flares where it leaves the wall and ends in a rounded tip. Filled
- * with the wall's own tissue, and with the cavity lining run round it, it reads as the wall folding in.
- */
-function foldPts(mem: Pt[]): Pt[] {
-  const base = mem[0];
-  const nx = mem[1][0] - base[0];
-  const ny = mem[1][1] - base[1];
-  const L = Math.hypot(nx, ny) || 1;
-  const c = resample([[base[0] - (nx / L) * 18, base[1] - (ny / L) * 18], ...mem], 40);
-  const hw = (q: Pt) => 7 + 10 * Math.exp(-((q[0] - base[0]) ** 2 + (q[1] - base[1]) ** 2) / (2 * 13 * 13));
-  const norm = (i: number): Pt => {
-    const a = c[Math.max(0, i - 1)];
-    const b = c[Math.min(c.length - 1, i + 1)];
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
-  };
-  const left = c.map((q, i) => [q[0] + norm(i)[0] * hw(q), q[1] + norm(i)[1] * hw(q)] as Pt);
-  const right = c.map((q, i) => [q[0] - norm(i)[0] * hw(q), q[1] - norm(i)[1] * hw(q)] as Pt);
-  const T = c[c.length - 1];
-  const n = norm(c.length - 1);
-  const d: Pt = [n[1], -n[0]];
-  const r = hw(T);
-  const cap = Array.from({ length: 9 }, (_, k) => {
-    const f = (k / 8) * Math.PI;
-    return [T[0] + (n[0] * Math.cos(f) + d[0] * Math.sin(f)) * r, T[1] + (n[1] * Math.cos(f) + d[1] * Math.sin(f)) * r] as Pt;
-  });
-  return [...left, ...cap.slice(1, -1), ...right.reverse()];
-}
-
 /** The fold's core: the body wall's tissue (later the fibrous pericardium, `core` laid over it). */
 function Fold({ pts, core }: { pts: Pt[]; core?: string }) {
   const d = smoothPath(pts, true, 0.3);
@@ -217,15 +89,13 @@ function Fold({ pts, core }: { pts: Pt[]; core?: string }) {
   );
 }
 
-const along = (pts: Pt[], u: number): Pt => resample(pts, 101)[Math.round(u * 100)];
-
 /**
  * The textbook comparison, small in the corner: a fist pushed into a soft balloon. The balloon's wall
  * folds round the fist (inner layer = visceral) and goes on as the outer wall (parietal); between them
  * only the balloon's thin inside (the cavity). Told twice: for the pleura (the lung is the fist) and for
  * the serous pericardium (the heart is the fist, the outer layer lining the fibrous pericardium).
  */
-function Balloon({ t, a, b, heart }: { t: number; a: number; b: number; heart?: boolean }) {
+export function Balloon({ t, a, b, heart, panel }: { t: number; a: number; b: number; heart?: boolean; panel?: boolean }) {
   const show = vis(t, a, b);
   if (show <= 0.01) return null;
   const p = sm(seg(t, a + 0.005, a + 0.045));
@@ -251,6 +121,7 @@ function Balloon({ t, a, b, heart }: { t: number; a: number; b: number; heart?: 
     : ['ukabila → birika', 'barneko orria → errai pleura', 'kanpoko orria → paretako pleura', 'tartea → pleura barrunbea'];
   return (
     <g opacity={show} pointerEvents="none">
+      {panel && <rect x={20} y={506} width={352} height={116} rx={10} fill="rgba(14,12,20,0.78)" />}
       <path d={outer + inner} fill={heart ? 'rgba(255,140,170,0.28)' : 'rgba(110,180,255,0.3)'} stroke={sac} strokeWidth={2.6} strokeLinejoin="round" />
       <path d={fist} fill={heart ? P.heart : P.lung} stroke={heart ? P.heartDeep : P.lungDeep} strokeWidth={1.4} />
       {!heart && <path d={`M${f1(cx - fr + 5)},${f1(fy - 4)}h${2 * fr - 10}M${f1(cx - fr + 4)},${f1(fy + 3)}h${2 * fr - 8}`} stroke={P.lungDeep} strokeWidth={1.2} opacity={0.8} />}
@@ -270,16 +141,6 @@ function Balloon({ t, a, b, heart }: { t: number; a: number; b: number; heart?: 
 
 /** The side of the mediastinal mesenchyme that faces the cavity (lateral and ventral), lined by the splanchnic layer. */
 const MEDIA_FACE = [...MEDIA.slice(16), MEDIA[0]];
-
-function inside(pts: readonly Pt[], [x, y]: Pt) {
-  let c = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
 
 /** A bud on its stalk, as one outline: stalk from x0 to the ball (centre c, radius R), half-height h. */
 function budPath(x0: number, c: Pt, R: number, h: number) {
@@ -607,16 +468,16 @@ export function ThoraxSection({ t, reduced }: SceneProps) {
       <path d={poly(BODY)} fill="url(#w7-light)" pointerEvents="none" />
 
       <Note x={500} y={612} tone="accent" show={vis(t, 0, 0.24)}>
-        Hasierako perikardio barrunbea: torax osoa · bihotza aurrean, hestegorria atzean
+        Hasierako perikardio barrunbea: bihotza aurrean, hestegorria atzean
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.24, 0.36)}>
         Birika hastapenak atze-alboetan sartzen dira, errai orria aurretik bultzatuz
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.36, 0.48)}>
-        5. astea: alboko paretetatik mintz pleuroperikardikoak (3 geruza)
+        4. astea: alboko paretetatik mintz pleuroperikardikoak (3 geruza)
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.48, 0.6)}>
-        Erdirantz: elkarren artean eta hestegorri inguruko mesenkimarekin fusionatzen dira
+        5. astea: erdirantz; elkarren artean eta hestegorri inguruko mesenkimarekin fusionatzen dira
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.6, 0.72)}>
         Birikak hazi ahala, mintzen oinaldeak aurrerantz eta alborantz

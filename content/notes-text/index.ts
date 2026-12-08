@@ -110,6 +110,8 @@ export const NOTES_EXCEPTIONS: Record<string, { sections?: string[]; reason: str
   '14/arnas-zuhaitza': { sections: ['arnas'], reason: 'Apunteen "ARNAS APARATUA" atalak ez du zenbakirik; bi etapek (bronkio zuhaitza eta albeoloak) haren paragrafoak aipatzen dituzte.' },
   '14/albeoloak': { sections: ['arnas'], reason: 'Apunteen "ARNAS APARATUA" atalak ez du zenbakirik; bi etapek (bronkio zuhaitza eta albeoloak) haren paragrafoak aipatzen dituzte.' },
   '14/duodenoa/0': { sections: ['3.2'], reason: '3.2ko azken paragrafoak (urdailaren jarraipena heste meharra; duodenoaren jatorri bikoitza) 3.3ko sarrera bera dio, eta duodenoaren etaparen lehen urratsak biak batera aipatzen ditu.' },
+  '11/bentrikulu-arteko-trenkada/0': { sections: ['3'], reason: '3. atalaren amaierako "gogoratu" oharra (bi bentrikuluen jatorria) trenkadaren lehen urratsean gogorarazten da.' },
+  '9/ehun-konektiboa/6': { sections: ['2.2.1'], reason: 'Aintzindarien migrazioa eta fusioa (nukleo anitzeko zuntz ildaskatuak) 2.2.1ean idatzita dago; zuntza eratzen den urratsean erakusten da.' },
   '12/aorta-heldua': { sections: ['2.3.4', '2.3.2'], reason: 'Aorta helduaren adarrak 2.3.4ko azken paragrafoan ere deskribatzen dira (makoaren hiru adarrak, brakiozefaliko bakarra), eta 2.3.2ko irudiak (arkuetatik eratutako arteriak) jatorriaren kolorea laburtzen du, 2.4ko laburpenarekin batera.' },
   '11/jatorriak': { sections: ['1', '2.2', '3', '5.1'], reason: 'Bi gaien laburpena: atal bakoitzaren jatorria aurreko ataletan azaltzen da (1, 2.2, 3, 5.1), eta 5.2ko laburpenarekin biltzen da.' },
   '11/arteria-konoa/0': { sections: ['5'], reason: '5. atalaren sarrera (kiribil formako trenkadak) atal bulbarraren trenkadatzea irekitzen du; 5.1 arteria konoarekin hasten da.' },

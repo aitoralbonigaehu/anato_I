@@ -3,6 +3,7 @@ import { FoldingSagittal, FoldingTransverse } from '@/components/scenes/week4/Fo
 import { NeurulationDorsal, NeurulationTransverse } from '@/components/scenes/week4/Neurulation';
 import { BrainVesiclesDorsal, BrainVesiclesLateral } from '@/components/scenes/week4/BrainVesicles';
 import { NeuralCrestDerivatives, NeuralCrestSection } from '@/components/scenes/week4/NeuralCrest';
+import { Folding3D, Neurulation3D, Vesicles3D } from '@/components/scenes/week4/Fold3D4';
 import { quizB, stagesB, structuresB } from './week4b';
 
 const FILE = '4. Enbriologia_Garapenaren laugarren astea (ZUZENDUTA).pdf';
@@ -548,6 +549,14 @@ export const week4: WeekDef = {
       source: { file: FILE, section: '1. Sarrera' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Enbrioi bakarra 3Dn: diskoa buru-buztanetik eta alboetatik aldi berean tolesten. Ebaki sagitala eta zeharkakoa eredu berean irekitzen dira. Arrastatu biratzeko.',
+          scene: Folding3D,
+          travel: false,
+        },
+        {
           id: 'sagitala',
           label: 'Ebaki sagitala',
           plane: 'sagitala',
@@ -575,15 +584,13 @@ export const week4: WeekDef = {
         },
         {
           at: 0.08, notes: ['w4/3.3/p7/s1-s2', 'w4/4/p3/s1'],
-          view: 'sagitala',
           idea: 'Buruaren tolespenak mintz bukofaringeoa eta bihotz-eremua bentralera eramaten ditu.',
-          text: 'Eragilea: nerbio-sistema zentralaren luzetarako hazkuntza. Endodermoaren alde kraneala enbrioi barrura sartzen da: aurreko hestea eratzen hasten da. Begiratu ibilbideei: puntu txikia hasierako lekua da, borobil handia oraingoa (bihotza eta mintza).',
+          text: 'Eragilea: nerbio-sistema zentralaren luzetarako hazkuntza. Endodermoaren alde kraneala enbrioi barrura sartzen da: aurreko hestea eratzen hasten da. Begiratu bihotzari eta mintzari: diskoaren ertz kranealean zeuden, eta buruaren azpian amaitzen dute.',
           focus: ['mintz-bukofaringeoa', 'bihotz-hodia', 'barrunbe-perikardikoa', 'aurreko-hestea'],
         },
         {
           at: 0.3, notes: ['w4/4/p3/s1', 'w4/4/p4/s2-s3'],
           recall: ['alantoidea', 'kloaka-mintza'],
-          view: 'sagitala',
           idea: 'Buztanaren tolespenak kloaka-mintza eta alantoidea bentralera eramaten ditu.',
           text: 'Endodermoaren alde kaudala ere barneratzen da (atzeko hestea), eta finkapen-pedikulua lekuz aldatzen da.',
           focus: ['kloaka-mintza', 'alantoidea', 'finkapen-pedikulua'],
@@ -591,9 +598,8 @@ export const week4: WeekDef = {
         {
           at: 0.44, notes: ['w4/3.3/p6/s1-s3', 'w4/3.3/p9/s1-s3'],
           recall: ['somitak'],
-          view: 'zeharkakoa',
           idea: 'Alboko tolesdurak behera eta erdirantz hurbiltzen dira.',
-          text: 'Eragilea: somiten hazkuntza (gezi laranjak). Ertz bakoitzak ektodermoa eta paretako orria darama (gezi horiak). Endodermoa eta errai orria hodi bihurtzen hasten dira, eta aurrez sortutako enbrioi barruko zeloma enbrioi barruan geratzen da.',
+          text: 'Eragilea: somiten hazkuntza. Ertz bakoitzak ektodermoa eta paretako orria darama. Endodermoa eta errai orria hodi bihurtzen hasten dira, eta aurrez sortutako enbrioi barruko zeloma enbrioi barruan geratzen da.',
           key: 'Zeharkako tolespena = gorputz-horma bentrala + heste-hodia.',
           focus: ['tolestura-laterala', 'paretako-orria', 'errai-orria'],
           ask: {
@@ -609,7 +615,6 @@ export const week4: WeekDef = {
         },
         {
           at: 0.56, notes: ['w4/4/p5/s1-s2'],
-          view: 'zeharkakoa',
           idea: 'Barneratutako endodermoak heste-hodia osatzen du: aurreko, erdiko eta atzeko hestea.',
           text: 'Erdiko hestea kanpoan geratzen den bitelo zakuarekin lotuta jarraitzen du, hodi onfalomesenterikoaren bidez (lepo estua).',
           caution: 'Erdiko hestea da bitelo zakuarekin komunikatuta geratzen den zatia.',
@@ -617,14 +622,12 @@ export const week4: WeekDef = {
         },
         {
           at: 0.66, notes: ['w4/4/p6/s1-s3'],
-          view: 'sagitala',
           idea: 'Finkapen-pedikulua gorputz-paretaren alde bentralera mugitzen da.',
           text: 'Hodi onfalomesenterikoarekin batera, zilbor-hestea eratzeko lehen urratsa da.',
           focus: ['finkapen-pedikulua'],
         },
         {
           at: 0.72, notes: ['w4/3.3/p10/s3-s5', 'w4/4/p3/s2'],
-          view: 'zeharkakoa',
           idea: 'Alboko ertzak erdiko lerroan elkartzen dira: gorputz-horma bentrala ixten da.',
           text: 'Ektodermoa ektodermoarekin eta paretako orria paretako orriarekin batzen dira; enbrioi barruko zeloma barruan geratzen da eta endodermoa hodi bihurtzen da (erdiko hestea).',
           caution: 'Zilbor-eskualdean ez da ixten: hodi onfalomesenterikoa eta finkapen-pedikulua handik ateratzen dira.',
@@ -632,14 +635,12 @@ export const week4: WeekDef = {
         },
         {
           at: 0.8, notes: ['w4/3.3/p19/s1-s2'],
-          view: 'sagitala',
           idea: 'Amnios barrunbea zabaldu eta enbrioi osoa inguratzen du.',
           text: 'Enbrioia likido amniotikoan flotatzen geratuko da; ektodermoa da haren kanpoko azala.',
           focus: ['amnios-barrunbea'],
         },
         {
           at: 0.88, notes: ['w4/4/p16/s4-s8'],
-          view: 'sagitala',
           idea: 'Azaleko ektodermoak bi sakongune sortzen ditu: estomodeoa eta proktodeoa.',
           text: 'Estomodeoa mintz bukofaringeoaren aurrean dago (etorkizuneko ahoa), eta proktodeoa kloaka-mintzaren atzean.',
           focus: ['estomodeoa', 'proktodeoa', 'kloaka'],
@@ -704,6 +705,14 @@ export const week4: WeekDef = {
       source: { file: FILE, section: '2. Ektodermoaren eratorriak' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Enbrioia bizkarretik, amniosa ertzean moztuta, eta aldi berean zeharka moztuta: plaka neurala, ildoa, tolesdurak eta hodia, lepotik bi norabidetan ixten. Arrastatu biratzeko.',
+          scene: Neurulation3D,
+          travel: false,
+        },
+        {
           id: 'zeharkakoa',
           label: 'Sekuentzia zeharkakoa',
           plane: 'zeharkakoa',
@@ -725,7 +734,7 @@ export const week4: WeekDef = {
           at: 0, notes: ['w4/2/p3/s1'],
           recall: ['notokorda'],
           idea: 'Azaleko ektodermoaren eremu honek plaka neurala osatzen du.',
-          text: 'Notokordak eta lamina prekordalak (plaka prekordala) gainean duten ektodermoari seinaleak bidaltzen dizkiote (zeharkako mozketan: geziak). Ektodermo hori loditu egiten da: plaka neurala (neuroektodermoa).',
+          text: 'Notokordak eta lamina prekordalak (plaka prekordala) gainean duten ektodermoari seinaleak bidaltzen dizkiote (mozketan, notokordatik gora). Ektodermo hori loditu egiten da: plaka neurala (neuroektodermoa).',
           key: 'Indukzioa: notokorda + plaka prekordala → plaka neurala.',
           focus: ['notokorda', 'plaka-neurala'],
           ask: {
@@ -748,13 +757,13 @@ export const week4: WeekDef = {
         {
           at: 0.3, notes: ['w4/2/p3/s3'],
           idea: 'Alboetako ertzak gorantz altxatzen dira; hauek tolesdura neuralak dira.',
-          text: 'Bi ertzak altxatu eta erdiko lerrorantz hurbiltzen dira (zeharkako mozketan: geziak; goitik: ertzak elkarrengana). Ildoa gero eta sakonagoa da, eta azaleko ektodermoa ertzekin batera dago oraindik.',
+          text: 'Bi ertzak altxatu eta erdiko lerrorantz hurbiltzen dira. Ildoa gero eta sakonagoa da, eta azaleko ektodermoa ertzekin batera dago oraindik.',
           focus: ['tolesdura-neuralak'],
         },
         {
           at: 0.44, notes: ['w4/2/p3/s3-s5'],
           idea: 'Tolesdura neuralak elkartu eta fusionatzean hodi neurala eratzen da.',
-          text: 'Fusioa etorkizuneko lepo-eskualdean hasten da eta handik zefalikorantz eta kaudalerantz zabaltzen da, kremailera bat bezala (ikuspegi dortsalean ondo ikusten da).',
+          text: 'Fusioa etorkizuneko lepo-eskualdean hasten da eta handik zefalikorantz eta kaudalerantz zabaltzen da, kremailera bat bezala.',
           caution: 'Fusioa ez da muturretik hasten: erditik (lepotik) bi norabidetan.',
           focus: ['hodi-neurala', 'tolesdura-neuralak'],
           ask: {
@@ -771,7 +780,7 @@ export const week4: WeekDef = {
         {
           at: 0.62, notes: ['w4/2/p7/s1-s2'],
           idea: 'Ertzetako zelulek gandor neuraleko zelulak emango dituzte.',
-          text: 'Tolesduren ertzetan, fusio-lekuan, zelula batzuk ektodermotik askatzen dira (zeharkako mozketan: zelula turkesak). Ez dira ez hodiaren ez azaleko ektodermoaren parte.',
+          text: 'Tolesduren ertzetan, fusio-lekuan, zelula batzuk ektodermotik askatzen dira (zelula turkesak). Ez dira ez hodiaren ez azaleko ektodermoaren parte.',
           key: 'Gandor neurala = tolesduren ertzetatik askatutako zelulak.',
           focus: ['gandor-neurala'],
         },
@@ -800,9 +809,8 @@ export const week4: WeekDef = {
         },
         {
           at: 0.9, notes: ['w4/2/p5/s1-s3', 'w4/2/p6/s1'],
-          view: 'dortsala',
           idea: 'Muturretan, hodia amnios barrunbera irekita dago: neuroporoak.',
-          text: 'Ikuspegi dortsalean: kraneala lehenago ixten da (≈25. eguna) eta kaudala geroago (≈28. eguna). Itxi arte, hodi neurala amnios barrunbearekin komunikatuta dago.',
+          text: 'Bizkarretik begiratuta: kraneala lehenago ixten da (≈25. eguna) eta kaudala geroago (≈28. eguna). Itxi arte, hodi neurala amnios barrunbearekin komunikatuta dago.',
           caution: 'Egunak gutxi gorabeherakoak dira (apunteetan: «inguruan»).',
           focus: ['neuroporo-kraneala', 'neuroporo-kaudala'],
         },
@@ -819,6 +827,8 @@ export const week4: WeekDef = {
         'neuroporo-kaudala',
         'somitak',
         'aorta-dortsalak',
+        'bihotz-goragunea',
+        'entzumen-plakoda',
       ],
       keyPoints: [
         'Neurulazioa: plaka neuraletik hodi neurala sortzeko prozesua (notokordaren eta lamina prekordalaren induzioz).',
@@ -841,6 +851,14 @@ export const week4: WeekDef = {
       duration: 20,
       source: { file: FILE, section: '2. Ektodermoaren eratorriak' },
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: '28. eguneko enbrioia gorputza gardenduta: hodi neural osoa, hiru xixkuak eta ornomuina. Arrastatu biratzeko.',
+          scene: Vesicles3D,
+          travel: false,
+        },
         {
           id: 'dortsala',
           label: 'Ikuspegi dortsala',

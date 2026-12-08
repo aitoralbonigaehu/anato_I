@@ -83,6 +83,7 @@ for (const w of weeks) {
             for (const m of html.matchAll(/data-(?:part|label)="([^"]+)"/g)) if (!structures.has(m[1])) unknown.add(m[1]);
           }
           expect([...unknown]).toEqual([]);
-        });
+          // The 3D fetus builds its skin on first use: several seconds with the whole suite running.
+        }, 30000);
   });
 }

@@ -879,6 +879,10 @@ export function Belortzioak() {
             <b>Egituraka</b>
             <span>egitura bat, haren irudi guztiak</span>
           </button>
+          <Link href="/irudiak/azkar?mota=bel" className={s.viewLink} title="Saio labur bat: egitura bat argituta, izena ezkutuan; hutsak lehenago itzultzen dira">
+            <b>Saio azkarra&nbsp;→</b>
+            <span>izenez izen, teklatuarekin</span>
+          </Link>
           <Link href="/irudiak/lehentasunak" className={s.viewLink} title="15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, lehentasun handienetik hasita">
             <b>Lehentasunez →</b>
             <span>irudi guztiak, goitik behera</span>

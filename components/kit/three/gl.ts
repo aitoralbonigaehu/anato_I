@@ -223,6 +223,18 @@ float fbm(vec3 p, float f) {
   return s;
 }
 
+// Round cells scattered through the tissue, one per unit cube at its own place: a cut shows them as soft discs of
+// several sizes, as a histological section does (thresholded noise showed its square grid on a flat cut).
+float cellIn(vec3 p, float r) {
+  vec3 i = floor(p);
+  vec3 j = (vec3(hash(i), hash(i + 17.3), hash(i + 41.7)) - 0.5) * (1.0 - 2.0 * r);
+  return 1.0 - smoothstep(r * 0.45, r, length(fract(p) - 0.5 - j));
+}
+// Two layers turned against each other, so no rows show.
+float cells(vec3 p, float r) {
+  return max(cellIn(p, r), cellIn(vec3(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y, p.z) * 1.19 + 5.3, r));
+}
+
 void main() {
   px = length(fwidth(vObj));
   applyClip(vObj);
@@ -253,13 +265,13 @@ void main() {
     float f = fk > 0.004 ? sin(vUv.x * 150.0 + fbm(vObj, 5.0) * 4.0) * fk * smoothstep(0.3, 0.75, noise(vObj * 6.0 + 1.7)) : 0.0;
     tex = f * 0.22 + (fbm(vObj, 12.0) - 0.5) * 0.5;
   } else if (uKind < 2.5) {          // mesenchyme: scattered cells
-    float ck = keep(34.0 * px);
-    float c = mix(0.12, ck > 0.004 ? smoothstep(0.62, 0.78, noise(vObj * 34.0)) : 0.0, ck);
-    tex = c * 0.9 - 0.25 + (fbm(vObj, 6.0) - 0.5) * 0.4;
+    float ck = keep(20.0 * px);
+    float c = mix(0.1, ck > 0.004 ? cells(vObj * 14.0, 0.27) : 0.0, ck);
+    tex = 0.12 - c * 1.2 + (fbm(vObj, 3.0) - 0.5) * 0.7;
   } else if (uKind < 3.5) {          // cartilage: glassy, cells in lacunae
-    float ck = keep(28.0 * px);
-    float c = mix(0.05, ck > 0.004 ? smoothstep(0.7, 0.8, noise(vObj * 28.0)) : 0.0, ck);
-    tex = c * 0.8 - 0.1;
+    float ck = keep(22.0 * px);
+    float c = mix(0.08, ck > 0.004 ? cells(vObj * 15.0, 0.24) : 0.0, ck);
+    tex = 0.06 - c * 0.8;
   } else if (uKind < 4.5) {          // bone: fine porous grain
     tex = (fbm(vObj, 22.0) - 0.5) * 0.9;
   } else if (uKind < 5.5) {          // membrane: thin, almost even

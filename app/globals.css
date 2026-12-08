@@ -7174,6 +7174,8 @@ button.ctx-bar[aria-expanded="true"] {
 
 .lab-tabs {
   display: flex;
+  /* on a narrow screen the links out go to a row of their own instead of squeezing every label onto two lines */
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--line);
@@ -7184,6 +7186,7 @@ button.ctx-bar[aria-expanded="true"] {
   border-bottom: 2px solid transparent;
   color: var(--text-3);
   font-size: 13.5px;
+  white-space: nowrap;
 }
 
 .lab-tabs button.is-on {
@@ -7206,6 +7209,22 @@ button.ctx-bar[aria-expanded="true"] {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+/* the links out sit together at the far end */
+.lab-tab-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-bottom: 4px;
+}
+
+.lab-tab-links .lab-tab-link {
+  margin-left: 0;
 }
 
 .lab-tabs .lab-tab-link:hover {

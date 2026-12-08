@@ -46,6 +46,7 @@ export const PAGES: Command[] = [
   { id: 'p:home', group: 'orriak', title: 'Hasiera', sub: 'Gaiak, mapa eta kronologia', href: '/', also: ['home', 'inicio'] },
   { id: 'p:ikasgela', group: 'orriak', title: 'Ikasgelak', sub: 'Gai bakoitzaren mapa, taulak eta fitxak', href: '/ikasgela', also: ['aula', 'mapa'] },
   { id: 'p:eratorriak', group: 'orriak', title: 'Eratorriak', sub: 'Nondik datoz, zer bihurtzen dira', href: '/eratorriak', also: ['derivados', 'jatorria', 'taulak'] },
+  { id: 'p:azkar', group: 'orriak', title: 'Saio azkarra', sub: 'Irudiak eta Belortzioak nahasian, izenez izen', href: '/irudiak/azkar', also: ['repaso', 'errepasoa', 'azkar', 'rapido'] },
   { id: 'p:belortzioak', group: 'orriak', title: 'Belortzioak', sub: 'Gezia → izena', href: '/belortzioak', also: ['flechas', 'gezia'] },
   { id: 'p:irudiak', group: 'orriak', title: 'Irudiak', sub: 'Etiketarik gabeko irudiak irakurtzen', href: '/irudiak', also: ['imagenes', 'figuras', 'pdf'] },
   { id: 'p:egiturak', group: 'orriak', title: 'Egiturak', sub: 'Egitura guztien atlasa', href: '/egiturak', also: ['atlas', 'estructuras'] },

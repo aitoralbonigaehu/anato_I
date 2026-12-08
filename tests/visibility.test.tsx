@@ -178,6 +178,7 @@ const MENTION_ONLY: Record<string, string> = {
   '7/pleura-perikardioa/3/pleura-barrunbea': '"hasten dira": birika hastapenek bultzatutako hasierako perikardio barrunbearen atze-aldeak',
   '7/pleura-perikardioa/7/errai-orria': 'errai orria hemen errai pleura bezala marraztuta eta izendatuta',
   '7/pleura-perikardioa/8/mintz-pleuroperikardikoak': 'urrats honetan perikardio fibroso bihurtzen dira (izena aldatzen da)',
+  '7/pleura-perikardioa/8/errai-orria': 'errai orria hemen errai perikardioa bezala marraztuta eta izendatuta',
   '7/pleura-perikardioa/9/errai-orria': 'errai orria hemen errai pleura bezala marraztuta eta izendatuta',
   '7/diafragma-eraketa/6/peritoneo-barrunbea': 'mozketa-planoaren azpian: mintzek komunikazioa ixten dute',
   '8/jatorriak/4/esklerotoma': 'esklerotoma zelulak mesenkima bihurtzen dira: urratsean izena aldatzen da (mesenkima izendatuta)',

@@ -6,13 +6,14 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak';
+export type StudySection = 'ikasgela' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
 const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?: boolean; pick?: boolean; small?: boolean }[] = [
   { id: 'ikasgela', href: '/ikasgela', label: 'Ikasgelak', note: 'gai bakoitzaren mapa, taulak eta fitxak' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
+  { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
   { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'PDFetako irudiak, izenak estalita: markatu eta errepasatu', pick: true },
   { id: 'nireirudiak', href: '/irudiak/aurrerapena', label: 'Nire irudiak', note: 'zer dakizun, gaika; ahulenak eta gerorakoak', sub: true },
@@ -37,7 +38,8 @@ export function SimLink({ fallback, children, ...rest }: Omit<ComponentProps<typ
 export function StudyMenu({ current }: { current?: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const here = ITEMS.some((i) => i.id === current);
+  const at = ITEMS.find((i) => i.id === current);
+  const here = !!at;
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => {
@@ -54,7 +56,9 @@ export function StudyMenu({ current }: { current?: string }) {
   return (
     <div className="nav-menu" ref={box}>
       <button type="button" className="nav-menu-key" data-tour="ikasgela" aria-expanded={open} aria-haspopup="menu" aria-current={here ? 'page' : undefined} onClick={() => setOpen((v) => !v)}>
-        Ikasgela <span aria-hidden>{open ? '▴' : '▾'}</span>
+        Ikasgela
+        {/* Which of the study pages this is, said in the bar itself (wide screens: flow.css). */}
+        {at && at.id !== 'ikasgela' && <em className="nav-menu-here">{at.label}</em>} <span aria-hidden>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="nav-menu-panel" role="menu">

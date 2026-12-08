@@ -413,9 +413,11 @@ const specGang: StageSpec<LabPose, LabOpts> = {
       note: 'Gongoilaren neuronak gandor neuraletik datoz; haiekin batera, xixkuaren horma medialetik bereizten diren zelulek ere gongoila eratzen dute',
     },
     {
-      to: { form: 2, coch: 1, canal: 3, amp: 1, gang: 2, flow: 14, see: 1 },
+      to: { form: 2, coch: 1, canal: 3, amp: 1, gang: 2, flow: 14 },
       run: [0.04, 0.9],
-      cam: SIDE(12, [0.6, 0.0, 0.3], -148, 12),
+      // Turned to behind (not glass walls): both ganglia lie outside the labyrinth and show in front of solid walls.
+      cam: SIDE(12, [0.6, 0.0, 0.3], -178, 12),
+      caption: 'Eskuineko mintzezko labirintoa, atzetik ikusita (3D eredua): bi gongoilak agerian',
       glide: 0.06,
       dim: ['gongoil-bestibularra', 'gongoil-kiribila'],
       names: [
@@ -427,7 +429,8 @@ const specGang: StageSpec<LabPose, LabOpts> = {
     {
       to: { nerve: 1 },
       run: [0.05, 0.85],
-      cam: SIDE(13, [1.6, 0.0, 0.3], -150, 14),
+      cam: SIDE(13, [1.6, 0.0, 0.3], -176, 14),
+      caption: 'Eskuineko mintzezko labirintoa eta nerbioa, atzetik ikusita (3D eredua)',
       glide: 0.06,
       dim: ['nerbio-bestibularra', 'nerbio-koklearra', 'nerbio-estatoakustikoa'],
       names: [
@@ -439,6 +442,7 @@ const specGang: StageSpec<LabPose, LabOpts> = {
     },
     {
       cam: SIDE(12, [2.6, -0.3, 0.3], -170, 10),
+      caption: 'Eskuineko mintzezko labirintoa eta nerbioa, atzetik ikusita (3D eredua)',
       glide: 0.06,
       dim: ['nerbio-estatoakustikoa'],
       names: [{ id: 'nerbio-estatoakustikoa', text: 'VIII. bikote kraneala', sub: 'sentsitiboa: informazio estatoakustikoa garunera' }],

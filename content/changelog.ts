@@ -30,6 +30,22 @@ export const KIND: Record<ChangeKind, { label: string; hue: number }> = {
 
 export const CHANGES: Change[] = [
   {
+    id: 'saio-azkarra',
+    date: '2026-12-07',
+    kind: 'berria',
+    title: 'Saio azkarra: irudiak eta Belortzioak, izenez izen',
+    text: 'Botoi bat sakatu eta bost minutuko saioa hasten da: PDFetako irudiak eta Belortzioak nahasian, pantaila osoan. Izen bat argitzen da, buruan esaten duzu, erakutsi eta erantzun. Dena teklatuarekin egin daiteke.',
+    points: [
+      'Huts egindakoa irudi beraren amaieran itzultzen da, eta hurrengo saioaren hasieran',
+      'Lehenik hutsak, gero izen berriak ikasgaiaren ordenan, eta azkenik aspaldi ikusitakoak',
+      'Gaika aukeratu daiteke, eta gai bakoitzean zenbat dakizun ikusten da',
+      'Erantzunak Irudiak, Belortzioak eta Nire irudiak orrietako berberak dira',
+    ],
+    href: '/irudiak/azkar',
+    cta: 'Hasi saio bat',
+    visual: 'cards',
+  },
+  {
     id: 'burua-lepoa',
     date: '2026-11-09',
     kind: 'gaia',

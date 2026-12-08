@@ -66,6 +66,8 @@ export interface NameSpec {
   key?: string;
   /** When in the step the name comes in (0..1 of the step; default 0): said → shown. */
   from?: number;
+  /** When in the step the name leaves (0..1; default 1): the thing it names is gone by then. */
+  until?: number;
 }
 
 export interface Step<P = GutPose, O = GutOpts> {
@@ -126,6 +128,8 @@ export interface StageSpec<P = GutPose, O = GutOpts> {
   axes?: React.ComponentProps<typeof ModelView>['axes'];
   /** The right name column's span (top, bottom), to keep it above the camera keys. */
   right?: [number, number];
+  /** The left name column's span, where something of the stage's own takes its lower part. */
+  left?: [number, number];
   /**
    * Name dots held to the hover rule (topics 15 on): the pointer on a dot lights its own structure, with its own
    * surface a few pixels round it (lib/three-d/occlusion.ts `visibleAnchor`, audited by tests/anchors3d).
@@ -396,7 +400,7 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
         const n1: NameSpec = typeof n === 'string' ? { id: n } : n;
         const same = runs.find((r) => r.b === S[k] && r.n.id === n1.id && String(r.n.p ?? '') === String(n1.p ?? '') && r.n.text === n1.text && r.n.sub === n1.sub && !n1.from);
         if (same) same.b = S[k + 1] ?? 2;
-        else runs.push({ n: n1, a: S[k] + (n1.from ?? 0) * span(k), b: S[k + 1] ?? 2, k });
+        else runs.push({ n: n1, a: S[k] + (n1.from ?? 0) * span(k), b: n1.until === undefined ? (S[k + 1] ?? 2) : S[k] + n1.until * span(k), k });
       }
     });
     const names: CalloutSpec[] = runs.map(({ n, a, b, k }) => ({ id: n.id, p: n.p ?? n.id, show: vis2(t, a, b), text: n.text, sub: n.sub, small: n.small, key: `${n.key ?? n.id}:${k}` }));
@@ -410,7 +414,7 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
         camera={camera}
         names={names}
         caption={st.caption ?? spec.caption}
-        left={secOn ? sec.left : undefined}
+        left={secOn ? sec.left : spec.left}
         axes={spec.axes}
         right={spec.right}
         labels={L}

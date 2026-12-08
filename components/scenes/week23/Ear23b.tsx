@@ -71,6 +71,8 @@ const specOtic: StageSpec<OticPose, OticOpts> = {
       run: [0.1, 0.75],
       cam: SEC(4.4, [-2.05, 0.75, 0.7], 14, 12),
       glide: 0.1,
+      fit: ['entzumen-hobitxoa', 'erronbentzefaloa'],
+      half: -1,
       dim: ['entzumen-hobitxoa', 'entzumen-plakoda', 'mesenkima'],
       names: [
         { id: 'entzumen-hobitxoa', text: 'Entzumen hobitxoa', sub: 'plakoda inbaginatuz', from: 0.3 },
@@ -83,6 +85,8 @@ const specOtic: StageSpec<OticPose, OticOpts> = {
       run: [0.1, 0.8],
       cam: SEC(4.8, [-1.95, 0.75, 0.7], 12, 12),
       glide: 0.08,
+      fit: ['entzumen-xixkua', 'erronbentzefaloa'],
+      half: -1,
       dim: ['entzumen-xixkua', 'azaleko-ektodermoa'],
       names: [{ id: 'entzumen-xixkua', text: 'Entzumen xixkua', sub: 'ektodermotik askatuta', from: 0.55 }],
       note: 'Hobitxoa ektodermotik askatzen da: entzumen xixkua. Hemendik sortuko da barneko belarri osoa',
@@ -92,6 +96,8 @@ const specOtic: StageSpec<OticPose, OticOpts> = {
       run: [0.05, 0.95],
       cam: SEC(4.6, [-1.35, 0.85, 0.7], 6, 14),
       glide: 0.08,
+      fit: ['entzumen-xixkua', 'erronbentzefaloa'],
+      half: -1,
       dim: ['xixkuko-zelulak', 'gandor-neuraleko-zelulak', 'gongoil-estatoakustikoa', 'entzumen-xixkua'],
       names: [
         { id: 'xixkuko-zelulak', text: 'Xixkutik bereizten diren zelulak', sub: 'ektodermikoak' },
@@ -105,6 +111,7 @@ const specOtic: StageSpec<OticPose, OticOpts> = {
       run: [0.1, 0.7],
       cam: SEC(6.4, [-1.6, -0.25, 0.7], 10, 16),
       glide: 0.1,
+      half: -1,
       dim: ['lehen-poltsa', 'lehen-arraildura', 'faringea', 'entzumen-xixkua'],
       names: [
         { id: 'faringea', text: 'Faringea' },
@@ -440,6 +447,7 @@ const specOss: StageSpec<OticPose, OticOpts> = {
       to: { oss: 1 },
       run: [0.15, 0.8],
       cam: SEC(4.8, MID_C, 10, 14),
+      half: -1,
       glide: 0.1,
       dim: ['hezurtxoen-metaketak', 'hezurtxoak', 'mesenkima'],
       names: [{ id: 'hezurtxoen-metaketak', text: 'Hezurtxoen metaketak', sub: 'mesenkimako gandor neuraleko zelulak', from: 0.45 }],
@@ -449,6 +457,7 @@ const specOss: StageSpec<OticPose, OticOpts> = {
       to: { oss: 2 },
       run: [0.1, 0.7],
       cam: SEC(4.2, MID_C, 14, 12),
+      half: -1,
       dim: ['mailua', 'ingudea', 'ointokia'],
       names: [
         { id: 'mailua', text: 'Mailua', sub: 'I. arkutik' },
@@ -459,6 +468,7 @@ const specOss: StageSpec<OticPose, OticOpts> = {
     },
     {
       cam: SEC(5.4, [-1.75, 0.35, 0.7], 10, 14),
+      half: -1,
       dim: ['hezurtxoak', 'utrikulua', 'sakulua'],
       names: [
         { id: 'utrikulua', text: 'Utrikulua' },
@@ -486,6 +496,7 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       to: { cav: 1 },
       run: [0.1, 0.75],
       cam: SEC(4.8, [-1.75, -0.75, 0.7], 12, 16),
+      half: -1,
       glide: 0.1,
       dim: ['lehen-poltsa', 'hasierako-tinpano-kutxa', 'eustakioren-tronpa'],
       names: [
@@ -498,6 +509,7 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       to: { meat: 1, plug: 1 },
       run: [0.1, 0.75],
       cam: SEC(4.6, [-2.4, -0.85, 0.7], 16, 14),
+      half: -1,
       dim: ['kanpoko-entzumen-hodia', 'meato-tapoia', 'lehen-arraildura'],
       names: [
         { id: 'kanpoko-entzumen-hodia', text: 'Kanpoko entzumen hodia', sub: '1. arrailduratik' },
@@ -509,6 +521,7 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       to: { open: 1, flow: 3 },
       run: [0.05, 0.9],
       cam: SEC(4.6, [-2.4, -0.85, 0.7], 16, 14),
+      half: -1,
       dim: ['meato-tapoia', 'kanpoko-entzumen-hodia'],
       names: [
         { id: 'meato-tapoia', text: 'Zelulak apoptosi bidez hiltzen', sub: 'hodia irekitzen da' },
@@ -520,6 +533,7 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       to: { memb: 1 },
       run: [0.1, 0.6],
       cam: SEC(3.4, [-2.65, -0.95, 0.7], 18, 10),
+      half: -1,
       dim: ['tinpano-mintza', 'tinpano-kanpoko-epitelioa', 'tinpano-tarteko-geruza', 'tinpano-barneko-epitelioa'],
       names: [
         { id: 'tinpano-kanpoko-epitelioa', text: 'Ektodermikoa', sub: 'kanpotik (arrailduratik)' },
@@ -532,12 +546,14 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       to: { cav: 2 },
       run: [0.1, 0.8],
       cam: SEC(4.6, [-1.95, -0.45, 0.7], 12, 14),
+      half: -1,
       dim: ['tinpano-kutxa', 'hezurtxoak', 'mailua', 'ingudea', 'ointokia'],
       names: [{ id: 'tinpano-kutxa', text: 'Tinpano kutxa', sub: '8. hilabetea: hezurtxoen inguruan', from: 0.5 }],
       note: '8. hilabetean hezurtxoen inguruko mesenkimako zelulak hiltzen dira, eta bertan tinpano kutxa eratzen da, hezurtxoak barnean',
     },
     {
       cam: SEC(4.4, [-1.95, -0.25, 0.7], 14, 14),
+      half: -1,
       dim: ['tinpano-mintza', 'mailua', 'ingudea', 'ointokia', 'utrikulua', 'sakulua'],
       names: [
         { id: 'mailua', text: 'Mailua', sub: 'tinpanoari lotuta' },
@@ -549,6 +565,7 @@ const specCav: StageSpec<OticPose, OticOpts> = {
     },
     {
       cam: SEC(5.2, [-1.4, -1.0, 0.7], 8, 16),
+      half: -1,
       dim: ['eustakioren-tronpa', 'faringea', 'tinpano-kutxa'],
       names: [
         { id: 'eustakioren-tronpa', text: 'Eustakioren tronpa', sub: 'tinpano kutxa ↔ faringea' },
@@ -603,7 +620,8 @@ const specAur: StageSpec<AuriclePose, AuricleOpts> = {
       to: { fold: 1 },
       run: [0.05, 0.85],
       cam: RIGHT23(5.8, [0, 0.25, 0.2], -92, 6),
-      dim: ['belarriaren-pabiloia', 'belarriaren-goraguneak', 'kanpoko-entzumen-hodia'],
+      dim: ['belarriaren-pabiloia', 'belarriaren-goraguneak', 'kanpoko-entzumen-hodia', 'lehen-arkua', 'bigarren-arkua'],
+      fit: ['belarriaren-pabiloia'],
       names: [
         { id: 'belarriaren-goraguneak', p: 'goraguneak-i', key: 'gf', text: 'Goraguneak tolesten' },
         { id: 'belarriaren-pabiloia', text: 'Belarriaren pabiloia', from: 0.75 },

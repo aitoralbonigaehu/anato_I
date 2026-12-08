@@ -94,6 +94,8 @@ export function cupModel(pose: CupPose, o: CupOpts) {
   const GAP = inter(circ(0, 0, R - W), (u, v) => -DgIn(u, v), Dg);
   put('gap', 'erretinaren-barrunbea', turnPart('cu24-gap', dk, GAP, lo, hi, 0.01), '#d8d4f4', '#6a6488', { tissue: 'membrane', opacity: 0.5 });
   pts['ikusmen-kopa'] = CUPAT(-0.25, R - 0.02, 2.2 * Math.PI);
+  // Where the fissure's lips met: inside the cup wall on the closed seam (the name of the closed fissure sits here).
+  pts['ildo-itxia'] = CUPAT(-0.3, R - 0.1, FIS_A);
   pts['koparen-kanpoko-geruza'] = CUPAT(-0.45, R - 0.05, lo + 0.25);
   pts['koparen-barneko-geruza'] = CUPAT(-0.05, RD - DC + 0.08, lo + 0.35);
   pts['erretinaren-barrunbea'] = CUPAT(-0.45, 0.3, lo + 0.15);
@@ -106,7 +108,7 @@ export function cupModel(pose: CupPose, o: CupOpts) {
   if (fis > 0.01) {
     // The fissure is an opening: a faint ghost of the missing wedge shows where it runs (cup and stalk).
     put('fis', 'ildo-koroidea', turnPart('cu24-fis', [fis], uni(OUTER, INNER, STALK_OUT, STALK_IN), FIS_A - fis, FIS_A + fis, 0.008), '#f2e2c8', '#8a7a5a', { tissue: 'membrane', opacity: 0.35, groups: ['ikusmen-kopa'] });
-    pts['ildo-koroidea'] = CUPAT(-0.15, R - 0.02, FIS_A);
+    pts['ildo-koroidea'] = CUPAT(-0.3, R - 0.1, FIS_A);
   }
 
   // The hyaloid artery: along the stalk's groove, through the fissure, to the lens's back.

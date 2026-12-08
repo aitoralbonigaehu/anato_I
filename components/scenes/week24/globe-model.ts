@@ -6,7 +6,7 @@ import { revolveProfile, type F2 } from '@/lib/three-d/profile';
 import { polygon2 } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
-import { cap2, cellsOf, circ, clamp01, cut, inter, lerp, path2, planeSlab, putter, q, ss, uni, type Basis, type Dim } from '@/components/scenes/week23/kit';
+import { cap2, cellsOf, circ, clamp01, cut, inter, len, lerp, path2, planeSlab, putter, q, ss, uni, type Basis, type Dim } from '@/components/scenes/week23/kit';
 import { C24, G24 } from './tones';
 
 /**
@@ -59,24 +59,26 @@ const L = (kps: readonly V3[], n = 20) => curve3(kps as V3[], n);
 export const EYE = (u: number, v: number, off = -0.03): V3 => [off, v, u];
 const LO: [number, number] = [-2.3, 0];
 const HI: [number, number] = [1.4, 1.3];
-/** Revolved half a turn about the axis (z), the kept half at x > 0 (medial): its cut faces the viewer at −x. */
-const turn = (key: string, deps: readonly number[], f: F2, h = 0.012): Parts => {
-  const m = cachedMesh(key, [...deps, h], () => revolveProfile(f, LO, HI, h, { axis: [0, 0, 1], ref: [0, -1, 0], a0: 0, a1: Math.PI, seg: 40 }));
+/** Revolved half a turn about the axis (z), the kept half at x > 0 (medial): its cut faces the viewer at −x (`lift`: standing that proud of the others' cut). */
+const turn = (key: string, deps: readonly number[], f: F2, h = 0.012, lift = 0): Parts => {
+  const m = cachedMesh(key, [...deps, h, lift], () => revolveProfile(f, LO, HI, h, { center: [-lift, 0, 0], axis: [0, 0, 1], ref: [0, -1, 0], a0: 0, a1: Math.PI, seg: 40 }));
   return { mesh: m, hit: m };
 };
 
-const r = (u: number, v: number) => Math.hypot(u, v);
+const r = len;
 const ring = (rm: number, w: number): F2 => (u, v) => Math.abs(r(u, v) - rm) - w;
 const below = (u0: number): F2 => (u) => u - u0;
 const above = (u0: number): F2 => (u) => u0 - u;
+/** Everywhere but the optic nerve's way out: behind u0 and within v0 of the axis. (A distance, as the tracer needs: never a step.) */
+const notBehind = (u0: number, v0: number): F2 => (u, v) => Math.min(u0 - u, v0 - v);
 /** The cornea's sphere (centre on the axis at u = 0.3): it meets the sclera at the limbus (u ≈ 0.89). */
 const CORNEA_C = 0.3;
 const R_CORNEA = 0.925;
 const LIMBUS_U = 0.87;
-const SCLERA = inter(ring(1.16, 0.045), below(LIMBUS_U), (u, v) => -(v - 0.17) - (u > -1.05 ? 1 : 0));
-const CORNEA = inter((u, v) => Math.abs(Math.hypot(u - CORNEA_C, v) - R_CORNEA) - 0.035, above(LIMBUS_U - 0.02));
-const CHOROID = inter(ring(1.08, 0.035), below(0.62), (u, v) => (u < -0.9 && v < 0.2 ? 1 : -1));
-const NERVE_HOLE: F2 = (u, v) => (u < -0.85 && v < 0.19 ? 1 : -1);
+const SCLERA = inter(ring(1.16, 0.045), below(LIMBUS_U), notBehind(-1.05, 0.17));
+const CORNEA = inter((u, v) => Math.abs(r(u - CORNEA_C, v) - R_CORNEA) - 0.035, above(LIMBUS_U - 0.02));
+const CHOROID = inter(ring(1.08, 0.035), below(0.62), notBehind(-0.9, 0.2));
+const NERVE_HOLE = notBehind(-0.85, 0.19);
 const RETINA = inter(ring(0.985, 0.04), below(0.55), NERVE_HOLE);
 /** The pigment layer (the cup's outer layer), between the retina and the choroid. */
 const PIGMENT = inter(ring(1.035, 0.01), below(0.6), NERVE_HOLE);
@@ -90,7 +92,7 @@ const IN_SCL: F2 = (u, v) => r(u, v) - 1.115;
 const CILIARY = cut(inter(polygon2([[0.62, 1.2], [0.813, 1.2], [0.813, 0.64], [0.78, 0.6], [0.7, 0.7], [0.62, 0.84]]), IN_SCL), RETINA_BLIND);
 /** The ciliary muscle: the ciliary body's outer band, against the sclera. */
 const CIL_MUSCLE = inter(ring(1.09, 0.025), above(0.64), CILIARY);
-const SCHLEMM = (u: number, v: number) => Math.hypot(u - 0.855, v - 0.84) - 0.04;
+const SCHLEMM = (u: number, v: number) => r(u - 0.855, v - 0.84) - 0.04;
 const OPTIC_NERVE = inter((_u, v) => v - 0.2, (u) => Math.max(-2.25 - u, u + 1.0));
 const NERVE_SHEATH = inter((_u, v) => Math.abs(v - 0.22) - 0.03, (u) => Math.max(-2.25 - u, u + 1.12));
 
@@ -98,14 +100,14 @@ const NERVE_SHEATH = inter((_u, v) => Math.abs(v - 0.22) - 0.03, (u) => Math.max
 const LENS_U = 0.6;
 const lensOf = (focus: number): F2 => {
   const a = lerp(0.235, 0.17, focus), b = lerp(0.39, 0.43, focus);
-  return (u, v) => (Math.hypot((u - LENS_U) / a, v / b) - 1) * Math.min(a, b);
+  return (u, v) => (r((u - LENS_U) / a, v / b) - 1) * Math.min(a, b);
 };
 const IRIS_U = 0.835;
 /** Half the pupil disc's thickness (wider than the iris, so it reads and can be pointed at). */
 const PUPIL_W = 0.035;
 const irisOf = (pupil: number): F2 => inter((u) => Math.abs(u - IRIS_U) - 0.022, (_u, v) => v - 0.8, (_u, v) => lerp(0.14, 0.34, pupil) - v, IN_SCL);
 /** Inside the cornea, in front of the iris and the lens. */
-const ANT_ALL: F2 = inter((u, v) => Math.hypot(u - CORNEA_C, v) - (R_CORNEA - 0.04), (u) => IRIS_U + 0.022 - u);
+const ANT_ALL: F2 = inter((u, v) => r(u - CORNEA_C, v) - (R_CORNEA - 0.04), (u) => IRIS_U + 0.022 - u);
 const LIDS_B: Basis = { o: [0.55, 0, 0], e1: [0, 0, 1], e2: [0, 1, 0] };
 const DROPS = cellsOf(14, 0.03);
 
@@ -133,7 +135,7 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   const DET = det > 0.02 ? inter(ring(0.99 - 0.17 * det, 0.04), circ(DET_C[0] * (1 - 0.17 * det), DET_C[1] * (1 - 0.17 * det), 0.36)) : null;
   const press = q(clamp01(pose.press), 8);
   // Glaucoma: the ganglion cells lost in a patch of the retina (no light reaches the brain from there).
-  const PATCH = press > 0.02 ? inter(RETINA, (u, v) => Math.hypot(u + 0.55, v - 0.82) - 0.32 * press) : null;
+  const PATCH = press > 0.02 ? inter(RETINA, (u, v) => r(u + 0.55, v - 0.82) - 0.32 * press) : null;
   const retinaF = cut(RETINA, ...(det > 0.02 ? [ZONE] : []), ...(PATCH ? [PATCH] : []));
   put('retina', 'erretina', turn('gl24-retina', [det > 0.02 ? 1 : 0, q(press, 8)], retinaF), O(C24.retina, NE), C24.retinaDeep, { tissue: 'neural', groups: ['ikusmen-erretina'] });
   if (DET) {
@@ -145,7 +147,7 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   put('retina-blind', 'erretina-itsua', turn('gl24-retina-b', [], RETINA_BLIND), O(mixHex(C24.retina, '#d8c8e8', 0.4), NE), C24.retinaDeep, { tissue: 'neural', groups: ['erretina'] });
   if (PATCH) {
     put('patch', 'zelula-ganglionarrak', turn('gl24-patch', [q(press, 8)], PATCH, 0.01), '#4a4458', '#1a1820', { tissue: 'neural' });
-    pts['zelula-ganglionarrak'] = EYE(-0.54, 0.81);
+    pts['zelula-ganglionarrak'] = EYE(-0.55, 0.817);
   }
   pts['esklerotika'] = EYE(-0.45, 1.13);
   pts['kornea'] = EYE(1.18, 0.42);
@@ -184,12 +186,12 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   const POST = cut(inter((u) => Math.max(0.62 - u, u - (IRIS_U - 0.022)), (_u, v) => v - 0.84), LENS, CILIARY, IRIS, LIG, PUPIL);
   const VIT = cut(inter((u, v) => r(u, v) - 0.95, below(0.62)), LENS, CILIARY, POST, ...(DET ? [DET] : []));
   if (antC < 0.98) {
-    const MES = cut(ANT, (u, v) => Math.hypot(u - 0.98, v - 0.3) - 0.5 * antC);
+    const MES = cut(ANT, (u, v) => r(u - 0.98, v - 0.3) - 0.5 * antC);
     put('ant-mes', 'mesenkima', turn('gl24-ant-mes', [q(antC, 12), pupil, focus], MES), G24.mes, G24.mesDeep, { tissue: 'mesenchyme' });
     pts['mesenkima'] = EYE(1.02, 0.55);
   }
   if (antC > 0.02) {
-    const A = antC < 0.98 ? inter(ANT, (u, v) => Math.hypot(u - 0.98, v - 0.3) - 0.5 * antC) : ANT;
+    const A = antC < 0.98 ? inter(ANT, (u, v) => r(u - 0.98, v - 0.3) - 0.5 * antC) : ANT;
     put('ant', 'aurreko-ganbara', turn('gl24-ant', [q(antC, 12), pupil, focus], A, 0.01), C24.ant, C24.antDeep, { tissue: 'membrane', opacity: 0.75 });
     pts['aurreko-ganbara'] = EYE(1.0, 0.3);
   }
@@ -210,12 +212,16 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   // The hyaloid artery (embryo) or the hyaloid canal it leaves in the vitreous (adult).
   const hyal = clamp01(pose.hyal);
   if (hyal > 0.02) {
-    put('hyal', 'arteria-hialoidea', vessel(L([[-0.04, 0, -2.2], [-0.04, 0, -1.0], [-0.04, 0.0, 0.0], [-0.04, 0, LENS_U - 0.2]], 20), { r0: 0.035, r1: 0.03, sides: 10, n: 20, ref: [0, 1, 0] }), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: hyal });
-    pts['arteria-hialoidea'] = [-0.04, 0, -0.4];
+    // Solid all the way: it withdraws from the lens back to the disc (shorter line), a dissolve only at the very end.
+    const hl = L([[-0.04, 0, -2.2], [-0.04, 0, -1.0], [-0.04, 0.0, 0.0], [-0.04, 0, LENS_U - 0.2]], 20);
+    const hg = q(hyal, 16);
+    put('hyal', 'arteria-hialoidea', vessel(hl, { r0: 0.035, r1: 0.03, sides: 10, n: 20, ref: [0, 1, 0] }, hg), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, hyal) });
+    // The dot rides the withdrawing tip, inside the artery.
+    pts['arteria-hialoidea'] = hyal > 0.98 ? [-0.04, 0, -0.4] : hl[Math.max(1, Math.floor((hl.length - 1) * 0.62 * hg))];
   }
   if (hyal < 0.98) {
     const CANAL = inter((_u, v) => v - 0.055, (u) => Math.max(-0.9 - u, u - (LENS_U - 0.21)));
-    put('canal', 'hodi-hialoidea', turn('gl24-canal', [focus], CANAL, 0.008), mixHex(C24.vitreous, '#b8c8d8', 0.6), C24.vitreousDeep, { tissue: 'membrane', opacity: 1 - hyal });
+    put('canal', 'hodi-hialoidea', turn('gl24-canal', [focus], CANAL, 0.008, 0.012), mixHex(C24.vitreous, '#b8c8d8', 0.6), C24.vitreousDeep, { tissue: 'membrane', opacity: 1 - hyal });
     pts['hodi-hialoidea'] = EYE(-0.35, 0.04);
   }
 
@@ -227,20 +233,26 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   if (central > 0.02) {
     const art = L([[-0.05, 0.05, -2.25], [-0.05, 0.05, -1.05], [-0.05, 0.4, -0.92], [-0.05, 0.75, -0.62], [-0.05, 0.92, -0.25]], 20);
     const vein = L([[-0.06, -0.05, -2.25], [-0.06, -0.05, -1.05], [-0.06, -0.4, -0.92], [-0.06, -0.75, -0.62], [-0.06, -0.92, -0.25]], 20);
-    put('cra', 'erretinaren-erdiko-arteria', vessel(art, { r0: 0.036, r1: 0.024, sides: 8, n: 20 }), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: central });
-    put('crv', 'erretinaren-erdiko-zaina', vessel(vein, { r0: 0.038, r1: 0.026, sides: 8, n: 20 }), C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: central });
-    pts['erretinaren-erdiko-arteria'] = art[9];
-    pts['erretinaren-erdiko-zaina'] = vein[9];
+    // Solid, running in from the nerve along their path (not a glass fade-in); the dots ride the growing tips.
+    const cg = q(central, 16);
+    const ci = Math.max(1, Math.min(9, Math.floor((art.length - 1) * cg * 0.95)));
+    put('cra', 'erretinaren-erdiko-arteria', vessel(art, { r0: 0.036, r1: 0.024, sides: 8, n: 20 }, cg), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
+    put('crv', 'erretinaren-erdiko-zaina', vessel(vein, { r0: 0.038, r1: 0.026, sides: 8, n: 20 }, cg), C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
+    pts['erretinaren-erdiko-arteria'] = art[ci];
+    pts['erretinaren-erdiko-zaina'] = vein[ci];
   }
 
   // The extrinsic muscles: on the sclera, back towards the orbit's apex (above and below the cut, the medial half).
   const ext = clamp01(pose.ext);
   if (ext > 0.02) {
+    const eg = q(ext, 16);
     for (const s of [1, -1]) {
-      const m = L([[0.18, s * 1.18, 0.42], [0.18, s * 1.3, -0.2], [0.16, s * 1.18, -0.9], [0.12, s * 0.62, -2.1]], 20);
-      put(`ext${s}`, 'begiaren-kanpoko-muskuluak', vessel(m, { r0: 0.1, r1: 0.07, sides: 10, n: 20 }), '#c0504a', '#5a1a14', { tissue: 'muscle', opacity: ext });
+      // From the orbit's apex forward to the insertion on the sclera, solid (it grows, it does not fade in).
+      const m = L([[0.12, s * 0.62, -2.1], [0.16, s * 1.18, -0.9], [0.18, s * 1.3, -0.2], [0.18, s * 1.18, 0.42]], 20);
+      put(`ext${s}`, 'begiaren-kanpoko-muskuluak', vessel(m, { r0: 0.07, r1: 0.1, sides: 10, n: 20 }, eg), '#c0504a', '#5a1a14', { tissue: 'muscle', opacity: ss(0.02, 0.15, ext) });
     }
-    pts['begiaren-kanpoko-muskuluak'] = [0.05, 1.34, -0.3];
+    const up = L([[0.12, 0.62, -2.1], [0.16, 1.18, -0.9], [0.18, 1.3, -0.2], [0.18, 1.18, 0.42]], 20);
+    pts['begiaren-kanpoko-muskuluak'] = ext > 0.98 ? [0.05, 1.34, -0.3] : up[Math.max(1, Math.floor((up.length - 1) * Math.min(0.7, eg)))];
   }
 
   // The eyelids, in front of the cornea.

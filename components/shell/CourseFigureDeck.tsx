@@ -6,6 +6,7 @@ import index from '@/content/course-figures-index.json';
 import { readCourseFigureMarks } from '@/lib/course-figure-progress';
 import { studyKey } from '@/lib/study/storage-scope';
 import { groupLabels } from '@/lib/figure-label-groups';
+import { carryImageProgress } from '@/lib/image-carry';
 import { noteRecall } from '@/lib/study/activity';
 import d from './course-figure-deck.module.css';
 
@@ -127,6 +128,7 @@ export function CourseFigureDeck() {
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
+      carryImageProgress();
       setMarked(markedPages());
       setScores(readJson(SCORE_KEY, {}));
     });

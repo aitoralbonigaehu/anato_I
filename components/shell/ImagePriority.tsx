@@ -7,6 +7,7 @@ import figIndex from '@/content/course-figures-index.json';
 import { readCourseFigureMarks } from '@/lib/course-figure-progress';
 import { grade, KNOWN, readCards, writeCards, type Cards } from '@/lib/belortzioakCards';
 import type { PriorityImage } from '@/lib/image-priority';
+import { carryImageProgress } from '@/lib/image-carry';
 import { LATER_EVENT, readLater, setLater } from '@/lib/image-later';
 import { studyKey } from '@/lib/study/storage-scope';
 import { LandFoot, LandNav } from './LandNav';
@@ -138,6 +139,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
   // progress and the student's own marks (kept in this browser)
   useEffect(() => {
     const load = () => {
+      carryImageProgress();
       setPdfScore(readJson<PdfScore>(PDF_KEY, {}));
       setCards(readCards());
       const lifted: Record<string, number> = {};
@@ -153,7 +155,8 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       }
       setLift(lifted);
     };
-    const loadLater = () => setLaterIds(readLater());
+    const here = new Set(list.map((x) => x.id));
+    const loadLater = () => setLaterIds(readLater().filter((id) => here.has(id)));
     const raf = requestAnimationFrame(() => (load(), loadLater()));
     // a sync from the account (or another tab) rewrites the stores: read them again
     const onStorage = () => (load(), loadLater());
@@ -166,7 +169,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       window.removeEventListener('storage', onStorage);
       window.removeEventListener(LATER_EVENT, loadLater);
     };
-  }, []);
+  }, [list]);
 
   const stateOf = (x: PriorityImage): State => {
     if (x.kind === 'pdf') return pdfScore[x.ref] ? (pdfScore[x.ref].last === 'ok' ? 'known' : 'learning') : 'new';

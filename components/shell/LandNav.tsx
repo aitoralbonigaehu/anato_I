@@ -29,7 +29,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
   );
 }
 
-type Section = 'kronologia' | 'ikasgela' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena';
+type Section = 'kronologia' | 'ikasgela' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena';
 
 /** The site bar; `current` marks the page you are on (aria-current), so the bar also says where you are. */
 export function LandNav({ current, help }: { current?: Section; help?: ReactNode }) {
@@ -82,6 +82,7 @@ export function LandFoot({ children }: { children?: ReactNode }) {
         </nav>
         <nav className="foot-col" aria-label="Praktikatu">
           <p>Praktikatu</p>
+          <Link href="/irudiak/azkar">Saio azkarra</Link>
           <Link href="/belortzioak">Belortzioak</Link>
           <Link href="/irudiak">Irudiak</Link>
           <Link href="/irudiak/lehentasunak">Irudiak lehentasunez</Link>

@@ -11,7 +11,7 @@ import { GhostContext, SceneContext, type QuizFlash, type SceneContextValue } fr
 import { getWeek, isSpace, partsOf, nameOf, structures, weeks } from '@/content/registry';
 import { firstSeenOf, periodOf, weekOfDay } from '@/content/chronology';
 import { clockLabel, spanOf } from '@/lib/sim/age';
-import { doneAt } from '@/lib/sim/beat-completion';
+import { doneAt, viewOfBeat } from '@/lib/sim/beat-completion';
 import { mentionedIn } from '@/lib/sim/mentions';
 import { categoryColor, categoryLabel } from '@/lib/sim/palette';
 import type { PlaneKind, StageDef, StructureCategory, StructureDef, WeekDef } from '@/lib/sim/types';
@@ -562,10 +562,11 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const askKey = `${stage.id}:${activeBeat}`;
 
   // Each step opens in the view where it is best seen, unless the viewer chose a view for this stage.
+  // A step without its own view keeps the one before it, also when it is jumped to (a link, the step list, going back).
   const [autoViewKey, setAutoViewKey] = useState('');
   if (mounted && autoViewKey !== askKey) {
     setAutoViewKey(askKey);
-    const want = beat?.view;
+    const want = viewOfBeat(stage, activeBeat);
     if (want && !manualView[stage.id] && stage.views.some((v) => v.id === want) && view.id !== want) setViewByStage((m) => ({ ...m, [stage.id]: want }));
   }
   const chooseView = (id: string) => {

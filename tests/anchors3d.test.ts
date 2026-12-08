@@ -117,7 +117,6 @@ const HOVER_KNOWN = new Set<string>([
   '16|obarioa|2|kortex-kordoiak:2|pick', // → gonadak
   '16|semen-bidea|0|hodixka-eferenteak:0|rim', // → epididimoa
   '16|semen-bidea|1|prostataren-utrikulua:1|rim', // → uretra-prostatikoa, gernu-maskuria
-  '16|semen-bidea|3|gernu-maskuria:3|pick', // → hodi-deferentea
   '17|bigarren-arkua-muskuluak|3|estilohioideoa:3|rim', // → digastrikoaren-atzeko-sabela
   '17|bigarren-arkua|1|reichert-kartilagoa:1|pick', // → lotailu-estilohioideoa
   '17|buru-ganga|0|mintza:0|rim', // → aurreko-fontanela
@@ -125,7 +124,6 @@ const HOVER_KNOWN = new Set<string>([
   '17|josturak-fontanelak|3|atzeko-fontanela:3|pick', // → mintza
   '17|josturak-fontanelak|4|aurreko-fontanela:4|pick', // → mintza
   '17|lehen-arkua-kartilagoak|1|baraila:1|pick', // → ezer ez
-  '17|lehen-arkua-kartilagoak|2|meckel-kartilagoa:2|pick', // → ezer ez
   '18|aho-sabai-gandorrak|3|aho-sabaiko-errafea:3|rim', // → aho-sabai-gandorrak
   '18|aurpegia-hasiera|0|estomodeoa:0|rim', // → barail-luzapena
   '18|esne-behin-betiko|3|agenesia:3|pick', // → baraila
@@ -146,8 +144,6 @@ const HOVER_KNOWN = new Set<string>([
 ]);
 
 for (const [w, week] of weeks.entries()) {
-  // Topics 1–6: only topic 1 has 3D views (its conceptus) so far.
-  if (w + 1 < 7 && w + 1 > 3) continue;
   describe(`${w + 1}. gaia: izenen puntuak beren egituraren gainean, ez aurrean dagoen beste baten gainean`, () => {
     // The embryo head mesh takes several seconds to build here (in the app a worker builds it): warm it once.
     if (w + 1 === 17) beforeAll(() => void archHead(), 60_000);

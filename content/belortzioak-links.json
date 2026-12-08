@@ -170,10 +170,10 @@
    ]
   },
   "stage": {
-   "week": 5,
-   "topic": 5,
-   "id": "enbrioia-28-32",
-   "title": "Enbrioia 28.–32. egunetan"
+   "week": 4,
+   "topic": 4,
+   "id": "neurulazioa",
+   "title": "Neurulazioa: plaka neuraletik hodi neuralera"
   }
  },
  "gandor nefrikoa": {
@@ -1473,7 +1473,7 @@
   "atlas": {
    "definition": "Garapenaren 4. astean lepo mailan (3., 4. eta 5. lepo somiten mailan, C3–C5) agertzen den trenkada horizontala, mesodermoz (mesenkimaz) osatua.",
    "location": "Gorputzaren aurreko eta alboko paretetan finkatzen da; atzekaldetik aurreko hestearen (gero hestegorria) inguruko mesenkiman.",
-   "fate": "Enbrioi barruko zeloma bitan banatzen du (goian hasierako perikardio barrunbea, behean peritoneo barrunbea); diafragmaren zentro tendinosoa sortzen du. 5. astearen bukaerarako jaitsi egiten da: aurreko aldea 6. torax mailan eta atzekoa 12. torax mailan.",
+   "fate": "Enbrioi barruko zeloma bitan banatzen du (goian hasierako perikardio barrunbea, behean peritoneo barrunbea); diafragmaren zentro tendinosoa sortzen du. 5. astearen bukaerarako jaitsi egiten da: aurreko aldea 7. torax mailan eta atzekoa 12. torax mailan.",
    "caution": "Banaketa partziala da: alde dortsolateraletan bi erreten perikardioperitoneal geratzen dira, goiko eta beheko barrunbeak komunikatuz.",
    "related": [
     "Hasierako perikardio barrunbea",
@@ -2712,7 +2712,7 @@
     "section": "2",
     "title": "2. Septum Transversumaren eraketa",
     "text": "● Goiko atala hasierako perikardio barrunbea da, ez du torax barrunbe osoa okupatzen.",
-    "stage": "peritoneo-barrunbea"
+    "stage": "septum-transversum"
    },
    {
     "topic": 7,
@@ -9529,10 +9529,10 @@
    ]
   },
   "stage": {
-   "week": 9,
-   "topic": 9,
-   "id": "okzipitalak",
-   "title": "Somita okzipitalak eta nerbio kranialak"
+   "week": 7,
+   "topic": 7,
+   "id": "pleura-perikardioa",
+   "title": "Pleura eta perikardio barrunbeak"
   }
  },
  "ikusmen kopa": {

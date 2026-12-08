@@ -189,7 +189,7 @@ const specCup: StageSpec<CupPose, CupOpts> = {
       cam: RIGHT24(5.4, [0.35, -0.2, 0], -70, -38),
       glide: 0.12,
       dim: ['ildo-koroidea', 'ikusmen-kopa', 'arteria-hialoidea'],
-      names: [{ id: 'ikusmen-kopa', text: 'Ildoa itxita', sub: '7. astea' , from: 0.5 }],
+      names: [{ id: 'ikusmen-kopa', p: 'ildo-itxia', text: 'Ildoa itxita', sub: '7. astea', from: 0.5 }],
       note: 'Hasieran irekita zegoen ildoa garapenaren 7. astean ixten da',
     },
   ],

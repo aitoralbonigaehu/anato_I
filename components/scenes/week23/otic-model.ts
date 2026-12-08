@@ -5,7 +5,7 @@ import type { F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
 import { OTIC_LEN } from './common';
-import { both, cap2, cellsOf, circ, clamp01, cut, ell, inter, lerp, path2, prism, putter, q, seg, shell, ss, uni, type Dim } from './kit';
+import { both, cap2, cellsOf, circ, clamp01, cut, ell, grown, inter, len, lerp, NONE, path2, prism, prism2, putter, q, shell, ss, sunion, uni, type Dim } from './kit';
 import { C23, G23 } from './tones';
 
 /**
@@ -61,8 +61,8 @@ const FACE = OTIC_LEN + 0.03;
 const HEAD_K = 0.35;
 /** As `sunion(HEAD_K, ell(0, 0.15, 2.85, 2.35), both(ell(-2.45, -0.95, 0.45, 0.55)))`, written out: it is sampled a lot. */
 const HEAD0: F2 = (x, y) => {
-  const a = (Math.hypot(x / 2.85, (y - 0.15) / 2.35) - 1) * 2.35;
-  const b = (Math.hypot((Math.abs(x) - 2.45) / 0.45, (y + 0.95) / 0.55) - 1) * 0.45;
+  const a = (len(x / 2.85, (y - 0.15) / 2.35) - 1) * 2.35;
+  const b = (len((Math.abs(x) - 2.45) / 0.45, (y + 0.95) / 0.55) - 1) * 0.45;
   if (b >= a + HEAD_K) return a;
   if (a >= b + HEAD_K) return b;
   const h = 0.5 + (0.5 * (b - a)) / HEAD_K;
@@ -72,9 +72,10 @@ const TUBE_OUT = ell(0, 1.15, 0.62, 0.86);
 const TUBE_IN = ell(0, 1.12, 0.14, 0.58);
 const NOTO = circ(0, 0.02, 0.14);
 const PHAR_IN = ell(0, -1.2, 1.25, 0.26);
-const PHAR_OUT = ell(0, -1.2, 1.36, 0.37);
 /** The placode's place on the surface, and the way in. */
 const SURF: [number, number] = [-2.72, 0.85];
+/** Straight out of the head there. */
+const OUT: [number, number] = [-0.935, 0.354];
 /** The vesicle once in (sites.ts ties the labyrinth here). */
 export const VES: [number, number] = [-1.62, 0.85];
 const R_VES = 0.4;
@@ -94,17 +95,12 @@ const L = (kps: readonly V3[], n = 20) => curve3(kps as V3[], n);
 const CELLS = cellsOf(10, 0.05);
 const cellMesh = (r = 0.055) => cachedBlob({ center: [0, 0, 0], radii: [r, r, r * 0.7], rings: 6, sides: 8 });
 
-/** A ring around c, mid-radius r, wall w, open towards −x by `half` (radians) each side. */
-function cup(c: [number, number], r: number, w: number, half: number): F2 {
-  return (x, y) => {
-    const dx = x - c[0], dy = y - c[1];
-    const d = Math.hypot(dx, dy);
-    const ring = Math.abs(d - r) - w / 2;
-    if (half <= 0.001) return ring;
-    const phi = Math.acos(Math.max(-1, Math.min(1, -dx / (d || 1))));
-    return Math.max(ring, d * Math.sin(half - phi));
-  };
-}
+/** `a` with `b` taken out, the edge between them rounded by `k` (a smooth cut). */
+const hollowed = (a: F2, b: F2, k: number): F2 => (x, y) => {
+  const d = a(x, y), e = -b(x, y);
+  const h = clamp01(0.5 + (0.5 * (d - e)) / k);
+  return e + (d - e) * h + k * h * (1 - h);
+};
 
 export function oticModel(pose: OticPose, o: OticOpts) {
   const items: Item3[] = [];
@@ -114,25 +110,25 @@ export function oticModel(pose: OticPose, o: OticOpts) {
 
   const pit = clamp01(pose.pit / 3) * 3;
   const pq = q(pit, 36);
-  // ——— the otic placode → pit → vesicle ———
-  let vesC: [number, number] = SURF;
-  let half = Math.PI / 2;
-  let mouth = 0;
-  if (pq <= 1) {
-    vesC = SURF;
-  } else if (pq <= 2) {
-    const k = ss(1, 2, pq);
-    vesC = [lerp(SURF[0] + 0.05, SURF[0] + 0.5, k), SURF[1]];
-    half = lerp(Math.PI / 2, 0.45, k);
-    mouth = (R_VES + W_VES) * Math.sin(half) + 0.04;
-  } else {
-    const k = seg(2, 2.35, pq);
-    const m = ss(2.35, 3, pq);
-    vesC = [lerp(SURF[0] + 0.5, VES[0], m), lerp(SURF[1], VES[1], m)];
-    half = lerp(0.45, 0, k);
-    mouth = k < 1 ? ((R_VES + W_VES) * Math.sin(half) + 0.04) * (1 - k) : 0;
-  }
-  const mouthC: [number, number] = [SURF[0] + 0.05, SURF[1]];
+  // ——— the otic placode → pit → vesicle: one sheet all along ———
+  // The hollow (HOLLOW) is a ball coming in from outside and the neck behind it. The wall is whatever of the head
+  // lies within `w` of it: a lens under the skin before the ball touches it (the placode), a cup whose lips run on
+  // into the ectoderm (the pit), a closed ring (the vesicle), its stalk thinning until it lets go.
+  const thick = ss(0, 1, pq), sink = ss(1, 2, pq), close = ss(2, 2.4, pq), leave = ss(2.3, 3, pq);
+  const ballR = lerp(0.42, R_VES - W_VES / 2, sink);
+  const w = pq <= 1 ? lerp(0.02, 0.23, thick) : lerp(0.23, W_VES, sink);
+  const PIT_IN: [number, number] = [SURF[0] + 0.56, SURF[1] - 0.06];
+  const vesC: [number, number] = [
+    lerp(lerp(SURF[0] + OUT[0] * ballR, PIT_IN[0], sink), VES[0], leave),
+    lerp(lerp(SURF[1] + OUT[1] * ballR, PIT_IN[1], sink), VES[1], leave),
+  ];
+  const MOUTH: [number, number] = [SURF[0] + OUT[0] * 0.5, SURF[1] + OUT[1] * 0.5];
+  // The neck's half width: as wide as the ball at first, narrowing to the mouth, then shut.
+  const neck = lerp(lerp(ballR * 0.9, 0.12, ss(1.3, 2, pq)), -0.03, close);
+  const stalk = neck + w * (1 - ss(2.35, 2.7, pq));
+  const BALL = circ(vesC[0], vesC[1], ballR);
+  const HOLLOW = neck > -0.02 ? sunion(0.1, BALL, cap2(vesC[0], vesC[1], MOUTH[0], MOUTH[1], neck)) : BALL;
+  const AROUND = stalk > 0.004 ? sunion(0.12, circ(vesC[0], vesC[1], ballR + w), cap2(vesC[0], vesC[1], MOUTH[0], MOUTH[1], stalk)) : circ(vesC[0], vesC[1], ballR + w);
 
   // ——— the first cleft → external acoustic meatus; the first pouch → cavity and tube ———
   const meat = clamp01(pose.meat);
@@ -146,25 +142,20 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   const widen = ss(0, 1, cq);
   const around = ss(1, 2, cq);
   const CAVITY = inter(
-    uni(ell(lerp(-1.95, -2.0, widen), -0.95, 0.06 + 0.24 * widen, 0.05 + 0.2 * widen), around > 0.01 ? ell(-1.98, -0.38, 0.12 + 0.34 * around, 0.1 + 0.62 * around) : () => 1),
+    uni(ell(lerp(-1.95, -2.0, widen), -0.95, 0.06 + 0.24 * widen, 0.05 + 0.2 * widen), around > 0.01 ? ell(-1.98, -0.38, 0.12 + 0.34 * around, 0.1 + 0.62 * around) : NONE),
     (x) => MEMB_X[1] - x,
   );
-  const PHAR = uni(PHAR_IN, POUCH, cq > 0.01 ? CAVITY : () => 1);
-  const PHAR_WALL = cut(uni(PHAR_OUT, path2([[-1.0, -1.15], [-1.6, -1.02], [pouchTip, -0.97]], 0.22), cq > 0.01 ? shellOut(CAVITY, 0.08) : () => 1), PHAR);
+  const PHAR0 = sunion(0.22, PHAR_IN, POUCH);
+  const PHAR = cq > 0.01 ? sunion(0.12, PHAR0, CAVITY) : PHAR0;
+  const PHAR_WALL = cut(grown(PHAR, 0.09), PHAR);
 
-  const HEAD = cut(HEAD0, both(CLEFT));
-  // The vesicle (or pit, or placode) and its lumen.
-  let VES_WALL: F2 = () => 1;
-  let VES_LUMEN: F2 = () => 1;
-  let PLACODE: F2 = () => 1;
   const lab = clamp01(pose.lab);
-  if (pq <= 1) {
-    const th = 0.07 + 0.16 * ss(0, 1, pq);
-    PLACODE = inter(HEAD0, (x, y) => -(HEAD0(x, y) + th), ell(SURF[0], SURF[1], 0.6, 0.48));
-  } else if (lab < 0.02) {
-    VES_WALL = cup(vesC, R_VES, W_VES, half);
-    VES_LUMEN = inter(circ(vesC[0], vesC[1], R_VES - W_VES / 2), HEAD0);
-  }
+  const WHOLE = cut(HEAD0, both(CLEFT));
+  const pitOpen = pq > 1 && neck > -0.02;
+  // The head with the pit's hollow open to the outside, its lips rounded.
+  const HEAD = pitOpen ? hollowed(WHOLE, both(HOLLOW), 0.1) : WHOLE;
+  const VES_LUMEN = pq > 1 && lab < 0.02 ? (pitOpen ? inter(BALL, HEAD0) : BALL) : NONE;
+  const VES_WALL = lab < 0.02 && pq > 0.02 ? (pitOpen ? inter(AROUND, HEAD) : cut(inter(AROUND, HEAD), pq > 1 ? HOLLOW : NONE)) : NONE;
   // The labyrinth's chambers (utricle above, saccule below) instead of the vesicle.
   const U: [number, number] = [lerp(VES[0], -1.6, lab), lerp(VES[1], 1.1, lab)];
   const S: [number, number] = [lerp(VES[0], -1.72, lab), lerp(VES[1], 0.58, lab)];
@@ -172,12 +163,12 @@ export function oticModel(pose: OticPose, o: OticOpts) {
 
   // The meatal plug: the meatus's inner end filled with ectoderm cells.
   const plug = clamp01(pose.plug) * (1 - ss(0, 1, clamp01(pose.open)));
-  const PLUG = plug > 0.02 ? inter(both(path2([[-2.62, -0.98], [MEMB_X[0] - 0.14, -0.98]], 0.15 * plug)), HEAD0) : () => 1;
+  const PLUG = plug > 0.02 ? inter(both(path2([[-2.62, -0.98], [MEMB_X[0] - 0.14, -0.98]], 0.15 * plug)), HEAD0) : NONE;
   // The tympanic membrane, once meatus and pouch meet: three layers.
   const memb = clamp01(pose.memb);
-  const MEMB_ALL = memb > 0.02 ? both(inter((x) => Math.max(MEMB_X[0] - x, x - MEMB_X[1]), (_x, y) => Math.max(MEMB_Y[0] - y, y - MEMB_Y[1]))) : () => 1;
+  const MEMB_ALL = memb > 0.02 ? both(inter((x) => Math.max(MEMB_X[0] - x, x - MEMB_X[1]), (_x, y) => Math.max(MEMB_Y[0] - y, y - MEMB_Y[1]))) : NONE;
   // The surface ectoderm: a skin over the head, open at the pit's mouth, lining the cleft.
-  const ECTO = cut(shell(HEAD, 0.07), both(circ(mouthC[0], mouthC[1], mouth)), both(PLACODE), PLUG, MEMB_ALL);
+  const ECTO = cut(shell(HEAD, 0.07), both(VES_WALL), PLUG, MEMB_ALL);
   const MEMB_OUT = inter((x) => Math.max(MEMB_X[0] - x, x - (MEMB_X[0] + 0.07)), (_x, y) => Math.max(MEMB_Y[0] - y, y - MEMB_Y[1]));
   const MEMB_MID = inter((x) => Math.max(MEMB_X[0] + 0.07 - x, x - (MEMB_X[1] - 0.07)), (_x, y) => Math.max(MEMB_Y[0] - y, y - MEMB_Y[1]));
   const MEMB_IN = inter((x) => Math.max(MEMB_X[1] - 0.07 - x, x - MEMB_X[1]), (_x, y) => Math.max(MEMB_Y[0] - y, y - MEMB_Y[1]));
@@ -186,47 +177,47 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   const oss = clamp01(pose.oss / 2) * 2;
   const grow = ss(0, 1, oss), shape = ss(1, 2, oss);
   const osR = (r: number) => r * lerp(1.9, 1, shape) * grow;
-  const MAL = oss > 0.02 ? path2(MALLEUS, osR(0.07)) : () => 1;
-  const MAL_HEAD = oss > 0.02 ? circ(-2.03, -0.3, osR(0.13)) : () => 1;
-  const INC = oss > 0.02 ? uni(circ(-1.84, -0.26, osR(0.12)), path2(INCUS, osR(0.06))) : () => 1;
-  const STA = oss > 0.02 ? uni(path2(STAPES, osR(0.05)), cap2(-1.95, 0.44, -1.8, 0.54, osR(0.04))) : () => 1;
+  const MAL = oss > 0.02 ? path2(MALLEUS, osR(0.07)) : NONE;
+  const MAL_HEAD = oss > 0.02 ? circ(-2.03, -0.3, osR(0.13)) : NONE;
+  const INC = oss > 0.02 ? uni(circ(-1.84, -0.26, osR(0.12)), path2(INCUS, osR(0.06))) : NONE;
+  const STA = oss > 0.02 ? uni(path2(STAPES, osR(0.05)), cap2(-1.95, 0.44, -1.8, 0.54, osR(0.04))) : NONE;
   const OSS = uni(MAL, MAL_HEAD, INC, STA);
 
   // ——— the ground: mesenchyme between everything ———
   const gang = clamp01(pose.gang);
-  const GANG_R = gang > 0.02 ? ell(GANG[0], GANG[1], 0.08 + 0.2 * gang, 0.07 + 0.16 * gang) : () => 1;
-  const PARTS = uni(both(PLACODE), TUBE_OUT, NOTO, both(PHAR_WALL), both(PHAR), both(VES_WALL), both(VES_LUMEN), lab > 0.02 ? both(uni(circ(U[0], U[1], rU + 0.07), circ(S[0], S[1], rS + 0.07))) : () => 1, both(GANG_R), both(OSS), both(PLUG), memb > 0.02 ? both(uni(MEMB_OUT, MEMB_MID, MEMB_IN)) : () => 1);
+  const GANG_R = gang > 0.02 ? ell(GANG[0], GANG[1], 0.08 + 0.2 * gang, 0.07 + 0.16 * gang) : NONE;
+  const PARTS = uni(TUBE_OUT, NOTO, both(PHAR_WALL), both(PHAR), both(VES_WALL), both(VES_LUMEN), lab > 0.02 ? both(uni(circ(U[0], U[1], rU + 0.07), circ(S[0], S[1], rS + 0.07))) : NONE, both(GANG_R), both(OSS), both(PLUG), memb > 0.02 ? both(uni(MEMB_OUT, MEMB_MID, MEMB_IN)) : NONE);
   const kG = [pq, cq, q(meat, 12), q(oss, 16), q(gang, 12), q(lab, 12), q(plug, 12), memb > 0.02 ? 1 : 0];
-  const MES = cut(HEAD, shell(HEAD, 0.07), PARTS);
-  put('mes', 'mesenkima', prism('ot23-mes', kG, MES, LO, HI, Z0, Z1, 0.02), G23.mes, G23.mesDeep, { ground: true });
+  const MES = cut(grown(HEAD, -0.07), PARTS);
+  put('mes', 'mesenkima', prism2('ot23-mes', kG, MES, LO, HI, Z0, Z1, 0.02), G23.mes, G23.mesDeep, { ground: true });
   // Cavities (the cleft, the meatus, the pharynx's and pouch's lumen) stay open: a darker floor far behind.
-  put('void', undefined, prism('ot23-void', [q(meat, 12), cq], uni(both(inter(CLEFT, HEAD0)), both(PHAR)), LO, HI, Z0, Z0 + 0.05, 0.02), G23.cavity, G23.cavityDeep, { ground: true });
+  put('void', undefined, prism2('ot23-void', [q(meat, 12), cq], uni(both(inter(CLEFT, HEAD0)), both(PHAR)), LO, HI, Z0, Z0 + 0.05, 0.02), G23.cavity, G23.cavityDeep, { ground: true });
 
   // The ectoderm lining the cleft (then the meatus): its own part, so the groove can be pointed at.
   const LINING = inter(ECTO, both(path2([[-3.4, -1.0], [tipX + 0.1, -0.98]], lerp(0.13, 0.16, meat) + 0.09)));
   const kE = [pq, q(meat, 12), q(plug, 12), memb > 0.02 ? 1 : 0];
-  put('ecto', 'azaleko-ektodermoa', prism('ot23-ecto', kE, cut(ECTO, LINING), LO, HI, Z0, Z1, 0.012), C23.ecto, C23.ectoDeep, { tissue: 'epithelium' });
+  put('ecto', 'azaleko-ektodermoa', prism2('ot23-ecto', kE, cut(ECTO, LINING), LO, HI, Z0, Z1, 0.012), C23.ecto, C23.ectoDeep, { tissue: 'epithelium' });
   const cleftId = meat > 0.3 ? 'kanpoko-entzumen-hodia' : 'lehen-arraildura';
-  put('cleft', cleftId, prism('ot23-cleft', kE, LINING, LO, HI, Z0, Z1, 0.012), mixHex(C23.ecto, '#c98a6a', 0.25), C23.ectoDeep, { tissue: 'epithelium', groups: ['lehen-arraildura', 'kanpoko-entzumen-hodia', 'azaleko-ektodermoa'] });
+  put('cleft', cleftId, prism2('ot23-cleft', kE, LINING, LO, HI, Z0, Z1, 0.012), mixHex(C23.ecto, '#c98a6a', 0.25), C23.ectoDeep, { tissue: 'epithelium', groups: ['lehen-arraildura', 'kanpoko-entzumen-hodia', 'azaleko-ektodermoa'] });
   pts['azaleko-ektodermoa'] = at(-0.9, 2.42);
   // The hindbrain and the notochord.
-  put('tube', 'erronbentzefaloa', prism('ot23-tube', [], cut(TUBE_OUT, TUBE_IN), LO, HI, Z0, Z1), C23.tube, C23.tubeDeep, { tissue: 'neural' });
+  put('tube', 'erronbentzefaloa', prism2('ot23-tube', [], cut(TUBE_OUT, TUBE_IN), LO, HI, Z0, Z1), C23.tube, C23.tubeDeep, { tissue: 'neural' });
   pts['erronbentzefaloa'] = at(-0.42, 1.2);
-  put('noto', 'notokorda', prism('ot23-noto', [], NOTO, LO, HI, Z0, Z1), C23.notochord, '#4a5568', { tissue: 'cartilage' });
+  put('noto', 'notokorda', prism2('ot23-noto', [], NOTO, LO, HI, Z0, Z1), C23.notochord, '#4a5568', { tissue: 'cartilage' });
   pts['notokorda'] = at(0, 0.02);
   // The pharynx's endoderm, its first pouch, the tympanic cavity and the tube.
   const endoC = C23.endo;
-  put('phar', 'faringea', prism('ot23-phar', [cq, memb > 0.02 ? 1 : 0], inter(both(PHAR_WALL), (x) => Math.abs(x) - 1.0), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium' });
+  put('phar', 'faringea', prism2('ot23-phar', [cq, memb > 0.02 ? 1 : 0], inter(both(PHAR_WALL), (x) => Math.abs(x) - 1.0), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium' });
   pts['faringea'] = at(0, -1.52);
-  const pouchWall = cut(inter(both(PHAR_WALL), (x) => 1.0 - Math.abs(x)), MEMB_ALL);
+  const pouchWall = cut(inter(both(PHAR_WALL), (x) => 0.988 - Math.abs(x)), MEMB_ALL);
   const cavIds = cq > 1.02 ? 'tinpano-kutxa' : 'hasierako-tinpano-kutxa';
   if (cq < 0.05) {
-    put('pouch', 'lehen-poltsa', prism('ot23-pouch', [cq, memb > 0.02 ? 1 : 0], pouchWall, LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium' });
+    put('pouch', 'lehen-poltsa', prism2('ot23-pouch', [cq, memb > 0.02 ? 1 : 0], pouchWall, LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium' });
     pts['lehen-poltsa'] = at(-1.6, -0.86);
   } else {
     // The stem (the auditory tube) and the widened end (the cavity): one lining, two names.
-    put('pouch', 'eustakioren-tronpa', prism('ot23-pouch-stem', [cq, memb > 0.02 ? 1 : 0], inter(pouchWall, (x) => Math.abs(x) - 1.78), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium', groups: ['lehen-poltsa'] });
-    put('cavity', cavIds, prism('ot23-pouch-end', [cq, memb > 0.02 ? 1 : 0], inter(pouchWall, (x) => 1.78 - Math.abs(x)), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium', groups: ['lehen-poltsa', 'tinpano-kutxa', 'hasierako-tinpano-kutxa'] });
+    put('pouch', 'eustakioren-tronpa', prism2('ot23-pouch-stem', [cq, memb > 0.02 ? 1 : 0], inter(pouchWall, (x) => Math.abs(x) - 1.78), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium', groups: ['lehen-poltsa'] });
+    put('cavity', cavIds, prism2('ot23-pouch-end', [cq, memb > 0.02 ? 1 : 0], inter(pouchWall, (x) => 1.78 - Math.abs(x)), LO, HI, Z0, Z1), endoC, C23.endoDeep, { tissue: 'epithelium', groups: ['lehen-poltsa', 'tinpano-kutxa', 'hasierako-tinpano-kutxa'] });
     pts['eustakioren-tronpa'] = at(-1.4, -0.92);
     pts['lehen-poltsa'] = pts['eustakioren-tronpa'];
     pts[cavIds] = around > 0.3 ? at(-2.3, -0.3) : at(-2.0, -0.78);
@@ -241,19 +232,22 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   // The placode, pit or vesicle.
   const vesKey = [pq, q(lab, 12)];
   if (pq <= 1) {
-    put('placode', 'entzumen-plakoda', prism('ot23-placode', vesKey, both(PLACODE), LO, HI, Z0, Z1, 0.012), C23.vesicle, C23.vesicleDeep, { tissue: 'epithelium', groups: ['azaleko-ektodermoa'] });
-    pts['entzumen-plakoda'] = at(SURF[0] + 0.12, SURF[1]);
+    put('vesicle', 'entzumen-plakoda', prism2('ot23-ves', vesKey, both(VES_WALL), LO, HI, Z0, Z1, 0.012), mixHex(C23.ecto, C23.vesicle, thick), C23.vesicleDeep, { tissue: 'epithelium', groups: ['azaleko-ektodermoa'] });
+    pts['entzumen-plakoda'] = at(SURF[0] - OUT[0] * 0.12, SURF[1] - OUT[1] * 0.12);
   } else if (lab < 0.02) {
     const id = pq < 2.3 ? 'entzumen-hobitxoa' : 'entzumen-xixkua';
-    put('vesicle', id, prism('ot23-ves', vesKey, both(VES_WALL), LO, HI, Z0, Z1, 0.012), C23.vesicle, C23.vesicleDeep, { tissue: 'epithelium', groups: ['entzumen-plakoda', 'entzumen-hobitxoa', 'entzumen-xixkua'] });
-    put('ves-lumen', undefined, prism('ot23-ves-lumen', vesKey, both(VES_LUMEN), LO, HI, Z0, Z1 - 0.06, 0.012), mixHex(C23.endolymph, '#ffffff', 0.2), C23.endolymphDeep, { tissue: 'membrane', ground: true });
-    pts[id] = at(vesC[0] + 0.08, vesC[1] + R_VES - 0.02);
+    put('vesicle', id, prism2('ot23-ves', vesKey, both(VES_WALL), LO, HI, Z0, Z1, 0.012), C23.vesicle, C23.vesicleDeep, { tissue: 'epithelium', groups: ['entzumen-plakoda', 'entzumen-hobitxoa', 'entzumen-xixkua'] });
+    // Open to the outside, the pit is a groove through the block; once shut, its own fluid fills it.
+    const fill = ss(2.25, 2.75, pq);
+    if (fill > 0.01) put('ves-lumen', undefined, prism2('ot23-ves-lumen', vesKey, both(VES_LUMEN), LO, HI, Z0, lerp(Z0 + 0.06, Z1 - 0.06, q(fill, 12)), 0.012), mixHex(C23.endolymph, '#ffffff', 0.2), C23.endolymphDeep, { tissue: 'membrane', ground: true });
+    // On the wall's inner (medial) side: never over the mouth.
+    pts[id] = at(vesC[0] + (ballR + w / 2) * 0.8, vesC[1] - (ballR + w / 2) * 0.6);
   } else {
     const UTR = shell(circ(U[0], U[1], rU + 0.07), 0.13);
     const SAC = cut(shell(circ(S[0], S[1], rS + 0.07), 0.13), circ(U[0], U[1], rU + 0.07));
-    put('utricle', 'utrikulua', prism('ot23-utr', vesKey, both(UTR), LO, HI, Z0, Z1, 0.012), mixHex(C23.vesicle, C23.utricle, lab), C23.utricleDeep, { tissue: 'epithelium', groups: ['entzumen-xixkua', 'barneko-belarria', 'mintzezko-labirintoa'] });
-    put('saccule', 'sakulua', prism('ot23-sac', vesKey, both(SAC), LO, HI, Z0, Z1, 0.012), mixHex(C23.vesicle, C23.saccule, lab), C23.sacculeDeep, { tissue: 'epithelium', groups: ['entzumen-xixkua', 'barneko-belarria', 'mintzezko-labirintoa'] });
-    put('lab-lumen', undefined, prism('ot23-lab-lumen', vesKey, both(uni(circ(U[0], U[1], rU - 0.06), cut(circ(S[0], S[1], rS - 0.06), circ(U[0], U[1], rU + 0.07)))), LO, HI, Z0, Z1 - 0.06, 0.012), mixHex(C23.endolymph, '#ffffff', 0.2), C23.endolymphDeep, { tissue: 'membrane', ground: true });
+    put('utricle', 'utrikulua', prism2('ot23-utr', vesKey, both(UTR), LO, HI, Z0, Z1, 0.012), mixHex(C23.vesicle, C23.utricle, lab), C23.utricleDeep, { tissue: 'epithelium', groups: ['entzumen-xixkua', 'barneko-belarria', 'mintzezko-labirintoa'] });
+    put('saccule', 'sakulua', prism2('ot23-sac', vesKey, both(SAC), LO, HI, Z0, Z1, 0.012), mixHex(C23.vesicle, C23.saccule, lab), C23.sacculeDeep, { tissue: 'epithelium', groups: ['entzumen-xixkua', 'barneko-belarria', 'mintzezko-labirintoa'] });
+    put('lab-lumen', undefined, prism2('ot23-lab-lumen', vesKey, both(uni(circ(U[0], U[1], rU - 0.06), cut(circ(S[0], S[1], rS - 0.06), circ(U[0], U[1], rU + 0.07)))), LO, HI, Z0, Z1 - 0.06, 0.012), mixHex(C23.endolymph, '#ffffff', 0.2), C23.endolymphDeep, { tissue: 'membrane', ground: true });
     pts['utrikulua'] = at(U[0], U[1] + rU);
     pts['sakulua'] = at(S[0] - rS - 0.02, S[1] - 0.06);
     pts['entzumen-xixkua'] = pts['utrikulua'];
@@ -262,7 +256,7 @@ export function oticModel(pose: OticPose, o: OticOpts) {
 
   // ——— the ganglion and the cells that make it ———
   if (gang > 0.02) {
-    put('gang', 'gongoil-estatoakustikoa', prism('ot23-gang', [q(gang, 12)], both(GANG_R), LO, HI, Z0, Z1, 0.012), C23.ganglion, C23.ganglionDeep, { tissue: 'nerve', groups: ['gandor-neuraleko-zelulak', 'xixkuko-zelulak'] });
+    put('gang', 'gongoil-estatoakustikoa', prism2('ot23-gang', [q(gang, 12)], both(GANG_R), LO, HI, Z0, Z1, 0.012), C23.ganglion, C23.ganglionDeep, { tissue: 'nerve', groups: ['gandor-neuraleko-zelulak', 'xixkuko-zelulak'] });
     pts['gongoil-estatoakustikoa'] = at(GANG[0], GANG[1]);
   }
   const show = clamp01(pose.gang * 3) * (1 - ss(0.85, 1, pose.gang));
@@ -297,9 +291,9 @@ export function oticModel(pose: OticPose, o: OticOpts) {
     const cI = mixHex(G23.mes, C23.archI, 0.35 + 0.65 * grow), cII = mixHex(G23.mes, C23.archII, 0.35 + 0.65 * grow);
     const ids = shape > 0.4;
     const kO = [q(oss, 16)];
-    put('malleus', ids ? 'mailua' : 'hezurtxoen-metaketak', prism('ot23-mal', kO, both(uni(MAL, MAL_HEAD)), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'mailua'] });
-    put('incus', ids ? 'ingudea' : 'hezurtxoen-metaketak', prism('ot23-inc', kO, both(INC), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ingudea'] });
-    put('stapes', ids ? 'ointokia' : 'hezurtxoen-metaketak', prism('ot23-sta', kO, both(STA), LO, HI, Z0 * 0.6, Z1, 0.012), cII, C23.archIIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ointokia'] });
+    put('malleus', ids ? 'mailua' : 'hezurtxoen-metaketak', prism2('ot23-mal', kO, both(uni(MAL, MAL_HEAD)), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'mailua'] });
+    put('incus', ids ? 'ingudea' : 'hezurtxoen-metaketak', prism2('ot23-inc', kO, both(INC), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ingudea'] });
+    put('stapes', ids ? 'ointokia' : 'hezurtxoen-metaketak', prism2('ot23-sta', kO, both(STA), LO, HI, Z0 * 0.6, Z1, 0.012), cII, C23.archIIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ointokia'] });
     pts['mailua'] = at(-2.06, -0.28);
     pts['ingudea'] = at(-1.82, -0.24);
     pts['ointokia'] = at(-1.8, 0.2);
@@ -309,7 +303,7 @@ export function oticModel(pose: OticPose, o: OticOpts) {
 
   // ——— the meatal plug and the tympanic membrane ———
   if (plug > 0.02) {
-    put('plug', 'meato-tapoia', prism('ot23-plug', [q(plug, 12)], PLUG, LO, HI, Z0, Z1, 0.012), mixHex(C23.ecto, '#ffffff', 0.25), C23.ectoDeep, { tissue: 'epithelium' });
+    put('plug', 'meato-tapoia', prism2('ot23-plug', [q(plug, 12)], PLUG, LO, HI, Z0, Z1, 0.012), mixHex(C23.ecto, '#ffffff', 0.25), C23.ectoDeep, { tissue: 'epithelium' });
     pts['meato-tapoia'] = at(-2.5, -0.98);
   }
   const open = clamp01(pose.open);
@@ -320,9 +314,9 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   }
   if (memb > 0.02) {
     const g = (c: string) => mixHex('#e9d6c0', c, memb);
-    put('memb-out', 'tinpano-kanpoko-epitelioa', prism('ot23-memb-o', [], both(MEMB_OUT), LO, HI, Z0, Z1, 0.01), g(C23.ecto), C23.ectoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
-    put('memb-mid', 'tinpano-tarteko-geruza', prism('ot23-memb-m', [], both(MEMB_MID), LO, HI, Z0, Z1, 0.01), g(C23.meso), C23.mesoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
-    put('memb-in', 'tinpano-barneko-epitelioa', prism('ot23-memb-i', [], both(MEMB_IN), LO, HI, Z0, Z1, 0.01), g(C23.endo), C23.endoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
+    put('memb-out', 'tinpano-kanpoko-epitelioa', prism2('ot23-memb-o', [], both(MEMB_OUT), LO, HI, Z0, Z1, 0.01), g(C23.ecto), C23.ectoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
+    put('memb-mid', 'tinpano-tarteko-geruza', prism2('ot23-memb-m', [], both(MEMB_MID), LO, HI, Z0, Z1, 0.01), g(C23.meso), C23.mesoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
+    put('memb-in', 'tinpano-barneko-epitelioa', prism2('ot23-memb-i', [], both(MEMB_IN), LO, HI, Z0, Z1, 0.01), g(C23.endo), C23.endoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
     // Stepped up from outside in (the names sit in the right column), so no leader crosses a neighbour's name.
     pts['tinpano-kanpoko-epitelioa'] = at(MEMB_X[0] + 0.035, -1.1);
     pts['tinpano-tarteko-geruza'] = at((MEMB_X[0] + MEMB_X[1]) / 2, -0.96);
@@ -331,9 +325,4 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   }
   pts['mesenkima'] = at(-1.0, -0.42);
   return { items, pts };
-}
-
-/** A band `w` wide just outside a region (its lining). */
-function shellOut(f: F2, w: number): F2 {
-  return (x, y) => f(x, y) - w;
 }

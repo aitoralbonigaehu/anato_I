@@ -6,7 +6,7 @@ import type { F2 } from '@/lib/three-d/profile';
 import { polygon2 } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
-import { cap2, cellsOf, circ, clamp01, cut, ell, inter, lerp, path2, prism, putter, q, ss, uni, type Dim } from './kit';
+import { cap2, cellsOf, circ, clamp01, cut, ell, inter, lerp, NONE, path2, prism, putter, q, ss, uni, type Dim } from './kit';
 import { C23, G23 } from './tones';
 
 /**
@@ -88,7 +88,7 @@ export function turnModel(pose: TurnPose, o: TurnOpts) {
   // The scalae open from the middle of each out (vacuoles growing, merging).
   const SV = inter(SPACE, ABOVE, circ(-0.25, 0.75, 0.05 + 1.25 * vq));
   const ST = inter(SPACE, BELOW, circ(-0.25, -0.65, 0.05 + 1.25 * vq));
-  const SCALAE: F2 = vq > 0.01 ? cut(uni(SV, ST), (x, y) => DUCT(x, y) - 0.06) : () => 1;
+  const SCALAE: F2 = vq > 0.01 ? cut(uni(SV, ST), (x, y) => DUCT(x, y) - 0.06) : NONE;
   // The ground: cartilage, turning to bone, round everything.
   const ROCK = cut(inter((x, y) => Math.max(Math.abs(x - 0.1) - 2.1, Math.abs(y) - 1.8)), (x, y) => DUCT(x, y) - 0.06, SCALAE, GANG);
   const rockC = mixHex(C23.cartilage, G23.bone, bone);
@@ -203,11 +203,11 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   const put = putter(items, o.dim, 'bone');
   const at = (x: number, y: number): V3 => [x, y, HF];
   const t = pose.flow;
-  // A shake: 10 frames a cycle (each its own cached mesh), its size each link's own.
-  const ph = Math.round((t * 2.2) % 1 * 10) / 10;
+  // A shake: 40 frames a cycle (each its own cached mesh), its size each link's own.
+  const ph = Math.round((t * 2.2) % 1 * 40) / 40;
   const sh = Math.sin(ph * Math.PI * 2);
 
-  const drum = clamp01(pose.drum), chain = clamp01(pose.chain), memb = clamp01(pose.memb);
+  const drum = clamp01(pose.drum), chain = clamp01(pose.chain), memb = q(clamp01(pose.memb), 8);
   const dx = 0.07 * drum * sh;
   const cx = 0.06 * chain * sh;
   // The ground: the head round the meatus (soft), the temporal bone round the middle and inner ear.
@@ -221,14 +221,14 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   pts['tinpano-kutxa'] = [-2.35, -0.3, -H_LEN + 0.1];
 
   // The tympanic membrane: bows in and out with the sound.
-  const kD = [Math.round(dx * 400)];
+  const kD = [Math.round(dx * 2000)];
   const TM: F2 = (x, y) => Math.max(Math.abs(x - (-3.15 + dx * (1 - ((y - 0.25) / 0.55) ** 2))) - 0.035, Math.abs(y - 0.25) - 0.55);
   put('tm', 'tinpano-mintza', prism('he23-tm', kD, TM, HLO, HHI, -H_LEN, H_LEN, 0.01), '#e9d6c0', '#7a6450', { tissue: 'membrane' });
   pts['tinpano-mintza'] = at(-3.15 + dx * (1 - (0.37 / 0.55) ** 2), -0.12);
 
   // The ossicles: malleus on the membrane, incus, stapes in the oval window: they shake together.
   const oc = (c: string) => mixHex('#f1e7d2', c, 0.0);
-  const kC = [Math.round(cx * 400)];
+  const kC = [Math.round(cx * 2000)];
   const MAL = uni(path2([[-3.1 + dx, 0.25], [-2.95 + cx, 0.65], [-2.82 + cx, 0.95]], 0.06), circ(-2.72 + cx, 1.02, 0.14));
   const INC = uni(circ(-2.42 + cx, 1.02, 0.13), path2([[-2.38 + cx, 0.95], [-2.22 + cx, 0.7], [-2.1 + cx, 0.58]], 0.055));
   const STA = uni(path2([[-2.06 + cx, 0.58], [-1.62 + cx, 0.7]], 0.03), path2([[-2.06 + cx, 0.52], [-1.62 + cx, 0.4]], 0.03), path2([[-1.58 + cx, 0.3], [-1.58 + cx, 0.8]], 0.04));
@@ -252,10 +252,10 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   pts['tinpano-arrapala'] = at(1.0, -0.7);
   pts['perilinfa'] = at(0.2, 0.82);
   // The duct between two membranes that move (a wave along them, both together: a scissor movement).
-  const wq = memb > 0.02 ? Math.round(ph * 10) : 0;
-  const wave = (x: number) => (memb > 0.02 ? 0.06 * memb * Math.sin((x - XC[0]) * 2.2 - (wq / 10) * Math.PI * 2) * Math.min(1, (x - XC[0]) / 1.2) : 0);
+  const wq = memb > 0.02 ? Math.round(ph * 40) : 0;
+  const wave = (x: number) => (memb > 0.02 ? 0.06 * memb * Math.sin((x - XC[0]) * 2.2 - (wq / 40) * Math.PI * 2) * Math.min(1, (x - XC[0]) / 1.2) : 0);
   const DUCT: F2 = (x, y) => Math.max(DUCT_Y[0] + wave(x) - y, y - (DUCT_Y[1] + wave(x)), XC[0] + 0.03 - x, x - (XC[1] - 0.3));
-  const kW = [wq, Math.round(memb * 8)];
+  const kW = [wq, q(memb, 8)];
   const ductC = C23.cochlea;
   put('duct', 'koklea-hodia', prism('he23-duct', kW, DUCT, HLO, HHI, -H_LEN, H_LEN - 0.04, 0.012), mixHex(mixHex(ductC, '#ffffff', 0.55), C23.endolymph, clamp01(pose.endo)), C23.endolymphDeep, { tissue: 'membrane', groups: ['endolinfa', 'koklea'] });
   const VM: F2 = (x, y) => Math.max(Math.abs(y - (DUCT_Y[1] + wave(x))) - 0.03, XC[0] + 0.03 - x, x - (XC[1] - 0.3));

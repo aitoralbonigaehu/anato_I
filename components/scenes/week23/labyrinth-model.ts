@@ -171,6 +171,23 @@ const SPIRAL_G = Array.from({ length: 61 }, (_, i) => spiralAt((i / 60) * 0.92, 
 const DROPS = cellsOf(9, 0.06);
 const drop = () => cachedBlob({ center: [0, 0, 0], radii: [0.07, 0.07, 0.07], rings: 6, sides: 8 });
 
+/**
+ * Only the faces left by a `grow` cut (all three corners kept): the pointing and covering tests read the `hit`
+ * mesh without the cut, so a cut-open shell's hit mesh must already be cut, or the part cut away still hides
+ * what lies inside it.
+ */
+function keptBy(m: Mesh, o: V3, dir: V3, cos: number): Mesh {
+  const P = m.pos;
+  const keep = (i: number) => {
+    const x = P[i * 3] - o[0], y = P[i * 3 + 1] - o[1], z = P[i * 3 + 2] - o[2];
+    const l = Math.hypot(x, y, z) || 1;
+    return (x * dir[0] + y * dir[1] + z * dir[2]) / l >= cos;
+  };
+  const out: number[] = [];
+  for (let t = 0; t < m.idx.length; t += 3) if (keep(m.idx[t]) && keep(m.idx[t + 1]) && keep(m.idx[t + 2])) out.push(m.idx[t], m.idx[t + 1], m.idx[t + 2]);
+  return { ...m, idx: Uint32Array.from(out) };
+}
+
 /** A mesh with its faces reversed (its inner face looks outwards). */
 function insideOut(m: Mesh): Mesh {
   const idx = Uint32Array.from(m.idx);
@@ -334,18 +351,22 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
       ])!;
     // Cut open, the shell shows its inside: WebGL draws both faces, but the flat picture and pointing read the
     // `hit` mesh's facing triangles only, so that one is turned inside out (the cradle's inner face looks at us).
-    const shellOf = (k: number): Parts => ({
-      mesh: cachedMesh('lab23-shell', [k, ...shellKey], () => build(k).mesh),
-      hit: cachedMesh('lab23-shell-in', [k, ...shellKey], () => insideOut(build(k).hit ?? build(k).mesh)),
+    const shellOf = (k: number, cos: number): Parts => ({
+      // Two-sided (only front faces are drawn): the outer face for a turned view, the inner one for the cut-open cradle.
+      mesh: cachedMesh('lab23-shell-2s', [k, ...shellKey], () => { const m = build(k).mesh; return mergeParts([{ mesh: m, hit: m }, { mesh: insideOut(m), hit: m }])!.mesh; }),
+      hit: cachedMesh('lab23-shell-in-cut', [k, cos, ...shellKey], () => keptBy(insideOut(build(k).hit ?? build(k).mesh), BONY_C, BONY_AWAY, cos)),
     });
     // Cut open towards the viewer (the side the stages look from): the far half a cradle round the labyrinth.
-    const open: Clip3 = { o: BONY_C, grow: { dir: BONY_AWAY, cos: 0 } };
-    put('bony', 'hezurrezko-labirintoa', shellOf(1), C23.bone, C23.boneDeep, { opacity: 0.26 * bony, tissue: 'bone', outline: true, thin: 0.3, clip: open });
+    // Solid bone, not glass: it arrives by wrapping round from the far side (the cut grows from a cap to the half),
+    // so bone / perilymph / membranous labyrinth read as three nested layers on the cut.
+    const cosOf = (k: number) => q(lerp(0.97, 0, ss(0, 1, k)), 16);
+    const openTo = (k: number): Clip3 => ({ o: BONY_C, grow: { dir: BONY_AWAY, cos: cosOf(k) } });
+    put('bony', 'hezurrezko-labirintoa', shellOf(1, cosOf(bony)), C23.bone, C23.boneDeep, { opacity: ss(0, 0.12, bony), tissue: 'bone', outline: true, thin: 0.3, clip: openTo(bony) });
     // In the band between the bony wall's rim and the perilymph's, on the cut.
     pts['hezurrezko-labirintoa'] = add3(BONY_C, add3(scale3(BONY_SIDE, 1.62), scale3(BONY_AWAY, 0.12)));
     const peri = clamp01(pose.peri);
     if (peri > 0.01) {
-      put('peri', 'perilinfa', shellOf(0.9), C23.perilymph, C23.perilymphDeep, { opacity: 0.34 * peri * bony, tissue: 'membrane', outline: false, clip: open });
+      put('peri', 'perilinfa', shellOf(0.9, cosOf(peri)), C23.perilymph, C23.perilymphDeep, { opacity: ss(0, 0.12, peri) * bony, tissue: 'membrane', outline: false, clip: openTo(peri) });
       pts['perilinfa'] = add3(BONY_C, add3(scale3(BONY_SIDE, 1.38), scale3(BONY_AWAY, 0.12)));
     }
   }
@@ -385,13 +406,17 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
       pts['xixkuko-zelulak'] = VES_OUT[5];
     }
     if (g2 < 0.999) {
-      put('g0', 'gongoil-estatoakustikoa', blobParts({ center: l3(G0, l3(GV, NJ, 0.5), g2), radii: [0.38 * g1 + 0.02, 0.45 * g1 + 0.02, 0.38 * g1 + 0.02], rings: 14, sides: 18 }), C23.ganglion, C23.ganglionDeep, { opacity: 1 - g2, tissue: 'nerve' });
+      put('g0', 'gongoil-estatoakustikoa', blobParts({ center: l3(G0, l3(GV, NJ, 0.5), g2), radii: [(0.38 * g1 + 0.02) * (1 - g2), (0.45 * g1 + 0.02) * (1 - g2), (0.38 * g1 + 0.02) * (1 - g2)], rings: 14, sides: 18 }), C23.ganglion, C23.ganglionDeep, { tissue: 'nerve' });
       pts['gongoil-estatoakustikoa'] = add3(G0, [0.1, 0.42 * g1, 0.25]);
     }
     if (g2 > 0.01) {
-      put('gv', 'gongoil-bestibularra', blobParts({ center: l3(G0, GV, g2), radii: [0.3, 0.26, 0.3], rings: 12, sides: 16 }), mixHex(C23.ganglion, C23.vestib, 0.35), C23.vestibDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve', opacity: g2 });
+      // The one ganglion DIVIDES: it stays opaque and shrinks away while the vestibular ganglion grows out of it
+      // (it starts hidden inside the parent), instead of two glass blobs cross-fading. Rest poses (gang 1, 2) unchanged.
+      const gvK = lerp(0.2, 1, g2);
+      put('gv', 'gongoil-bestibularra', blobParts({ center: l3(G0, GV, g2), radii: [0.3 * gvK, 0.26 * gvK, 0.3 * gvK], rings: 12, sides: 16 }), mixHex(C23.ganglion, C23.vestib, 0.35), C23.vestibDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve' });
       put('gs', 'gongoil-kiribila', vessel(SPIRAL_G, { r0: 0.1, r1: 0.07, sides: 8, n: 60 }, g2), mixHex(C23.ganglion, C23.cochNerve, 0.35), C23.cochNerveDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve' });
-      pts['gongoil-bestibularra'] = add3(GV, [0.1, 0.08, 0.27]);
+      // The dot rides the growing ganglion (inside it all the way), and lands where it was at rest (gvK = 1).
+      pts['gongoil-bestibularra'] = add3(l3(G0, GV, g2), [0.1 * gvK, 0.08 * gvK, 0.27 * gvK]);
       pts['gongoil-kiribila'] = SPIRAL_G[14];
       pts['gongoil-estatoakustikoa'] = pts['gongoil-bestibularra'];
     }

@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import index from '@/content/course-figures-index.json';
 import links from '@/content/belortzioak-links.json';
+import { pageTopics } from '@/lib/course-doc-topics';
 import { groupLabels, revisedLabelPages, type LabelLine } from '@/lib/figure-label-groups';
 
 /**
@@ -33,8 +34,10 @@ test('PDF figures group multiline anatomy names and separate neighboring arrows'
 
 test('only the declared pages need their version 2 indexes migrated', () => {
   const changed = new Set<string>();
-  for (const page of new Set(figs.map(figure => figure.page))) {
-    if (!existsSync(join(__dirname, '..', 'public', 'irudiak-pdf', `${page}.jpg.json`))) continue;
+  // every page on disk: the ones out of the list still hold ratings to carry over (lib/image-carry.ts)
+  for (const file of readdirSync(join(__dirname, '..', 'public', 'irudiak-pdf'))) {
+    if (!file.endsWith('.jpg.json')) continue;
+    const page = file.slice(0, -'.jpg.json'.length);
     const lines = ocrLines(page);
     if (JSON.stringify(groupLabels(lines, 2)) !== JSON.stringify(groupLabels(lines))) changed.add(page);
   }
@@ -57,8 +60,16 @@ test('copies are mutual and never on the same page', () => {
       expect(o.copies).toContain(f.id);
       expect(o.page).not.toBe(f.page);
     }
-  // the head-and-neck figures of this year's notes are printed again from the earlier documents
-  expect(figs.filter((f) => f.copies.length).length).toBeGreaterThan(20);
+  expect(figs.some((f) => f.copies.length)).toBe(true);
+});
+
+test('from topic 15 on only the selection is in the list, and every page of it has its topics', () => {
+  const earlier = /^(gernu-sistema|sistema-genitala|17|18|burua-lepoa|nerbio-sistema)/;
+  expect(figs.filter((f) => earlier.test(f.page)).map((f) => f.id)).toEqual([]);
+  const selection = new Set(figs.map((f) => f.page).filter((p) => p.startsWith('hautaketa-15-')));
+  expect(selection.size).toBe(16);
+  for (const p of selection) expect(pageTopics(p).length, p).toBeGreaterThan(0);
+  expect(new Set(figs.flatMap((f) => pageTopics(f.page)))).toEqual(new Set([15, 16, 17, 18, 19, 20, 21, 22]));
 });
 
 test('names link to a Belortzioak structure or an atlas structure', () => {

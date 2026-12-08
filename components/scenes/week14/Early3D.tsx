@@ -225,11 +225,14 @@ export const S5 = [0, 0.13, 0.27, 0.42, 0.57, 0.72, 0.86] as const;
 
 const MESO = ['mesenterio-dortsala', 'mesogastrio-dortsala', 'mesoduodeno-dortsala', 'mesenterioa', 'mesokolon-dortsala'];
 
+// The model stands right of the section inset (bottom left), not behind it.
+const SH5: [number, number] = [120, -20];
+
 export const Mesentery3D = gutStage({
   S: S5,
   pose: END4,
   // From stage 4's end; the vessels go back to faint context with the first step.
-  opts: { body: 0.6, heart: 0.3, septum: 0.4, vessels: 1 },
+  opts: { body: 0.35, heart: 0.3, septum: 0.4, vessels: 1, solid: true },
   caption: 'Peritoneo barrunbea eta mesenterioa (3D eredua)',
   // The notes' transverse section beside the 3D, from the same pose (p1 C, p2): cavity, peritoneum, mesos, retro.
   section: (t, pose, lit) => {
@@ -245,7 +248,7 @@ export const Mesentery3D = gutStage({
       to: { cavity: 1 },
       opts: { heart: 0.25, septum: 0.55, vessels: 0.15 },
       run: [0.1, 0.6],
-      cam: orbit(88, 6, 12, [0, -0.2, -0.9], SH),
+      cam: orbit(88, 6, 12, [0, -0.2, -0.9], SH5),
       glide: 0.05,
       dim: ['peritoneo-barrunbea', 'paretako-peritoneoa', 'septum-transversum'],
       names: [{ id: 'peritoneo-barrunbea', from: 0.3 }, { id: 'septum-transversum', text: 'Septum transversuma', sub: '(diafragma)', small: true }],
@@ -254,7 +257,7 @@ export const Mesentery3D = gutStage({
     {
       to: { visceral: 1 },
       run: [0.1, 0.6],
-      cam: orbit(72, 8, 10.5, [0, -0.5, -0.7], SH),
+      cam: orbit(72, 8, 10.5, [0, -0.5, -0.7], SH5),
       glide: 0.05,
       dim: ['errai-peritoneoa', 'aurreko-hestea', 'erdiko-hestea', 'atzeko-hestea', 'urdaila'],
       names: [{ id: 'errai-peritoneoa', p: 'erdiko-hestea', from: 0.3, sub: '(alboko mesodermoaren errai orria)' }],
@@ -263,14 +266,14 @@ export const Mesentery3D = gutStage({
     {
       to: { meso: 1 },
       run: [0.1, 0.6],
-      cam: orbit(38, 14, 9.5, [0, -0.4, -0.9], SH),
+      cam: orbit(38, 14, 9.5, [0, -0.4, -0.9], SH5),
       glide: 0.08,
       dim: [...MESO, 'errai-peritoneoa', 'paretako-peritoneoa'],
       names: [{ id: 'mesenterio-dortsala', p: 'mesenterioa', text: 'Mesenterio dortsala', sub: '(bi orri; hasieran "mesenterioa")', from: 0.35 }, { id: 'paretako-peritoneoa', text: 'Atzeko paretako peritoneoa', small: true, from: 0.5 }],
       note: 'Errai peritoneoa atzeko paretako peritoneoarekin lotzen da bi orriko atzeko lotura baten bidez: hasieran mesenterio du izena (aurretik eta ezkerretik)',
     },
     {
-      cam: orbit(84, 6, 11.5, [0, -0.3, -0.9], SH),
+      cam: orbit(84, 6, 11.5, [0, -0.3, -0.9], SH5),
       glide: 0.07,
       dim: MESO,
       names: [{ id: 'mesogastrio-dortsala', from: 0.05 }, { id: 'mesoduodeno-dortsala', from: 0.2 }, { id: 'mesenterioa', from: 0.35 }, { id: 'mesokolon-dortsala', from: 0.5 }],
@@ -279,7 +282,7 @@ export const Mesentery3D = gutStage({
     {
       to: { retro: 1 },
       run: [0.1, 0.55],
-      cam: orbit(128, 10, 10.5, [0, -0.85, -1.4], SH),
+      cam: orbit(128, 10, 10.5, [0, -0.85, -1.4], SH5),
       glide: 0.06,
       dim: ['giltzurruna', 'aorta-dortsalak', 'beheko-kaba-zaina', 'paretako-peritoneoa'],
       names: [{ id: 'giltzurruna', from: 0.25, text: 'Giltzurrunak' }, { id: 'aorta-dortsalak', p: 'aorta', text: 'Aorta', from: 0.35 }, { id: 'beheko-kaba-zaina', from: 0.45 }],
@@ -288,7 +291,7 @@ export const Mesentery3D = gutStage({
     {
       to: { thorGone: 1 },
       run: [0.15, 0.7],
-      cam: orbit(84, 6, 11, [0, 0.4, -1.2], SH),
+      cam: orbit(84, 6, 11, [0, 0.4, -1.2], SH5),
       glide: 0.06,
       dim: [...MESO, 'septum-transversum'],
       names: [{ id: 'mesenterio-dortsala', p: 'mesenterio-dortsala', text: 'Toraxeko mesenterioa', sub: '(desagertzen da)' }, { id: 'mesogastrio-dortsala', text: 'Abdomenekoa', sub: '(mantentzen da)', small: true }],
@@ -297,7 +300,7 @@ export const Mesentery3D = gutStage({
     {
       to: { ventral: 1 },
       run: [0.1, 0.6],
-      cam: orbit(64, 8, 7.5, [0, 1.0, -1.3], SH),
+      cam: orbit(64, 8, 7.5, [0, 1.0, -1.3], SH5),
       glide: 0.05,
       dim: ['mesogastrio-bentrala', 'mesogastrio-dortsala', 'urdaila', 'septum-transversum', 'gibel-hastapena'],
       names: [{ id: 'mesogastrio-bentrala', from: 0.3, sub: '(septum transversumeko mesodermotik)' }, { id: 'mesogastrio-dortsala', small: true }, { id: 'urdaila', small: true }],

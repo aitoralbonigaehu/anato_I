@@ -70,7 +70,7 @@ describe('original notes and reviewed alignment', () => {
       }
       for (const id of refs) expect(sentence(id), `${key}: ${id}`).toBeDefined();
     });
-    expect(count).toBe(1900);
+    expect(count).toBe(1901);
     // The second: topic 10 stage 6's summary step (the flat map of the derivatives).
     expect(unmapped).toBe(2);
   });
@@ -174,12 +174,15 @@ describe('figure parity: notes captions link to a matching step', () => {
     const refs = sentenceAnchors.get('w7/2.1/p5/s1') ?? [];
     expect(refs[0]).toEqual({ week: 7, stageId: 'peritoneo-barrunbea', beat: 0 });
     const stage = weeks.find((w) => w.week === 7)!.stages.find((s) => s.id === 'peritoneo-barrunbea')!;
-    expect(stage.beats[0].view).toBe('irudia');
-    expect(stage.beats[1].view).toBe('zeharkakoa');
+    // In 3D: step 1 is the fold itself, from the flat disc (A) to the closed body (C). The drawing stays one tap away.
+    expect(stage.beats[0].view).toBe('3d');
+    const { spec } = stage.views.find((v) => v.id === '3d')!.scene as unknown as { spec: { pose: Record<string, number>; steps: { to: Record<string, number> }[] } };
+    expect([spec.pose.fold, spec.pose.shut, spec.steps[0].to.shut]).toEqual([0, 0, 1]);
+    expect(stage.views.map((v) => v.id)).toEqual(expect.arrayContaining(['irudia', 'zeharkakoa']));
   });
 
   it('keeps the linked captions of topics 8 and 9 linked', () => {
-    for (const week of [8, 9]) for (const b of captions(week)) if (!blockText(b).trim().match(/^[\s○•*-]*$/)) {
+    for (const week of [8, 9]) for (const b of captions(week)) if (!blockText(b).trim().match(/^([\s○•*-]*|Grisez dagoena .*)$/)) {
       expect(linked(b), `${b.id}: ${blockText(b).slice(0, 60)}`).toBe(true);
     }
   });

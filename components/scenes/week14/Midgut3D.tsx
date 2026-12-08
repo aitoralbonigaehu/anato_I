@@ -47,7 +47,8 @@ export const KEY_M = {
   anal: [
     { color: MC.endo, text: 'endodermoa (atzeko hestea)' },
     { color: MC.ecto, text: 'ektodermoa (proktodeoa)' },
-    { color: MC.rectal, text: 'arteria hemorroidalak' },
+    { color: MC.rectalUp, text: 'beheko mesenterikotik' },
+    { color: MC.iliac, text: 'barneko iliakotik' },
   ],
   place: [
     { color: MC.intra, text: 'peritoneo barrukoa' },
@@ -479,9 +480,10 @@ const spec23: StageSpec<MidPose, MidOpts> = {
     {
       to: { celiac: 1, sma: 1 },
       run: [0.06, 0.5],
-      cam: FRONT([0.05, -0.9, -0.4], 10.2, -8, 6),
+      cam: FRONT([0.05, -0.5, -0.4], 11.6, -8, 6),
       glide: 0.07,
-      dim: ['enbor-zeliakoa', 'goiko-arteria-mesenterikoa', 'beheko-arteria-mesenterikoa'],
+      // Each artery with the gut it feeds, in that gut's colour.
+      dim: ['enbor-zeliakoa', 'goiko-arteria-mesenterikoa', 'beheko-arteria-mesenterikoa', 'aurreko-hestea', 'erdiko-hestea', 'atzeko-hestea', 'urdaila', 'duodenoa', 'zeharkako-kolona', 'aorta'],
       names: [
         { id: 'enbor-zeliakoa', sub: '→ aurreko hestea' },
         { id: 'goiko-arteria-mesenterikoa', sub: '→ bitarteko hestea', from: 0.15 },
@@ -497,7 +499,7 @@ const spec23: StageSpec<MidPose, MidOpts> = {
       opts: { foreGlass: 0.8 },
       cam: RECT_CAM,
       glide: 0.08,
-      dim: ['uzki-hodia', 'ondestea', 'goiko-arteria-hemorroidala', 'erdiko-arteria-hemorroidala', 'beheko-arteria-hemorroidala'],
+      dim: ['uzki-hodia', 'ondestea', 'kolon-sigmoideoa', 'aorta', 'arteria-iliako-primitiboak', 'barneko-arteria-iliakoa', 'barneko-pudenda-arteria', 'goiko-arteria-hemorroidala', 'erdiko-arteria-hemorroidala', 'beheko-arteria-hemorroidala'],
       names: [
         { id: 'uzki-hodia', p: 'uzki-hodia-hurbila', text: 'Hurbileko atala', sub: 'endodermikoa → goiko a. hemorroidala', from: 0.2 },
         { id: 'uzki-hodia', p: 'uzki-hodia-urruna', text: 'Urrutiko atala', sub: 'ektodermikoa → erdiko eta beheko a. hemorroidalak', key: 'uzkiUrrun', from: 0.35 },
@@ -512,7 +514,7 @@ const spec23: StageSpec<MidPose, MidOpts> = {
     {
       cam: orbit(20, 0, 5.2, [0.05, -3.0, -0.85], SH),
       glide: 0.05,
-      dim: ['goiko-arteria-hemorroidala', 'beheko-arteria-mesenterikoa', 'erdiko-arteria-hemorroidala', 'barneko-arteria-iliakoa', 'beheko-arteria-hemorroidala', 'barneko-pudenda-arteria'],
+      dim: ['uzki-hodia', 'ondestea', 'kolon-sigmoideoa', 'aorta', 'arteria-iliako-primitiboak', 'goiko-arteria-hemorroidala', 'beheko-arteria-mesenterikoa', 'erdiko-arteria-hemorroidala', 'barneko-arteria-iliakoa', 'beheko-arteria-hemorroidala', 'barneko-pudenda-arteria'],
       names: [
         { id: 'goiko-arteria-hemorroidala', sub: '← beheko a. mesenterikoa' },
         { id: 'erdiko-arteria-hemorroidala', sub: '← barneko a. iliakoa', from: 0.2 },

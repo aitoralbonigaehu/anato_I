@@ -229,6 +229,8 @@ export interface VeinOpts {
   glass?: number;
   /** Blood colour of a vein by id, where the default (umbilical red, the rest blue) is not what it carries (the fetal IVC above the ductus venosus: mixed). */
   blood?: Record<string, string>;
+  /** Another blue for the veins drawn by blood (the see-through circulation needs a lighter one to stand off the dark ground). */
+  venous?: string;
 }
 
 const SKIN = '#f1c7ab';
@@ -458,7 +460,8 @@ export function veinModel(pose: VeinPose, o: VeinOpts = {}): VeinModel {
   /** One vessel item. */
   const push = (key: string, id: string | undefined, line: V3[], color: string, r: number | ((u: number) => number), show = 1, extra: Partial<Item3> = {}) => {
     if (show <= 0.01 || line.length < 2) return;
-    const b = id ? (o.blood?.[id] ?? bloodOf(id)) : VC.deo2;
+    const b0 = id ? (o.blood?.[id] ?? bloodOf(id)) : VC.deo2;
+    const b = b0 === VC.deo2 ? (o.venous ?? b0) : b0;
     const col = b ? mixHex(b, color, pose.colour) : color;
     const k = (id ? (lit(id, extra.groups) ? 1 : 1 - 0.78 * (dim?.k ?? 0)) : 1) * (1 - 0.72 * faint) * (1 - 0.45 * glassK);
     items.push({ key, id, ...tubeParts(line, { radius: typeof r === 'number' ? () => r : r, ref: [0, 0, 1], sides: 12, capStart: true, capEnd: true }), color: col, deep: darker(col), tissue: 'vessel', show, opacity: k, ...extra });

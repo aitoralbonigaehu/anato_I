@@ -34,7 +34,8 @@ export const MC = {
   cord: '#d9c7a6',
   ecto: T.ecto,
   iliac: mixHex(T.aorta, '#ffffff', 0.25),
-  rectal: '#ffd166',
+  /** The superior rectal artery, in a light tint of the artery it continues; the other two are the iliac's red. */
+  rectalUp: '#c9b2ff',
   /** The summary's three peritoneal positions. */
   intra: '#5fd08a',
   retro: '#f0a43a',
@@ -371,7 +372,8 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
     // The model's own jejunum stub and SMA give way to the midgut's.
     if (it.key === 'jstub' || it.key === 'sma') continue;
     const wall = it.id === 'paretako-peritoneoa' || it.id === 'aorta' || it.id === 'beheko-kaba-zaina' || it.id === 'giltzurruna' || it.id === 'diafragma';
-    const k = wall ? 1 : fg * (1 - 0.7 * glass);
+    // The back wall's sheet goes while the rectum is looked at (its edge would cross the picture).
+    const k = it.id === 'paretako-peritoneoa' ? 1 - clamp01(pose.rectal) : wall ? 1 : fg * (1 - 0.7 * glass);
     if (k <= 0.01) continue;
     items.push({ ...it, color: place(it.id ?? '', it.groups, it.color), opacity: (it.opacity ?? 1) * k });
   }
@@ -645,10 +647,14 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
       vessel(`iliacInt${s}`, 'barneko-arteria-iliakoa', [[s * 0.46, -3.06, -1.02], [s * 0.42, -3.24, -1.0], [s * 0.38, -3.42, -0.88]], 0.04, MC.iliac, 0.4);
       vessel(`iliacExt${s}`, 'kanpoko-arteria-iliakoa', [[s * 0.46, -3.06, -1.02], [s * 0.66, -3.25, -0.8], [s * 0.78, -3.45, -0.4]], 0.045, mixHex(MC.iliac, '#000000', 0.15));
       vessel(`pud${s}`, 'barneko-pudenda-arteria', [[s * 0.38, -3.42, -0.88], [s * 0.34, -3.6, -0.72], [s * 0.2, -3.66, -0.6]], 0.026, MC.iliac, 0.5);
-      vessel(`midRect${s}`, 'erdiko-arteria-hemorroidala', [[s * 0.42, -3.24, -1.0], [s * 0.24, -3.1, -1.0], [s * 0.1, -3.0, -0.93]], 0.022, MC.rectal, 0.45);
-      vessel(`infRect${s}`, 'beheko-arteria-hemorroidala', [[s * 0.2, -3.66, -0.6], [s * 0.1, -3.52, -0.58], [s * 0.04, -3.45, -0.62]], 0.02, MC.rectal, 0.3);
+      vessel(`midRect${s}`, 'erdiko-arteria-hemorroidala', [[s * 0.42, -3.24, -1.0], [s * 0.24, -3.1, -1.0], [s * 0.1, -3.0, -0.93]], 0.022, MC.iliac, 0.45);
+      vessel(`infRect${s}`, 'beheko-arteria-hemorroidala', [[s * 0.2, -3.66, -0.6], [s * 0.1, -3.52, -0.58], [s * 0.04, -3.45, -0.62]], 0.02, MC.iliac, 0.3);
     }
-    vessel('supRect', 'goiko-arteria-hemorroidala', [[0.08, -2.62, -0.98], [0.06, -2.8, -1.05], [0.05, -3.02, -1.0], [0.03, -3.2, -0.88]], 0.024, MC.rectal, 0.45);
+    // It divides in two behind the rectum; one branch comes round each side of it, down to the upper anal canal.
+    for (const s of [1, -1] as const) {
+      const on = (u: number, r: number, z: number): V3 => add(at(hind, u), [s * r, 0, z]);
+      vessel(`supRect${s}`, 'goiko-arteria-hemorroidala', [[0.08, -2.62, -0.98], on(lerp(H_SIG, H_REC, 0.35), 0.1, -0.15), on(lerp(H_SIG, H_REC, 0.6), 0.165, 0.02), on(lerp(H_SIG, H_REC, 0.85), 0.13, 0.1), on(lerp(H_REC, 1, 0.3), 0.07, 0.075)], 0.026, MC.rectalUp, 0.66);
+    }
   }
 
   // ———— the rotation arrow round the SMA (the cranial limb's path, counter-clockwise from the front) ————

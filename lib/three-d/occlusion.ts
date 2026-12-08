@@ -20,24 +20,125 @@ interface Bound extends Sphere {
   idx: Uint32Array;
   /** Runs of CHUNK triangles with their own spheres: a long curved vessel's one sphere is loose. */
   chunks: Sphere[];
+  /** Rays asked of it so far; past `TREE_AFTER` it gets a tree (a mesh rebuilt every frame never does). */
+  rays: number;
+  tree: Tree | null;
 }
 
 const CHUNK = 48;
 
+/**
+ * A box tree over a mesh's triangles, for one asked many rays: a name whose structure is mostly hidden tries hundreds
+ * of points, each a ray against every part, and a turned or extruded part's runs are long strips whose spheres cull
+ * little (topic 22's eye stood still for 0.3 s at a step). Triangles sorted along a space-filling curve, LEAF to a
+ * leaf, boxes in heap order (node i's children 2i and 2i + 1). The answers are the same, only found sooner.
+ */
+interface Tree {
+  /** Triangles (their first index), in leaf order. */
+  tris: Uint32Array;
+  /** Six numbers a node: the box's low corner, then its high corner. */
+  box: Float32Array;
+  /** The first leaf's node. */
+  first: number;
+}
+const LEAF = 6;
+const TREE_AFTER = 12;
+
+const spread = (v: number) => {
+  let x = v & 1023;
+  x = (x | (x << 16)) & 0x030000ff;
+  x = (x | (x << 8)) & 0x0300f00f;
+  x = (x | (x << 4)) & 0x030c30c3;
+  return (x | (x << 2)) & 0x09249249;
+};
+
+function treeOf(b: Bound): Tree {
+  const P = b.pos, I = b.idx, n = I.length / 3;
+  const k = 1023 / (2 * b.r * 3 || 1);
+  const ox = 3 * (b.c[0] - b.r), oy = 3 * (b.c[1] - b.r), oz = 3 * (b.c[2] - b.r);
+  // The curve's place and the triangle's number in one float, so a plain numeric sort orders them.
+  const keys = new Float64Array(n);
+  for (let t = 0; t < n; t++) {
+    const a = I[3 * t] * 3, c = I[3 * t + 1] * 3, d = I[3 * t + 2] * 3;
+    const x = (P[a] + P[c] + P[d] - ox) * k, y = (P[a + 1] + P[c + 1] + P[d + 1] - oy) * k, z = (P[a + 2] + P[c + 2] + P[d + 2] - oz) * k;
+    keys[t] = (spread(x) + 2 * spread(y) + 4 * spread(z)) * 2097152 + t;
+  }
+  keys.sort();
+  const tris = new Uint32Array(n);
+  for (let i = 0; i < n; i++) tris[i] = 3 * (keys[i] % 2097152);
+  let first = 1;
+  while (first * LEAF < n) first *= 2;
+  const box = new Float32Array(first * 12);
+  for (let i = 0; i < first * 2; i++) for (let a = 0; a < 3; a++) (box[i * 6 + a] = Infinity), (box[i * 6 + 3 + a] = -Infinity);
+  // A hair wider than the triangles, so a flat part's box is never empty.
+  const pad = 1e-5 * (b.r || 1) + 1e-6;
+  for (let i = 0; i < n; i++) {
+    const o = (first + Math.floor(i / LEAF)) * 6;
+    for (let v = 0; v < 3; v++) {
+      const q = I[tris[i] + v] * 3;
+      for (let a = 0; a < 3; a++) {
+        if (P[q + a] - pad < box[o + a]) box[o + a] = P[q + a] - pad;
+        if (P[q + a] + pad > box[o + 3 + a]) box[o + 3 + a] = P[q + a] + pad;
+      }
+    }
+  }
+  for (let i = first - 1; i > 0; i--)
+    for (let a = 0; a < 3; a++) {
+      box[i * 6 + a] = Math.min(box[i * 12 + a], box[i * 12 + 6 + a]);
+      box[i * 6 + 3 + a] = Math.max(box[i * 12 + 3 + a], box[i * 12 + 9 + a]);
+    }
+  return { tris, box, first };
+}
+
+const stack = new Int32Array(64);
+/** Walks the triangles whose boxes the segment o → o + d meets before `until()`; stops when `visit` says so. */
+function walk(t: Tree, o: V3, d: V3, until: () => number, visit: (k: number) => boolean) {
+  const B = t.box;
+  const ix = 1 / d[0], iy = 1 / d[1], iz = 1 / d[2];
+  let top = 0;
+  stack[top++] = 1;
+  while (top) {
+    const i = stack[--top];
+    const q = i * 6;
+    if (B[q] > B[q + 3]) continue;
+    const x0 = (B[q] - o[0]) * ix, x1 = (B[q + 3] - o[0]) * ix;
+    const y0 = (B[q + 1] - o[1]) * iy, y1 = (B[q + 4] - o[1]) * iy;
+    const z0 = (B[q + 2] - o[2]) * iz, z1 = (B[q + 5] - o[2]) * iz;
+    const lo = Math.max(0, Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1));
+    const hi = Math.min(until(), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1));
+    if (lo > hi) continue;
+    if (i < t.first) {
+      stack[top++] = 2 * i + 1;
+      stack[top++] = 2 * i;
+      continue;
+    }
+    const from = (i - t.first) * LEAF, to = Math.min(t.tris.length, from + LEAF);
+    for (let j = from; j < to; j++) if (visit(t.tris[j])) return;
+  }
+}
+/** The item's tree, once it has been asked enough rays to be worth one. */
+function treeFor(b: Bound): Tree | null {
+  if (b.tree || b.idx.length < CHUNK * 6) return b.tree;
+  return ++b.rays > TREE_AFTER ? (b.tree = treeOf(b)) : null;
+}
+
 function sphereOf(pos: Float32Array, idx: Uint32Array | null, from = 0, to = 0): Sphere {
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
+  // Plain numbers: this runs for every run of every mesh rebuilt while a stage plays.
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
   const n = idx ? to - from : pos.length / 3;
   for (let k = 0; k < n; k++) {
     const i = (idx ? idx[from + k] : k) * 3;
-    for (let a = 0; a < 3; a++) {
-      lo[a] = Math.min(lo[a], pos[i + a]);
-      hi[a] = Math.max(hi[a], pos[i + a]);
-    }
+    const x = pos[i], y = pos[i + 1], z = pos[i + 2];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    if (z < z0) z0 = z;
+    if (z > z1) z1 = z;
   }
   if (!n) return { c: [0, 0, 0], r: 0 };
-  const c: V3 = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
-  return { c, r: Math.hypot(hi[0] - c[0], hi[1] - c[1], hi[2] - c[2]) };
+  const c: V3 = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  return { c, r: Math.hypot(x1 - c[0], y1 - c[1], z1 - c[2]) };
 }
 
 const bounds = new WeakMap<Item3['mesh'], Map<M4 | undefined, Bound>>();
@@ -60,7 +161,7 @@ function boundOf(it: Item3): Bound {
     }
   const chunks: Sphere[] = [];
   for (let k = 0; k < mesh.idx.length; k += CHUNK * 3) chunks.push(sphereOf(pos, mesh.idx, k, Math.min(mesh.idx.length, k + CHUNK * 3)));
-  const b = { ...sphereOf(pos, null), pos, idx: mesh.idx, chunks };
+  const b: Bound = { ...sphereOf(pos, null), pos, idx: mesh.idx, chunks, rays: 0, tree: null };
   per.set(it.matrix, b);
   return b;
 }
@@ -99,9 +200,17 @@ function nearSphere(s: Sphere, o: V3, d: V3, len: number) {
 /** Whether the segment eye → p (stopped a vessel's width short of p) crosses a triangle of the item. */
 function crosses(b: Bound, o: V3, d: V3, len: number): boolean {
   if (!nearSphere(b, o, d, len)) return false;
+  const tree = treeFor(b);
+  if (tree) {
+    let hit = false;
+    walk(tree, o, d, ONE, (k) => (hit = crossesRun(b, o, d, k, k + 3)));
+    return hit;
+  }
   for (let c = 0; c < b.chunks.length; c++) if (nearSphere(b.chunks[c], o, d, len) && crossesRun(b, o, d, c * CHUNK * 3, Math.min(b.idx.length, (c + 1) * CHUNK * 3))) return true;
   return false;
 }
+
+const ONE = () => 1;
 
 function crossesRun(b: Bound, o: V3, d: V3, from: number, to: number): boolean {
   const P = b.pos;
@@ -133,11 +242,10 @@ function nearestHit(it: Item3, b: Bound, o: V3, d: V3, len: number): number {
   const I = b.idx;
   // A cut item (a sliced organ) is pointed at only where it is drawn; its cut is in its own frame.
   const clip = it.clip && !it.matrix ? it.clip : null;
+  // (Past the point too: its own surface may lie a little behind a dot drawn just in front of it.)
   let best = Infinity;
-  for (let c = 0; c < b.chunks.length; c++) {
-    if (!nearSphere(b.chunks[c], o, d, len)) continue;
-    const to = Math.min(I.length, (c + 1) * CHUNK * 3);
-    for (let k = c * CHUNK * 3; k < to; k += 3) {
+  const run = (from: number, to: number) => {
+    for (let k = from; k < to; k += 3) {
       const a = I[k] * 3, bb = I[k + 1] * 3, cc = I[k + 2] * 3;
       const e1x = P[bb] - P[a], e1y = P[bb + 1] - P[a + 1], e1z = P[bb + 2] - P[a + 2];
       const e2x = P[cc] - P[a], e2y = P[cc + 1] - P[a + 1], e2z = P[cc + 2] - P[a + 2];
@@ -145,7 +253,7 @@ function nearestHit(it: Item3, b: Bound, o: V3, d: V3, len: number): number {
       const det = e1x * qx + e1y * qy + e1z * qz;
       // det = d · (e1 × e2): a face the ray grazes (a sheet seen edge on) is a sliver on screen, never under the pointer.
       const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
-      if (Math.abs(det) <= 0.03 * Math.hypot(nx, ny, nz) * len) continue;
+      if (Math.abs(det) <= 0.03 * Math.sqrt(nx * nx + ny * ny + nz * nz) * len) continue;
       const inv = 1 / det;
       const tx = o[0] - P[a], ty = o[1] - P[a + 1], tz = o[2] - P[a + 2];
       const u = (tx * qx + ty * qy + tz * qz) * inv;
@@ -158,7 +266,10 @@ function nearestHit(it: Item3, b: Bound, o: V3, d: V3, len: number): number {
       if (clip && clipped(clip, [o[0] + d[0] * s, o[1] + d[1] * s, o[2] + d[2] * s])) continue;
       best = s;
     }
-  }
+  };
+  const tree = treeFor(b);
+  if (tree) walk(tree, o, d, () => best, (k) => (run(k, k + 3), false));
+  else for (let c = 0; c < b.chunks.length; c++) if (nearSphere(b.chunks[c], o, d, len)) run(c * CHUNK * 3, Math.min(I.length, (c + 1) * CHUNK * 3));
   return best;
 }
 

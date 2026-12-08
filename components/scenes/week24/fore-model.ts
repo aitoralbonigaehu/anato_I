@@ -2,7 +2,7 @@ import type { V3 } from '@/lib/three-d/math';
 import type { F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex } from '@/components/scenes/week10/model3d';
-import { both, cap2, circ, clamp01, cut, ell, inter, lerp, path2, prism, putter, q, seg, shell, ss, sunion, uni, type Dim } from '@/components/scenes/week23/kit';
+import { both, cap2, circ, clamp01, cut, ell, grown, inter, len, lerp, NONE, path2, prism2, putter, q, seg, shell, ss, sunion, uni, type Dim } from '@/components/scenes/week23/kit';
 import { FORE_LEN } from './common';
 import { C24, G24 } from './tones';
 
@@ -68,7 +68,7 @@ const W_LENS = 0.1;
 function openRing(c: [number, number], r: number, w: number, half: number): F2 {
   return (x, y) => {
     const dx = x - c[0], dy = y - c[1];
-    const d = Math.hypot(dx, dy);
+    const d = len(dx, dy);
     const ring = Math.abs(d - r) - w / 2;
     if (half <= 0.001) return ring;
     const phi = Math.acos(Math.max(-1, Math.min(1, -dx / (d || 1))));
@@ -90,7 +90,7 @@ export function foreModel(pose: ForePose, o: ForeOpts) {
   const cat = clamp01(pose.cat);
   const pig = clamp01(pose.pig);
   const coat = q(clamp01(pose.coat), 8);
-  const prs = (key: string, deps: readonly number[], f: F2, h = 0.012) => prism(`fo24-${key}`, deps, f, LO, HI, Z0, Z1, h);
+  const prs = (key: string, deps: readonly number[], f: F2, h = 0.012) => prism2(`fo24-${key}`, deps, f, LO, HI, Z0, Z1, h);
 
   // ———— the optic vesicle → cup (right side, mirrored) ————
   const grow = ss(0, 1, ves);
@@ -150,7 +150,7 @@ export function foreModel(pose: ForePose, o: ForeOpts) {
     const ring = openRing(lc, R_LENS, W_LENS, half);
     // The pit's rims reach back to the surface until it closes.
     const rimA = lc[0] - R_LENS * Math.cos(half), rimY = R_LENS * Math.sin(half);
-    const join = k2 < 0.6 ? uni(cap2(rimA, lc[1] + rimY, -2.8, lc[1] + rimY + 0.08, W_LENS / 2), cap2(rimA, lc[1] - rimY, -2.8, lc[1] - rimY - 0.08, W_LENS / 2)) : () => 1;
+    const join = k2 < 0.6 ? uni(cap2(rimA, lc[1] + rimY, -2.8, lc[1] + rimY + 0.08, W_LENS / 2), cap2(rimA, lc[1] - rimY, -2.8, lc[1] - rimY - 0.08, W_LENS / 2)) : NONE;
     LENS_WALL = inter(uni(ring, join), HEAD);
   }
   const lensHole = lens > 1 && k2 < 0.75 ? circ(lc[0] - 0.1, lc[1], R_LENS * 0.95) : null;
@@ -223,7 +223,7 @@ export function foreModel(pose: ForePose, o: ForeOpts) {
   if (LENS_WALL) solids.push(LENS_WALL, circ(lc[0], lc[1], R_LENS));
   if (inv > 0.2) solids.push(inter(D, CUPZONE));
   if (coat > 0.02) solids.push(inter(circ(C[0], C[1], R + 0.22 + 0.05 * coat), (x) => -2.5 - x));
-  const MES = cut(HEAD, shell(HEAD, ECTO_W), both(uni(...solids)));
+  const MES = cut(grown(HEAD, -ECTO_W), both(uni(...solids)));
   put('mes', 'mesenkima', prs(`mes${k}${lens}`, [], MES, 0.016), G24.mes, G24.mesDeep, { tissue: 'mesenchyme', ground: true });
   pts['mesenkima'] = at(-0.9, -1.4);
   // The cup's cavity (where the vitreous will be) between the lens and the inner layer.

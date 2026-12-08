@@ -11,3 +11,9 @@ export const SUMMARY = { at: 0.84, p2: 0.875, p3: 0.91 };
 
 /** peritoneo-barrunbea: the section plays over [0, at]; the last step compares the three kinds of organ. */
 export const TYPES = { at: 0.88, c2: 0.9, c3: 0.92, fuse: [0.925, 0.955] as const };
+
+/**
+ * pleura-perikardioa: the old drawings play over [0, at]; the last step is the mediastinum. The steps' starts are
+ * the old ones (0, 0.14, 0.24 … 0.93) times `at`.
+ */
+export const PLEURA = { at: 0.9, steps: [0, 0.126, 0.216, 0.324, 0.432, 0.54, 0.648, 0.756, 0.837, 0.9] as const };

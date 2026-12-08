@@ -8,6 +8,7 @@ import mapJson from '@/content/topic-figure-map.json';
 import { KNOWN, readCards, type Cards } from '@/lib/belortzioakCards';
 import { figureProgressKeys, readFigureProgress, type FigureProgress } from '@/lib/course-figure-progress';
 import { groupLabels, type LabelBox } from '@/lib/figure-label-groups';
+import { carryImageProgress } from '@/lib/image-carry';
 import { LATER_EVENT, readLater, setLater } from '@/lib/image-later';
 import type { PriorityImage } from '@/lib/image-priority';
 import { DECK_SCORE_KEY, eskemaKey, PDF_SCORE_KEY } from '@/lib/image-progress-sync';
@@ -112,15 +113,17 @@ export function ImageProgress({ list, topics }: { list: PriorityImage[]; topics:
 
   useEffect(() => {
     let live = true;
+    const here = new Set(list.map((x) => x.id));
+    const loadLater = () => setLaterIds(readLater().filter((id) => here.has(id)));
     const load = () => {
+      carryImageProgress();
       setPdfScore(readJson<PdfScore>(PDF_SCORE_KEY, {}));
       setDeck(readJson<Deck>(DECK_SCORE_KEY, {}));
       setCards(readCards());
       setEskema(Object.fromEntries(WEEKS.map(({ week }) => [week, readJson<Eskema>(eskemaKey(week), {})])));
-      setLaterIds(readLater());
+      loadLater();
       void tabRatings(readFigureProgress(figureProgressKeys())).then((t) => live && (setTab(t), setLoaded(true)));
     };
-    const loadLater = () => setLaterIds(readLater());
     const raf = requestAnimationFrame(load);
     window.addEventListener('focus', load);
     window.addEventListener('storage', load);
@@ -132,7 +135,7 @@ export function ImageProgress({ list, topics }: { list: PriorityImage[]; topics:
       window.removeEventListener('storage', load);
       window.removeEventListener(LATER_EVENT, loadLater);
     };
-  }, []);
+  }, [list]);
 
   const stats = useMemo(() => {
     const out = new Map<string, Stat>();

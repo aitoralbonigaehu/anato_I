@@ -1,6 +1,7 @@
 'use client';
 
 import { groupLabels, type LabelLine as Line } from '@/lib/figure-label-groups';
+import { carryImageProgress } from '@/lib/image-carry';
 import {
   emptyFigureProgress,
   figureProgressKeys,
@@ -17,22 +18,25 @@ import legacyPanels from '@/content/course-figure-panels-legacy.json';
 import recentPanels from '@/content/course-figure-panels-recent.json';
 import styles from './CourseFigures.module.css';
 
-/** `file` is the image-name prefix when it is not the list position (topic-numbered figures). */
-const documents: { title: string; pages: number; file?: string }[] = [
-  { title: 'Hezur-sistema', pages: 4 },
-  { title: 'Muskulu-sistema', pages: 3 },
-  { title: 'Enbriologia · muskulu-sistema', pages: 2 },
-  { title: 'Enbriologia · hezur-sistema', pages: 4 },
-  { title: 'Enbriologia · gorputz-barrunbeak', pages: 4 },
-  { title: 'Enbriologia · liseri-aparatua', pages: 8 },
-  { title: 'Enbriologia · zirkulazio-sistema', pages: 13 },
-  { title: 'Enbriologia · gernu-sistema', pages: 5, file: 'gernu-sistema' },
-  { title: 'Enbriologia · sistema genitala', pages: 6, file: 'sistema-genitala' },
-  { title: 'Enbriologia · burua eta lepoa (I)', pages: 11, file: '17' },
-  { title: 'Enbriologia · burua eta lepoa (II)', pages: 22, file: '18' },
-  { title: 'Enbriologia · burua eta lepoa (2026–27)', pages: 7, file: 'burua-lepoa-26-27' },
-  { title: 'Enbriologia · nerbio-sistema (I)', pages: 6, file: 'nerbio-sistema-i' },
-  { title: 'Enbriologia · nerbio-sistema (I), irudi osagarriak', pages: 4, file: 'nerbio-sistema-i-osagarriak' },
+/**
+ * `file` is the image-name prefix. Topics 1–14 have every figure of the course PDFs; from topic 15 on only the
+ * course's 2026–27 selection is studied (`hautaketa-15`, its page numbers are the PDF's). The earlier 15+ PDFs'
+ * pages stay in public/irudiak-pdf, out of this list: what was rated on them is carried over (lib/image-carry.ts).
+ */
+const documents: { title: string; pages: number; file: string }[] = [
+  { title: 'Enbriologia · 1. astea', pages: 20, file: 'astea-1' },
+  { title: 'Enbriologia · 2. astea', pages: 2, file: 'astea-2' },
+  { title: 'Enbriologia · 3. astea', pages: 8, file: 'astea-3' },
+  { title: 'Enbriologia · enbrioi-aroa', pages: 5, file: 'enbrioi-aroa' },
+  { title: 'Enbriologia · karena', pages: 3, file: 'karena' },
+  { title: 'Enbriologia · gorputz-barrunbeak', pages: 4, file: '5' },
+  { title: 'Hezur-sistema', pages: 4, file: '1' },
+  { title: 'Enbriologia · hezur-sistema', pages: 4, file: '4' },
+  { title: 'Muskulu-sistema', pages: 3, file: '2' },
+  { title: 'Enbriologia · muskulu-sistema', pages: 2, file: '3' },
+  { title: 'Enbriologia · zirkulazio-sistema', pages: 13, file: '7' },
+  { title: 'Enbriologia · liseri-aparatua', pages: 8, file: '6' },
+  { title: 'Enbriologia · 15. gaitik aurrera (2026–27)', pages: 16, file: 'hautaketa-15' },
 ];
 type Counts = { total: number; known: number; red: number; orange: number };
 const noCounts: Counts = { total: 0, known: 0, red: 0, orange: 0 };
@@ -109,7 +113,7 @@ const panelsByPage: Record<string, number[][]> = { ...legacyPanels, ...recentPan
 const fullPage = [[0, 0, 1, 1]];
 
 function pageId(doc: number, page: number) {
-  return `${documents[doc].file ?? doc + 1}-${page}`;
+  return `${documents[doc].file}-${page}`;
 }
 
 function panelsFor(id: string) {
@@ -264,6 +268,8 @@ function CourseFigure({
           alt={title}
           draggable={false}
           style={{ width: percent(1 / width), left: percent(-left / width), top: percent(-top / height) }}
+          // the first figure comes in the page's own HTML and may have loaded before React listens
+          ref={img => { if (!imageSize && img?.complete && img.naturalWidth) setImageSize([img.naturalWidth, img.naturalHeight]); }}
           onLoad={event => setImageSize([event.currentTarget.naturalWidth, event.currentTarget.naturalHeight])}
           onError={() => setFailed(true)}
         />
@@ -391,6 +397,7 @@ export function CourseFigures() {
     let live = true;
     const load = () => {
       if (!live) return;
+      carryImageProgress();
       const saved = readFigureProgress(keys);
       if (saved) setProgress(withUnsaved(saved));
       else setProgress(current => current ?? emptyFigureProgress);
@@ -437,6 +444,7 @@ export function CourseFigures() {
         live ? migrateFigurePage(current, page, labels.lines) : current,
       );
       if (live && moved.saved) {
+        carryImageProgress();
         setProgress(withUnsaved(readFigureProgress(keys) ?? moved.value));
       }
     }));

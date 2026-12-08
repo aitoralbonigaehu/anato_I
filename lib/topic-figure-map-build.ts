@@ -3,8 +3,8 @@
  *  - its key theory (the topic's "funtsezkoa" sentences, lib/klasea/importance; the first sentences otherwise),
  *  - the structures the section names, most named first (registry structures and Belortzioak structures, one
  *    identity each, a short name inside a longer one dropped),
- *  - the course PDF figures that show those structures (content/course-figures-index.json; the topic's own PDFs
- *    weigh double; one card per drawing),
+ *  - the course PDF figures that show those structures (content/course-figures-index.json; only the figures of
+ *    topics 15+, lib/course-doc-topics.ts; the topic's own pages weigh double; one card per drawing),
  *  - the Belortzioak figures where those structures are pointed at.
  * The topic figure map page (components/shell/TopicFigureMap.tsx) reads it: picking a structure lights it in
  * every figure of the section at once.
@@ -20,9 +20,10 @@ import { NOTES } from '@/content/notes';
 import { buildStructures, notesPattern, structKey, type BelLinks } from '@/lib/belortzioak-structures';
 import linksJson from '@/content/belortzioak-links.json';
 import figJson from '@/content/course-figures-index.json';
-import { DOC_TOPICS } from '@/lib/course-doc-topics';
+import { pageTopics } from '@/lib/course-doc-topics';
 
-export const MAP_WEEKS = [15, 16, 17, 18, 19, 20, 21, 22];
+/** Topic ids (content/topic-no.ts): 21 and 22 are class 31's 19 and 20, 23 the ear, 24 the eye. */
+export const MAP_WEEKS = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24];
 
 
 export interface MapEntity {
@@ -63,12 +64,10 @@ export interface MapTopic {
 
 const links = linksJson as unknown as Record<string, BelLinks>;
 interface Fig { id: string; page: string; doc: number; names: { n: string; k?: string; id?: string }[]; copies: string[] }
-const FIGS = (figJson as { docs: { title: string; file: string | null }[]; figures: Fig[] }).figures;
-const DOCS = (figJson as { docs: { title: string; file: string | null }[] }).docs;
-const FIG = new Map(FIGS.map((f) => [f.id, f]));
-const THIS_YEAR = DOCS.findIndex((x) => x.title.includes('2026'));
-const lead = (f: Fig) => [f, ...f.copies.map((c) => FIG.get(c)!)].sort((a, b) => Number(b.doc === THIS_YEAR) - Number(a.doc === THIS_YEAR) || a.doc - b.doc)[0];
-const docTopics = (doc: number) => DOC_TOPICS[DOCS[doc].file ?? String(doc + 1)] ?? [];
+/** From topic 15 on only the course's selection is studied, whatever the earlier PDFs also show. */
+const FIGS = (figJson as { figures: Fig[] }).figures.filter((f) => pageTopics(f.page).length);
+const printings = (f: Fig) => FIGS.filter((x) => x === f || f.copies.includes(x.id));
+const lead = (f: Fig) => printings(f)[0];
 
 const GENERAL = new Set([
   'nerbioa', 'gongoila', 'dortsala', 'bentrala', 'erraiak', 'mesoa', 'hezurra', 'arteria', 'muskulua', 'zelulak', 'hodia', 'atala',
@@ -209,7 +208,7 @@ export function buildTopicFigureMap(): Record<number, MapTopic> {
           else if (e.rel && f.names.some((n) => new RegExp(e.rel!).test(normalizeName(n.n.replace(/\(.*?\)/g, ''))))) sc += 0.7 + Math.min(c, 3) * 0.2;
         }
         if (!sc) continue;
-        if ([f, ...f.copies.map((c) => FIG.get(c)!)].some((x) => docTopics(x.doc).includes(topic))) sc *= 2;
+        if (printings(f).some((x) => pageTopics(x.page).includes(topic))) sc *= 2;
         scored.set(l.id, Math.max(scored.get(l.id) ?? 0, sc));
       }
       const pdf = [...scored].filter(([, s]) => s >= 2.6).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id]) => id);

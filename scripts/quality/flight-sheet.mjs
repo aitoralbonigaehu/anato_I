@@ -62,6 +62,8 @@ for (const f of ['', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l',
   try { src = readFileSync(f, 'utf8'); } catch { continue; }
   for (const m of src.matchAll(/^ {4}id: '([a-z0-9-]+)',$/gm)) stages.push(m[1]);
 }
+// IDS=a,b,c gives the stages outright, in order: for a topic whose stage ids are indented otherwise (topic 7).
+if (process.env.IDS) stages.splice(0, stages.length, ...process.env.IDS.split(','));
 // The topic's own play order, where its index file gives one (topics 17 on sort their stages by ORDER).
 try {
   const order = [...(readFileSync(`content/weeks/week${week}.ts`, 'utf8').match(/const ORDER = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);

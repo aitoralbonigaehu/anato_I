@@ -7,7 +7,6 @@ import type { At3 } from '@/components/kit/three/Stage3D';
 import { add, mul, type V3 } from '@/lib/three-d/math';
 import { BONES0, type BonesPose } from './bones-model';
 import { meckelPlane, meckelSection } from './meckel-section';
-import styles from './meckel-section.module.css';
 
 type Point = readonly [number, number];
 type Loops = readonly (readonly Point[])[];
@@ -75,21 +74,21 @@ export function MeckelSectionViewer({ at, pose }: { at: At3; pose: BonesPose }) 
       {worldPoint && <circle cx={worldPoint.x} cy={worldPoint.y} r={4} fill="#fff9de" stroke="#493b2d" strokeWidth={2} />}
     </g>
     {createPortal(
-      <div className={`${styles.host} ${opened ? styles.open : ''}`}
+      <div className={`mks-host ${opened ? 'mks-open' : ''}`}
         onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onPointerMove={e => e.stopPropagation()}
         onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === ' ') e.stopPropagation(); if (e.key === 'Escape' && opened) { e.stopPropagation(); closed(); } }}>
-        <button className={styles.toggle} type="button" ref={toggle} aria-expanded={opened} aria-controls={opened ? panelId : undefined}
+        <button className="mks-toggle" type="button" ref={toggle} aria-expanded={opened} aria-controls={opened ? panelId : undefined}
           onClick={() => setOpened(value => !value)}>
           <span aria-hidden="true">{opened ? '←' : '⊞'}</span>{opened ? 'Ikuspegi osora itzuli' : 'Ebakidura ireki'}
         </button>
-        {opened && data && <section id={panelId} className={styles.panel} aria-label="Meckel kartilagoaren zeharkako ebakidura">
-          <div className={styles.heading}><h3>Zeharkako ebakidura</h3><small>Ezkerreko baraila · eskema</small></div>
-          <div className={styles.stations} role="group" aria-label="Ebakiduraren kokapena">
+        {opened && data && <section id={panelId} className="mks-panel" aria-label="Meckel kartilagoaren zeharkako ebakidura">
+          <div className="mks-heading"><h3>Zeharkako ebakidura</h3><small>Ezkerreko baraila · eskema</small></div>
+          <div className="mks-stations" role="group" aria-label="Ebakiduraren kokapena">
             {(['Aurrekoa', 'Atzekoa'] as const).map((label, i) => <button type="button" key={label} aria-pressed={station === i}
               onClick={() => { setStation(i === 0 ? 0 : 1); setPoint(null); }}>{label}</button>)}
           </div>
-          <svg className={styles.plot} viewBox={`${LEFT} ${-TOP} ${SIDE} ${SIDE}`} role="img"
+          <svg className="mks-plot" viewBox={`${LEFT} ${-TOP} ${SIDE} ${SIDE}`} role="img"
             onClick={event => {
               const svg = event.currentTarget;
               const transform = svg.getScreenCTM();
@@ -111,9 +110,9 @@ export function MeckelSectionViewer({ at, pose }: { at: At3; pose: BonesPose }) 
             {layer('cartilage', data.cartilage, cartFillId)}
             {matchingPoint && <circle cx={matchingPoint[0]} cy={-matchingPoint[1]} r={0.026} fill="#fff9de" stroke="#493b2d" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
           </svg>
-          <div className={styles.tissues} role="group" aria-label="Ebakidurako ehunak">
+          <div className="mks-tissues" role="group" aria-label="Ebakidurako ehunak">
             {(['mesenchyme', 'cartilage', 'bone'] as const).filter(tissueVisible).map(key => <button type="button" key={key} aria-pressed={selection === key} onClick={() => choose(key)}>
-              <i aria-hidden="true" className={styles[key]} />{names[key]}</button>)}
+              <i aria-hidden="true" className={`mks-${key}`} />{names[key]}</button>)}
           </div>
           <p aria-live="polite">{selection === 'bone' && data.front.length ? 'Hezurtze-frontea marra gorriz ageri da: hemendik aurrera mesenkima dago.' : selection ? explanations[selection] : 'Hautatu ehun bat ebakiduran.'}</p>
         </section>}

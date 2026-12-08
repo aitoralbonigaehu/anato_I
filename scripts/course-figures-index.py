@@ -54,9 +54,9 @@ seen = set()
 for k, v in bel.items():
     names.append((k, {'k': k, 'n': v['name'], **({'id': v['id']} if v.get('id') else {})}))
     seen.add(k)
-# One-word atlas names that mean another structure in other documents: the ovary's "Kortexa" is read only in the
+# One-word atlas names that mean another structure on other pages: the ovary's "Kortexa" is read only in the
 # genital system's figures, never as the brain's cortex.
-ONLY_IN = {'kortexa': {'sistema-genitala'}}
+ONLY_IN = {'kortexa': {'hautaketa-15-3', 'hautaketa-15-4'}}
 for s in meta['structures']:
     k = norm(s['name'])
     if k and k not in seen and len(k) >= 5:
@@ -142,7 +142,7 @@ for d, doc in enumerate(docs):
             found = []
             for rx, v, nw in sorted(patterns, key=lambda p: -p[2]):
                 only = ONLY_IN.get(norm(v['n']))
-                if only and doc['file'] not in only:
+                if only and pid not in only:
                     continue
                 if rx.search(text) and v not in found:
                     found.append(v)

@@ -1,5 +1,6 @@
 'use client';
 
+import { memo, useMemo } from 'react';
 import { Arrow, C, Flow, Part, clamp, lerp, mix, rand, smoothPath, type Pt } from '@/components/kit';
 import { K } from '@/components/scenes/week3-villi/art';
 
@@ -230,6 +231,9 @@ export interface SectionProps {
   reduced: boolean;
   /** Cotyledons whose jets get kit arrows (the circulation close-up). */
   arrowCots?: number[];
+  /** 'base' = the still drawing, 'flow' = only the moving blood (dots + arrows), so that a caller can keep the dots
+   *  out of a filtered mask (the whole masked slab is painted again on every dot move otherwise). Default: both. */
+  layer?: 'all' | 'base' | 'flow';
 }
 
 /** Defs for the section (ids from the caller, unique per instance). */
@@ -275,8 +279,11 @@ function SectionDefs({ id }: { id: string }) {
 
 const TINT = ['#ffc27a', '#8fd0ff', '#ff9ccc'];
 
-export function PlacentaSection({ id, branch, septa, tint, cross, jets, veins, cordId, reduced, arrowCots = [] }: SectionProps) {
-  const trees = [...COTS.map((c, i) => cotTree(c, i * 3 + 2, branch)), edgeTree(SX0 - 8, -1, 17, branch), edgeTree(SX1 + 8, 1, 23, branch)];
+const NO_COTS: number[] = [];
+
+/** Hundreds of paths that only change while something grows: drawn again only when one of its numbers changes. */
+export const PlacentaSection = memo(function PlacentaSection({ id, branch, septa, tint, cross, jets, veins, cordId, reduced, arrowCots = NO_COTS, layer = 'all' }: SectionProps) {
+  const trees = useMemo(() => [...COTS.map((c, i) => cotTree(c, i * 3 + 2, branch)), edgeTree(SX0 - 8, -1, 17, branch), edgeTree(SX1 + 8, 1, 23, branch)], [branch]);
   const L = SEPT_L * septa;
   const stems = trees.map((tr) => tr.stem.map(bowSeg));
   const frees = trees.map((tr) => tr.free.map(bowSeg));
@@ -287,6 +294,7 @@ export function PlacentaSection({ id, branch, septa, tint, cross, jets, veins, c
 
   return (
     <g>
+      {layer !== 'flow' && (<>
       <SectionDefs id={id} />
       {/* ——— Maternal side ——— */}
       <path d={band(Y.myo - 60, Y.dec)} fill="url(#p-muscle)" />
@@ -497,6 +505,8 @@ export function PlacentaSection({ id, branch, septa, tint, cross, jets, veins, c
         })()}
       </Part>
 
+      </>)}
+      {layer !== 'base' && (<>
       {/* Blood flow: jets down into each cotyledon's open centre, round the villi and back up to the veins */}
       <g opacity={jets}>
         {COTS.flatMap((c) =>
@@ -551,6 +561,7 @@ export function PlacentaSection({ id, branch, septa, tint, cross, jets, veins, c
             </g>
           );
         })}
+      </>)}
     </g>
   );
-}
+});

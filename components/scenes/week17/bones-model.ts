@@ -267,7 +267,7 @@ export function bonesModel(pose: BonesPose, o: BonesOpts = {}) {
   const stapes: V3 = add([0.5, 3.0, -2.42], ear);
   const cartilage = meckelCartilage(mLine, deg);
   if (cartilage) items.push({ key: 'meckel', id: 'meckel-kartilagoa', ...cartilage, color: ARCH.i, deep: darker(ARCH.i), tissue: 'cartilage', opacity: fade('meckel-kartilagoa') });
-  pts['meckel-kartilagoa'] = at(mLine, deg < 0.5 ? 0.55 : 0.04);
+  pts['meckel-kartilagoa'] = at(mLine, deg < 0.9 ? 0.55 : 0.04);
 
   // The mandible: membranous bone that forms beside Meckel from the chin backwards (spicules at its growing edge),
   // see-through while the cartilage is still there, then carried to its adult place.

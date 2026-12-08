@@ -6,7 +6,7 @@ import type { F2 } from '@/lib/three-d/profile';
 import { polygon2 } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
-import { add3, cellsOf, clamp01, cut, ell, inter, lerp, path2, planeSlab, prism, putter, shell, uni, type Dim } from './kit';
+import { add3, cap2, cellsOf, clamp01, cut, ell, inter, lerp, path2, planeSlab, prism, putter, shell, uni, type Dim } from './kit';
 import { LAB_DONE, U as LAB_U, labyrinthModel, type LabPose } from './labyrinth-model';
 import { C23, G23 } from './tones';
 
@@ -83,17 +83,8 @@ const CAVITY: F2 = uni(ell(-1.65, 0.2, 0.42, 0.8), ell(-1.58, 0.95, 0.4, 0.34));
 const NICHE: F2 = ell(-0.42, 0.3, 0.76, 0.98);
 const IAM: F2 = path2([[-0.05, 0.28], [1.2, 0.26], [3.3, 0.2]], 0.2);
 const TUBE_LINE: V3[] = L([[-1.52, -0.5, -0.25], [-1.05, -1.3, -0.15], [-0.15, -2.2, 0.05], [0.95, -3.0, 0.2], [1.9, -3.75, 0.3]], 30);
-const TUBE: F2 = (x, y) => {
-  let d = Infinity;
-  for (let i = 1; i < TUBE_LINE.length; i++) {
-    const a = TUBE_LINE[i - 1], b = TUBE_LINE[i];
-    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
-    const h = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
-    const r = lerp(0.14, 0.3, (i - 1 + h) / (TUBE_LINE.length - 1));
-    d = Math.min(d, Math.hypot(x - a[0] - dx * h, y - a[1] - dy * h) - r);
-  }
-  return d;
-};
+const tubeR = (i: number) => lerp(0.14, 0.3, i / (TUBE_LINE.length - 1));
+const TUBE: F2 = uni(...TUBE_LINE.slice(1).map((b, i) => cap2(TUBE_LINE[i][0], TUBE_LINE[i][1], b[0], b[1], tubeR(i), tubeR(i + 1))));
 const HOLLOW = uni(CANAL, CAVITY, NICHE, IAM, TUBE);
 /** The soft tissue laterally (skin, the cartilaginous meatus), the bone medially. */
 const SOFT_X = -3.1;

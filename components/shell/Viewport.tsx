@@ -79,6 +79,11 @@ const FROM: Record<string, string> = {
   Atzea: 'Atzetik',
   Goia: 'Goitik',
   Behea: 'Behetik',
+  // The embryo lying on its yolk sac (topic 4): above is its back, not its head.
+  'Dortsala (bizkarra)': 'Bizkarretik',
+  'Bentrala (sabela)': 'Sabeletik',
+  'Kraneala (burua)': 'Burutik',
+  'Kaudala (buztana)': 'Buztanetik',
 };
 const fromWord = (name: string) => FROM[name] ?? `${name}etik`;
 /** Key order: front and back, the two sides (the embryo's left first), above and below. */
