@@ -11,7 +11,7 @@ const CARD_H = 56;
 /** Room between a card and the next column (where the branch runs). */
 const GAP = 30;
 /** Narrowest column: below it a block takes the whole width. */
-const COL_MIN = 200;
+export const COL_MIN = 200;
 
 interface Props {
   def: LiveSchemeDef;
@@ -27,7 +27,8 @@ interface Props {
   onContinue?: () => void;
 }
 
-type Quiz = { revealed: Set<string>; grades: Record<string, boolean> };
+export type RecapQuiz = { revealed: Set<string>; grades: Record<string, boolean> };
+type Quiz = RecapQuiz;
 
 /**
  * The section recap: the Eskema column opens wide over the paused 3D and draws the section's lineage
@@ -156,7 +157,7 @@ interface BlockProps {
 }
 
 /** One origin's tree: cards in columns, branches drawn between them, growing column by column. */
-function RecapBlock({ g, cols, order, quiz, weak, hovered, onHover, onReveal, onGrade }: BlockProps) {
+export function RecapBlock({ g, cols, order, quiz, weak, hovered, onHover, onReveal, onGrade }: BlockProps) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
