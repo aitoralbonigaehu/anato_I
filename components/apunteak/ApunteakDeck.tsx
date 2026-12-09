@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { Wordmark } from '@/components/shell/LandNav';
 import { StudyMenu } from '@/components/shell/NavMenu';
 import { Fragment, useEffect, useEffectEvent, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
-import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell } from '@/content/sim-scheme';
-import { EskemaPlate } from '@/components/shell/scheme/EskemaPlate';
+import { DECK_WEEKS, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
+import { EskemaPlate, GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
 import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/EskemaRecap';
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
 import eskema from '@/components/shell/scheme/eskema.module.css';
@@ -117,6 +117,41 @@ function Marked({
 }
 
 /** The course's default drawing: seen from the front, the embryo's right on the viewer's left. */
+/**
+ * Names that show at a beat, spread apart in each side gutter so none sits on another (the slides
+ * show every name at once by the last step). Keeps each name's order and pulls it as little as it
+ * can from where the plate put it; the leader still joins it to its part.
+ */
+function spreadNames(plate: StagePlate, beat: number): StagePlate {
+  const LH = 11;
+  const GAP = 3;
+  const items = plate.parts
+    .map((p) => ({ p, st: partStateAt(p, beat) }))
+    .filter(({ p, st }) => st.shown && st.label && p.labelAt && p.labelAt[0] !== 150)
+    .map(({ p, st }) => {
+      const n = wrap(st.label!).length + (st.sub ? wrap(st.sub, GUTTER_CHARS + 3).length : 0);
+      return { id: p.id, left: p.labelAt![0] < 150, y: p.labelAt![1], h: n * LH + 3 };
+    });
+  const moved = new Map<string, number>();
+  for (const left of [true, false]) {
+    const col = items.filter((i) => i.left === left).sort((a, b) => a.y - b.y);
+    if (col.length < 2) continue;
+    const top = col.map((i) => i.y - i.h / 2);
+    for (let k = 1; k < col.length; k++) top[k] = Math.max(top[k], top[k - 1] + col[k - 1].h + GAP);
+    const floor = PLATE_H - 2;
+    if (top[col.length - 1] + col[col.length - 1].h > floor) {
+      top[col.length - 1] = floor - col[col.length - 1].h;
+      for (let k = col.length - 2; k >= 0; k--) top[k] = Math.min(top[k], top[k + 1] - col[k].h - GAP);
+    }
+    col.forEach((i, k) => {
+      const y = top[k] + i.h / 2;
+      if (Math.abs(y - i.y) > 0.5) moved.set(i.id, y);
+    });
+  }
+  if (!moved.size) return plate;
+  return { ...plate, parts: plate.parts.map((p) => (moved.has(p.id) ? { ...p, labelAt: [p.labelAt![0], moved.get(p.id)!] as [number, number] } : p)) };
+}
+
 const FRONT_VIEW: PlateView = { name: 'Aurretik ikusita', left: 'eskuina', right: 'ezkerra' };
 
 /** The lineage a scheme node belongs to (its part's own group wins). */
@@ -246,7 +281,10 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           ☰ Aurkibidea
         </button>
         <div className={styles.where}>
-          <span className={styles.kick}>{topic}. gaia · Apunte bisualak</span>
+          <span className={styles.kick}>
+            <TopicSwitch week={deck.week} />
+            <span className={styles.kickRest}> · Apunte bisualak</span>
+          </span>
           <b>{deck.title}</b>
         </div>
         <span className={styles.count}>
@@ -419,13 +457,34 @@ function Legend({ def }: { def: LiveSchemeDef }) {
   );
 }
 
+/** The topics that have slides: the current one plain, the others as links (13. gaia · 14. gaia). */
+function TopicSwitch({ week }: { week: number }) {
+  return (
+    <span className={styles.topics} aria-label="Gaia">
+      {DECK_WEEKS.map((w) =>
+        w === week ? (
+          <span key={w} className={styles.topicOn} aria-current="page">
+            {w}. gaia
+          </span>
+        ) : (
+          <Link key={w} href={`/apunteak/${w}`} className={styles.topicLink} title={`Joan ${w}. gaiaren apunteetara`}>
+            {w}. gaia
+          </Link>
+        ),
+      )}
+    </span>
+  );
+}
+
 /* ——— Cover: the topic map, and how to use the slides. ——— */
 function Cover({ deck, topic, sectionOf, onStart }: { deck: Deck; topic: number; sectionOf: (n: string) => { number: string; title: string }; onStart: () => void }) {
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
   const tops = deck.sections.filter((s) => !s.number.includes('.'));
   return (
     <section className={styles.cover}>
-      <p className={styles.kick}>{topic}. gaia · Apunte bisualak</p>
+      <p className={styles.kick}>
+        <TopicSwitch week={deck.week} /> · Apunte bisualak
+      </p>
       <h1 className={styles.coverTitle}>{deck.title}</h1>
       <p className={styles.coverLead}>
         Komisioaren apunteak, datu bat ere galdu gabe, baina ordenatuta: diapositiba bakoitzean ideia bat, eta ondoan haren eskema, urratsez urrats eraikitzen dena.
@@ -594,7 +653,7 @@ function SlideView({
                   <b>{pv.name}</b>
                   {pv.top && <span>{pv.top}</span>}
                 </div>
-                <EskemaPlate def={def} plate={plate} beat={beat} lit={lit} said={said} onHoverNode={setHover} onPickNode={() => {}} />
+                <EskemaPlate def={def} plate={spreadNames(plate, beat)} beat={beat} lit={lit} said={said} onHoverNode={setHover} onPickNode={() => {}} />
                 <div className={styles.viewFoot}>
                   <span>{pv.left && `◀ ${pv.left}`}</span>
                   <span className={styles.plateTag}>{start ? 'Hasieran' : plate.title}</span>

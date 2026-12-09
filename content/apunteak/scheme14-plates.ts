@@ -137,7 +137,7 @@ export const PLATES_14: StagePlate[] = [
       { id: 'coelom2', kind: 'organ', color: C.cavity, d: 'M150,40 C114,40 106,84 108,110 C110,140 128,152 150,152 C172,152 190,140 192,110 C194,84 186,40 150,40 Z', at: 2, label: 'Enbrioi barruko barrunbea', labelAt: [92, 136], pin: [118, 128] },
       { id: 'gut2', color: C.endo, width: 9, d: 'M140,96 C140,84 160,84 160,96 C160,108 140,108 140,96 Z', at: 2, label: 'Hestea (endodermoa)', labelAt: [208, 92], pin: [160, 96] },
       { id: 'duct2', color: C.endo, width: 4, d: 'M150,106 L150,176', at: 2, goneAt: 3, label: 'Hodi onfalomesenterikoa', labelAt: [208, 150], pin: [150, 156] },
-      { id: 'yolk2', kind: 'organ', color: C.endo, d: blob(150, 182, 14, 6), at: 2, goneAt: 3, label: 'Bitelo zakua (kanpoan)', labelAt: [208, 180], pin: [162, 182] },
+      { id: 'yolk2', kind: 'organ', color: C.endo, d: blob(150, 182, 14, 6), at: 2, goneAt: 3, label: 'Bitelo zakua (kanpoan)', labelAt: [208, 168], pin: [162, 182] },
       { id: 'meso3', color: C.meso, width: 4, d: 'M150,26 L150,86', at: 3, label: 'Atzeko mesenterioa', labelAt: [208, 52], pin: [150, 56] },
     ],
     rules: [
@@ -232,7 +232,7 @@ export const PLATES_14: StagePlate[] = [
     parts: [
       { id: 'cav', kind: 'organ', color: C.cavity, d: 'M102,76 L184,76 L184,176 L102,176 Z', node: 'meso-barrunbe', label: 'Peritoneo barrunbea', labelAt: [92, 158], pin: [110, 160] },
       { id: 'septum', kind: 'organ', group: 'septum', d: 'M98,62 C120,58 168,58 186,62 L186,72 C168,68 120,68 98,72 Z', node: 'sep-root', label: 'Septum transversum', sub: 'diafragma', labelAt: [92, 56], pin: [112, 66] },
-      { id: 'wall', kind: 'thin', color: C.wall, width: 3, d: 'M186,14 L186,180', label: 'Atzeko paretako peritoneoa', labelAt: [208, 180], pin: [186, 174] },
+      { id: 'wall', kind: 'thin', color: C.wall, width: 3, d: 'M186,14 L186,180', label: 'Atzeko paretako peritoneoa', labelAt: [208, 168], pin: [186, 174] },
       { id: 'visc', color: C.visc, width: 13, d: 'M146,76 L146,100 C146,116 118,116 116,128 C118,140 146,140 146,152 L146,176', at: 1, label: 'Errai peritoneoa', labelAt: [92, 104], pin: [124, 118] },
       { id: 'eso', group: 'fg', width: 6, d: 'M146,16 L146,76' },
       { id: 'fg', group: 'fg', width: 7, d: 'M146,76 L146,100' },
@@ -596,7 +596,7 @@ export const PLATES_14: StagePlate[] = [
     parts: [
       { id: 'abd', kind: 'organ', color: C.wallFill, d: 'M98,14 L202,14 L202,170 L98,170 Z' },
       { id: 'liver', kind: 'organ', color: C.liver, d: 'M98,16 L180,16 C182,40 150,58 120,62 C106,62 98,52 98,40 Z', label: 'Gibela', labelAt: [92, 30], pin: [108, 34] },
-      { id: 'cord', kind: 'organ', color: '#eadcb8', d: 'M136,170 L164,170 L172,188 L128,188 Z', goneAt: 2, label: 'Zilbor hestea', sub: '6. astea: lakioak hor', labelAt: [208, 176], pin: [164, 180] },
+      { id: 'cord', kind: 'organ', color: '#eadcb8', d: 'M136,170 L164,170 L172,188 L128,188 Z', goneAt: 2, label: 'Zilbor hestea', sub: '6. astea: lakioak bertan', labelAt: [208, 166], pin: [164, 180] },
       { id: 'coil', group: 'mg', width: 5, d: 'M140,176 C150,170 160,178 154,184 C146,188 140,180 150,178 C158,176 162,184 156,186', goneAt: 2 },
       { id: 'ret', kind: 'flow', color: C.mgDark, d: 'M150,178 L150,140', at: 1, goneAt: 3 },
       { id: 'jej', group: 'mg', width: 6, d: 'M168,70 C186,66 194,80 184,88 C176,94 190,102 180,110', at: 2, node: 'mg-jejuno', label: 'Jejunoa lehena', sub: 'goi-ezker, L2', labelAt: [208, 72], pin: [190, 80] },
@@ -651,11 +651,11 @@ export const PLATES_14: StagePlate[] = [
       { id: 'tr', group: 'hg', width: 7, d: FR.transverseHg, node: 'hg-zeharka', label: 'Zeharkakoaren 1/3', sub: 'barrukoa', labelAt: [208, 74], pin: [186, 94] },
       { id: 'desc', group: 'hg', width: 7, d: FR.descending, node: 'hg-beheranz', label: 'Beheranzko kolona', sub: 'kanpokoa (atzean)', labelAt: [208, 118], pin: [199, 120] },
       { id: 'sig', group: 'hg', width: 7, d: FR.sigmoid, node: 'hg-sigma', label: 'Sigma', sub: 'barrukoa, mesoarekin', labelAt: [208, 162], pin: [182, 162] },
-      { id: 'rec', group: 'hg', width: 7, d: FR.rectum, node: 'hg-ondeste', label: 'Ondestea', sub: 'kanpokoa', labelAt: [92, 176], pin: [151, 178] },
-      { id: 'anal', group: 'hg', width: 5, d: FR.anal, label: 'Uzki hodia (endo)', labelAt: [92, 190], pin: [150, 186] },
+      { id: 'rec', group: 'hg', width: 7, d: FR.rectum, node: 'hg-ondeste', label: 'Ondestea', sub: 'kanpokoa', labelAt: [92, 146], pin: [151, 178] },
+      { id: 'anal', group: 'hg', width: 5, d: FR.anal, label: 'Uzki hodia (endo)', labelAt: [92, 172], pin: [150, 186] },
       { id: 'flex', kind: 'label', d: '', pin: [198, 90], at: 1, label: 'Toledura esplenikoa', labelAt: [208, 40] },
       { id: 'aorta', color: C.aorta, width: 4, d: 'M150,14 L150,150', at: 2, label: 'Aorta', labelAt: [92, 24], pin: [150, 30] },
-      { id: 'ima', group: 'hg', width: 3, d: 'M150,120 C170,124 186,130 196,140 M174,128 L172,160', at: 2, node: 'hg-ami', label: 'Beheko a. mesenterikoa', labelAt: [92, 130], pin: [158, 121] },
+      { id: 'ima', group: 'hg', width: 3, d: 'M150,120 C170,124 186,130 196,140 M174,128 L172,160', at: 2, node: 'hg-ami', label: 'Beheko a. mesenterikoa', labelAt: [92, 104], pin: [158, 121] },
     ],
     rules: [
       { at: 0, text: 'Zeharkakoaren 1/3 · beheranzkoa · sigma · ondestea · uzki hodia (endo)' },
@@ -735,7 +735,7 @@ export const PLATES_14: StagePlate[] = [
       { id: 'desc', color: C.retro, width: 6, d: FR.descending, at: 1, label: 'Beheranzkoa', labelAt: [208, 146], pin: [200, 140] },
       { id: 'mes', color: C.meso, width: 3, d: 'M160,104 L176,126 M156,112 L170,140', at: 2, label: 'Mesenterioa', labelAt: [208, 112], pin: [170, 130] },
       { id: 'eso', color: C.extra, width: 6, d: FR.esof, at: 3, label: 'Hestegorria', labelAt: [92, 14], pin: [162, 18] },
-      { id: 'rec', color: C.extra, width: 7, d: FR.rectum + ' ' + FR.anal.replace('M', 'L'), at: 3, label: 'Ondestea, uzki hodia', labelAt: [92, 186], pin: [150, 182] },
+      { id: 'rec', color: C.extra, width: 7, d: FR.rectum + ' ' + FR.anal.replace('M', 'L'), at: 3, label: 'Ondestea, uzki hodia', labelAt: [92, 170], pin: [150, 182] },
     ],
     rules: [
       { at: 0, text: 'BERDEA: peritoneo barrukoak (errai orria + mesoa)' },

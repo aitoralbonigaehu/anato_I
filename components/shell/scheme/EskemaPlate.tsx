@@ -7,10 +7,10 @@ import styles from './eskema.module.css';
 /** The plate's frame: vessels in the middle band, names in the side gutters (x ≤ 92 / x ≥ 208). */
 export const PLATE_W = 300;
 export const PLATE_H = 190;
-const GUTTER_CHARS = 17;
+export const GUTTER_CHARS = 17;
 
 /** Split a name into lines that fit a gutter (at most 3). */
-function wrap(text: string, max = GUTTER_CHARS): string[] {
+export function wrap(text: string, max = GUTTER_CHARS): string[] {
   const out: string[] = [];
   let line = '';
   for (const w of text.split(' ')) {
