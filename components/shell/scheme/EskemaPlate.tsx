@@ -75,9 +75,9 @@ export function EskemaPlate({ def, plate, beat, lit, onHoverNode, onPickNode, mi
       {/* Shapes are drawn seen from the front; seen from behind, the whole drawing flips (names stay readable). */}
       <g transform={mirror ? `matrix(-1 0 0 1 ${PLATE_W} 0)` : undefined}>
 
-      {/* Organs first, under everything. */}
+      {/* Organs first, under everything (superseded organs with goneAt disappear cleanly). */}
       {parts
-        .filter((x) => x.p.kind === 'organ')
+        .filter((x) => x.p.kind === 'organ' && !x.st.gone)
         .map(({ p, st, color }) => (
           <path
             key={p.id}
@@ -116,7 +116,7 @@ export function EskemaPlate({ def, plate, beat, lit, onHoverNode, onPickNode, mi
 
       {/* Blood flow: white dashes running along the vessel, with an arrowhead. */}
       {parts
-        .filter((x) => x.p.kind === 'flow')
+        .filter((x) => x.p.kind === 'flow' && !x.st.gone)
         .map(({ p }) => (
           <path key={p.id} d={p.d} className={styles.flow} markerEnd={`url(#${FLOW_MARKER})`} />
         ))}
