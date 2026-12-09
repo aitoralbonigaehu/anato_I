@@ -8,5 +8,6 @@ export default defineConfig([
     "node_modules/**",
     "_source-review/**",
     "_legacy/**",
+    "public/med1-anatomia/**", // Standalone course bundle and data from MED1.
   ]),
 ]);

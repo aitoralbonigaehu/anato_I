@@ -4985,7 +4985,7 @@ button.ln-chip {
   .transport {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .land-nav nav a:not(.btn) {
+  .land-nav nav a:not(.btn, .nav-menu-course) {
     display: none;
   }
   .toc-row {

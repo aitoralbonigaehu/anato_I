@@ -80,6 +80,10 @@ export function StudyMenu({ current }: { current?: string }) {
             <small>zer dago berri</small>
           </Link>
           <hr className="nav-menu-phone" />
+          <a role="menuitem" href="/med1-anatomia/index.html" className="nav-menu-course" onClick={() => setOpen(false)}>
+            <b>Giza Anatomia I</b>
+            <small>22 gai, fitxak, irudiak eta aurreko azterketak</small>
+          </a>
           {ITEMS.map((i) => (
             <Link
               key={i.id}
