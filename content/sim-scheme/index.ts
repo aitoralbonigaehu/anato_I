@@ -10,6 +10,7 @@ export type {
   SchemeNode,
   SchemeNodeKind,
   SchemePoint,
+  SchemeRecap,
   SchemeSide,
 } from './types';
 export * from './state';

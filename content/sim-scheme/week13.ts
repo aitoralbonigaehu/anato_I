@@ -1,4 +1,5 @@
 import { PLATES_13 } from './plates13';
+import { RECAPS_13 } from './recaps13';
 import type { LiveSchemeDef } from './types';
 
 /**
@@ -630,4 +631,5 @@ export const SCHEME_13: LiveSchemeDef = {
   ],
 
   plates: PLATES_13,
+  recaps: RECAPS_13,
 };

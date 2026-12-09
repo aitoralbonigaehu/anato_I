@@ -214,7 +214,8 @@ export function veinStage(spec: StageSpec) {
             {key && <ColourKey items={[...key]} show={1} title={spec.keyTitle ?? (key === ORIGIN_KEY13.blood ? 'Kolorea = odola' : 'Kolorea = jatorria')} />}
             {steps.map((s, k) =>
               s.note ? (
-                <Note key={`n${k}`} x={500} y={612} tone={s.warn ? 'warn' : 'accent'} show={vis2(t, S[k], S[k + 1] ?? 2)}>
+                // The step's sentence under the picture (stepped aside while the Eskema column holds it).
+                <Note key={`n${k}`} x={500} y={612} tone={s.warn ? 'warn' : 'accent'} show={vis2(t, S[k], S[k + 1] ?? 2)} className="step-note">
                   {s.note}
                 </Note>
               ) : null,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { lineageOf, nodeMap, nodesForStructure, partStateAt, plateOf, ruleAt, stageTree, type LiveSchemeDef, type SchemeNode, type SchemePoint, type TreeRow } from '@/content/sim-scheme';
 import { EskemaPlate } from './EskemaPlate';
 import { markWeak, useWeakNames } from './weakNames';
@@ -13,12 +13,10 @@ interface Props {
   stageId: string;
   stageIndex: ReadonlyMap<string, number>;
   beat: number;
-  /** Each step's main idea (the step strip's tooltips); its length is the stage's step count. */
-  beatIdeas: readonly string[];
+  /** The stage's step count (the summary shows on the last one). */
+  beatCount: number;
   /** The stage has played to its end: the summary shows. */
   stageDone: boolean;
-  /** Go to a step of this stage (it plays out). */
-  onGotoBeat: (k: number) => void;
   /** Structure hovered anywhere (3D, narration, this panel): its drawing and row light up. */
   hovered: string | null;
   selected: string | null;
@@ -32,6 +30,12 @@ interface Props {
   onFold: (folded: boolean) => void;
   /** The 3D beside it is seen from behind: the drawing flips to match it. */
   fromBehind?: boolean;
+  /** A structure's card, opened from here, the 3D or the text: it takes the place of the rule and the
+   *  tree, under the drawing, so the picture never loses a third column to it. */
+  card?: ReactNode;
+  onCloseCard?: () => void;
+  /** The section recap this stage belongs to (its number), opened from beside the drawing. */
+  recap?: { number: string; open: () => void };
 }
 
 /**
@@ -41,7 +45,7 @@ interface Props {
  * the drawing glows where the narration is. "Probatu" hides every name to recall it before revealing.
  */
 export function EskemaPanel(props: Props) {
-  const { def, week, stageId, stageIndex, beat, beatIdeas, stageDone, onGotoBeat, hovered, selected, said, onHoverStructure, onPickStructure, onWatch, folded, onFold, fromBehind = false } = props;
+  const { def, week, stageId, stageIndex, beat, beatCount, stageDone, hovered, selected, said, onHoverStructure, onPickStructure, onWatch, folded, onFold, fromBehind = false, card, onCloseCard, recap } = props;
   const weak = useWeakNames(week);
   // Held "Hasieran": the drawing shows the stage as it started.
   const [peek, setPeek] = useState(false);
@@ -111,11 +115,6 @@ export function EskemaPanel(props: Props) {
   const missCount = Object.values(grades).length - knewCount;
   const startQuiz = () => setQuiz({ stage: stageId, revealed: new Set(), grades: {} });
 
-  // Steps where the drawing (or its rule) changes: larger dots on the strip.
-  const changes = new Set<number>();
-  for (const p of plate.parts) [p.at, p.goneAt, p.thinAt, p.renamed?.at, p.labelFrom].forEach((b) => b !== undefined && b > 0 && changes.add(b));
-  plate.rules?.forEach((r) => r.at > 0 && changes.add(r.at));
-
   // End of the stage: what it formed, lost and renamed, and an invitation to test it.
   const here = rows.filter((r) => !r.before);
   const summary = [
@@ -124,7 +123,7 @@ export function EskemaPanel(props: Props) {
     [rows.filter((r) => r.lateOn && r.node.late?.at.stage === stageId).length, 'izenez aldatu'],
   ].filter(([n]) => (n as number) > 0) as [number, string][];
   const weakHere = rows.filter((r) => weak.has(r.node.id)).length;
-  const showSummary = stageDone && beat === beatIdeas.length - 1;
+  const showSummary = stageDone && beat === beatCount - 1;
 
   if (folded) {
     return (
@@ -192,24 +191,22 @@ export function EskemaPanel(props: Props) {
           >
             ◐ Hasieran
           </button>
-          <ol className={styles.dots} aria-label="Etaparen urratsak">
-            {beatIdeas.map((idea, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  className={[styles.dotStep, i < beat ? styles.dotPast : '', i === beat ? styles.dotNow : '', changes.has(i) || i === 0 ? styles.dotChange : ''].filter(Boolean).join(' ')}
-                  onClick={() => onGotoBeat(i)}
-                  title={`${i + 1}. ${idea}`}
-                  aria-label={`${i + 1}. urratsa: ${idea}`}
-                  aria-current={i === beat ? 'step' : undefined}
-                />
-              </li>
-            ))}
-          </ol>
+          {recap && (
+            <button type="button" className={styles.recapBtn} onClick={recap.open} title="Apartatu osoaren errepasoa: zuhaitz osoa eta argi izan behar dena">
+              Errepasoa {recap.number} <span aria-hidden>→</span>
+            </button>
+          )}
         </div>
       </figure>
 
-      {quizOn ? (
+      {card ? (
+        <section className={styles.card} aria-label="Egituraren fitxa">
+          <button type="button" className={styles.cardBack} onClick={onCloseCard}>
+            <span aria-hidden>←</span> Eskema
+          </button>
+          <div className={styles.cardBody}>{card}</div>
+        </section>
+      ) : quizOn ? (
         <div className={styles.quizBar}>
           <span>
             <b>Probatu</b> Izena gogoratu, gero sakatu <i>?</i> egiaztatzeko
@@ -264,9 +261,9 @@ export function EskemaPanel(props: Props) {
         )
       )}
 
-      {rows.length > 0 && (
+      {!card && rows.length > 0 && (
         <section className={styles.treeWrap} aria-label="Jatorriaren zuhaitza">
-          <p className={styles.treeHead}>Nondik dator · urratsez urrats</p>
+          <p className={styles.treeHead}>Nondik dator · kolorea = jatorria</p>
           <ol className={styles.tree} ref={listRef}>
             {rows.map((r) => (
               <Row

@@ -40,8 +40,9 @@ import type { ViewSnap } from './ViewBridge';
 import { ViewTravel, revealPlan, travelPlan, type TravelPlan } from './ViewTravel';
 import { ViewZoom, hubPlan, zoomPlan, type ZoomPlan } from './ViewZoom';
 import { CavityRoad } from './CavityRoad';
-import { liveSchemeOf, plateOf, stageIndexOf } from '@/content/sim-scheme';
+import { liveSchemeOf, plateChanges, plateOf, recapEndingAt, recapFor, stageIndexOf } from '@/content/sim-scheme';
 import { EskemaPanel } from './scheme/EskemaPanel';
+import { EskemaRecap } from './scheme/EskemaRecap';
 import eskemaStyles from './scheme/eskema.module.css';
 import { IconRail, Outline, StageInfo, StageNav } from './SidePanel';
 import { Viewport } from './Viewport';
@@ -437,6 +438,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const [schemeFolded, setSchemeFolded] = useState(false);
   // The side word on the picture's left edge (live while a 3D model turns): the drawing flips to match.
   const [leftEdge, setLeftEdge] = useState<string | null>(null);
+  // Eskema mode: the section recap open over the picture, and the recaps already shown on their own.
+  const [recapOpen, setRecapOpen] = useState<string | null>(null);
+  const [recapSeen, setRecapSeen] = useState<ReadonlySet<string>>(() => new Set());
   const voice = usePref('voice');
   const [audioState, setAudioState] = useState<AudioSnapshot>({ status: 'idle', text: '', focus: [], segment: 0, count: 1, fraction: 0, error: '' });
   const [transport] = useState(() => new NarrationTransport(setAudioState));
@@ -684,6 +688,18 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     introClock.current = 0;
   }, [playing, voice, voiceStarted, transport]);
 
+  /** Playback reached the end of a stage: if it closes a notes section, pause on that section's recap
+   *  (Eskema mode with its column open, once a session per section). */
+  const recapAtEnd = useEffectEvent((stageId: string) => {
+    if (!schemeOn || schemeFolded || !liveScheme || find || travel || !plateOf(liveScheme, stageId)) return false;
+    const r = recapEndingAt(liveScheme, stageId);
+    if (!r || recapSeen.has(r.id)) return false;
+    setRecapSeen((s) => new Set(s).add(r.id));
+    setRecapOpen(r.id);
+    setPlaying(false);
+    return true;
+  });
+
   // Playback loop.
   useEffect(() => {
     if (!playing) return;
@@ -752,6 +768,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
         transport.cancel(); setWaiting(false);
         if (k + 1 < st.beats.length) {
           publish({ i: p.i, t: st.beats[k + 1].at + .000001 });
+        } else if (recapAtEnd(st.id)) {
+          publish({ i: p.i, t: 1 });
         } else if (autoContinue && p.i + 1 < week.stages.length) {
           publish({ i: p.i + 1, t: 0 });
           introRef.current = 0; setIntro(0);
@@ -822,6 +840,11 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       }
       if (hold) t = Math.max(p.t, boundary);
       setWaiting(hold);
+      // A section's last stage ends: its recap opens (once a session) before anything goes on.
+      if (t >= 1 && recapAtEnd(st.id)) {
+        publish({ i: p.i, t: 1 });
+        return;
+      }
       let next: Pos = { i: p.i, t: Math.min(t, 1) };
       if (t >= 1 && autoContinue && p.i < week.stages.length - 1) {
         next = { i: p.i + 1, t: 0 };
@@ -1087,6 +1110,15 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   };
   // Eskema mode: the panel beside the picture, for stages that have a drawing.
   const eskemaOn = schemeOn && !!liveScheme && !!plateOf(liveScheme, stage.id) && !find && !travel;
+  const recapHere = eskemaOn && liveScheme ? recapFor(liveScheme, stageIdx, stage.id) : null;
+  const recapShown = eskemaOn && recapOpen ? (liveScheme?.recaps?.find((r) => r.id === recapOpen) ?? null) : null;
+  const continueAfterRecap = () => {
+    setRecapOpen(null);
+    startIntro();
+    clearTour();
+    place({ i: pos.i + 1, t: 0 });
+    setPlaying(true);
+  };
   /**
    * Paused with the current step's change not yet seen (the stage not started, a scrub into the middle of
    * a step): the Next key then plays it out first, and says so ("Hasi", "Ikusi urratsa") instead of
@@ -1367,7 +1399,19 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const columnShown = drawer ? panelOpen : infoOpen || notesOpen || panelOpen;
   const summaryShown = columnShown && !notesOpen;
   const notesShown = columnShown && notesOpen;
+  // Eskema mode with its column open: a structure's card opens inside that column (never a third one).
+  const eskemaCard = eskemaOn && !schemeFolded && !notesOpen;
+  const inspector = (id: string) => (
+    <Inspector id={id} week={week} currentStageId={stage.id} onClose={() => setSelected(null)} onSelect={pick} onGoto={(w, sid) => gotoWeekStage(w, sid, id)} onReplay={replay}
+      onPractice={(c) => {
+        setQuestionsConcept(c);
+        setQuestionsOpen(true);
+      }}
+      onFind={findConcept}
+    />
+  );
   const openPanel = () => {
+    if (eskemaCard) return;
     if (narrow()) setPanelOpen(true);
     else if (!infoOpen) setPref('panel', true);
   };
@@ -2375,12 +2419,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             <EskemaPanel
               def={liveScheme}
               week={week.week}
-              beatIdeas={stage.beats.map((b) => ideaOf(b))}
+              beatCount={stage.beats.length}
               stageDone={pos.t >= 0.999}
-              onGotoBeat={(k) => {
-                setPlaying(false);
-                gotoBeat(k);
-              }}
               stageId={stage.id}
               stageIndex={stageIdx}
               beat={glideBeat ?? activeBeat}
@@ -2388,14 +2428,38 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
               selected={selected}
               onHoverStructure={(id) => setHovered(id && inScene(id) ? id : null)}
               said={voice && audioState.focus.length ? audioState.focus : (beat?.focus ?? [])}
-              onPickStructure={(id) => {
-                pick(id);
-                openPanel();
-              }}
+              onPickStructure={pick}
               onWatch={watchForm}
               folded={schemeFolded}
               onFold={setSchemeFolded}
               fromBehind={/ezker/i.test(leftEdge ?? '')}
+              card={eskemaCard && selected ? inspector(selected) : undefined}
+              onCloseCard={() => setSelected(null)}
+              recap={
+                recapHere
+                  ? {
+                      number: recapHere.number,
+                      open: () => {
+                        setPlaying(false);
+                        setRecapOpen(recapHere.id);
+                      },
+                    }
+                  : undefined
+              }
+            />
+          )}
+          {recapShown && liveScheme && (
+            <EskemaRecap
+              key={recapShown.id}
+              def={liveScheme}
+              recap={recapShown}
+              stageIndex={stageIdx}
+              week={week.week}
+              stageTitles={new Map(week.stages.map((s) => [s.id, s.title]))}
+              hovered={hovered}
+              onHoverStructure={(id) => setHovered(id && inScene(id) ? id : null)}
+              onClose={() => setRecapOpen(null)}
+              onContinue={pos.i + 1 < week.stages.length ? continueAfterRecap : undefined}
             />
           )}
 
@@ -2485,6 +2549,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             mode={mode}
             onMode={setPlayMode}
             hasScheme={!!liveScheme}
+            marks={eskemaOn && !schemeFolded && liveScheme ? plateChanges(plateOf(liveScheme, stage.id)!) : undefined}
+            quietExam={eskemaOn && !schemeFolded}
             voice={voice}
             audioState={audioState}
             voiceConfigured={voiceConfigured}
@@ -2533,14 +2599,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
 
         <aside className="info" aria-label="Azalpena" data-tour="eskuineko-zutabea">
           {notesOpen && selected && !classActive && <button className="notes-back" onClick={() => setSelected(null)}>← Apunteak</button>}
-          {selected ? (
-            <Inspector id={selected} week={week} currentStageId={stage.id} onClose={() => setSelected(null)} onSelect={pick} onGoto={(w, sid) => gotoWeekStage(w, sid, selected)} onReplay={replay}
-              onPractice={(id) => {
-                setQuestionsConcept(id);
-                setQuestionsOpen(true);
-              }}
-              onFind={findConcept}
-            />
+          {selected && !eskemaCard ? (
+            inspector(selected)
           ) : classActive ? (
             <Board lesson={lesson} cmd={klasea.cmd} running={classOn} weak={klasea.state.weak} onChunk={klasea.chunk} />
           ) : notesOpen ? (

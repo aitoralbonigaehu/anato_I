@@ -1,4 +1,4 @@
-import type { LiveSchemeDef, PlatePart, SchemeNode, SchemePoint, StagePlate } from './types';
+import type { LiveSchemeDef, PlatePart, SchemeGroup, SchemeNode, SchemePoint, SchemeRecap, StagePlate } from './types';
 
 /** A point on the topic's timeline as one sortable number (stage × 1000 + beat). */
 export const orderOf = (stageIndex: ReadonlyMap<string, number>, p: SchemePoint) => (stageIndex.get(p.stage) ?? 999) * 1000 + p.beat;
@@ -154,6 +154,14 @@ export function partStateAt(p: PlatePart, beat: number): PartState {
 }
 
 /** The latest rule line reached on this beat. */
+/** Steps (after the first) where the stage's drawing or its rule changes: marked on the playback bar. */
+export function plateChanges(plate: StagePlate): Set<number> {
+  const changes = new Set<number>();
+  for (const p of plate.parts) [p.at, p.goneAt, p.thinAt, p.renamed?.at, p.labelFrom].forEach((b) => b !== undefined && b > 0 && changes.add(b));
+  plate.rules?.forEach((r) => r.at > 0 && changes.add(r.at));
+  return changes;
+}
+
 export const ruleAt = (plate: StagePlate, beat: number) => [...(plate.rules ?? [])].reverse().find((r) => r.at <= beat)?.text ?? null;
 
 export interface TreeRow {
@@ -194,4 +202,86 @@ export function stageTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, nu
     if (n && formed(n)) walk(n, 0, true);
   });
   return rows;
+}
+
+// ——— Section recap: the section's lineage trees, laid out left to right ———
+
+export type RecapKind = 'origin' | 'way' | 'fate' | 'gone' | 'adult' | 'ligament';
+
+export interface RecapCell {
+  /** Unique within the recap (a renamed node's adult name is `<id>:late`). */
+  key: string;
+  /** The scheme node (for an adult name, the node it renames). */
+  node: SchemeNode;
+  label: string;
+  sub?: string;
+  kind: RecapKind;
+  /** Column (0 = origin). */
+  depth: number;
+  /** Row, in rows from the group's top (a parent sits midway between its children). */
+  row: number;
+  parent?: string;
+}
+
+export interface RecapGroup {
+  group: SchemeGroup;
+  cells: RecapCell[];
+  rows: number;
+}
+
+/** The recap a stage closes (its section's last stage), if any. */
+export const recapEndingAt = (def: LiveSchemeDef, stageId: string) => def.recaps?.find((r) => r.stages[r.stages.length - 1] === stageId) ?? null;
+
+/** The recap of the section a stage belongs to, else the last one before it (the panel's «Errepasoa» key). */
+export function recapFor(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, number>, stageId: string): SchemeRecap | null {
+  const recaps = def.recaps ?? [];
+  const here = recaps.find((r) => r.stages.includes(stageId));
+  if (here) return here;
+  const at = stageIndex.get(stageId) ?? -1;
+  return [...recaps].reverse().find((r) => (stageIndex.get(r.stages[r.stages.length - 1]) ?? 999) < at) ?? null;
+}
+
+/** The recap's trees: per group, every node known by the section's end (or the picked ones and where they come from). */
+export function recapTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, number>, recap: SchemeRecap): { groups: RecapGroup[]; cols: number } {
+  const end = stageIndex.get(recap.stages[recap.stages.length - 1]) ?? -1;
+  const known = (p: SchemePoint) => (stageIndex.get(p.stage) ?? 999) <= end;
+  const byId = nodeMap(def);
+  const order = (n: SchemeNode) => orderOf(stageIndex, n.at);
+  let cols = 1;
+  const groups: RecapGroup[] = [];
+  for (const gid of recap.groups) {
+    const group = def.groups.find((g) => g.id === gid);
+    if (!group) continue;
+    let nodes = def.nodes.filter((n) => n.group === gid && known(n.at));
+    const pick = recap.pick?.[gid];
+    if (pick) {
+      const keep = new Set<string>();
+      for (const id of pick) for (const n of lineageOf(byId, id)) keep.add(n.id);
+      nodes = nodes.filter((n) => keep.has(n.id));
+    }
+    const ids = new Set(nodes.map((n) => n.id));
+    const kids = (id: string | undefined) => nodes.filter((n) => (n.parentId && ids.has(n.parentId) ? n.parentId : undefined) === id).sort((a, b) => order(a) - order(b));
+    const cells: RecapCell[] = [];
+    let next = 0;
+    const kindOf = (n: SchemeNode, depth: number): RecapKind => (n.kind === 'origin' || depth === 0 ? 'origin' : n.kind === 'gone' ? 'gone' : n.kind === 'fate' ? 'fate' : 'way');
+    const place = (n: SchemeNode, depth: number, parent?: string): number => {
+      const children = kids(n.id);
+      const late = n.late && known(n.late.at) ? n.late : null;
+      const cell: RecapCell = { key: n.id, node: n, label: n.label, sub: n.sub, kind: kindOf(n, depth), depth, row: 0, parent };
+      cells.push(cell);
+      const rows: number[] = children.map((c) => place(c, depth + 1, n.id));
+      if (late) {
+        const row = next++;
+        cells.push({ key: `${n.id}:late`, node: n, label: late.label, sub: late.sub, kind: late.gone ? 'ligament' : 'adult', depth: depth + 1, row, parent: n.id });
+        rows.push(row);
+        cols = Math.max(cols, depth + 2);
+      }
+      cell.row = rows.length ? (Math.min(...rows) + Math.max(...rows)) / 2 : next++;
+      cols = Math.max(cols, depth + 1);
+      return cell.row;
+    };
+    for (const root of kids(undefined)) place(root, 0);
+    if (cells.length) groups.push({ group, cells, rows: next });
+  }
+  return { groups, cols };
 }

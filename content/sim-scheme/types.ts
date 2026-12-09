@@ -119,10 +119,31 @@ export interface StagePlate {
   tree: string[];
 }
 
+/**
+ * A recap at the end of a notes section: the section's lineage trees drawn whole (origin → what it
+ * becomes, what disappears, the adult name) and the few lines that must stick. It opens by itself
+ * when the section's last stage ends in Eskema mode, and from the panel's «Errepasoa» key.
+ */
+export interface SchemeRecap {
+  id: string;
+  /** The notes' section number ("2.1"). */
+  number: string;
+  title: string;
+  /** The section's stages, in order: the recap opens when the last one ends. */
+  stages: string[];
+  /** Groups drawn, in this order; each with every node known by the end of the section. */
+  groups: string[];
+  /** Only these nodes of a group (and the nodes they come from). */
+  pick?: Record<string, string[]>;
+  /** What must stick: one to three short lines (hand-written from the stages' rules and the notes). */
+  keys: string[];
+}
+
 export interface LiveSchemeDef {
   week: number;
   title: string;
   groups: SchemeGroup[];
   nodes: SchemeNode[];
   plates: StagePlate[];
+  recaps?: SchemeRecap[];
 }

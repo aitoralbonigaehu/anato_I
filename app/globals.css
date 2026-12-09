@@ -2148,6 +2148,20 @@ kbd {
   background: var(--text);
 }
 
+/* Eskema mode: a step where the drawing changes carries a small mark above the bar, at its start. */
+.scrub-seg.is-change::after {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  bottom: calc(100% + 4px);
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--warm, var(--signal));
+  pointer-events: none;
+}
+
 .scrub:hover .scrub-seg {
   height: 6px;
   margin-top: -3px;

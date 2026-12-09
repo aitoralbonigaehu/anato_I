@@ -63,6 +63,10 @@ interface PlayerProps {
   onMode: (m: PlayMode) => void;
   /** Whether this topic has a live-building scheme (enables the "Eskema" mode in the selector). */
   hasScheme?: boolean;
+  /** Eskema mode with its panel open: steps where the drawing changes, marked on the steps bar. */
+  marks?: ReadonlySet<number>;
+  /** Eskema mode with its panel open: its «Gogoratu» line holds the fact to keep, so «Funtsezkoa» steps aside. */
+  quietExam?: boolean;
   onVoice: (v: boolean) => void;
   onContinue: () => void;
   onNextStage: () => void;
@@ -155,6 +159,7 @@ function Caption({
   terms,
   onPick,
   onTermHover,
+  quietExam = false,
 }: {
   beat: Beat | undefined;
   quick: boolean;
@@ -166,9 +171,11 @@ function Caption({
   terms: readonly Term[];
   onPick: (id: string) => void;
   onTermHover?: (id: string | null) => void;
+  quietExam?: boolean;
 }) {
   const [openKey, setOpenKey] = useState('');
   if (!beat) return null;
+  const exam = quietExam ? undefined : beat.exam;
   const key = `${stageId}-${k}`;
   // The structures the step names, each linked once (hover: lit in the scene; click: its card).
   const used = new Set<string>();
@@ -182,13 +189,13 @@ function Caption({
     );
   const open = openKey === key;
   const recall = (beat.recall ?? []).map((id) => structures.get(id)).filter((r): r is StructureDef => !!r);
-  const side = recall.length > 0 || !!(beat.key || beat.exam || beat.caution || beat.more) || !!extra;
+  const side = recall.length > 0 || !!(beat.key || exam || beat.caution || beat.more) || !!extra;
   // What is always shown beside the text: the fact to keep and the trap. The rest (the key idea, what to
   // recall, the step's structures, the longer detail) waits behind one «Gehiago» so the panel stays quiet.
   const hasMore = !!beat.key || recall.length > 0 || !!extra || !!beat.more;
   // Closed, with no fact or trap to show: the side column would hold the «Gehiago» key alone behind
   // its rule. The key then sits under the text, and the column opens with what it brings.
-  const sideNow = !!(beat.exam || beat.caution) || (open && (!!beat.key || recall.length > 0 || !!extra));
+  const sideNow = !!(exam || beat.caution) || (open && (!!beat.key || recall.length > 0 || !!extra));
   const moreBtn = hasMore && (
     <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
       {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
@@ -221,10 +228,10 @@ function Caption({
               {beat.key}
             </p>
           )}
-          {beat.exam && (
+          {exam && (
             <p className="cap-note is-exam">
               <b>Funtsezkoa</b>
-              {beat.exam}
+              {exam}
             </p>
           )}
           {beat.caution && (
@@ -442,11 +449,12 @@ export function Player(p: PlayerProps) {
             onRecall={recall ? noop : undefined}
             terms={terms}
             onPick={noop}
+            quietExam={p.quietExam}
             extra={<StepKnow fresh={extras?.[k]?.fresh ?? []} tour={tourOf(b, extras?.[k]?.fresh ?? [])} onTour={noop} k={`s-${k}`} />}
           />
         </div>
       )),
-    [showText, beats, quick, p.stage.id, extras, recall, terms],
+    [showText, beats, quick, p.stage.id, extras, recall, terms, p.quietExam],
   );
 
   const tAt = (clientX: number) => {
@@ -511,6 +519,7 @@ export function Player(p: PlayerProps) {
                   terms={terms}
                   onPick={p.onPick}
                   onTermHover={p.onTermHover}
+                  quietExam={p.quietExam}
                   extra={p.onTour && <StepKnow fresh={p.fresh} tour={tourOf(beat, p.fresh)} onTour={p.onTour} onHover={p.onTermHover} k={`f-${p.stage.id}-${p.activeBeat}`} />}
                 />
               )}
@@ -556,7 +565,7 @@ export function Player(p: PlayerProps) {
             return (
               <span
                 key={k}
-                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}${p.skipped?.[k] ? ' is-skipped' : ''}`}
+                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}${p.skipped?.[k] ? ' is-skipped' : ''}${p.marks?.has(k) ? ' is-change' : ''}`}
                 style={{
                   left: `${b.at * 100}%`,
                   width: `${(end - b.at) * 100}%`,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getWeek, structures } from '@/content/registry';
-import { allLiveSchemes, nodeMap, partStateAt, schemeStateAt, stageIndexOf, stageTree, orderOf } from '@/content/sim-scheme';
+import { allLiveSchemes, nodeMap, partStateAt, recapEndingAt, recapTree, schemeStateAt, stageIndexOf, stageTree, orderOf } from '@/content/sim-scheme';
 
 /** Every live scheme ("Eskema" mode) must point at real stages, beats, nodes and registry structures. */
 describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, topic %i', (_w, def) => {
@@ -89,5 +89,36 @@ describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, t
     }
     // The stages that introduce structures have a drawing.
     for (const n of def.nodes) expect(stages, `${n.id}: its stage has a drawing`).toContain(n.at.stage);
+  });
+
+  it('section recaps: real stages in order, real groups and nodes, 1–3 short key lines, a tree to draw', () => {
+    const seen = new Set<string>();
+    for (const r of def.recaps ?? []) {
+      const where = `recap ${r.number}`;
+      expect(r.stages.length, where).toBeGreaterThan(0);
+      r.stages.forEach((st, i) => {
+        expect(stageIds, `${where}: stage ${st}`).toContain(st);
+        if (i > 0) expect(idx.get(st), `${where}: stages in order`).toBe(idx.get(r.stages[i - 1])! + 1);
+        expect(seen.has(st), `${where}: ${st} in one section only`).toBe(false);
+        seen.add(st);
+      });
+      for (const g of r.groups) expect(def.groups.map((x) => x.id), `${where}: group ${g}`).toContain(g);
+      for (const [g, ids] of Object.entries(r.pick ?? {})) {
+        expect(r.groups, `${where}: picked group ${g}`).toContain(g);
+        for (const id of ids) expect(byId.get(id)?.group, `${where}: picked ${id}`).toBe(g);
+      }
+      expect(r.keys.length, `${where}: key lines`).toBeGreaterThanOrEqual(1);
+      expect(r.keys.length, `${where}: key lines`).toBeLessThanOrEqual(3);
+      for (const k of r.keys) expect(k.length, `${where}: «${k}» short`).toBeLessThanOrEqual(120);
+      expect(recapEndingAt(def, r.stages[r.stages.length - 1])?.id, `${where}: opens at its last stage`).toBe(r.id);
+      const tree = recapTree(def, idx, r);
+      expect(tree.groups.length, `${where}: every group drawn`).toBe(r.groups.length);
+      for (const g of tree.groups) {
+        const keys = g.cells.map((c) => c.key);
+        expect(new Set(keys).size, `${where}: unique cells`).toBe(keys.length);
+        for (const c of g.cells) if (c.parent) expect(keys, `${where}: ${c.key}'s parent`).toContain(c.parent);
+      }
+      expect(tree.cols, `${where}: columns`).toBeLessThanOrEqual(4);
+    }
   });
 });

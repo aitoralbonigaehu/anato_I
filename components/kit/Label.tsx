@@ -368,6 +368,8 @@ interface NoteProps {
   size?: number;
   /** Stays where drawn (e.g. a table's header, which belongs to its column). */
   fixed?: boolean;
+  /** Extra class on the text (e.g. `step-note`: the step's sentence, which a side panel may hold instead). */
+  className?: string;
 }
 
 /**
@@ -428,7 +430,7 @@ export function placeNote(text: string, x: number, y: number, align: 'start' | '
 }
 
 /** Free annotation that is not a structure (e.g. "Alde kraneala", "Ernalkuntza: anpulua"). */
-export function Note({ x, y, children, align = 'middle', show = 1, tone = 'dim', size, fixed }: NoteProps) {
+export function Note({ x, y, children, align = 'middle', show = 1, tone = 'dim', size, fixed, className }: NoteProps) {
   const ctx = useScene();
   const scale = useLabelScale();
   if (show <= 0.02 || ctx.numberOf || (!ctx.showLabels && tone !== 'warn')) return null;
@@ -443,7 +445,7 @@ export function Note({ x, y, children, align = 'middle', show = 1, tone = 'dim',
         y={p.y}
         dy="0.35em"
         textAnchor={p.anchor}
-        className={`note note-${tone}`}
+        className={`note note-${tone}${className ? ` ${className}` : ''}`}
         opacity={show}
         style={grown(base, k) ?? (size ? { fontSize: size } : undefined)}
       >

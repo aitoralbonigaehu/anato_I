@@ -10,7 +10,11 @@
   column-gap: 14px;
 }
 
-:global(.stage).withEskema > :not(.panel) {
+:global(.stage).withEskema {
+  position: relative;
+}
+
+:global(.stage).withEskema > :not(.panel):not(.recapLayer) {
   grid-column: 1;
 }
 
@@ -860,8 +864,9 @@
 .steps {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 6px 2px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 0;
 }
 
 .peek {
@@ -887,66 +892,6 @@
   border-color: var(--warm);
   background: var(--warm);
   color: var(--surface);
-}
-
-.dots {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-}
-
-.dots li {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-}
-
-.dotStep {
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  position: relative;
-}
-
-.dotStep::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--line-3);
-  transition: transform 150ms ease, background 150ms ease;
-}
-
-.dotChange::after {
-  width: 8px;
-  height: 8px;
-}
-
-.dotPast::after {
-  background: color-mix(in srgb, var(--warm) 55%, var(--line-3));
-}
-
-.dotNow::after {
-  background: var(--warm);
-  box-shadow: 0 0 0 3px var(--warm-soft);
-  width: 9px;
-  height: 9px;
-}
-
-.dotStep:hover::after {
-  transform: scale(1.35);
 }
 
 /* ——— End of the stage ——— */
@@ -1070,4 +1015,649 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   vertical-align: 1px;
+}
+
+/* ——— One voice per zone: while the Eskema column is open, what it already holds steps aside elsewhere
+   (the step's sentence under the 3D, the 3D colour key). Folded or off, they are back. ——— */
+
+:global(.stage).withEskema:not(.withEskemaFolded) :global(.step-note),
+:global(.stage).withEskema:not(.withEskemaFolded) :global(.colour-key) {
+  display: none;
+}
+
+/* ——— A structure's card, inside the column (never a third column) ——— */
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  animation: rule-in 260ms var(--ease-in-out, ease) both;
+}
+
+.cardBack {
+  align-self: flex-start;
+  margin: 8px 10px 2px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: 600 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.cardBack:hover {
+  color: var(--text);
+  border-color: var(--line-3);
+}
+
+.cardBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* The card's own way back names the stage info; here «← Eskema» is the way back. */
+.cardBody :global(.insp-top) {
+  display: none;
+}
+
+/* ————————————————————————————————————————————————————————————————
+   Errepasoa: at a section's end the column opens wide over the paused 3D
+   (the picture stays in sight on the left) and draws the section's trees.
+   ———————————————————————————————————————————————————————————————— */
+
+.recapLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.recapScrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: linear-gradient(90deg, rgb(var(--shade-rgb, 0 0 0) / 0.18), rgb(var(--shade-rgb, 0 0 0) / 0.42) 55%);
+  cursor: default;
+  pointer-events: auto;
+  animation: fade-in 260ms ease both;
+}
+
+.recap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, calc(100% - 132px));
+  min-height: 0;
+  margin: 0;
+  border-radius: var(--r-xl, 18px);
+  border: 1px solid var(--frame-edge, var(--line));
+  background: linear-gradient(180deg, var(--surface-2), var(--frame, var(--surface)));
+  box-shadow: -28px 0 70px -36px rgb(var(--shade-rgb, 0 0 0) / 0.75), 0 18px 44px -28px rgb(var(--shade-rgb, 0 0 0) / 0.6);
+  color: var(--text);
+  pointer-events: auto;
+  overflow: hidden;
+  animation: recap-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes recap-in {
+  from {
+    opacity: 0;
+    transform: translateX(42px) scale(0.985);
+  }
+}
+
+.recapHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 12px 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.recapTitle {
+  margin: 4px 0 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.recapStages {
+  margin: 6px 0 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.recapClose {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.recapClose:hover {
+  color: var(--text);
+  border-color: var(--line-3);
+}
+
+.recapBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 26px 18px;
+  scrollbar-width: thin;
+}
+
+.recapBlocks {
+  /* Newspaper columns: a tall tree and two short ones share a row without leaving a hole. */
+  columns: var(--block-min, 500px) auto;
+  column-gap: 40px;
+}
+
+.recapBlock {
+  min-width: 0;
+  margin-bottom: 22px;
+  break-inside: avoid;
+}
+
+.recapGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.recapGroup i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent);
+  transform: translateY(1px);
+}
+
+.recapGroup b {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.recapGroup span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recapCanvas {
+  position: relative;
+}
+
+.recapEdges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.edge,
+.edgeGone,
+.edgeLig {
+  fill: none;
+  animation: fade-in 300ms ease both;
+}
+
+.edge path,
+.edgeLig path {
+  stroke: color-mix(in srgb, var(--c) 78%, var(--text));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.edge path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edge-draw 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: inherit;
+}
+
+@keyframes edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.edgeLig path {
+  stroke-dasharray: 0.02 0.018;
+}
+
+.edgeGone path {
+  stroke: var(--text-3);
+  stroke-width: 1.3;
+  stroke-dasharray: 0.025 0.02;
+  opacity: 0.7;
+}
+
+.edge circle,
+.edgeLig circle {
+  fill: color-mix(in srgb, var(--c) 78%, var(--text));
+}
+
+.edgeGone circle {
+  fill: var(--text-3);
+  opacity: 0.7;
+}
+
+/* The cards: a name and its clue; the kind shows in the frame. */
+.cell {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 0 10px 0 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 6px 16px -12px rgb(var(--shade-rgb, 0 0 0) / 0.5);
+  overflow: hidden;
+  animation: cell-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--c);
+}
+
+@keyframes cell-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+.cellText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.cellText b {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.18;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cellSub {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellSub em {
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
+.cell_origin {
+  border-color: color-mix(in srgb, var(--c) 55%, var(--line-2));
+  background: color-mix(in srgb, var(--c) 15%, var(--surface));
+}
+
+.cell_origin::before {
+  width: 5px;
+}
+
+.cell_fate {
+  border-color: color-mix(in srgb, var(--c) 70%, var(--line-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 8px 18px -12px rgb(var(--shade-rgb, 0 0 0) / 0.55);
+}
+
+.cell_gone {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cell_gone::before {
+  background: repeating-linear-gradient(180deg, var(--text-3) 0 4px, transparent 4px 7px);
+  opacity: 0.6;
+}
+
+.cell_gone .cellText b {
+  color: var(--text-3);
+  font-weight: 550;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-3) 70%, transparent);
+}
+
+.cell_adult,
+.cell_ligament {
+  background: color-mix(in srgb, var(--c) 9%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--c) 60%, var(--line-2));
+}
+
+.cell_ligament {
+  border-style: dashed;
+}
+
+.cell_adult::before,
+.cell_ligament::before {
+  background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 40%, var(--text)));
+}
+
+.cellTag,
+.cellJoin {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font: 600 9.5px/1.2 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cellTag {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: color-mix(in srgb, var(--c) 55%, var(--text));
+}
+
+.cellJoin {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--text-3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.cellLit {
+  border-color: var(--c);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 55%, transparent), 0 10px 22px -12px var(--c);
+  transform: translateY(-1px);
+}
+
+.cellWeak::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d0473b;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* Probatu: a turned card shows its clue; the name comes on the click. */
+.cellHidden {
+  padding: 0;
+  border-style: dashed;
+  background: color-mix(in srgb, var(--c) 6%, var(--surface));
+  box-shadow: none;
+}
+
+.cellAsk {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 100%;
+  padding: 0 10px 0 13px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cellAsk b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--surface);
+  font-size: 13px;
+}
+
+.cellAsk span {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cellAsk:hover b {
+  transform: scale(1.1);
+}
+
+.cellGrade {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.cellGrade .gradeYes,
+.cellGrade .gradeNo {
+  width: 24px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.cellKnew,
+.cellMiss {
+  flex: none;
+  font-weight: 800;
+}
+
+.cellKnew {
+  color: #2f9e5b;
+}
+
+.cellMiss {
+  color: #d0473b;
+}
+
+/* What must stick: numbered, large, at the foot of the trees. */
+.recapKeys {
+  margin-top: 22px;
+  padding: 14px 18px 16px;
+  border-radius: 14px;
+  background: var(--warm-soft);
+}
+
+.recapKeys > b {
+  display: block;
+  color: var(--warm);
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.recapKeys ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 22px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: key;
+}
+
+.recapKeys li {
+  position: relative;
+  padding-left: 30px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  counter-increment: key;
+  animation: rule-in 420ms ease both;
+  animation-delay: calc(500ms + var(--i, 0) * 120ms);
+}
+
+.recapKeys li::before {
+  content: counter(key);
+  position: absolute;
+  left: 0;
+  top: -3px;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--warm);
+}
+
+.recapFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 14px 26px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.recapHint,
+.recapQuizState {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.recapQuizState b {
+  color: var(--text);
+}
+
+.recapActions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.recapGhost,
+.recapGo {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 650 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.recapGhost {
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.recapGhost:hover {
+  border-color: var(--line-3);
+}
+
+.recapGo {
+  border: 0;
+  background: var(--warm);
+  color: var(--surface);
+}
+
+.recapGo:hover {
+  filter: brightness(1.08);
+}
+
+/* The panel's «Errepasoa» key. */
+.recapBtn {
+  flex: none;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: 600 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.recapBtn:hover {
+  color: var(--text);
+  border-color: var(--line-3);
+}
+
+@media (max-width: 1180px) {
+  .recap {
+    width: min(1120px, calc(100% - 56px));
+  }
+}
+
+/* Tablet portrait: the stage scrolls; the recap covers the screen below the top bar. */
+@media (max-width: 900px) {
+  .recapLayer {
+    position: fixed;
+    inset: 56px 0 0;
+  }
+  .recap {
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+  }
+  .recapHead {
+    padding: 16px 16px 10px 20px;
+  }
+  .recapBody {
+    padding: 14px 18px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap,
+  .cell,
+  .edge path,
+  .recapKeys li {
+    animation: none;
+  }
+  .edge path {
+    stroke-dashoffset: 0;
+  }
 }
