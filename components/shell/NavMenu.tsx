@@ -12,7 +12,7 @@ export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belor
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
 const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?: boolean; pick?: boolean; small?: boolean }[] = [
   { id: 'ikasgela', href: '/ikasgela', label: 'Ikasgelak', note: 'gai bakoitzaren mapa, taulak eta fitxak' },
-  { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: 'apunteak diapositibaka, eskema eraikiz (13. gaia)' },
+  { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: 'apunteak diapositibaka, eskema eraikiz (13.–14. gaiak)' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },

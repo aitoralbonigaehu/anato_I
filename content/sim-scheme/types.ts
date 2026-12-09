@@ -117,6 +117,19 @@ export interface StagePlate {
   rules?: { at: number; text: string }[];
   /** Tree: the nodes whose subtrees this stage grows (rows appear as the narration names them). */
   tree: string[];
+  /** How the drawing is seen (the study slides print it on the plate): «Zeharkako ebaketa», and
+   *  what lies at the top and on each side. Without it: a front view, the embryo's right on the left. */
+  view?: PlateView;
+  /** The view changes on these beats (the latest reached wins over `view`). */
+  views?: { at: number; view: PlateView }[];
+}
+
+export interface PlateView {
+  name: string;
+  /** Orientation words: e.g. top «bizkarra goian», left «◀ eskuina», right «ezkerra ▶». */
+  top?: string;
+  left?: string;
+  right?: string;
 }
 
 /**

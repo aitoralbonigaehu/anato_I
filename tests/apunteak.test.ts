@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { blueShare, deckOf, DECK_WEEKS, expandRef, isNotTaught, slideRefs, type DeckSlide } from '@/content/apunteak';
+import { blueShare, deckOf, deckSchemeOf, DECK_WEEKS, expandRef, isNotTaught, slideRefs, type DeckSlide } from '@/content/apunteak';
 import { w13 } from '@/content/notes-text/w13';
-import { liveSchemeOf } from '@/content/sim-scheme';
+import { w14 } from '@/content/notes-text/w14';
+import { partStateAt } from '@/content/sim-scheme';
 import { getWeek } from '@/content/registry';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const NOTES = { 13: w13 } as const;
+const NOTES = { 13: w13, 14: w14 } as const;
 const sentenceText = (p: { text: string }[]) => p.map((x) => x.text).join('');
 
 describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
   const deck = deckOf(week)!;
-  const notes = NOTES[week as 13];
+  const notes = NOTES[week as 13 | 14];
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
   const allIds = new Set(notes.flatMap((b) => b.sentences.map((s) => s.id)));
 
@@ -33,7 +34,7 @@ describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
 
   it('draws real stages and beats, uses real recaps, groups and figures', () => {
     const w = getWeek(week)!;
-    const scheme = liveSchemeOf(week)!;
+    const scheme = deckSchemeOf(week)!;
     const groups = new Set(scheme.groups.map((g) => g.id));
     const bad: string[] = [];
     const ids = new Set<string>();
@@ -56,6 +57,57 @@ describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
       for (const t of texts) if ((t.match(/\[\[/g) ?? []).length !== (t.match(/\]\]/g) ?? []).length) bad.push(`${item.id}: unbalanced mark`);
       for (const f of item.figures ?? []) if (!existsSync(join('public', 'apunteak', String(week), f.file))) bad.push(`${item.id}: figure ${f.file}`);
       if (item.exam.length < 1 || item.ask.length < 1) bad.push(`${item.id}: needs exam lines and questions`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('draws a scheme whose plates, nodes and recaps fit the topic', () => {
+    const w = getWeek(week)!;
+    const scheme = deckSchemeOf(week)!;
+    const beats = new Map(w.stages.map((s) => [s.id, s.beats.length]));
+    const okAt = (p: { stage: string; beat: number }) => beats.has(p.stage) && p.beat >= 0 && p.beat < beats.get(p.stage)!;
+    const groups = new Set(scheme.groups.map((g) => g.id));
+    const nodes = new Map(scheme.nodes.map((n) => [n.id, n]));
+    const bad: string[] = [];
+    for (const g of scheme.groups) {
+      if (['k', 'x', 'n', 'u'].includes(g.id)) bad.push(`group id ${g.id} clashes with a mark`);
+      if (!okAt(g.at)) bad.push(`group ${g.id} at`);
+    }
+    for (const n of scheme.nodes) {
+      if (!groups.has(n.group)) bad.push(`${n.id}: group ${n.group}`);
+      if (!okAt(n.at)) bad.push(`${n.id}: at ${n.at.stage}/${n.at.beat}`);
+      if (n.parentId && !nodes.has(n.parentId)) bad.push(`${n.id}: parent ${n.parentId}`);
+      if (n.late && !okAt(n.late.at)) bad.push(`${n.id}: late at`);
+    }
+    const plateStages = new Set<string>();
+    for (const pl of scheme.plates) {
+      const n = beats.get(pl.stage);
+      if (n === undefined) {
+        bad.push(`plate ${pl.stage}`);
+        continue;
+      }
+      plateStages.add(pl.stage);
+      const ids = new Set<string>();
+      for (const p of pl.parts) {
+        if (ids.has(p.id)) bad.push(`${pl.stage}: duplicate part ${p.id}`);
+        ids.add(p.id);
+        for (const b of [p.at, p.goneAt, p.thinAt, p.labelFrom, p.labelUntil, p.renamed?.at, ...(p.alsoAt ?? [])])
+          if (b !== undefined && (b < 0 || b >= n)) bad.push(`${pl.stage}/${p.id}: beat ${b}`);
+        if (p.node && !nodes.has(p.node)) bad.push(`${pl.stage}/${p.id}: node ${p.node}`);
+        if (p.group && !groups.has(p.group)) bad.push(`${pl.stage}/${p.id}: group ${p.group}`);
+        if (p.labelAt && p.labelAt[0] > 92 && p.labelAt[0] < 208 && p.labelAt[0] !== 150) bad.push(`${pl.stage}/${p.id}: name outside the gutters`);
+        if (p.kind === 'label' && !p.pin) bad.push(`${pl.stage}/${p.id}: label without pin`);
+      }
+      for (const r of [...(pl.rules ?? []), ...(pl.views ?? [])]) if (r.at < 0 || r.at >= n) bad.push(`${pl.stage}: rule/view beat ${r.at}`);
+      for (const t of pl.tree) if (!nodes.has(t)) bad.push(`${pl.stage}: tree ${t}`);
+      for (let b = 0; b < n; b++) if (!pl.parts.some((p) => partStateAt(p, b).shown)) bad.push(`${pl.stage}: empty at beat ${b}`);
+    }
+    // Every stage a slide shows has its plate.
+    for (const it of deck.items) if (it.kind === 'slide') for (const st of [it.stage, ...it.steps.map((s) => s.stage ?? it.stage)]) if (!plateStages.has(st)) bad.push(`${it.id}: no plate for ${st}`);
+    for (const r of scheme.recaps ?? []) {
+      for (const st of r.stages) if (!beats.has(st)) bad.push(`recap ${r.id}: stage ${st}`);
+      for (const g of r.groups) if (!groups.has(g)) bad.push(`recap ${r.id}: group ${g}`);
+      for (const ids of Object.values(r.pick ?? {})) for (const id of ids) if (!nodes.has(id)) bad.push(`recap ${r.id}: pick ${id}`);
     }
     expect(bad).toEqual([]);
   });

@@ -4,6 +4,7 @@ import { SCHEME_13 } from './week13';
 export type {
   LiveSchemeDef,
   PlatePart,
+  PlateView,
   StagePlate,
   SchemeGroup,
   SchemeJoin,

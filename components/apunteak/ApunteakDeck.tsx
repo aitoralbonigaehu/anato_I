@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { Wordmark } from '@/components/shell/LandNav';
 import { StudyMenu } from '@/components/shell/NavMenu';
 import { Fragment, useEffect, useEffectEvent, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
-import { liveSchemeOf, partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type RecapCell } from '@/content/sim-scheme';
+import { deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell } from '@/content/sim-scheme';
 import { EskemaPlate } from '@/components/shell/scheme/EskemaPlate';
 import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/EskemaRecap';
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
 import eskema from '@/components/shell/scheme/eskema.module.css';
-import { gradeOf, setFullNotes, setGrade, useFullNotes, useGrades, type Grade } from './grades';
+import { gradeOf, setFocusMode, setFullNotes, setGrade, setRailFolded, useFocusMode, useFullNotes, useGrades, useRailFolded, type Grade } from './grades';
 import styles from './apunteak.module.css';
 
 export interface DeckStage {
@@ -59,22 +59,53 @@ const GRADES: { g: Grade; label: string; key: string }[] = [
   { g: 'bai', label: 'Badakit', key: '3' },
 ];
 
-/* ——— Inline marks: [[k:…]] key, [[x:…]] gone, [[n:…]] number, [[<group>:…]] origin colour. ——— */
-function Marked({ text, def }: { text: string; def: LiveSchemeDef }) {
+/*
+ * ——— Inline marks: [[k:…]] key, [[x:…]] gone, [[n:…]] number, [[u:…]] blue, [[<group>:…]] origin. ———
+ * The history app's lesson: a highlighter, not an underline. Key words get a yellow marker; origin
+ * words are written in their lineage's colour on a soft marker of the same colour (the drawing uses
+ * the same colour); numbers are bold violet. On the active step the markers draw in, one after
+ * another. Pointing at an origin word lights that lineage in the drawing, and the reverse.
+ */
+function Marked({
+  text,
+  def,
+  litGroup = null,
+  onGroup,
+}: {
+  text: string;
+  def: LiveSchemeDef;
+  litGroup?: string | null;
+  onGroup?: (group: string | null) => void;
+}) {
   const out: ReactNode[] = [];
   const re = /\[\[([a-z]+):(.*?)\]\]/g;
   let last = 0;
+  let n = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const [, tag, body] = m;
     const group = def.groups.find((g) => g.id === tag);
+    const drawn = group || tag === 'k';
+    const style = { ...(group ? { '--c': group.color } : {}), ...(drawn ? { '--d': `${120 + 140 * n++}ms` } : {}) } as CSSProperties;
     out.push(
       <span
         key={m.index}
-        className={group ? styles.mOrigin : tag === 'k' ? styles.mKey : tag === 'x' ? styles.mGone : tag === 'u' ? styles.mBlue : styles.mNum}
-        style={group ? ({ '--c': group.color } as CSSProperties) : undefined}
-        title={group ? `Jatorria: ${group.title}` : tag === 'u' ? 'Apunteetan urdinez: aurten klasean ez da aipatu' : undefined}
+        className={
+          group
+            ? `${styles.mOrigin} ${litGroup === group.id ? styles.mLit : ''}`
+            : tag === 'k'
+              ? styles.mKey
+              : tag === 'x'
+                ? styles.mGone
+                : tag === 'u'
+                  ? styles.mBlue
+                  : styles.mNum
+        }
+        style={style}
+        title={group ? `Jatorria: ${group.title}` : tag === 'u' ? 'Apunteetan urdinez: aurten klasean ez da aipatu' : tag === 'x' ? 'Desagertzen da' : undefined}
+        onPointerEnter={group && onGroup ? () => onGroup(group.id) : undefined}
+        onPointerLeave={group && onGroup ? () => onGroup(null) : undefined}
       >
         {body}
       </span>,
@@ -84,6 +115,13 @@ function Marked({ text, def }: { text: string; def: LiveSchemeDef }) {
   if (last < text.length) out.push(text.slice(last));
   return <>{out}</>;
 }
+
+/** The course's default drawing: seen from the front, the embryo's right on the viewer's left. */
+const FRONT_VIEW: PlateView = { name: 'Aurretik ikusita', left: 'eskuina', right: 'ezkerra' };
+
+/** The lineage a scheme node belongs to (its part's own group wins). */
+const groupOfPart = (def: LiveSchemeDef, p: { group?: string; node?: string }) =>
+  p.group ?? (p.node ? def.nodes.find((x) => x.id === p.node)?.group : undefined);
 
 /** A line wholly in blue (`[[u:…]]` from start to end): not mentioned in class this year. */
 const allBlue = (text: string) => /^\[\[u:[^\]]*\]\]$/.test(text.trim());
@@ -97,7 +135,7 @@ const slideNotTaught = (week: number, s: DeckSlide) => s.steps.every((st) => isN
  * slides close each section with the lineage trees. Arrow keys walk steps, then slides.
  */
 export function ApunteakDeck({ deck, topic, stages, original }: Props) {
-  const def = liveSchemeOf(deck.week)!;
+  const def = deckSchemeOf(deck.week)!;
   const pages: Page[] = [{ kind: 'cover', id: 'azala' }, ...deck.items, { kind: 'summary', id: 'laburpena' }];
   const hash = useHash();
   const at = Math.max(0, pages.findIndex((p) => p.id === hash));
@@ -105,6 +143,9 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const grades = useGrades(deck.week);
   const full = useFullNotes();
   const [railOpen, setRailOpen] = useState(false);
+  /** «Fokua»: no top bar, only the slide; the index rail folds away on its own switch. */
+  const focus = useFocusMode();
+  const folded = useRailFolded();
 
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
   const stageIndex = stageIndexOf(stages.map((s) => s.id));
@@ -120,6 +161,10 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   // Keys for the whole page: grades (1/2/3) and, on pages without steps, the arrows.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'f' || e.key === 'F') return setFocusMode(!focus);
+    if (e.key === 'i' || e.key === 'I') return setRailFolded(!folded);
+    if (e.key === 'Escape' && focus) return setFocusMode(false);
     if (page.kind === 'slide') {
       const g = GRADES.find((x) => x.key === e.key);
       if (g) setGrade(deck.week, page.id, gradeOf(grades, page.id) === g.g ? null : g.g);
@@ -173,7 +218,25 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   });
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${focus ? styles.focus : ''} ${folded ? styles.folded : ''}`}>
+      {/* In «Fokua» the bar is gone: two quiet corner keys bring back the index and the bar. */}
+      {(focus || folded) && (
+        <div className={styles.cornerKeys}>
+          <button
+            type="button"
+            className={folded ? undefined : styles.cornerDrawer}
+            onClick={() => (folded ? setRailFolded(false) : setRailOpen((o) => !o))}
+            title="Aurkibidea (I)"
+          >
+            ☰ Aurkibidea
+          </button>
+          {focus && (
+            <button type="button" onClick={() => setFocusMode(false)} title="Goiko barra itzuli (F edo Esc)">
+              ⤡ Irten fokutik
+            </button>
+          )}
+        </div>
+      )}
       <header className={styles.top}>
         <Link href="/" className={styles.brand} aria-label="EnbrioAtlas, hasiera">
           <Wordmark size={20} />
@@ -201,6 +264,9 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           </button>
         </div>
         <Legend def={def} />
+        <button type="button" className={styles.focusBtn} onClick={() => setFocusMode(true)} title="Fokua: goiko barra kendu (F)">
+          ⤢ Fokua
+        </button>
         <Link href={`/astea/${deck.week}`} className={styles.topLink}>
           Simulagailua →
         </Link>
@@ -208,6 +274,9 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
 
       <div className={styles.body}>
         <nav className={`${styles.rail} ${railOpen ? styles.railShown : ''}`} aria-label="Aurkibidea">
+          <button type="button" className={styles.railFold} onClick={() => setRailFolded(true)} title="Aurkibidea tolestu (I)">
+            ‹ Tolestu
+          </button>
           <ul>
             <li>
               <button type="button" className={`${styles.railItem} ${page.kind === 'cover' ? styles.railOn : ''}`} onClick={() => goTo('azala')}>
@@ -335,7 +404,7 @@ function Legend({ def }: { def: LiveSchemeDef }) {
         <p>
           <span className={styles.mBlue}>Urdinez</span> apunteetan urdinez: aurten klasean ez da aipatu
         </p>
-        <p className={styles.legendSub}>Azpimarra koloreduna = jatorria (eskeman kolore bera):</p>
+        <p className={styles.legendSub}>Letra koloreduna = jatorria (eskeman kolore bera; gainean jarri eta marrazkian pizten da):</p>
         <ul>
           {def.groups.map((g) => (
             <li key={g.id}>
@@ -428,6 +497,8 @@ function SlideView({
   const [big, setBig] = useState<number | null>(null);
   const [asked, setAsked] = useState<ReadonlySet<number>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
+  /** An origin word pointed at in the text: its lineage lights in the drawing. */
+  const [hoverGroup, setHoverGroup] = useState<string | null>(null);
   const [start, setStart] = useState(false);
 
   const cur = slide.steps[step];
@@ -436,7 +507,15 @@ function SlideView({
   const beat = start ? 0 : cur.beat;
   const stageInfo = stages.find((s) => s.id === stageId) ?? stage;
   const said = new Set(plate.parts.filter((p) => p.node && partStateAt(p, beat).fresh).map((p) => p.node!));
-  const lit = new Set(hover ? [hover] : []);
+  const pv = [...(plate.views ?? [])].reverse().find((v) => v.at <= beat)?.view ?? plate.view ?? FRONT_VIEW;
+  const shownParts = plate.parts.filter((p) => partStateAt(p, beat).shown);
+  const lit = new Set(
+    hover ? [hover] : hoverGroup ? shownParts.filter((p) => p.node && groupOfPart(def, p) === hoverGroup).map((p) => p.node!) : [],
+  );
+  /** The lineage lit right now, from either side: the words of that colour light too. */
+  const litGroup = hoverGroup ?? (hover ? (def.nodes.find((x) => x.id === hover)?.group ?? null) : null);
+  /** The colour key under the drawing: only the lineages this drawing shows. */
+  const plateGroups = def.groups.filter((g) => shownParts.some((p) => groupOfPart(def, p) === g.id));
   const rule = [...(plate.rules ?? [])].reverse().find((r) => r.at <= beat)?.text;
   const t = stageInfo.beatAt[beat] ?? 0;
   const threeD = `/astea/${week}?etapa=${stageId}&ikuspegia=3d${t > 0 ? `&une=${Math.min(1, t + 0.005).toFixed(3)}` : ''}`;
@@ -482,7 +561,7 @@ function SlideView({
           {slide.title}
         </h1>
         <p className={styles.lead}>
-          <Marked text={slide.lead} def={def} />
+          <Marked text={slide.lead} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
         </p>
         {wholeBlue && (
           <p className={styles.blueBanner}>
@@ -511,8 +590,16 @@ function SlideView({
           {view === 'eskema' ? (
             <>
               <div className={styles.plateBox}>
+                <div className={styles.viewHead}>
+                  <b>{pv.name}</b>
+                  {pv.top && <span>{pv.top}</span>}
+                </div>
                 <EskemaPlate def={def} plate={plate} beat={beat} lit={lit} said={said} onHoverNode={setHover} onPickNode={() => {}} />
-                <span className={styles.plateTag}>{start ? 'Hasieran' : plate.title}</span>
+                <div className={styles.viewFoot}>
+                  <span>{pv.left && `◀ ${pv.left}`}</span>
+                  <span className={styles.plateTag}>{start ? 'Hasieran' : plate.title}</span>
+                  <span>{pv.right && `${pv.right} ▶`}</span>
+                </div>
               </div>
               {rule && !start && <p className={styles.rule}>{rule}</p>}
               <div className={styles.stepper}>
@@ -544,6 +631,21 @@ function SlideView({
                   ◐ Hasieran
                 </button>
               </div>
+              {plateGroups.length > 0 && (
+                <ul className={styles.plateKey} aria-label="Koloreak: jatorria">
+                  {plateGroups.map((g) => (
+                    <li
+                      key={g.id}
+                      className={litGroup === g.id ? styles.plateKeyOn : undefined}
+                      style={{ '--c': g.color } as CSSProperties}
+                      onPointerEnter={() => setHoverGroup(g.id)}
+                      onPointerLeave={() => setHoverGroup(null)}
+                    >
+                      {g.short}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </>
           ) : (
             <>
@@ -598,7 +700,7 @@ function SlideView({
                       {blueStep[k] && !wholeBlue && <i className={styles.blueTag}>aurten ez</i>}
                     </b>
                     <span>
-                      <Marked text={s.text} def={def} />
+                      <Marked text={s.text} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
                     </span>
                   </span>
                 </button>
@@ -619,7 +721,7 @@ function SlideView({
           )}
 
           <aside className={styles.exam}>
-            <b>Gogoratu azterketarako</b>
+            <b>Gakoa · gogoratu azterketarako</b>
             <ul>
               {slide.exam
                 .filter((x) => full || wholeBlue || !allBlue(x))

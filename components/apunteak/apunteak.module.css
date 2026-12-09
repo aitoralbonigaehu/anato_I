@@ -3,6 +3,7 @@
 
 .page {
   --rail-w: 248px;
+  --top-h: 56px;
   --foot-h: 92px;
   min-height: 100dvh;
   background: var(--bg);
@@ -151,14 +152,14 @@
 .body {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - var(--top-h));
 }
 
 .rail {
   position: sticky;
-  top: 56px;
+  top: var(--top-h);
   align-self: start;
-  height: calc(100dvh - 56px - var(--foot-h));
+  height: calc(100dvh - var(--top-h) - var(--foot-h));
   overflow-y: auto;
   padding: 16px 10px 24px 14px;
   border-right: 1px solid var(--line);
@@ -378,13 +379,50 @@
   margin: 0 auto;
 }
 
+/* How the drawing is seen, printed on the plate like an atlas figure: the view's name and what is on
+   top, and on each side which way the embryo faces. Students never have to guess the orientation. */
+.viewHead,
+.viewFoot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px;
+}
+
+.viewHead b {
+  color: var(--text);
+  font: 700 12.5px/1.2 var(--font-ui);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.viewHead span,
+.viewFoot > span:first-child,
+.viewFoot > span:last-child {
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.viewFoot {
+  margin-top: 2px;
+}
+
+.viewFoot > span:last-child {
+  text-align: right;
+}
+
+.viewFoot > span:first-child,
+.viewFoot > span:last-child {
+  flex: 1 1 0;
+}
+
 .plateTag {
-  position: absolute;
-  left: 8px;
-  bottom: 2px;
   color: var(--text-4);
   font: 500 11px var(--font-mono);
   letter-spacing: 0.04em;
+  text-align: center;
 }
 
 .rule {
@@ -528,8 +566,22 @@
 .stepOn .stepHit {
   border-color: var(--line-2);
   background: var(--surface);
-  box-shadow: 0 14px 30px -24px rgb(var(--shade-rgb, 0 0 0) / 0.6);
+  box-shadow: inset 3px 0 0 var(--signal), 0 14px 30px -24px rgb(var(--shade-rgb, 0 0 0) / 0.6);
   color: var(--text);
+}
+
+/* The other steps step back, so the eye reads one at a time (their marks keep their colour). */
+.step:not(.stepOn) .stepBody > span {
+  color: var(--text-3);
+}
+
+.step:not(.stepOn) .mKey {
+  --mf: rgb(255 221 87 / 0.34);
+  --me: rgb(238 190 50 / 0.42);
+}
+
+.stepOn .stepBody {
+  font-size: 16.5px;
 }
 
 .stepNo {
@@ -558,38 +610,118 @@
   font-weight: 650;
 }
 
-/* Marks */
-.mKey {
-  padding: 0 3px;
-  border-radius: 4px;
-  background: var(--warm-soft);
-  color: var(--text);
+/* Marks: a highlighter, as in the history app (no underlines). The marker is a slightly tilted band
+   that fades at its ends; on the active step it draws in from the left, one mark after another. */
+.mKey,
+.mOrigin {
+  --mkp: 0.16em;
+  padding: 0.02em 0.16em 0.06em;
+  margin: 0 -0.04em;
+  border-radius: 0.25em 0.4em 0.22em 0.35em;
+  background-image: linear-gradient(176deg, transparent 4%, var(--mf) 12% 84%, var(--me) 87% 92%, transparent 97%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
   font-weight: 650;
+  -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  transition: background-size 200ms ease, filter 160ms ease;
+}
+
+.mKey {
+  --mf: rgb(255 221 87 / 0.62);
+  --me: rgb(238 190 50 / 0.75);
+  color: var(--text);
+}
+
+/* Origin: the word in its lineage's colour (darkened to read on paper) on a soft marker of it. */
+.mOrigin {
+  --mf: color-mix(in srgb, var(--c) 17%, transparent);
+  --me: color-mix(in srgb, var(--c) 34%, transparent);
+  color: color-mix(in oklab, var(--c) 66%, #1b1512);
+  cursor: help;
+}
+
+.mLit {
+  --mf: color-mix(in srgb, var(--c) 34%, transparent);
+  --me: color-mix(in srgb, var(--c) 60%, transparent);
+  color: color-mix(in oklab, var(--c) 50%, #1b1512);
+}
+
+.stepOn .mKey,
+.stepOn .mOrigin,
+.lead .mKey,
+.lead .mOrigin {
+  animation: mk-draw 550ms cubic-bezier(0.3, 0.7, 0.3, 1) var(--d, 0ms) both;
+}
+
+@keyframes mk-draw {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepOn .mKey,
+  .stepOn .mOrigin,
+  .lead .mKey,
+  .lead .mOrigin {
+    animation: none;
+  }
 }
 
 .mGone {
   color: var(--text-3);
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--bad) 70%, transparent);
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--bad) 75%, transparent);
+  text-decoration-thickness: 2px;
 }
 
 .mNum {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  font-weight: 600;
-  color: var(--text);
+  color: #5b3fc4;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.mOrigin {
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--c);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 3px;
-  text-decoration-skip-ink: none;
+/* The colour key under the drawing: the lineages on screen, each in its own colour. */
+.plateKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--line-2);
+  list-style: none;
+}
+
+.plateKey li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+  color: color-mix(in oklab, var(--c) 66%, #1b1512);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: help;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.plateKey li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.plateKey li:hover,
+.plateKey .plateKeyOn {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 20%, transparent);
 }
 
 .warn,
@@ -620,11 +752,45 @@
 }
 
 .exam {
-  background: var(--warm-soft);
+  /* The key card, dark like the history app's GAKOA: the one box the eye must not miss. */
+  padding: 18px 20px 18px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(255 106 61 / 0.16), transparent 60%),
+    #211b17;
+  box-shadow: 0 24px 44px -30px rgb(30 18 8 / 0.7);
+  color: #f6efe7;
 }
 
 .exam > b {
-  color: var(--warm);
+  color: #f1ad76;
+}
+
+.exam ul {
+  font-size: 15px;
+}
+
+.exam li::marker {
+  color: #f1ad76;
+}
+
+.exam .mKey {
+  --mf: rgb(255 106 61 / 0.34);
+  --me: rgb(255 106 61 / 0.55);
+  color: #fff;
+}
+
+.exam .mOrigin {
+  --mf: color-mix(in srgb, var(--c) 26%, transparent);
+  --me: color-mix(in srgb, var(--c) 46%, transparent);
+  color: color-mix(in oklab, var(--c) 55%, #fff);
+}
+
+.exam .mNum {
+  color: #c9b8ff;
+}
+
+.exam .mGone {
+  color: #b8ada3;
 }
 
 .warn ul,
@@ -1143,7 +1309,7 @@
 
   .rail {
     position: fixed;
-    top: 56px;
+    top: var(--top-h);
     left: 0;
     bottom: var(--foot-h);
     z-index: 50;
@@ -1161,7 +1327,7 @@
 
   .railScrim {
     position: fixed;
-    inset: 56px 0 var(--foot-h);
+    inset: var(--top-h) 0 var(--foot-h);
     z-index: 45;
     display: block;
     border: 0;
@@ -1223,8 +1389,6 @@
 
 .mBlue {
   color: var(--note-blue);
-  text-decoration: underline dotted color-mix(in srgb, var(--note-blue) 55%, transparent);
-  text-underline-offset: 3px;
 }
 
 .mode {
@@ -1362,5 +1526,108 @@
 
   .mode {
     margin-left: auto;
+  }
+}
+
+/* ——— «Fokua» (no top bar) and the folded index ——— */
+.focus {
+  --top-h: 0px;
+}
+
+.focus .top {
+  display: none;
+}
+
+.folded {
+  --rail-w: 0px;
+}
+
+.folded .body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.folded .rail,
+.folded .railToggle {
+  display: none;
+}
+
+.railFold {
+  display: block;
+  margin: 0 0 4px auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.railFold:hover {
+  color: var(--text);
+  border-color: var(--line-3);
+}
+
+.focusBtn {
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.focusBtn:hover {
+  border-color: var(--warm);
+  color: var(--warm);
+}
+
+/* Corner keys when a frame is hidden: small, translucent, out of the slide's way. */
+.cornerKeys {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 60;
+  display: flex;
+  gap: 6px;
+}
+
+.cornerKeys button {
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.5);
+}
+
+.cornerKeys button:hover {
+  color: var(--text);
+}
+
+/* The folded rail leaves room for the corner key above the slide. */
+.folded .main,
+.focus .main {
+  padding-top: 52px;
+}
+
+/* On wide screens an unfolded rail is already on screen: its corner key is only for the drawer. */
+@media (min-width: 1181px) {
+  .cornerDrawer {
+    display: none;
+  }
+}
+
+@media (max-width: 1180px) {
+  .railFold {
+    display: none;
   }
 }

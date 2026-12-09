@@ -87,3 +87,41 @@ export function setFullNotes(full: boolean) {
   }
   fullListeners.forEach((f) => f());
 }
+
+/* ——— Reading layout: «Fokua» hides the top bar; the index rail can fold away. Both remembered. ——— */
+const prefListeners = new Set<() => void>();
+const readPref = (key: string) => {
+  try {
+    return localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+};
+
+function usePref(key: string): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      prefListeners.add(cb);
+      return () => prefListeners.delete(cb);
+    },
+    () => readPref(key),
+    () => false,
+  );
+}
+
+function setPref(key: string, on: boolean) {
+  try {
+    if (on) localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
+  } catch {
+    /* private mode */
+  }
+  prefListeners.forEach((f) => f());
+}
+
+const FOCUS_KEY = 'enbrioatlas:apunteak-fokua';
+const FOLD_KEY = 'enbrioatlas:apunteak-aurkibidea-tolestuta';
+export const useFocusMode = () => usePref(FOCUS_KEY);
+export const setFocusMode = (on: boolean) => setPref(FOCUS_KEY, on);
+export const useRailFolded = () => usePref(FOLD_KEY);
+export const setRailFolded = (on: boolean) => setPref(FOLD_KEY, on);

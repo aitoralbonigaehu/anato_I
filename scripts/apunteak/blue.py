@@ -4,7 +4,9 @@ The notes extractor marks blue only from topic 15 (BLUE_FROM); the visual notes 
 too, without changing what the other modes show. Writes content/apunteak/blue-<week>.json:
 { sentence id: share of its letters set in blue }, only for sentences with some blue.
 
-    python -I -X utf8 scripts/apunteak/blue.py 13 "<path to the topic's notes PDF>"
+    python -I -X utf8 scripts/apunteak/blue.py 13 "<path to the topic's notes PDF>" ["<second part PDF>" ...]
+
+Give the same PDF(s) the notes text was extracted from (content/notes-text/manifest.json says which).
 """
 import json
 import pathlib
@@ -13,14 +15,14 @@ import sys
 import fitz
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-NOT_TAUGHT = {0x0000FF, 0x999999, 0xB7B7B7, 0x666666}
+NOT_TAUGHT = {0x0000FF, 0x6FA8DC, 0x999999, 0xB7B7B7, 0x666666}
 # Sentences the PDF lays out in another order (checked by eye in the PDF): share of blue.
 OVERRIDES = {13: {'w13/3.1/p15/s3': 1.0}}
 
 
-def main(week: int, pdf: str) -> None:
+def main(week: int, pdfs: list[str]) -> None:
     chars, blue = [], []
-    for page in fitz.open(pdf):
+    for page in (pg for pdf in pdfs for pg in fitz.open(pdf)):
         for b in page.get_text('dict')['blocks']:
             for line in b.get('lines', []):
                 for span in line['spans']:
@@ -57,4 +59,4 @@ def main(week: int, pdf: str) -> None:
 
 
 if __name__ == '__main__':
-    main(int(sys.argv[1]), sys.argv[2])
+    main(int(sys.argv[1]), sys.argv[2:])
