@@ -29,8 +29,12 @@ interface ViewportProps {
   fullscreenRef?: RefObject<HTMLElement | null>;
   /** Told when full screen starts or ends (the screen hides its chrome while it lasts). */
   onFullscreenChange?: (on: boolean) => void;
-  /** A card sits over the left of the scene (the stage preview): the specimen glides aside to stay in view. */
-  makeRoom?: boolean;
+  /**
+   * A card sits over the left of the scene (the stage preview, the Eskema card): the specimen glides
+   * aside to stay in view. true = the preview card (400 px; the specimen moves, the frame's margins may
+   * stay under it); a number = a card of that width that stays (the whole frame moves right of it).
+   */
+  makeRoom?: boolean | number;
   /**
    * Name whatever the pointer is on when the scene shows no label for it, so nothing drawn is ever
    * unnamed. Off while names are hidden on purpose (labels off, the find quiz).
@@ -377,7 +381,17 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   // Room for the preview card (min(400px, 44%) wide, 14px in): the specimen (≈78% of the frame wide)
   // shrinks just enough and centres itself in what is left, then glides back when the card goes.
   let room: Zoom = HOME;
-  if (makeRoom && size && size.w >= 820) {
+  if (typeof makeRoom === 'number' && size && size.w >= 820) {
+    // A card that stays (the Eskema card): the whole frame, names, view caption and 3D key included,
+    // shrinks into what is right of it, so the card covers nothing; its right edge stays where it was.
+    const s = Math.min(size.w / W, size.h / H);
+    const ox = (size.w - W * s) / 2;
+    const need = Math.min(makeRoom, size.w * 0.62) + 14 + 12;
+    if (need > ox) {
+      const k = Math.max(0.55, Math.min(1, (ox + W * s - need) / (W * s)));
+      room = { k, x: (need - ox) / s, y: (H / 2) * (1 - k) };
+    }
+  } else if (makeRoom && size && size.w >= 820) {
     const s = Math.min(size.w / W, size.h / H);
     const ox = (size.w - W * s) / 2;
     const left = (Math.min(400, size.w * 0.44) + 14 + 18 - ox) / s;

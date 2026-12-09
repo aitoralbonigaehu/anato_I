@@ -6,7 +6,7 @@ import type { Beat, MicroQuestion, StageDef, StructureDef, ViewGuide } from '@/l
 import { ModelGuide } from './ModelGuide';
 import styles from './frame-comparison.module.css';
 import { structures } from '@/content/registry';
-import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconVoice, IconVoiceOff } from './icons';
+import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconTree, IconVoice, IconVoiceOff } from './icons';
 import { Popover } from './Popover';
 import { categoryColor } from '@/lib/sim/palette';
 import type { AudioSnapshot } from './narrate';
@@ -61,6 +61,8 @@ interface PlayerProps {
   onAskDone?: () => void;
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
+  /** Whether this topic has a live-building scheme (enables the "Eskema" mode in the selector). */
+  hasScheme?: boolean;
   onVoice: (v: boolean) => void;
   onContinue: () => void;
   onNextStage: () => void;
@@ -116,9 +118,16 @@ export const MODES: { id: PlayMode; label: string; title: string; hint: string }
     title: 'Modu azkarra: prozesua 20–60 segundotan berriz ikusteko, ideia nagusiak soilik',
     hint: 'Errepasoa: prozesu osoa 20–60 segundotan, ideia nagusiak soilik',
   },
+  {
+    id: 'eskema',
+    label: 'Eskema',
+    title: 'Eskema modua: azalpenarekin batera eskema eraikitzen doa izkinan, eta tarteka arbel bisualean laburpena egiten du',
+    hint: 'Eskema zuzenean izkinan + tarteka arbel bisuala',
+  },
 ];
 
-export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) => (mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : <IconPlay size={size - 3} />);
+export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) =>
+  mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : mode === 'eskema' ? <IconTree size={size} /> : <IconPlay size={size - 3} />;
 
 /** The date tag in front of the step's idea (exam dates, "HITO-DATAK"). */
 function DateTag({ dates }: { dates: ExamDate[] }) {
@@ -654,7 +663,7 @@ export function Player(p: PlayerProps) {
                 <div className="menu tp-menu">
                   <p className="menu-h">Erreprodukzio modua</p>
                   <div role="radiogroup" aria-label="Erreprodukzio modua" className="tp-modes">
-                    {MODES.map((m) => (
+                    {MODES.filter((m) => m.id !== 'eskema' || p.hasScheme).map((m) => (
                       <button key={m.id} role="radio" aria-checked={p.mode === m.id} className={p.mode === m.id ? 'is-on' : ''} onClick={() => p.onMode(m.id)} title={m.title}>
                         <ModeIcon mode={m.id} />
                         <span>

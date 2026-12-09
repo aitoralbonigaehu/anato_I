@@ -40,6 +40,9 @@ import type { ViewSnap } from './ViewBridge';
 import { ViewTravel, revealPlan, travelPlan, type TravelPlan } from './ViewTravel';
 import { ViewZoom, hubPlan, zoomPlan, type ZoomPlan } from './ViewZoom';
 import { CavityRoad } from './CavityRoad';
+import { liveSchemeOf, schemeStateAt, stageIndexOf, type SchemeNode } from '@/content/sim-scheme';
+import { LiveScheme } from './scheme/LiveScheme';
+import { boardWidth, MAP_TAB, SchemeBoard } from './scheme/SchemeBoard';
 import { IconRail, Outline, StageInfo, StageNav } from './SidePanel';
 import { Viewport } from './Viewport';
 import { ViewSwitch } from './ViewSwitch';
@@ -155,6 +158,10 @@ const stepExtrasOf = (week: number, stage: StageDef, guided: boolean) => {
 
 /** Minimum caption dwell in normal playback, with extra time for longer explanations. */
 const captionDwellMs = (stage: StageDef, k: number) => Math.max(5500, (stage.beats[k]?.text.length ?? 0) * 80);
+/** Eskema mode reads the step AND the scheme drawing beside it: each step stays a little longer. */
+const SCHEME_DWELL = 1.35;
+/** The Eskema card's width over the picture; the specimen makes room for it on wide frames. */
+const SCHEME_CARD_W = 304;
 
 /** Quick replay dwell: just long enough to read the step's main idea. */
 const quickDwellMs = (stage: StageDef, k: number) => Math.max(1600, ideaOf(stage.beats[k]).length * 38);
@@ -259,6 +266,54 @@ function useNarrowScreen() {
 }
 
 const subscribeNothing = () => () => {};
+
+/** Frames this narrow have no room beside the picture: the Eskema card starts folded there. */
+const CRAMPED = '(max-width: 900px)';
+function useCramped() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(CRAMPED);
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(CRAMPED).matches,
+    () => false,
+  );
+}
+
+/** Eskema whiteboards already shown this session, per topic (a checkpoint pauses once). */
+const seenBoardListeners = new Set<() => void>();
+const seenBoardKey = (week: number) => `eskema-arbelak-${week}`;
+const readSeenBoards = (week: number) => {
+  try {
+    return sessionStorage.getItem(seenBoardKey(week)) ?? '[]';
+  } catch {
+    return '[]';
+  }
+};
+function useSeenBoards(week: number): string[] {
+  const raw = useSyncExternalStore(
+    (cb) => {
+      seenBoardListeners.add(cb);
+      return () => seenBoardListeners.delete(cb);
+    },
+    () => readSeenBoards(week),
+    () => '[]',
+  );
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function markSeenBoard(week: number, id: string) {
+  try {
+    const list: string[] = JSON.parse(readSeenBoards(week));
+    if (!list.includes(id)) sessionStorage.setItem(seenBoardKey(week), JSON.stringify([...list, id]));
+  } catch {}
+  seenBoardListeners.forEach((f) => f());
+}
 
 /** False on the server and during hydration, true once rendering on the client. */
 function useHydrated() {
@@ -421,10 +476,27 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const [helpOpen, setHelpOpen] = useHelp();
   const tourBusy = useTourBusy();
   const [nowOpen, setNowOpen] = useState(false);
+  const liveScheme = liveSchemeOf(week.week);
   const guidedPref = usePref('guided');
   const quick = usePref('quick');
-  const guided = guidedPref && !quick;
-  const mode: PlayMode = quick ? 'azkarra' : guided ? 'gidatua' : 'arrunta';
+  const schemePref = usePref('scheme');
+  const schemeOn = !!liveScheme && schemePref && !quick;
+  const guided = guidedPref && !quick && !schemeOn;
+  const mode: PlayMode = quick ? 'azkarra' : schemeOn ? 'eskema' : guided ? 'gidatua' : 'arrunta';
+  // Eskema mode: the "Haria" card (open or folded), the whiteboard / map dialog, and the whiteboards
+  // already shown this session (a checkpoint pauses once; replaying the block does not pause again).
+  // null = not chosen: folded on cramped frames, open elsewhere.
+  const [schemeFoldChoice, setSchemeFolded] = useState<boolean | null>(null);
+  const cramped = useCramped();
+  const schemeFolded = schemeFoldChoice ?? cramped;
+  // The dialog belongs to the topic it was opened in.
+  const [boardState, setBoardState] = useState<{ week: number; tab: string; auto: boolean; then: 'next' | 'play' | 'none'; focus?: string | null } | null>(null);
+  const board = boardState && boardState.week === week.week ? boardState : null;
+  const setBoard = (b: { tab: string; auto: boolean; then: 'next' | 'play' | 'none'; focus?: string | null } | null) => setBoardState(b && { ...b, week: week.week });
+  const seenRecaps = useSeenBoards(week.week);
+  const [hoverFromScheme, setHoverFromScheme] = useState(false);
+  // The board sits beside the picture; the learner may widen it over the whole frame (kept while open/closed).
+  const [boardWide, setBoardWide] = useState(false);
   const voice = usePref('voice');
   const [audioState, setAudioState] = useState<AudioSnapshot>({ status: 'idle', text: '', focus: [], segment: 0, count: 1, fraction: 0, error: '' });
   const [transport] = useState(() => new NarrationTransport(setAudioState));
@@ -801,7 +873,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       // Playback, narrated observation and manual steps must all show the same completed frame.
       const boundary = doneAt(st, k);
       const elapsed = now - clock.current.start;
-      const dwell = quick ? quickDwellMs(st, k) : captionDwellMs(st, k);
+      const dwell = quick ? quickDwellMs(st, k) : captionDwellMs(st, k) * (schemeOn ? SCHEME_DWELL : 1);
       const hold = t >= boundary && (guided ? !skipHold.current : elapsed < dwell && !skipHold.current);
       const remainingSeconds = hold && !guided ? Math.max(1, Math.ceil((dwell - elapsed) / 1000)) : null;
       if (waitSecondsRef.current !== remainingSeconds) {
@@ -828,7 +900,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     document.addEventListener('visibilitychange', onVisibility);
     onVisibility();
     return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [playing, speed, autoContinue, week, guided, quick, voice, formation, find, voiceStarted, voiceConfigured, transport, view.id, modelFrameMs, preserveCadence]);
+  }, [playing, speed, autoContinue, week, guided, quick, schemeOn, voice, formation, find, voiceStarted, voiceConfigured, transport, view.id, modelFrameMs, preserveCadence]);
 
   // Auto-stop at the end of the stage (or of the week, when auto-continuing).
   if (playing && !voice && intro === null && pos.t >= 1 && (!autoContinue || pos.i === week.stages.length - 1)) setPlaying(false);
@@ -1052,6 +1124,78 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     const onTheWay = pos.t < to && pos.t >= (stage.beats[kk - 1]?.at ?? 0);
     glideTo(kk, onTheWay ? pos.t : b.at + 0.001, to);
   };
+
+  // Plain values: the React Compiler memoizes them (manual useMemo here could not be preserved).
+  const stageIds = week.stages.map((s) => s.id);
+  const stageIdx = stageIndexOf(stageIds);
+  const schemeState = liveScheme ? schemeStateAt(liveScheme, stageIdx, { stage: stage.id, beat: glideBeat ?? activeBeat }) : null;
+  // A whiteboard opens up once its block has been played to its end, left forwards, or shown.
+  const unlockedRecaps = liveScheme
+    ? liveScheme.recaps.filter((r) => {
+        const idx = stageIds.indexOf(r.afterStage);
+        return idx >= 0 && (idx < pos.i || (idx === pos.i && pos.t >= 0.999) || seenRecaps.includes(r.id));
+      })
+    : [];
+
+  const openBoard = (tab: string, focus?: string | null) => {
+    const was = playing;
+    setPlaying(false);
+    setBoard({ tab, auto: false, then: was ? 'play' : 'none', focus });
+  };
+
+  // Checkpoints: a big block ends (its stage played to the last frame, by playback, the Next key or a
+  // narrated step), or the learner moves on from it into the next stage (auto-continue, "Hurrengo
+  // etapa", Shift+→): the simulation stops and its whiteboard opens, once per session. Going back never
+  // opens one, nor do jumps made from the scheme itself (they land elsewhere than the next stage).
+  const lastStageRef = useRef(pos.i);
+  useEffect(() => {
+    const prev = lastStageRef.current;
+    lastStageRef.current = pos.i;
+    if (!schemeOn || !liveScheme || board || find || formation || tour) return;
+    let recap = pos.t >= 0.999 ? liveScheme.recaps.find((r) => r.afterStage === week.stages[pos.i].id) : undefined;
+    let movedOn = false;
+    if (!recap && pos.i === prev + 1) {
+      recap = liveScheme.recaps.find((r) => r.afterStage === week.stages[prev].id);
+      movedOn = !!recap;
+    }
+    if (!recap || seenRecaps.includes(recap.id)) return;
+    markSeenBoard(week.week, recap.id);
+    const was = playing;
+    setPlaying(false);
+    setBoardState({ week: week.week, tab: recap.id, auto: true, then: movedOn ? (was ? 'play' : 'none') : 'next' });
+  }, [pos.i, pos.t, schemeOn, liveScheme, board, find, formation, tour, seenRecaps, week, playing]);
+
+  const closeBoard = (resume: boolean) => {
+    const b = board;
+    setBoard(null);
+    if (!b || !resume) return;
+    if (b.then === 'play') setPlaying(true);
+    else if (b.then === 'next') {
+      if (pos.i < week.stages.length - 1) continueNext();
+      // The topic's last block: on to the whole map, the cumulative scheme of the topic.
+      else if (b.tab !== MAP_TAB) setBoard({ tab: MAP_TAB, auto: false, then: 'none' });
+    }
+  };
+
+  /** From the scheme: watch a structure form (its step plays out from its start). */
+  const jumpToSchemePoint = (stageId: string, beat = 0) => {
+    const idx = week.stages.findIndex((s) => s.id === stageId);
+    if (idx < 0) return;
+    setBoard(null);
+    const st = week.stages[idx];
+    const k = Math.max(0, Math.min(st.beats.length - 1, beat));
+    if (idx === pos.i) {
+      setPlaying(false);
+      gotoBeat(k);
+      return;
+    }
+    endIntro();
+    clearTour();
+    setSelected(null);
+    place({ i: idx, t: k === 0 ? 0.001 : st.beats[k].at + 0.001 });
+    setPlaying(true);
+  };
+  const jumpToNode = (n: SchemeNode) => jumpToSchemePoint(n.at.stage, n.at.beat);
   /**
    * Paused with the current step's change not yet seen (the stage not started, a scrub into the middle of
    * a step): the Next key then plays it out first, and says so ("Hasi", "Ikusi urratsa") instead of
@@ -1613,6 +1757,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     // The question window has its own keys (1–4, Enter): only Escape reaches the simulator.
     if (questionsOpen && e.key !== 'Escape') return;
+    // The whiteboard / map has its own keys.
+    if (board) return;
     // In the class: Space pauses Kimu, the arrows go to the next or the last sentence.
     // + and − change the class's speed.
     if (classOn && (e.key === '+' || e.key === '=' || e.key === '-') && !e.ctrlKey && !e.metaKey) {
@@ -1643,8 +1789,12 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       if (e.shiftKey) gotoStage(-1);
       else stepBeat(-1);
     } else if (e.key.toLowerCase() === 'l') cycleLabels();
-    else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey) setPlayMode(mode === 'gidatua' ? 'arrunta' : mode === 'arrunta' ? 'azkarra' : 'gidatua');
+    else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey)
+      setPlayMode(mode === 'gidatua' ? 'arrunta' : mode === 'arrunta' ? 'azkarra' : mode === 'azkarra' && liveScheme ? 'eskema' : 'gidatua');
     else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) setFocusMode((v) => !v);
+    else if (schemeOn && e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey && !e.altKey) setSchemeFolded((v) => !v);
+    else if (schemeOn && e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) openBoard(MAP_TAB, null);
+    else if (schemeOn && e.key.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !e.altKey && unlockedRecaps.length) openBoard(unlockedRecaps[unlockedRecaps.length - 1].id);
     else if (e.key === '[') toggleOutline();
     else if (e.key === ']') togglePanel();
     else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleNotes(); }
@@ -2094,7 +2244,17 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
               nameOf={nameOf}
               fullscreenRef={appRef}
               onFullscreenChange={setFocusMode}
-              makeRoom={intro !== null}
+              makeRoom={
+                intro !== null
+                  ? true
+                  : schemeOn && schemeState && board
+                    ? boardWide
+                      ? false
+                      : boardWidth(board.tab)
+                    : schemeOn && schemeState && !schemeFolded && !find && !travel
+                      ? SCHEME_CARD_W
+                      : false
+              }
               hoverNames={showLabels && !find && intro === null && !travel}
               onTurn={turned3d ? undefined : onTurn}
               overlay={
@@ -2153,6 +2313,51 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                         <IconShrink />
                       </button>
                     </div>
+                  )}
+                  {schemeOn && liveScheme && schemeState && intro === null && !find && !travel && !board && (
+                    <LiveScheme
+                      def={liveScheme}
+                      state={schemeState}
+                      hovered={hoverFromScheme ? null : hovered}
+                      selected={selected}
+                      collapsed={schemeFolded}
+                      onCollapse={setSchemeFolded}
+                      unlockedBoards={unlockedRecaps.length}
+                      onHover={(id) => {
+                        setHoverFromScheme(!!id);
+                        setHovered(id && inScene(id) ? id : null);
+                      }}
+                      onPick={(id) => {
+                        pick(id);
+                        openPanel();
+                      }}
+                      onJump={jumpToSchemePoint}
+                      onOpenMap={(focus) => openBoard(MAP_TAB, focus)}
+                      onOpenBoard={() => unlockedRecaps.length && openBoard(unlockedRecaps[unlockedRecaps.length - 1].id)}
+                    />
+                  )}
+                  {schemeOn && liveScheme && schemeState && board && (
+                    <SchemeBoard
+                      def={liveScheme}
+                      state={schemeState}
+                      tab={board.tab}
+                      unlocked={unlockedRecaps}
+                      onTab={(tab) => setBoard({ ...board, tab })}
+                      autoPaused={board.auto}
+                      mapFocus={board.focus}
+                      wide={boardWide}
+                      onWide={setBoardWide}
+                      onClose={() => closeBoard(false)}
+                      onContinue={() => closeBoard(true)}
+                      onJumpStage={(sid) => jumpToSchemePoint(sid, 0)}
+                      onJumpNode={jumpToNode}
+                      onHoverStructure={(id) => setHovered(id && inScene(id) ? id : null)}
+                      onPickStructure={(id) => {
+                        setBoard(null);
+                        pick(id);
+                        openPanel();
+                      }}
+                    />
                   )}
                   {turnable === sceneKey && !tour && intro === null && !find && !travel && (
                     <button className="bira-btn" key={`bira-${sceneKey}`} onClick={startBira} data-tip="Egitura bakoitza bere aldetik: kamera bakoitzera biratzen da · irudia arrastatuz ere biratzen da (klik bikoitza: hasierara)" data-tip-pos="bottom-end">
@@ -2363,6 +2568,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                 k={klasea}
                 mode={mode}
                 onMode={setPlayMode}
+                hasScheme={!!liveScheme}
                 holdReason={classHold}
                 onAskKimu={() => {
                   klasea.pause();
@@ -2415,6 +2621,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             guided={guided}
             mode={mode}
             onMode={setPlayMode}
+            hasScheme={!!liveScheme}
             voice={voice}
             audioState={audioState}
             voiceConfigured={voiceConfigured}

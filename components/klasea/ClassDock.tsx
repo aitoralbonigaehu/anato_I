@@ -49,10 +49,11 @@ const remainingOf = (lesson: Lesson) => {
 /** Speeds as Basque writes them: 1,25×. */
 export const rateText = (r: number) => `${String(r).replace('.', ',')}×`;
 
-export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
+export function ClassDock({ k, mode, onMode, hasScheme, holdReason, onAskKimu }: {
   k: Klasea;
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
+  hasScheme?: boolean;
   /** Why the class is held (a structure opened, Kimu's chat open), shown while it waits. */
   holdReason: string | null;
   onAskKimu: () => void;
@@ -259,7 +260,7 @@ export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
             <div className="menu tp-menu">
               <p className="menu-h">Erreprodukzio modua</p>
               <div role="radiogroup" aria-label="Erreprodukzio modua" className="tp-modes">
-                {MODES.map((m) => (
+                {MODES.filter((m) => m.id !== 'eskema' || hasScheme).map((m) => (
                   <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => onMode(m.id)} title={m.title}>
                     <ModeIcon mode={m.id} />
                     <span>

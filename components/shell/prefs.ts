@@ -6,13 +6,14 @@ import { useSyncExternalStore } from 'react';
  */
 /** `asks`: guided mode checks each step with a one-tap question (off = the steps just play on). */
 /** `fsAsk`: offer full screen when a stage starts playing ("Ez galdetu berriro" turns it off). */
-export type PrefKey = 'guided' | 'quick' | 'voice' | 'subtitles' | 'outline' | 'panel' | 'fsAsk' | 'notes' | 'asks';
+export type PrefKey = 'guided' | 'quick' | 'scheme' | 'voice' | 'subtitles' | 'outline' | 'panel' | 'fsAsk' | 'notes' | 'asks';
 
-const DEFAULTS: Record<PrefKey, boolean> = { guided: true, quick: false, voice: false, subtitles: false, outline: true, panel: false, fsAsk: true, notes: false, asks: true };
+const DEFAULTS: Record<PrefKey, boolean> = { guided: true, quick: false, scheme: false, voice: false, subtitles: false, outline: true, panel: false, fsAsk: true, notes: false, asks: true };
 
-export type PlayMode = 'gidatua' | 'arrunta' | 'azkarra';
+export type PlayMode = 'gidatua' | 'arrunta' | 'azkarra' | 'eskema';
 
 export const setPlayMode = (m: PlayMode) => {
+  setPref('scheme', m === 'eskema');
   setPref('quick', m === 'azkarra');
   setPref('guided', m === 'gidatua');
 };

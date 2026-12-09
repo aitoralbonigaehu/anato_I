@@ -16,12 +16,13 @@ import { flowShown, hasBlueContent, taughtFlow } from '@/content/eratorriak/taug
 import { hueStyle } from './topicHue';
 import { MarkChip } from './eratorriak/MarkChip';
 import { topicNo } from '@/content/topic-no';
+import { Understand, hasUnderstand } from './eratorriak/ulertu/Understand';
 
 /** A topic tab (week 0 = the topics 1–6 germ-layer trees), the arch-systems tab, or one origin followed across topics. */
 type Mode = { week: number; part?: Part; /** Bisualak: the scheme to open at. */ flow?: string; source?: undefined; arch?: undefined } | { source: string; week?: undefined; part?: undefined; flow?: undefined; arch?: undefined } | { arch: true; week?: undefined; part?: undefined; flow?: undefined; source?: undefined };
 
 /** Inside a topic only one part shows at a time. Study rooms live at /ikasgela/N. */
-type Part = 'taulak' | 'eskemak' | 'bisualak';
+type Part = 'ulertu' | 'taulak' | 'eskemak' | 'bisualak';
 
 /** Topics 7+ in tab order: every topic with schemes or quick tables. */
 const WEEKS = [...new Set([...MIGRATIONS.map((t) => t.week), ...TABLE_TOPICS])].sort((a, b) => a - b);
@@ -33,6 +34,8 @@ const partsOf = (week: number) => {
   // Topics 1–6: the germ-layer trees, then the same trees on the simulator's pictures.
   if (week === 0) return [{ id: 'eskemak', label: 'Zuhaitzak' }, { id: 'bisualak', label: 'Bisualak' }] as const;
   const parts = ([
+    // Topics 12–13, the hardest to understand: the rules, predict-then-see and the bridges come first.
+    ['ulertu', 'Ulertu', hasUnderstand(week)],
     ['taulak', 'Taulak', TABLE_TOPICS.includes(week)],
     ['bisualak', week >= VISUAL_3D_WEEK ? 'Bisualak (3D)' : 'Bisualak', hasVisualDerivatives(week)],
     ['eskemak', week >= 15 ? 'Mapa mentalak' : 'Eskemak', MIGRATIONS.some((t) => t.week === week)],
@@ -289,6 +292,7 @@ const parseHash = (): Mode | null => {
     // "a15-bisualak/<flow>": the 3D tab opened at one scheme (a mental map's "Ikusi irudietan").
     const vis = /^bisualak\/(.+)$/.exec(room[2]);
     if (vis) return { week: +room[1], part: 'bisualak', flow: vis[1] };
+    if (room[2] === 'ulertu' && hasUnderstand(+room[1])) return { week: +room[1], part: 'ulertu' };
     if (room[2] === 'laburrak' || room[2] === 'eskemak' || room[2] === 'bisualak') {
       return { week: +room[1], part: room[2] === 'eskemak' ? 'eskemak' : room[2] === 'bisualak' ? 'bisualak' : 'taulak' };
     }
@@ -388,7 +392,9 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
           ? m.part === 'bisualak'
             ? 'orriak-bisualak'
             : 'orriak'
-          : m.part === 'eskemak'
+          : m.part === 'ulertu'
+            ? `a${m.week}-ulertu`
+            : m.part === 'eskemak'
               ? `a${m.week}-eskemak`
               : m.part === 'bisualak'
                 ? `a${m.week}-bisualak`
@@ -495,7 +501,7 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
               </button>
             </div>
           )}
-          {!layersTab && !(topic && (part === 'eskemak' || part === 'bisualak')) && (
+          {!layersTab && part !== 'ulertu' && !(topic && (part === 'eskemak' || part === 'bisualak')) && (
             <button className={`mg-quiz${quizOn ? ' is-on' : ''}`} aria-pressed={quizOn} onClick={toggleQuiz} title="Erantzunak ezkutatu eta zeure burua probatu">
               <i aria-hidden />
               <span>Proba modua</span>
@@ -524,6 +530,7 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
         {layersTab && part !== 'bisualak' && <div className="mg-early">{layers}</div>}
         {layersTab && part === 'bisualak' && <VisualDerivatives key={`0${mode.flow ? `-${mode.flow}` : ''}`} week={0} taughtOnly={false} initialFlow={mode.flow} />}
         {mode.arch && <ReferenceTables scope="arkuak" quiz={quizOn} />}
+        {part === 'ulertu' && <Understand week={mode.week!} />}
         {part === 'taulak' && <ReferenceTables scope={mode.week!} quiz={quizOn} />}
         {topic && part === 'bisualak' && (
           <VisualDerivatives key={`${topic.week}${taughtOnly ? '' : '-osoa'}${mode.flow ? `-${mode.flow}` : ''}`} week={topic.week} taughtOnly={taughtOnly} initialFlow={mode.flow} />
