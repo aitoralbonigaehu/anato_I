@@ -1,0 +1,1073 @@
+/* ————————————————————————————————————————————————————————————————
+   Eskema panel: a column beside the simulation, in the same frame as the
+   narration card below the picture (app tokens, both themes).
+   --c = the origin colour of a part or row.
+   ———————————————————————————————————————————————————————————————— */
+
+/* The stage makes a column for it: the panel spans the stage's whole height, right of the picture. */
+:global(.stage).withEskema {
+  grid-template-columns: minmax(0, 1fr) var(--eskema-w, 340px);
+  column-gap: 14px;
+}
+
+:global(.stage).withEskema > :not(.panel) {
+  grid-column: 1;
+}
+
+:global(.stage).withEskemaFolded {
+  --eskema-w: 44px;
+}
+
+.panel {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--r-xl, 18px);
+  border: 1px solid var(--frame-edge, var(--line));
+  background: linear-gradient(180deg, var(--surface-2), var(--frame, var(--surface)));
+  box-shadow: 0 18px 44px -28px rgb(var(--shade-rgb, 0 0 0) / calc(0.9 * var(--shade-k, 0.5)));
+  color: var(--text);
+  overflow: hidden;
+  animation: panel-in 320ms var(--ease-in-out, ease) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+/* ——— Header ——— */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 12px 6px 18px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--warm);
+  font: 600 11px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 3px 0 0;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.fold,
+.unfold {
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fold {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.fold:hover,
+.unfold:hover {
+  background: rgb(var(--fg-rgb) / 0.06);
+  color: var(--text);
+}
+
+.folded {
+  align-items: stretch;
+}
+
+.unfold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 14px 0;
+  border-radius: inherit;
+}
+
+.unfoldText {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: var(--warm);
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ——— The drawing ——— */
+
+.figure {
+  margin: 4px 12px 0;
+  padding: 6px 4px 4px;
+  border-radius: 14px;
+  background: rgb(var(--fg-rgb) / 0.03);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sides {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px 2px;
+  color: var(--text-4);
+  font: 500 10px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-ui);
+}
+
+.midline {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.organ {
+  fill: var(--c);
+  fill-opacity: 0.2;
+  stroke: var(--c);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+  transition: fill-opacity 200ms ease;
+}
+
+.litOrgan {
+  fill-opacity: 0.38;
+}
+
+.note {
+  fill: var(--text-4);
+  font-size: 9.5px;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.vessel {
+  transition: opacity 250ms ease;
+}
+
+.vessel .casing,
+.vessel .stroke,
+.vessel .grab {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.casing {
+  stroke: rgb(var(--fg-rgb) / 0.16);
+  stroke-width: calc(var(--w) * 1px + 2px);
+}
+
+.stroke {
+  stroke: var(--c);
+  stroke-width: calc(var(--w) * 1px);
+  transition: stroke-width 200ms ease;
+}
+
+.grab {
+  stroke: transparent;
+  stroke-width: 14px;
+}
+
+.hit {
+  cursor: pointer;
+}
+
+/* Drawn in on the beat that names it. */
+.drawIn .casing,
+.drawIn .stroke {
+  stroke-dasharray: 1 1;
+  animation: draw 1100ms var(--ease-in-out, ease) both;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Gone: a faint dotted trace where it was, like the 3D's light lines. */
+.gone .stroke {
+  stroke-width: 2px;
+  stroke-dasharray: 1.5 4;
+  opacity: 0.55;
+  animation: fade-in 600ms ease both;
+}
+
+/* Closed into a ligament: grey dashed cord. */
+.ligament .stroke {
+  stroke-width: calc(var(--w) * 0.7px);
+  stroke-dasharray: 5 3.5;
+  stroke-linecap: butt;
+}
+
+.lit .stroke {
+  stroke-width: calc(var(--w) * 1px + 2.5px);
+  filter: drop-shadow(0 0 4px var(--c));
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+.fadeIn {
+  animation: fade-in 700ms ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.flow {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.6));
+  stroke-linecap: round;
+  stroke-dasharray: 3 7;
+  animation: flow 900ms linear infinite;
+  pointer-events: none;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+.label text {
+  fill: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 550;
+  paint-order: stroke;
+  stroke: var(--surface-2);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.labelSub {
+  fill: var(--text-3);
+  font-size: 9.5px;
+  font-weight: 450;
+}
+
+.leader {
+  fill: none;
+  stroke: var(--text-4);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+
+.labelNew text {
+  fill: var(--warm);
+  font-weight: 700;
+  animation: fade-in 500ms ease both;
+}
+
+.labelLit text {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.labelGone text {
+  fill: var(--text-3);
+  font-style: italic;
+  font-weight: 450;
+}
+
+.labelLig text {
+  fill: var(--text-3);
+  font-style: italic;
+}
+
+/* ——— Rule ——— */
+
+.rule {
+  margin: 10px 12px 0;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.38;
+  animation: rule-in 420ms var(--ease-in-out, ease) both;
+}
+
+.rule b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--warm);
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@keyframes rule-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ——— Tree ——— */
+
+.treeWrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.treeHead {
+  margin: 0;
+  padding: 10px 18px 4px;
+  color: var(--text-3);
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tree {
+  position: relative;
+  margin: 0;
+  padding: 2px 10px 14px;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding-left: calc(var(--depth) * 16px);
+  animation: row-in 520ms var(--ease-in-out, ease) both;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+/* Elbow from the parent: a vertical stem and a short horizontal tick. */
+.row:not(.rowRoot)::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--depth) * 16px - 9px);
+  top: -2px;
+  height: 17px;
+  width: 9px;
+  border-left: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--line-3));
+  border-bottom: 1.5px solid color-mix(in srgb, var(--c) 55%, var(--line-3));
+  border-bottom-left-radius: 6px;
+}
+
+.rowFresh:not(.rowRoot)::before {
+  transform-origin: top;
+  animation: stem 520ms var(--ease-in-out, ease) both;
+}
+
+@keyframes stem {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.rowBtn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 1px 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowBtn:disabled {
+  cursor: default;
+}
+
+.rowBtn:hover,
+.rowLit .rowBtn {
+  background: rgb(var(--fg-rgb) / 0.05);
+}
+
+.rowFresh .rowBtn,
+.rowLateFresh .rowBtn {
+  background: var(--warm-soft);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+
+.dot_origin {
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+}
+
+.dot_anastomosis {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.dot_gone {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+  opacity: 0.6;
+}
+
+.dot_shunt {
+  border-radius: 3px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowLabel {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rowRoot .rowLabel {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.rowSub,
+.rowJoin {
+  color: var(--text-3);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.rowJoin {
+  color: var(--text-2);
+}
+
+.rowLate {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rowLateLig {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.rowBefore .rowLabel {
+  color: var(--text-2);
+  font-weight: 550;
+}
+
+.rowGone .rowLabel {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+.now {
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: var(--surface);
+  font: 600 9.5px/1.4 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+/* ——— Narrower screens ——— */
+
+@media (max-width: 1180px) {
+  :global(.stage).withEskema {
+    --eskema-w: 300px;
+  }
+  .title {
+    font-size: 17px;
+  }
+}
+
+/* Tablets in portrait: the panel goes under the narration, drawing and tree side by side. */
+@media (max-width: 900px) {
+  :global(.stage).withEskema {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* After the narration: the text is read first, the drawing and tree complete it. */
+  .panel {
+    order: 1;
+    grid-column: 1;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    max-height: 420px;
+  }
+  .head {
+    grid-column: 1 / -1;
+  }
+  .figure {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    margin-bottom: 12px;
+  }
+  .rule {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 4px;
+  }
+  .treeWrap {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 6px;
+  }
+  .folded {
+    display: block;
+  }
+  .unfold {
+    flex-direction: row;
+    width: 100%;
+    padding: 9px 16px;
+  }
+  .unfoldText {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .row,
+  .rule,
+  .fadeIn,
+  .labelNew text,
+  .gone .stroke,
+  .drawIn .casing,
+  .drawIn .stroke,
+  .rowFresh:not(.rowRoot)::before {
+    animation: none;
+  }
+  .flow {
+    animation: none;
+  }
+}
+
+/* ——— Said now: the narration names it (voice phrase or the step's focus) ——— */
+
+.said .stroke {
+  stroke-width: calc(var(--w) * 1px + 1.5px);
+  animation: said 1600ms ease-in-out infinite alternate;
+}
+
+@keyframes said {
+  from {
+    filter: drop-shadow(0 0 1px var(--c));
+  }
+  to {
+    filter: drop-shadow(0 0 5px var(--c));
+  }
+}
+
+.rowSaid .rowBtn {
+  box-shadow: inset 3px 0 0 var(--c);
+}
+
+/* ——— Origin chain of what is pointed at, over the bottom of the drawing ——— */
+
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 5px;
+  margin: 10px 12px 0;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  background: rgb(var(--fg-rgb) / 0.05);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 1.4;
+  color: var(--text);
+  animation: fade-in 160ms ease both;
+}
+
+.chain > b:first-child {
+  flex-basis: 100%;
+  color: var(--text-3);
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chainStep {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.chainDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  align-self: center;
+}
+
+.chainArrow {
+  color: var(--text-4);
+}
+
+.chainStep b {
+  color: var(--text);
+}
+
+/* ——— Watch it form ——— */
+
+.watch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 4px 2px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-4);
+  font-size: 9px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease, background 150ms ease;
+}
+
+.row:hover .watch,
+.watch:focus-visible,
+.rowLit .watch {
+  opacity: 1;
+}
+
+.watch:hover {
+  background: var(--warm-soft);
+  color: var(--warm);
+}
+
+@media (hover: none) {
+  .watch {
+    opacity: 0.7;
+  }
+}
+
+/* ——— Probatu (self-test) ——— */
+
+.headTools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.quizBtn {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font: 600 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.quizBtn:hover {
+  border-color: var(--warm);
+  color: var(--warm);
+}
+
+.quizBtnOn {
+  border-color: var(--warm);
+  background: var(--warm);
+  color: var(--surface);
+}
+
+.quizBtnOn:hover {
+  color: var(--surface);
+  filter: brightness(1.08);
+}
+
+.quizBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 12px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+
+.quizBar b {
+  margin-right: 4px;
+  color: var(--warm);
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.quizBar i {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--warm);
+}
+
+.quizCount {
+  margin-left: auto;
+  font: 600 12px/1 var(--font-mono);
+  color: var(--text);
+}
+
+.quizAll {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--warm);
+  font: 600 12px/1.3 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.quizChip {
+  fill: var(--warm-soft);
+  stroke: var(--warm);
+  stroke-width: 1;
+}
+
+.labelQuiz text {
+  fill: var(--warm);
+  font-weight: 800;
+  stroke: none;
+}
+
+.labelQuiz:hover .quizChip {
+  fill: var(--warm);
+}
+
+.labelQuiz:hover text {
+  fill: var(--surface);
+}
+
+.labelRevealed text {
+  animation: fade-in 300ms ease both;
+}
+
+.rowMask {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--warm-soft);
+  box-shadow: inset 0 0 0 1px var(--warm);
+  color: var(--warm);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rowHidden .rowBtn:hover .rowMask {
+  background: var(--warm);
+  color: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .said .stroke,
+  .chain {
+    animation: none;
+  }
+}
+
+.labelHit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+/* ——— Step strip and "Hasieran" (the drawing as the stage started) ——— */
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 2px;
+}
+
+.peek {
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-3);
+  font: 600 11px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.peek:hover {
+  color: var(--text);
+  border-color: var(--line-3);
+}
+
+.peekOn {
+  border-color: var(--warm);
+  background: var(--warm);
+  color: var(--surface);
+}
+
+.dots {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.dots li {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+}
+
+.dotStep {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.dotStep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-3);
+  transition: transform 150ms ease, background 150ms ease;
+}
+
+.dotChange::after {
+  width: 8px;
+  height: 8px;
+}
+
+.dotPast::after {
+  background: color-mix(in srgb, var(--warm) 55%, var(--line-3));
+}
+
+.dotNow::after {
+  background: var(--warm);
+  box-shadow: 0 0 0 3px var(--warm-soft);
+  width: 9px;
+  height: 9px;
+}
+
+.dotStep:hover::after {
+  transform: scale(1.35);
+}
+
+/* ——— End of the stage ——— */
+
+.summary {
+  margin: 10px 12px 0;
+  padding: 9px 12px 10px;
+  border-radius: 12px;
+  background: var(--warm-soft);
+  animation: rule-in 420ms var(--ease-in-out, ease) both;
+}
+
+.summary > b {
+  display: block;
+  color: var(--warm);
+  font: 600 10.5px/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.summaryCounts {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.summaryRule {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.summaryGo {
+  margin-top: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--warm);
+  color: var(--surface);
+  font: 650 12px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.summaryGo:hover {
+  filter: brightness(1.08);
+}
+
+/* ——— Probatu: knew it or not ——— */
+
+.quizScore {
+  font: 600 12px/1 var(--font-mono);
+}
+
+.knew,
+.gradedYes {
+  color: #2f9e5b;
+}
+
+.miss,
+.gradedNo {
+  color: #d0473b;
+}
+
+.grade {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin: 4px 2px 0 0;
+}
+
+.gradeYes,
+.gradeNo {
+  width: 26px;
+  height: 24px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gradeYes {
+  color: #2f9e5b;
+}
+
+.gradeNo {
+  color: #d0473b;
+}
+
+.gradeYes:hover {
+  border-color: #2f9e5b;
+  background: color-mix(in srgb, #2f9e5b 12%, var(--surface));
+}
+
+.gradeNo:hover {
+  border-color: #d0473b;
+  background: color-mix(in srgb, #d0473b 12%, var(--surface));
+}
+
+.gradedYes,
+.gradedNo {
+  flex: none;
+  width: 24px;
+  margin-top: 6px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.weak {
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #d0473b;
+  color: #d0473b;
+  font: 600 9.5px/1.4 var(--font-mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}

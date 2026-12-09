@@ -276,6 +276,9 @@ kbd {
   grid-template-columns: minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
+  /* Clip, not a scroll container: an invisible tooltip past the edge must not let focus or
+     scrollIntoView shift the whole app sideways. */
+  overflow: clip;
 }
 
 .topbar {

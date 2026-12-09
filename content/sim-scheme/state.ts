@@ -1,4 +1,4 @@
-import type { LiveSchemeDef, SchemeAssembly, SchemeNode, SchemePoint } from './types';
+import type { LiveSchemeDef, PlatePart, SchemeNode, SchemePoint, StagePlate } from './types';
 
 /** A point on the topic's timeline as one sortable number (stage × 1000 + beat). */
 export const orderOf = (stageIndex: ReadonlyMap<string, number>, p: SchemePoint) => (stageIndex.get(p.stage) ?? 999) * 1000 + p.beat;
@@ -21,7 +21,6 @@ export interface SchemeState {
   groups: Set<string>;
   /** The node to follow when the beat names none: the latest one formed. */
   latest: string | null;
-  ruleShown: boolean;
 }
 
 export const stageIndexOf = (stageIds: readonly string[]) => new Map(stageIds.map((id, i) => [id, i]));
@@ -93,7 +92,6 @@ export function schemeStateAt(def: LiveSchemeDef, stageIndex: ReadonlyMap<string
     path,
     groups,
     latest: latest?.id ?? null,
-    ruleShown: !!def.rule && orderOf(stageIndex, def.rule.at) <= now,
   };
 }
 
@@ -102,15 +100,6 @@ export function nodesForStructure(def: LiveSchemeDef, structureId: string): Sche
   const own = def.nodes.filter((n) => n.structureId === structureId);
   const also = def.nodes.filter((n) => n.structureId !== structureId && n.match?.includes(structureId));
   return [...own, ...also];
-}
-
-export function assemblyForStructure(def: LiveSchemeDef, structureId: string): SchemeAssembly | null {
-  return def.assemblies?.find((a) => a.structureId === structureId || a.parts.some((p) => p.structureId === structureId)) ?? null;
-}
-
-/** Assemblies that use this node as one of their parts. */
-export function assembliesOfNode(def: LiveSchemeDef, nodeId: string): SchemeAssembly[] {
-  return def.assemblies?.filter((a) => a.parts.some((p) => p.node === nodeId)) ?? [];
 }
 
 /** The node to show for a hovered/picked structure: one formed already, preferring one lit now. */
@@ -123,4 +112,86 @@ export function bestNodeFor(def: LiveSchemeDef, structureId: string, st: SchemeS
 /** Nodes that drain into this one (`joins`), formed already. */
 export function inflowOf(def: LiveSchemeDef, nodeId: string, visible: ReadonlySet<string>): SchemeNode[] {
   return def.nodes.filter((n) => visible.has(n.id) && n.joins?.some((j) => j.to === nodeId));
+}
+
+/* ——— Stage drawings and the stage tree (the Eskema panel) ——— */
+
+export const plateOf = (def: LiveSchemeDef, stageId: string): StagePlate | null => def.plates.find((p) => p.stage === stageId) ?? null;
+
+/** How a drawing part looks on a beat of its stage. */
+export interface PartState {
+  shown: boolean;
+  /** Appears on this very beat (drawn in). */
+  fresh: boolean;
+  gone: boolean;
+  thin: boolean;
+  /** The name to show (after `renamed`), or null when hidden on this beat. */
+  label: string | null;
+  sub: string | null;
+  /** Renamed on this very beat. */
+  renamedNow: boolean;
+  ligament: boolean;
+}
+
+export function partStateAt(p: PlatePart, beat: number): PartState {
+  const at = p.at ?? 0;
+  const shown = beat >= at || !!p.alsoAt?.includes(beat);
+  const gone = p.goneAt !== undefined && beat >= p.goneAt;
+  const thin = p.thinAt !== undefined && beat >= p.thinAt;
+  const ren = p.renamed && beat >= p.renamed.at ? p.renamed : null;
+  const name = ren ? ren.label : p.label;
+  const labelOn = shown && !!name && beat >= (p.labelFrom ?? -1) && (p.labelUntil === undefined || beat <= p.labelUntil);
+  return {
+    shown,
+    fresh: shown && beat === at && !p.alsoAt?.includes(beat),
+    gone,
+    thin,
+    label: labelOn ? name! : null,
+    sub: labelOn ? (ren ? ren.sub ?? null : p.sub ?? null) : null,
+    renamedNow: !!ren && ren.at === beat,
+    ligament: !!ren?.ligament,
+  };
+}
+
+/** The latest rule line reached on this beat. */
+export const ruleAt = (plate: StagePlate, beat: number) => [...(plate.rules ?? [])].reverse().find((r) => r.at <= beat)?.text ?? null;
+
+export interface TreeRow {
+  node: SchemeNode;
+  depth: number;
+  /** Named on this very beat (grows in). */
+  fresh: boolean;
+  /** Its later change (`late`) has happened / happens now. */
+  lateOn: boolean;
+  lateFresh: boolean;
+  /** Formed in an earlier stage (context, drawn quieter). */
+  before: boolean;
+  /** Last child of its parent (for the connector's elbow). */
+  lastChild: boolean;
+}
+
+/**
+ * The stage's tree on this beat: the subtrees of `plate.tree`, keeping only nodes already named.
+ * Rows appear on the beat the narration names them, so the tree grows as the stage plays.
+ */
+export function stageTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, number>, plate: StagePlate, pos: SchemePoint): TreeRow[] {
+  const now = orderOf(stageIndex, pos);
+  const stageStart = orderOf(stageIndex, { stage: pos.stage, beat: 0 });
+  const byId = nodeMap(def);
+  const formed = (n: SchemeNode) => orderOf(stageIndex, n.at) <= now;
+  const kids = (id: string) =>
+    def.nodes.filter((n) => n.parentId === id && formed(n)).sort((a, b) => orderOf(stageIndex, a.at) - orderOf(stageIndex, b.at));
+  const rows: TreeRow[] = [];
+  const walk = (n: SchemeNode, depth: number, lastChild: boolean) => {
+    const born = orderOf(stageIndex, n.at);
+    const lateOrd = n.late ? orderOf(stageIndex, n.late.at) : Infinity;
+    rows.push({ node: n, depth, fresh: born === now, lateOn: lateOrd <= now, lateFresh: lateOrd === now, before: born < stageStart, lastChild });
+    const ks = kids(n.id);
+    ks.forEach((k, i) => walk(k, depth + 1, i === ks.length - 1));
+  };
+  plate.tree.forEach((id) => {
+    const n = byId.get(id);
+    if (n && formed(n)) walk(n, 0, true);
+  });
+  return rows;
 }

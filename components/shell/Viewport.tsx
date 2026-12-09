@@ -29,12 +29,10 @@ interface ViewportProps {
   fullscreenRef?: RefObject<HTMLElement | null>;
   /** Told when full screen starts or ends (the screen hides its chrome while it lasts). */
   onFullscreenChange?: (on: boolean) => void;
-  /**
-   * A card sits over the left of the scene (the stage preview, the Eskema card): the specimen glides
-   * aside to stay in view. true = the preview card (400 px; the specimen moves, the frame's margins may
-   * stay under it); a number = a card of that width that stays (the whole frame moves right of it).
-   */
-  makeRoom?: boolean | number;
+  /** A card sits over the left of the scene (the stage preview): the specimen glides aside to stay in view. */
+  makeRoom?: boolean;
+  /** Told the side word on the frame's left edge whenever it changes (a 3D model turning included). */
+  onLeftEdge?: (left: string | null) => void;
   /**
    * Name whatever the pointer is on when the scene shows no label for it, so nothing drawn is ever
    * unnamed. Off while names are hidden on purpose (labels off, the find quiz).
@@ -202,7 +200,7 @@ const sameMarks = (a: Mark[], b: Mark[]) =>
 
 /** SVG stage with wheel/drag zoom-pan, orientation edges and a feathered specimen backdrop. */
 export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewport(
-  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, hoverNames, onTurn, reveal, revealKey, interactive3d },
+  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, onLeftEdge, hoverNames, onTurn, reveal, revealKey, interactive3d },
   svgRef,
 ) {
   const [tag, setTag] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -381,17 +379,7 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   // Room for the preview card (min(400px, 44%) wide, 14px in): the specimen (≈78% of the frame wide)
   // shrinks just enough and centres itself in what is left, then glides back when the card goes.
   let room: Zoom = HOME;
-  if (typeof makeRoom === 'number' && size && size.w >= 820) {
-    // A card that stays (the Eskema card): the whole frame, names, view caption and 3D key included,
-    // shrinks into what is right of it, so the card covers nothing; its right edge stays where it was.
-    const s = Math.min(size.w / W, size.h / H);
-    const ox = (size.w - W * s) / 2;
-    const need = Math.min(makeRoom, size.w * 0.62) + 14 + 12;
-    if (need > ox) {
-      const k = Math.max(0.55, Math.min(1, (ox + W * s - need) / (W * s)));
-      room = { k, x: (need - ox) / s, y: (H / 2) * (1 - k) };
-    }
-  } else if (makeRoom && size && size.w >= 820) {
+  if (makeRoom && size && size.w >= 820) {
     const s = Math.min(size.w / W, size.h / H);
     const ox = (size.w - W * s) / 2;
     const left = (Math.min(400, size.w * 0.44) + 14 + 18 - ox) / s;
@@ -408,6 +396,9 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   const labelK = Math.round(Math.min(1.5, Math.max(1, 1 / (fit * z.k * room.k))) * 50) / 50;
   const edges = orientation && liveOrient?.key === resetKey ? liveOrient.o : orientation;
   const pillL = !!edges?.left;
+  const leftEdge = edges?.left ?? null;
+  const tellLeftEdge = useEffectEvent((l: string | null) => onLeftEdge?.(l));
+  useEffect(() => tellLeftEdge(leftEdge), [leftEdge]);
   const pillR = !!edges?.right;
   // What sits over the picture, in frame units: the named camera keys (bottom right, over the frame above
   // 820 px), the scene tools, the 3D turn button and drag hint (top right), Kimu (bottom left) and a 3D

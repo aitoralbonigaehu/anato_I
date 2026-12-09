@@ -3,16 +3,13 @@ import { SCHEME_13 } from './week13';
 
 export type {
   LiveSchemeDef,
-  RecapBlock,
-  RecapBridge,
-  RecapItem,
-  SchemeAssembly,
+  PlatePart,
+  StagePlate,
   SchemeGroup,
   SchemeJoin,
   SchemeNode,
   SchemeNodeKind,
   SchemePoint,
-  SchemeRecap,
   SchemeSide,
 } from './types';
 export * from './state';

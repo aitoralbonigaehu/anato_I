@@ -1,7 +1,8 @@
+import { PLATES_13 } from './plates13';
 import type { LiveSchemeDef } from './types';
 
 /**
- * Topic 13 (13. gaia: Zain sistema, zirkulazioa eta linfa) live scheme pilot.
+ * Topic 13 (13. gaia: Zain sistema, zirkulazioa eta linfa) Eskema panel: lineage nodes (drawings in plates13.ts).
  * Colours match `content/eratorriak/veins.ts` and the 3D venous models, so every origin keeps one
  * visual identity from embryo to adult. Every `at` is the beat whose narration first says it
  * (tests/sim-scheme.test.ts checks stages, beats and registry ids).
@@ -9,10 +10,6 @@ import type { LiveSchemeDef } from './types';
 export const SCHEME_13: LiveSchemeDef = {
   week: 13,
   title: 'Zain sistema eta zirkulazioa',
-  rule: {
-    at: { stage: 'zain-nagusiak', beat: 1 },
-    text: 'Arau nagusia: anastomosiek ezkerreko odola eskuinera eramaten dute',
-  },
   groups: [
     { id: 'vit', title: 'Zain bitelinoak', short: 'Bitelinoak', color: '#22c3b0', originNote: 'Bitelo-zakutik · O₂ gutxi', at: { stage: 'sarrera', beat: 1 } },
     { id: 'umb', title: 'Zilborreko zainak', short: 'Zilborrekoak', color: '#f0609a', originNote: 'Karenatik · odol oxigenatua', at: { stage: 'sarrera', beat: 2 } },
@@ -632,188 +629,5 @@ export const SCHEME_13: LiveSchemeDef = {
     },
   ],
 
-  assemblies: [
-    {
-      id: 'ivc',
-      label: 'Beheko kaba',
-      sub: '3 segmentu · 3 jatorri',
-      structureId: 'beheko-kaba-zaina',
-      parts: [
-        { node: 'vit-hcR', label: 'Gibel seg.', structureId: 'kabaren-gibel-segmentua' },
-        { node: 'sub-ivc', label: 'Giltzurrun seg.', structureId: 'kabaren-giltzurrun-segmentua' },
-        { node: 'sacro-ivc', label: 'Sakrokard. seg.', structureId: 'kabaren-segmentu-sakrokardinala' },
-      ],
-    },
-  ],
-
-  // ── PERIODIC VISUAL WHITEBOARD RECAPS ("ARBELA") ─────────────────
-  recaps: [
-    {
-      id: 'recap-gibela',
-      afterStage: 'zilbor-zainak',
-      kicker: 'Arbela · 1',
-      short: 'Gibel ingurua',
-      title: 'Gibel inguruko zainak: bitelinoak eta zilborrekoak',
-      subtitle: 'Hemen galtzen da haria: zer dator bitelinoetatik, zer zilborrekoetatik, eta zer desagertzen da.',
-      blocks: [
-        {
-          title: 'Zain bitelinoak',
-          subtitle: 'Bitelo-zakutik · O₂ gutxi',
-          color: '#22c3b0',
-          stageId: 'bitelinoak',
-          chains: [
-            { steps: [{ label: 'Esk. bitelinoa', detail: 'duodeno inguruko atala' }, { label: 'Porta zaina', key: true, structureId: 'porta-zaina', stageId: 'porta' }] },
-            { steps: [{ label: 'Esk. bitelinoa' }, { label: 'Goiko mesenterikoa', detail: 'portaren eskuinean', key: true, structureId: 'goiko-zain-mesenterikoa', stageId: 'porta' }] },
-            { steps: [{ label: 'Bitelinoen atzeko anastomosia' }, { label: 'Zain esplenikoa', detail: 'portaren ezkerrean', key: true, structureId: 'zain-esplenikoa', stageId: 'porta' }] },
-            {
-              steps: [
-                { label: 'Gibeleko sinusoideak' },
-                { label: 'Esk. hodi hepatokardiakoa', stageId: 'bitelinoak' },
-                { label: 'Kabaren gibel segmentua', key: true, structureId: 'kabaren-gibel-segmentua', stageId: 'beheko-kaba' },
-              ],
-            },
-            { steps: [{ label: 'Ezk. hodi hepatokardiakoa + urrutiko atalak', detail: 'desagertzen dira', gone: true, stageId: 'bitelinoak' }] },
-          ],
-        },
-        {
-          title: 'Zilborreko zainak',
-          subtitle: 'Karenatik · odol oxigenatua',
-          color: '#f0609a',
-          stageId: 'zilbor-zainak',
-          chains: [
-            { steps: [{ label: 'Bi zainen hurbileko atalak', gone: true }] },
-            { steps: [{ label: 'Eskuineko zilbor-zaina osorik', gone: true, stageId: 'zilbor-zainak' }] },
-            {
-              steps: [
-                { label: 'Ezk. zilbor-zaina', detail: 'urrutiko atala' },
-                { label: 'Hodi benosoa', detail: 'gibelaren AZALEAN', key: true, structureId: 'hodi-benosoa', stageId: 'zilbor-zainak' },
-                { label: 'Esk. hodi hepatokardiakoa', detail: 'sinusoideak saihestuz' },
-              ],
-            },
-          ],
-        },
-      ],
-      takeaways: [
-        'Porta zaina = eskuineko zain bitelinoaren duodeno inguruko atala (ez zilborrekoa!).',
-        'Zilborrekoetan alderantziz: EZKERREKOA geratzen da, eskuinekoa osorik desagertzen da.',
-        'Hodi benosoa gibelaren AZALEAN doa: odol oxigenatua sinusoideetatik pasatu gabe.',
-      ],
-    },
-    {
-      id: 'recap-kabak',
-      afterStage: 'goiko-kaba',
-      kicker: 'Arbela · 2',
-      short: 'Kabak',
-      title: 'Kardinalak: bi kabak, azigos eta sinu koronarioa',
-      subtitle: 'Gaiaren nukleoa: lau zubiek ezkerreko odola eskuinera eramaten dute, eta beheko kaba hiru jatorritatik eraikitzen da.',
-      blocks: [
-        {
-          title: 'Lau zubiak: ezkerretik eskuinera',
-          subtitle: 'Zubi bakoitza EZKERREKO zain heldu bat da',
-          color: '#ff6a3d',
-          stageId: 'kaba-zainak',
-          bridges: [
-            { level: 'Lepoa', pair: 'Aurreko kardinalak', becomes: 'Ezk. brakiozefalikoa', into: 'Goiko kaba', structureId: 'ezkerreko-zain-brakiozefalikoa', stageId: 'goiko-kaba' },
-            { level: 'Toraxa', pair: 'Kardinal gainekoak', becomes: 'Hemiazigos (+ laguntzailea)', into: 'Azigos → goiko kaba', structureId: 'hemiazigos-zaina', stageId: 'azigos' },
-            { level: 'Giltzurrunak', pair: 'Kardinal azpikoak', becomes: 'Ezk. giltzurrun zaina', into: 'Beheko kaba', structureId: 'ezkerreko-giltzurrun-zaina', stageId: 'beheko-kaba' },
-            { level: 'Pelbisa', pair: 'Sakrokardinalak', becomes: 'Ezk. iliako primitiboa', into: 'Beheko kaba', structureId: 'ezkerreko-zain-iliako-primitiboa', stageId: 'beheko-kaba' },
-          ],
-        },
-        {
-          title: 'Beheko kaba: 3 segmentu, 3 jatorri',
-          subtitle: 'Goitik behera fusionatuta',
-          color: '#f97316',
-          stageId: 'beheko-kaba',
-          assembly: 'ivc',
-          chains: [
-            { steps: [{ label: 'Esk. hodi hepatokardiakoa', detail: 'bitelinoa' }, { label: 'Gibel segmentua', key: true, structureId: 'kabaren-gibel-segmentua', stageId: 'bitelinoak' }] },
-            { steps: [{ label: 'Esk. kardinal azpikoa' }, { label: 'Giltzurrun segmentua', key: true, structureId: 'kabaren-giltzurrun-segmentua', stageId: 'beheko-kaba' }] },
-            { steps: [{ label: 'Esk. sakrokardinala', detail: 'hurbileko atala' }, { label: 'Segmentu sakrokardinala', key: true, structureId: 'kabaren-segmentu-sakrokardinala', stageId: 'beheko-kaba' }] },
-          ],
-        },
-        {
-          title: 'Goiko kaba, azigos, sinu koronarioa',
-          subtitle: 'Goiko sistema',
-          color: '#2f6fe0',
-          stageId: 'goiko-kaba',
-          chains: [
-            { steps: [{ label: 'Esk. aurreko kard. (hurbilekoa) + esk. kardinal komuna' }, { label: 'Goiko kaba zaina', key: true, structureId: 'goiko-kaba-zaina', stageId: 'goiko-kaba' }] },
-            { steps: [{ label: 'Esk. gainekoa + esk. atzeko kard. (arkua)' }, { label: 'Azigos zaina', detail: '→ goiko kabara', key: true, structureId: 'azigos-zaina', stageId: 'azigos' }] },
-            { steps: [{ label: 'Atzeko kardinal gehienak', gone: true, stageId: 'kardinalak' }] },
-            { steps: [{ label: 'Zain sinuaren ezk. luzapena' }, { label: 'Sinu koronarioa', detail: '+ zain laprana', key: true, structureId: 'sinu-koronarioa', stageId: 'sinu-koronarioa' }] },
-          ],
-        },
-      ],
-      takeaways: [
-        'Beheko kaba = gibel seg. (bitelinoa) + giltzurrun seg. (azpikoa) + sakrokardinala (sakrokardinala).',
-        'Goiko kaba = eskuineko aurreko kardinalaren hurbilekoa + eskuineko kardinal komuna.',
-        'Hemiazigos (9.–11.) eta laguntzailea (4.–8.) ez doaz goiko kabara zuzenean: azigosera pasatzen dira.',
-      ],
-    },
-    {
-      id: 'recap-jaiotza',
-      afterStage: 'jaiotza',
-      kicker: 'Arbela · 3',
-      short: 'Jaiotza',
-      title: 'Jaio aurreko laburbideak → jaiotzako itxierak',
-      subtitle: 'Birika-zirkulazioa hastean laburbideak ixten dira eta lotailu bihurtzen dira. Ordena ere galdetzen da.',
-      blocks: [
-        {
-          title: 'Zilborreko hodiak eta gibeleko laburbidea',
-          subtitle: 'Minutuetan ixten dira',
-          color: '#f0609a',
-          stageId: 'jaiotza',
-          chains: [
-            { steps: [{ label: 'Zilborreko arteriak', detail: '2–3 min' }, { label: 'Erdialdeko zilbor-lotailuak', detail: 'hurbilekoa → goiko maskuri-arteriak', key: true, ligament: true, structureId: 'erdialdeko-zilbor-lotailua' }] },
-            { steps: [{ label: 'Ezkerreko zilbor-zaina', detail: 'minutuetan' }, { label: 'Gibelaren lotailu borobila', key: true, ligament: true, structureId: 'gibeleko-lotailu-borobila' }] },
-            { steps: [{ label: 'Hodi benosoa', detail: 'gibelaren azalean' }, { label: 'Gibelaren lotailu benosoa', key: true, ligament: true, structureId: 'gibeleko-lotailu-benosoa' }] },
-          ],
-        },
-        {
-          title: 'Bihotzeko eta biriketako laburbideak',
-          subtitle: 'Hilabeteetan ixten dira',
-          color: '#ef5350',
-          stageId: 'jaiotza',
-          chains: [
-            { steps: [{ label: 'Hodi arteriosoa', detail: 'birika-enborra → aorta' }, { label: 'Lotailu arteriosoa', detail: '3. hilabeterako', key: true, ligament: true, structureId: 'lotailu-arteriosoa' }] },
-            { steps: [{ label: 'Zulo obala', detail: 'esk. → ezk. aurikula' }, { label: 'Trenkada itxita', detail: '~urtebete · %20an iragazkor', key: true, ligament: true, structureId: 'aurikula-arteko-trenkada' }] },
-          ],
-        },
-      ],
-      takeaways: [
-        'Ordena: zilbor-arteriak (2–3 min) → ezk. zilbor-zaina eta hodi benosoa (minutuak) → hodi arteriosoa (3. hilabetea) → zulo obala (~urtebete).',
-        'Zilbor-arterien hurbileko atala EZ da ixten: goiko maskuri-arteriak dira.',
-      ],
-    },
-    {
-      id: 'recap-linfa',
-      afterStage: 'linfa',
-      kicker: 'Arbela · 4',
-      short: 'Linfa',
-      title: 'Linfa sistema: zakuak eta hodi toraxikoa',
-      subtitle: 'Alboko mesodermoaren errai-orritik sortutako zakuak nola biltzen diren zain-sistemara.',
-      blocks: [
-        {
-          title: 'Zakuak → zisterna → hodi toraxikoa',
-          subtitle: 'Linfa guztia bide bakarretik',
-          color: '#4ade80',
-          stageId: 'linfa',
-          chains: [
-            { steps: [{ label: 'Linfa zakuak', detail: '2 jugular · peritoneo atzekoa · 2 atzeko' }, { label: 'Kiloren (Pecquet) zisterna', detail: 'garrantzitsuena', key: true, structureId: 'kiloren-zisterna', stageId: 'linfa' }] },
-            {
-              steps: [
-                { label: 'Kiloren zisterna' },
-                { label: 'Hodi toraxikoa', detail: 'bitik bat geratzen da', key: true, structureId: 'hodi-toraxikoa', stageId: 'linfa' },
-                { label: 'Ezk. lotura jugulosubklabikoa', detail: 'ezk. jugularra + subklabioa', key: true, structureId: 'lotura-yugulosubklabikoa' },
-              ],
-            },
-          ],
-        },
-      ],
-      takeaways: [
-        'Jatorria: alboko mesodermoaren errai-orria.',
-        'Linfa guztia Kiloren zisternara → hodi toraxikotik gora → EZKERREKO lotura jugulosubklabikoan irekitzen da.',
-      ],
-    },
-  ],
+  plates: PLATES_13,
 };

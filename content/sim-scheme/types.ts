@@ -1,17 +1,13 @@
 /**
- * Live-building derivation scheme + periodic visual whiteboard recaps
- * for the simulator's "Eskema" mode.
+ * The simulator's "Eskema" mode: a panel beside the simulation that grows with the narration.
  *
- * A topic's scheme is a lineage graph that grows with the simulation:
- * - groups   = embryonic origins (one colour each, the same colour as the 3D model);
- * - nodes    = what each origin becomes, in a tree (parentId = "derives from");
- * - joins    = where blood of one node drains into another (convergences such as
- *              mesenteric + splenic → porta), drawn as thin arrows;
- * - assemblies = adult vessels built from parts of several origins (inferior vena
- *              cava = 3 segments), drawn as a stacked bar that fills in as each part forms;
- * - recaps   = whiteboard pauses after big blocks ("Arbela").
+ * - groups / nodes = the topic's lineage graph (what each embryonic origin becomes); each node
+ *   appears on the beat the narration names it, so the stage's tree grows step by step;
+ * - plates = one simplified drawing per stage, in the course's front-view convention (the embryo's
+ *   right on the viewer's left): each part is a vessel / organ / flow that appears, thins out,
+ *   disappears or is renamed on a given beat of that stage.
  *
- * To add a topic: write `weekN.ts` with a `LiveSchemeDef` and register it in `index.ts`.
+ * To add a topic: write `weekN.ts` (groups, nodes) and `platesN.ts`, and register it in `index.ts`.
  * `tests/sim-scheme.test.ts` checks every id, stage and beat against the topic.
  */
 
@@ -73,84 +69,60 @@ export interface SchemeNode {
   };
 }
 
-/** An adult vessel built from parts of several origins (e.g. the inferior vena cava's 3 segments). */
-export interface SchemeAssembly {
+/** One piece of a stage drawing. Coordinates in the plate's 300 × 190 frame; midline x = 150. */
+export interface PlatePart {
   id: string;
-  label: string;
+  /** SVG path (absolute commands). */
+  d: string;
+  /** vessel = thick round stroke; organ = soft filled shape; flow = moving blood arrows; thin = small
+   *  branch; label = a name only (its leader starts at `pin`, the path is not drawn). */
+  kind?: 'vessel' | 'organ' | 'flow' | 'thin' | 'label';
+  /** Group colour (scheme group id) or a literal colour. */
+  group?: string;
+  color?: string;
+  width?: number;
+  /** First beat of the stage it shows on (default 0). */
+  at?: number;
+  /** Also shown on these earlier beats (e.g. the adult result previewed on beat 0). */
+  alsoAt?: number[];
+  /** From this beat it thins out and disappears (a faint dashed trace stays, as in the 3D). */
+  goneAt?: number;
+  /** From this beat it is drawn thinner (shrinks, loses importance). */
+  thinAt?: number;
+  /** From this beat its name changes (what it becomes). `ligament` = closes into a fibrous cord. */
+  renamed?: { at: number; label: string; sub?: string; ligament?: boolean };
+  label?: string;
+  /** Second, smaller line under the name (usually its origin, "← esk. kardinal azpikoa"). */
   sub?: string;
+  /** Where the name sits: x < 150 in the left gutter (right-aligned), x > 150 in the right one. */
+  labelAt?: [number, number];
+  /** Point on the drawing where the name's short leader starts. */
+  pin?: [number, number];
+  /** The name shows from / until these beats (default: whenever the part shows). */
+  labelFrom?: number;
+  labelUntil?: number;
+  /** Scheme node this part draws: lit together with its tree row, hover lights it in 3D. */
+  node?: string;
   structureId?: string;
-  /** Parts from top to bottom (cranial → caudal), each filled in once its node has formed. */
-  parts: { node: string; label: string; structureId?: string }[];
 }
 
-export interface RecapItem {
-  label: string;
-  detail?: string;
-  /** Disappears (struck out). */
-  gone?: boolean;
-  /** Closes into a ligament (dashed). */
-  ligament?: boolean;
-  /** Key exam destination / adult vessel (the station the recall mode covers). */
-  key?: boolean;
-  /** Structure id for hover / card. */
-  structureId?: string;
-  /** Stage id so clicking can jump back to watch how it formed. */
-  stageId?: string;
-}
-
-export interface RecapBridge {
-  /** Body level, top to bottom (e.g. "Lepoa", "Toraxa", "Giltzurrunak", "Pelbisa"). */
-  level: string;
-  /** The paired veins that the anastomosis joins. */
-  pair: string;
-  /** What the bridge itself becomes (always a LEFT-side structure). */
-  becomes: string;
-  /** Where the left blood ends up on the right. */
-  into: string;
-  structureId?: string;
-  stageId?: string;
-}
-
-export interface RecapBlock {
+export interface StagePlate {
+  stage: string;
+  /** What the stage builds, in a few words ("Beheko kaba: 3 zati"). */
   title: string;
-  subtitle?: string;
-  color: string;
-  /** Stage id to replay this block's formation. */
-  stageId?: string;
-  /** Ordered lineage rows, each a line of stations (origin → … → adult). */
-  chains?: {
-    steps: RecapItem[];
-  }[];
-  /** Left → right anastomoses drawn across a midline, one per body level. */
-  bridges?: RecapBridge[];
-  /** Draw this assembly (stacked segments) in the block. */
-  assembly?: string;
-}
-
-export interface SchemeRecap {
-  id: string;
-  /** Stage whose completion triggers this whiteboard pause in Eskema mode. */
-  afterStage: string;
-  kicker: string;
-  title: string;
-  /** Short tab name. */
-  short: string;
-  subtitle: string;
-  blocks: RecapBlock[];
-  /** 2–3 high-yield takeaways ("Gogoratu beharrekoa") shown at the bottom of the board. */
-  takeaways: string[];
+  parts: PlatePart[];
+  /** Small grey landmark words (organs...). */
+  notes?: { text: string; x: number; y: number; at?: number }[];
+  /** One-line rule ("Gogoratu"); the latest one reached stays. */
+  rules?: { at: number; text: string }[];
+  /** Tree: the nodes whose subtrees this stage grows (rows appear as the narration names them). */
+  tree: string[];
 }
 
 export interface LiveSchemeDef {
   week: number;
   title: string;
-  /** One-line overarching rule pinned once reached (e.g. left → right anastomoses). */
-  rule?: {
-    at: SchemePoint;
-    text: string;
-  };
   groups: SchemeGroup[];
   nodes: SchemeNode[];
-  assemblies?: SchemeAssembly[];
-  recaps: SchemeRecap[];
+  plates: StagePlate[];
 }
