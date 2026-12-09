@@ -6,6 +6,7 @@ import { StudyMenu } from '@/components/shell/NavMenu';
 import { Fragment, useEffect, useEffectEvent, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { DECK_WEEKS, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
 import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
+import { topicNo } from '@/content/topic-no';
 import { EskemaPlate, GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
 import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/EskemaRecap';
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
@@ -281,7 +282,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           ☰ Aurkibidea
         </button>
         <div className={styles.where}>
-          <span className={styles.kick}>
+          <span className={`${styles.kick} ${styles.barTopics}`}>
             <TopicSwitch week={deck.week} />
             <span className={styles.kickRest}> · Apunte bisualak</span>
           </span>
@@ -315,6 +316,11 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           <button type="button" className={styles.railFold} onClick={() => setRailFolded(true)} title="Aurkibidea tolestu (I)">
             ‹ Tolestu
           </button>
+          {DECK_WEEKS.length > 1 && (
+            <p className={styles.railTopics}>
+              <TopicSwitch week={deck.week} />
+            </p>
+          )}
           <ul>
             <li>
               <button type="button" className={`${styles.railItem} ${page.kind === 'cover' ? styles.railOn : ''}`} onClick={() => goTo('azala')}>
@@ -464,11 +470,11 @@ function TopicSwitch({ week }: { week: number }) {
       {DECK_WEEKS.map((w) =>
         w === week ? (
           <span key={w} className={styles.topicOn} aria-current="page">
-            {w}. gaia
+            {topicNo(w)}. gaia
           </span>
         ) : (
-          <Link key={w} href={`/apunteak/${w}`} className={styles.topicLink} title={`Joan ${w}. gaiaren apunteetara`}>
-            {w}. gaia
+          <Link key={w} href={`/apunteak/${w}`} className={styles.topicLink} title={`Joan ${topicNo(w)}. gaiaren apunteetara`}>
+            {topicNo(w)}. gaia
           </Link>
         ),
       )}

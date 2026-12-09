@@ -2,16 +2,22 @@ import type { Deck, DeckSlide, NotesRef } from './types';
 import { liveSchemeOf, type LiveSchemeDef } from '@/content/sim-scheme';
 import { DECK_13 } from './w13';
 import { DECK_14 } from './w14';
+import { DECK_23 } from './w23';
+import { DECK_24 } from './w24';
 import { SCHEME_14 } from './scheme14';
+import { SCHEME_23 } from './scheme23';
+import { SCHEME_24 } from './scheme24';
 import BLUE_13 from './blue-13.json';
 import BLUE_14 from './blue-14.json';
+import BLUE_23 from './blue-23.json';
+import BLUE_24 from './blue-24.json';
 
 export type { Deck, DeckItem, DeckRecap, DeckSlide, DeckStep, DeckWarning, NotesRef } from './types';
 
-const DECKS: Record<number, Deck> = { 13: DECK_13, 14: DECK_14 };
-const BLUE: Record<number, Record<string, number>> = { 13: BLUE_13, 14: BLUE_14 };
+const DECKS: Record<number, Deck> = { 13: DECK_13, 14: DECK_14, 23: DECK_23, 24: DECK_24 };
+const BLUE: Record<number, Record<string, number>> = { 13: BLUE_13, 14: BLUE_14, 23: BLUE_23, 24: BLUE_24 };
 /** Schemes drawn for the slides only (the simulator's Eskema does not offer them). */
-const DECK_SCHEMES: Record<number, LiveSchemeDef> = { 14: SCHEME_14 };
+const DECK_SCHEMES: Record<number, LiveSchemeDef> = { 14: SCHEME_14, 23: SCHEME_23, 24: SCHEME_24 };
 
 /** The scheme a deck draws: the simulator's own when it has one, else the deck's. */
 export const deckSchemeOf = (week: number): LiveSchemeDef | null => liveSchemeOf(week) ?? DECK_SCHEMES[week] ?? null;

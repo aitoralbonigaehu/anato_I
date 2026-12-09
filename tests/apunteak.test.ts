@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { blueShare, deckOf, deckSchemeOf, DECK_WEEKS, expandRef, isNotTaught, slideRefs, type DeckSlide } from '@/content/apunteak';
 import { w13 } from '@/content/notes-text/w13';
 import { w14 } from '@/content/notes-text/w14';
+import { w23 } from '@/content/notes-text/w23';
+import { w24 } from '@/content/notes-text/w24';
 import { partStateAt } from '@/content/sim-scheme';
 import { getWeek } from '@/content/registry';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const NOTES = { 13: w13, 14: w14 } as const;
+const NOTES = { 13: w13, 14: w14, 23: w23, 24: w24 } as const;
 const sentenceText = (p: { text: string }[]) => p.map((x) => x.text).join('');
 
 describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
   const deck = deckOf(week)!;
-  const notes = NOTES[week as 13 | 14];
+  const notes = NOTES[week as keyof typeof NOTES];
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
   const allIds = new Set(notes.flatMap((b) => b.sentences.map((s) => s.id)));
 

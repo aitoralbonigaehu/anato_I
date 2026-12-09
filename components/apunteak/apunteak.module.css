@@ -1651,3 +1651,17 @@
 @media (max-width: 1280px) {
   .kickRest { display: none; }
 }
+
+/* The topic switch also heads the index (always reachable, the drawer too); the bar keeps only the
+   current topic where it is narrow. */
+.railTopics {
+  margin: 0 10px 10px;
+  font: 600 10.5px/1.9 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--signal, #c2410c);
+}
+.railTopics .topics { flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 1280px) {
+  .barTopics .topicLink { display: none; }
+}
