@@ -251,7 +251,7 @@ const RAW: StagePlate[] = [
       { at: 5, text: 'Aurretik ikusita: enbrioiaren eskuina zure ezkerrean' },
     ],
     parts: [
-      { id: 'straight', color: C.plate, width: 10, d: 'M150,24 L150,164', goneAt: 1, labelUntil: 0, node: 'k-hodia', label: 'Bihotz hodi luze eta zuzena', labelAt: [92, 90], pin: [145, 90] },
+      { id: 'straight', color: C.plate, width: 10, d: 'M150,24 L150,164', goneAt: 4, labelUntil: 3, node: 'k-hodia', label: 'Bihotz hodi luze eta zuzena', labelAt: [92, 90], pin: [145, 90] },
       { id: 'cran', kind: 'flow', color: C.bulb, width: 3, d: 'M146,50 C138,70 126,90 118,112', at: 1, goneAt: 4, labelUntil: 3, label: 'Alde zefalikoa: aurrera, behera, eskuinera', labelAt: [92, 116], pin: [122, 104] },
       { id: 'caud', kind: 'flow', color: C.sinus, width: 3, d: 'M154,150 C164,128 174,100 180,70', at: 2, goneAt: 4, labelUntil: 3, label: 'Alde kaudala: atzera, gora, ezkerrera', labelAt: [208, 120], pin: [170, 120] },
       { id: 'sinus', kind: 'organ', color: C.sinus, d: blob(162, 34, 22, 7), at: 4, labelFrom: 6, node: 's-sinua', label: 'Zain sinua (atzean)', labelAt: [208, 26], pin: [178, 32] },

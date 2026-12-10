@@ -462,7 +462,9 @@ export const PLATES_13: StagePlate[] = [
       { at: 2, text: 'Beheko kaban nahasten da: morea' },
       { at: 4, text: '2. ZULO OBALA: esk. aurikulatik ezkerrera' },
       { at: 8, text: '3. HODI ARTERIOSOA: birikak saihestu' },
+      { at: 9, text: 'Beheranzko aorta: hodi arteriosoko odolarekin nahastuta → O₂ gutxiago' },
       { at: 10, text: 'Zilbor arteriak: odola karenara itzultzen da' },
+      { at: 11, text: 'Zilbor arteriak: hasieran aortatik → gero barneko iliakotik' },
     ],
   },
   {
@@ -482,6 +484,7 @@ export const PLATES_13: StagePlate[] = [
       { at: 5, text: 'Hodi benosoa → lotailu benosoa' },
       { at: 6, text: 'Hodi arteriosoa → lotailu arteriosoa' },
       { at: 7, text: 'Zulo obala ixten da (presioa ezkerrean handiago)' },
+      { at: 8, text: 'Primuma eta secunduma poliki fusionatzen: ~urtebete' },
       { at: 9, text: '%20an iragazkor geratzen da' },
     ],
   },
@@ -499,6 +502,7 @@ export const PLATES_13: StagePlate[] = [
       { at: 0, text: 'Lasterbide guztiak itxita: lotailuak' },
       { at: 2, text: 'Zain odola → biriketara' },
       { at: 3, text: 'Odol oxigenatua → ezk. aurikula → aorta' },
+      { at: 8, text: 'Trenkada ez guztiz itxita: odol gutxi nahasten → jaioberri zianotikoa' },
     ],
   },
   {
