@@ -361,7 +361,7 @@ const RAW: StagePlate[] = [
       { id: 'latB', color: '#38bdf8', width: 2.5, d: 'M175,118 L182,116 M174,130 L182,132', at: 3, node: 'dr-alboko', label: 'Alboko errai adarrak', sub: 'abdomenean', labelAt: [208, 118], pin: [180, 117] },
       { id: 'segB', color: C.is, width: 2, d: 'M176,58 L190,54 M178,74 L192,72 M178,90 L193,90 M177,106 L193,108 M172,142 L188,146 M166,158 L180,164', at: 3, node: 'sg-gorputz', label: 'Segmentu arteko adarrak', sub: 'atze albokoak', labelAt: [208, 150], pin: [186, 145] },
       // 3 abdominal trunks: drawn where the vitelline arteries were (beat 2), named on beat 5
-      { id: 'antGroup', kind: 'label', d: '', at: 2, labelUntil: 4, node: 'dr-aurre', label: 'Aurreko errai adarrak', sub: 'bitelo arterien ordez', labelAt: [92, 118], pin: [156, 124] },
+      { id: 'antGroup', kind: 'label', d: '', at: 2, labelUntil: 4, node: 'dr-aurre', label: 'Aurreko errai adarrak', sub: 'bitelo arterietatik', labelAt: [92, 118], pin: [156, 124] },
       { id: 'cel', color: C.a3, width: 3.5, d: 'M174,104 L152,104', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Enbor zeliakoa', sub: 'aurreko hestea', labelAt: [92, 100], pin: [158, 104] },
       { id: 'sma', color: C.a4, width: 3.5, d: 'M172,122 L144,124', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Goiko a. mesenterikoa', sub: 'bitarteko hestea', labelAt: [92, 124], pin: [152, 124] },
       { id: 'ima', color: '#7c5cff', width: 3.5, d: 'M168,142 L146,144', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Beheko a. mesenterikoa', sub: 'atzeko hestea', labelAt: [92, 152], pin: [152, 143] },

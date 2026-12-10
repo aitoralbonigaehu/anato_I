@@ -302,6 +302,12 @@ export const DECK_12: Deck = {
         ['Zein bi jatorri ditu barneko arteria karotidak?', 'Hurbileko zatia III. aorta arkutik; urrutiko atala aorta dortsalen alde kranealetik.'],
         ['Nondik sortzen dira kanpoko arteria karotidak?', 'Karotida komunaren ebaginazio edo kimu bezala.'],
       ],
+      warn: [
+        {
+          text: 'Egunak ez datoz bat apunteetan: 2.1 atalak dio lehenengo aorta-arku bikotea 27. egunean agertuta dagoela eta endekatzen hasten dela; 2.3.1 atalak, berriz, lehenengo eta bigarren arkuak gutxi gorabehera 28. egunean agertzen direla. Bi zenbakiak apunteetakoak dira; biek diote I. eta II. arkuak agertu eta laster desagertzen direla.',
+          notes: ['w12/2.1/p5/s1', 'w12/2.3.1/p3/s1'],
+        },
+      ],
       figures: [
         { file: 'irudia-7.jpg', caption: 'Arkuetatik eratutako arteriak: karotida komunak, barneko eta kanpoko karotidak, hodi karotideoa, aortaren makoa, arteria brakiozefalikoa, subklabioa eta hodi arteriosoa.' },
       ],
@@ -362,6 +368,12 @@ export const DECK_12: Deck = {
       ask: [
         ['Zein hiru ataletatik sortzen da eskuineko arteria subklabioa?', 'Hasiera: eskuineko IV. arkutik; bitartekoa: eskuineko aorta dortsaletik; urrutikoa: eskuineko 7. lepoko segmentu arteko arteriatik.'],
         ['Nondik sortzen da ezkerreko arteria subklabioa?', 'Ezkerreko 7. lepoko segmentu arteko arteriatik osorik (ez IV. arkutik).'],
+      ],
+      warn: [
+        {
+          text: 'Apunteen testuak, aorta makoaren urrutiko atala aipatu ondoren, «Honako hau, ezkerreko zazpigarren lepoko segmentuarteko arteriatik eratzen da» dio, makoaz ari balitz bezala. Ez: taulak argi uzten du ezkerreko zazpigarren segmentu arteko arteriatik ezkerreko ARTERIA SUBKLABIOA eratzen dela (gero askoz gorago kokatzen dena); makoaren urrutiko atala ezkerreko IV. arkutik dator.',
+          notes: ['w12/2.3.2/p15/s2-s4', 'w12/2.3.2/p10/s1', 'w12/2.3.2/p9/s1'],
+        },
       ],
       figures: [
         { file: 'irudia-7.jpg', caption: 'IV. arkuen garapen asimetrikoa: ezkerrekoa aortaren makoan, eskuinekoa arteria subklabioaren hasieran (7. segmentu arteko arteria eta aorta dortsalarekin).' },
@@ -583,7 +595,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Ezkerrean: bi adar zuzenean makotik',
-          text: 'Ezkerreko aldean ez dago enbor komunik: [[karot:ezkerreko karotida komuna]] eta [[seg:ezkerreko arteria subklabioa]] (hasieran beherago, ezkerreko [[n:7.]] segmentu arteko arteriatik, gero makora mugitua) [[k:makotik zuzenean]] irteten dira.',
+          text: 'Ezkerreko aldean ez dago enbor komunik: [[karot:ezkerreko karotida komuna]] eta [[seg:ezkerreko arteria subklabioa]] (hasiera batean beheranzko aortatik eta ezkerreko lepoko [[n:7.]] segmentu arteko arterietatik sortzen da, beherago, eta gero makora mugitzen da) [[k:makotik zuzenean]] irteten dira.',
           beat: 5,
           notes: ['w12/2.3.4/p11/s5', 'w12/2.3.4/p11/s8-s9', 'w12/2.4/p16/s5-s6'],
         },
@@ -601,7 +613,10 @@ export const DECK_12: Deck = {
       ],
       warn: [
         { text: 'Arteria brakiozefalikoa BAKARRA da (eskuinean): ez idatzi inoiz «eskuineko» edo «ezkerreko» brakiozefalikoa.', notes: ['w12/2.3.4/p11/s7'] },
-        { text: 'Kontuz apunteetako laburpenarekin: beheranzko aorta ezkerreko aorta dortsaletik dator (ezkerreko IV. arkutik aortaren makoaren urrutiko atala dator), eta eskuineko subklabioaren urrutiko atala eskuineko 7. segmentu arteko arteriatik dator (ez ezkerrekotik).', notes: ['w12/2.4/p16/s4', 'w12/2.4/p16/s8'] },
+        {
+          text: 'Kontuz 2.4ko laburpenarekin. (1) Eskuineko subklabioari buruz «bertatik ezkerreko zazpigarren segmentuarteko arteria sortuko da» dio; ESKUINEKOA izan behar du: eskuineko subklabioaren urrutiko atala eskuineko 7. lepoko segmentu arteko arteriatik dator (2.3.2). (2) Beheranzko aortaren ondoan «urrutiko atala, ezkerreko 4. arkutik» dio: hori aortaren makoaren urrutiko atala da; beheranzko aorta ezkerreko aorta dortsaletik dator (2.4, 2. aldaketa).',
+          notes: ['w12/2.4/p16/s4', 'w12/2.4/p16/s8', 'w12/2.3.2/p17/s2', 'w12/2.4/p5/s3'],
+        },
       ],
       ask: [
         ['Zein adar irteten dira aortaren makotik?', 'Lehenengo arteria brakiozefalikoa (bakarra), ondoren ezkerreko karotida komuna eta azkenik ezkerreko arteria subklabioa.'],
@@ -623,7 +638,7 @@ export const DECK_12: Deck = {
       steps: [
         {
           head: 'Aorta dortsalaren fusioa eta zilborrekoak',
-          text: 'Burualdeko bi [[dort:aorta dortsalak]] fusionatu egin dira. Abdomen mailan aortaren aurreko paretatik [[dort:zilborreko aorta pare]] bat sortzen da, oxigeno gutxiko odola karenara eramateko.',
+          text: 'Burualdeko bi [[dort:aorta dortsalak]] fusionatu egin dira. Abdomen mailan aortaren aurreko paretatik «[[dort:zilborreko aorta pare]] bat» sortzen da (apunteen hitzak: hau da, [[dort:zilborreko arteriak]]), oxigeno gutxiko odola karenara eramateko.',
           beat: 0,
           notes: ['w12/2.5/p3/s1-s2', 'w12/2.5/p7/s1'],
         },
@@ -641,7 +656,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Beheranzko aortaren hiru adar taldeak',
-          text: 'Torax mailatik behera fusionatutako [[dort:beheranzko aortatik]] [[n:3]] adar talde: [[k:aurreko errai adarrak]] (adar bentralak, hestera), [[k:alboko errai adarrak]] (abdomenean) eta [[seg:atze alboko adarrak]] (segmentu arteko arteriak, bilateralak, maila guztietan).',
+          text: 'Torax mailatik behera fusionatutako [[dort:beheranzko aortatik]] [[n:3]] adar talde: [[k:aurreko errai adarrak]] (adar bentralak, hestera), [[k:alboko errai adarrak]] (abdomenean) eta atze alboko adarrak ([[seg:segmentu arteko adarrak]], bilateralak, maila guztietan).',
           beat: 3,
           notes: ['w12/2.5/p3/s3-s4', 'w12/2.5/p4/s1', 'w12/2.5/p5/s1-s2', 'w12/2.5/p6/s1-s2'],
         },
@@ -682,31 +697,25 @@ export const DECK_12: Deck = {
       steps: [
         {
           head: 'Abdomeneko alboko errai arteriak',
-          text: 'Abdomenean [[dort:alboko errai arteriak]] abdomeneko erraiak irrigatzen dituzte (gehiago dira, baina [[n:3]] nagusiak ikasi behar dira).',
+          text: 'Abdomenean [[dort:alboko errai arteriak]] abdomeneko erraiak irrigatzen dituzte (gehiago dira, baina [[n:3]] bakarrik ikasi behar dira).',
           beat: 0,
           notes: ['w12/2.5.2/p3/s1'],
         },
         {
-          head: 'Adrenalak eta giltzurrun arteriak',
-          text: '[[dort:Erdiko giltzurrun gaineko arteriak]] (arteria adrenalak: giltzurrun gaineko guruinen irrigazioan) eta [[dort:giltzurrun arteriak]] (giltzurrunak irrigatu).',
+          head: 'Adrenalak, giltzurrunekoak, gonadalak, beheko diafragmakoak',
+          text: '[[dort:Erdiko giltzurrun gaineko arteriak]] = arteria adrenalak ([[u:giltzurrun gaineko guruinen irrigazioan parte hartu]]); [[dort:giltzurrun arteriak]] ([[u:giltzurrunak irrigatu]]); [[dort:arteria gonadalak]] ([[u:obulutegiak edo barrabilak irrigatu]]): emakumeetan [[k:obulutegi-arteriak]], gizonetan [[k:arteria espermatikoak]] edo barrabiletako arteriak ([[u:luzeagoak dira beherago daudelako]]); eta [[dort:beheko diafragma arteriak]] (diafragmaren beheko aurpegia irrigatu).',
           beat: 1,
-          notes: ['w12/2.5.2/p4/s1', 'w12/2.5.2/p5/s1'],
-        },
-        {
-          head: 'Arteria gonadalak eta beheko diafragmakoak',
-          text: '[[dort:Arteria gonadalak]]: emakumeetan [[k:obulutegi-arteriak]], gizonetan [[k:arteria espermatikoak]] (barrabiletako arteriak, luzeagoak beherago daudelako). Gainera, [[dort:beheko diafragma arteriak]] (diafragmaren beheko aurpegia).',
-          beat: 2,
-          notes: ['w12/2.5.2/p6/s1-s2', 'w12/2.5.2/p7/s1'],
+          notes: ['w12/2.5.2/p4/s1', 'w12/2.5.2/p5/s1', 'w12/2.5.2/p6/s1-s2', 'w12/2.5.2/p7/s1'],
         },
         {
           head: 'Segmentu arteko arteriak (somiten artean)',
-          text: '[[seg:Segmentu arteko arteriak]] (atze alboko arteriak, somiten artean kokatuak) maila guztietan daude; atzeko adarrak bizkarreko muskulu ildaskatuak, orno muina eta larruazala irrigatzeko. Mailaka izen desberdinak dituzte.',
+          text: '[[seg:Segmentu arteko arteriak]] (atze alboko arteriak, somiten artean kokatuak) maila guztietan daude; denetatik [[seg:atzeko adar bat dortsora]] irteten da, bizkarreko muskulu ildaskatuak, orno muina eta larruazala irrigatzeko. Mailaka izen desberdinak dituzte.',
           beat: 3,
           notes: ['w12/2.5.3/p3/s1-s3', 'w12/2.5.3/p8/s1'],
         },
         {
           head: 'Lepoan: luzetarako anastomosiak → orno arteriak',
-          text: 'Lepo eskualdean segmentu arteko arterien artean luzetarako [[k:anastomosiak]] (egitura tubularren arteko konexioak) agertzen dira, eta batzuek aortarekin zuten lotura galtzen dute: hortik [[seg:orno arteriak]], lepoko arteria sakonak, lepoko goranzko arteria, epigastrikoak, titiko arteriak…',
+          text: 'Lepo eskualdean segmentu arteko arterien artean luzetarako [[k:anastomosiak]] (egitura tubularren arteko konexioak) agertzen dira, eta batzuek aortarekin zuten lotura galtzen dute: hortik [[seg:orno arteriak, lepoko arteria sakonak, lepoko goranzko arteria]], epigastrikoak, titiko arteriak…',
           beat: 4,
           notes: ['w12/2.5.3/p4/s2-s3', 'w12/2.5.3/p9/s1'],
         },
@@ -724,12 +733,18 @@ export const DECK_12: Deck = {
         },
       ],
       exam: [
-        'Alboko errai arteriak (abdomenean): erdiko giltzurrun gainekoak (adrenalak), giltzurrun arteriak, gonadalak (obulutegi / espermatikoak, azkenak luzeagoak) eta beheko diafragma arteriak.',
+        'Alboko errai arteriak (abdomenean): erdiko giltzurrun gainekoak (adrenalak), giltzurrun arteriak, gonadalak (obulutegi-arteriak / arteria espermatikoak, [[u:azkenak luzeagoak]]) eta beheko diafragma arteriak.',
         'Segmentu arteko arteriak (atze albokoak, somiten artean): lepoan anastomosiak (orno arteriak…) eta 7. mailan subklabioak; toraxean saihets artekoak; gerrian lunbarrak; sakroan alboko sakroak.',
       ],
       ask: [
-        ['Zergatik dira gizonen arteria espermatikoak emakumeen obulutegi-arteriak baino luzeagoak?', 'Barrabilak beherago daudelako.'],
+        ['[[u:Zergatik dira gizonen arteria espermatikoak emakumeen obulutegi-arteriak baino luzeagoak?]]', '[[u:Barrabilak beherago daudelako.]]'],
         ['Nola sortzen dira orno arteriak lepoan?', 'Lepoko segmentu arteko arterien artean luzetarako anastomosiak eratuz eta aortarekiko lotura galduz.'],
+      ],
+      warn: [
+        {
+          text: 'Apunteek «gehiago dira baina 3 bakarrik ikasi behar ditugu» diote, baina jarraian lau zerrendatzen dituzte: adrenalak, giltzurrun arteriak, gonadalak eta beheko diafragma arteriak. Hemen laurak ematen dira, apunteetan bezala.',
+          notes: ['w12/2.5.2/p3/s1'],
+        },
       ],
       figures: [
         { file: 'irudia-9.jpg', caption: 'Zeharkako ebaketa: errai adar mediala, alboko errai adarra eta segmentu arteko arteria (epimero eta hipomeroaren muskuluetara).' },
@@ -765,10 +780,16 @@ export const DECK_12: Deck = {
           notes: ['w12/2.6/p4/s1-s3'],
         },
         {
-          head: 'Barneko iliakoa eta zilborrekoen 2. konexioa',
-          text: '[[dort:Zilborreko arteriek]] aortarekin duten kontaktua galtzen dute, eta [[u:bigarren konexioaren ondorioz]] [[seg:barneko arteria iliakoarekin]] (goiko gernu maskuriaren arteria) konektatzen dira. Barneko iliakoaren adarrek pelbiseko organoak (gernu maskuria, umetokia, bagina…) eta ipurmasailak irrigatzen dituzte.',
+          head: 'Zilborrekoak barneko iliakora; barneko iliakoaren adarrak',
+          text: '[[dort:Zilborreko arteriek]] aortarekin duten kontaktua galtzen dute, beste arteria batekin kontaktatzeko: [[seg:barneko arteria iliakotik]] irtendako [[seg:goiko gernu maskuriaren arteriarekin]]. Barneko iliakoaren adarrek pelbiseko organoak (gernu maskuria, umetokia, bagina…) eta ipurmasailak irrigatzen dituzte.',
           beat: 3,
-          notes: ['w12/2.6/p3/s3-s4', 'w12/2.6/p5/s1-s3'],
+          notes: ['w12/2.6/p3/s3', 'w12/2.6/p5/s3'],
+        },
+        {
+          head: 'Bigarren konexioa',
+          text: '[[u:Garapenean zilborreko arteriek bigarren konexio bat egiten dute gainerako arteriekin]]: [[u:bigarren konexioaren ondorioz]] [[seg:barneko arteria iliakoa]] [[dort:zilborreko arteriarekin]] konektatzen da; [[u:zilborreko arteriek aorta dortsalarekin zuten konexioa galdu eta bertara konektatzen dira]].',
+          beat: 3,
+          notes: ['w12/2.6/p3/s4', 'w12/2.6/p5/s1-s2'],
         },
         {
           head: 'Jaio ondoren: lotailuak eta maskuriko arteria',
@@ -797,7 +818,8 @@ export const DECK_12: Deck = {
       section: '2.7',
       title: 'Goiko eta beheko gorputz adarren arteriak',
       stage: 'gorputz-adarrak',
-      lead: 'Gorputz adarren hastapenetan mesodermotik [[ard:hasierako ardatz arteriak]] sortzen dira: besoan arteria guztiak ardatz arteriatik datoz (subklabioekin konektatuta); hankan gehienak [[seg:arteria femoraletik]].',
+      lead: 'Apunteen arabera atal hau [[k:ez da jakin beharra]], amaierako laburpena izan ezik: gorputz adarretako [[ard:ardatzeko arteriek]] [[seg:arteria subklabioekin]] edo [[seg:kanpoko arteria iliakoarekin]] kontaktatzen dute; eta ez ahaztu aortaren atalak eta adarren jatorria.',
+      notes: ['w12/2.7.2/p4/s1-s2'],
       steps: [
         {
           head: 'Hasierako ardatz arterialak',
@@ -807,8 +829,8 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Goiko adarra: brakiala, hezur artekoa, arku sakona',
-          text: 'Urrutiko ataletik, [[ard:arteria brakiala]] [[ard:hezur arteko arteria]] batekin jarraia da, eta hau eskuaurrean [[ard:sakoneko arku]] batekin kontaktatzen du. Arteria guztiak (brakiala, hezur artekoa, arku sakona, kubitala, erradiala…) [[ard:hasierako ardatz arteriatik]] sortzen dira.',
-          beat: 2,
+          text: 'Urrutiko ataletik, [[ard:arteria brakiala]] [[ard:hezur arteko arteria]] batekin jarraia da, eta hau eskuaurrean [[ard:sakoneko arku]] batekin kontaktatzen du. Arteria guztiak (brakiala, hezur artekoa, arku sakona, [[ard:kubitala, erradiala]]…) [[ard:hasierako ardatz arteriatik]] sortzen dira.',
+          beat: 3,
           notes: ['w12/2.7.1/p4/s1-s2'],
         },
         {
@@ -824,18 +846,31 @@ export const DECK_12: Deck = {
           notes: ['w12/2.7.2/p3/s1'],
         },
         {
-          head: 'Hankako ardatz arteria vs femorala',
-          text: 'Beheko gorputz adarretako [[ard:hasierako ardatz arteria]] [[seg:barneko arteria iliakoarekin]] elkartzen da (ez femoralarekin), eta hortik oso arteria gutxi garatzen dira: [[ard:arteria ziatikoa]], [[ard:popliteoa]] eta [[ard:arteria peroneoaren]] ataltxoren bat. Gehienak [[seg:arteria femoraletik]] sortzen dira. Laburbilduz: ardatzeko arteriek subklabioekin eta kanpoko iliakoekin kontaktatzen dute; ez ahaztu aortaren atalak eta adarren jatorria.',
+          head: 'Hankako ardatz arteria: barneko iliakoarekin',
+          text: 'Beheko gorputz adarretako [[ard:hasierako ardatz arteria]] ez da femoralarekin kontaktatzen, [[seg:barneko arteria iliakoarekin]] baizik; hortik oso arteria gutxi garatzen dira: [[ard:arteria ziatikoa]], [[ard:popliteoa]] eta [[ard:arteria peroneoaren]] ataltxoren bat. Gehienak [[seg:arteria femoraletik]] sortzen dira.',
           beat: 6,
-          notes: ['w12/2.7.2/p3/s2-s4', 'w12/2.7.2/p4/s1-s2'],
+          notes: ['w12/2.7.2/p3/s2-s4'],
+        },
+        {
+          head: 'Jakin beharrekoa (laburpena)',
+          text: 'ATAL HONETAN JAKIN BEHARREKOA: hasieran goiko eta beheko gorputz adarretan sortzen diren [[ard:ardatzeko arteriek]] bertaraino iritsitako [[seg:kanpoko arteria iliakoarekin]] edo [[seg:arteria subklabioekin]] kontaktatzen dute. Ez ahaztu aortak dauzkan atal desberdinak eta aortatik irteten diren adarrak eta haien jatorria.',
+          beat: 5,
+          notes: ['w12/2.7.2/p4/s1-s2'],
         },
       ],
       exam: [
-        'Gorputz adarren hastapenetan hasierako ardatz arteriak (mesodermotik): besoan arteria guztiak (brakiala, hezur artekoa, arku sakona, kubitala, erradiala) ardatz arteriatik, subklabioekin konektatuta.',
-        'Hankan arteria gehienak arteria femoraletik (kanpoko iliakotik); ardatz arteria barneko iliakoarekin elkartu eta ziatikoa, popliteoa eta peroneoaren ataltxo bat bakarrik ematen ditu.',
+        'Gorputz adarretako ardatzeko arteriek (goikoan eta behekoan) arteria subklabioekin edo bertaraino iritsitako kanpoko arteria iliakoarekin kontaktatzen dute.',
+        'Ez ahaztu aortaren atal desberdinak eta aortatik irteten diren adarrak eta haien jatorria.',
+      ],
+      warn: [
+        {
+          text: 'Atal hau (2.7) apunteetan «EZ DA JAKIN BEHARRA» da, amaierako laburpena izan ezik. Gainera apunteek ez datoz bat hankari buruz: sarrerak eta laburpenak diote ardatz arteriak femoralarekin / kanpoko iliakoarekin konektatzen direla, baina 2.7.2ak dio hankako ardatz arteria ez dela femoralarekin kontaktatzen, barneko iliakoarekin baizik (ziatikoa, popliteoa, peroneoaren ataltxo bat), eta gehienak femoraletik sortzen direla. Ikasi laburpena.',
+          notes: ['w12/2.7/p3/s2', 'w12/2.7.2/p3/s2-s3', 'w12/2.7.2/p4/s1'],
+        },
       ],
       ask: [
-        ['Zein da goiko eta beheko gorputz adarren arterien jatorriaren alde nagusia?', 'Goikoan arteria guztiak hasierako ardatz arteriatik sortzen dira (subklabioa konektatu bakarrik); behekoan gehienak arteria femoraletik, eta ardatz arteriatik ziatikoa, popliteoa eta peroneoaren ataltxo bat bakarrik.'],
+        ['Zer da 2.7 ataletik jakin beharrekoa?', 'Gorputz adarretako ardatzeko arteriek arteria subklabioekin edo kanpoko arteria iliakoarekin kontaktatzen dutela; eta aortaren atalak eta adarren jatorria.'],
+        ['Besoko arteriak arteria subklabiotik eratortzen dira?', 'Ez: hasierako ardatz arteriatik sortzen dira; subklabioa konektatu bakarrik egiten da.'],
       ],
       figures: [
         { file: 'irudia-12.jpg', caption: 'Goiko gorputz adarren arterien garapena (30, 41 eta 46 egun): hasierako ardatz arteria, arteria brakiala, hezur artekoa, erradiala, kubitala, eskuahurreko arku sakona eta arteria subklabioa.' },
