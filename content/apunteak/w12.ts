@@ -147,13 +147,13 @@ export const DECK_12: Deck = {
         },
         {
           head: 'I. arkua → arteria maxilarrak',
-          text: '[[lehen:Lehenengo aorta-arku]] bikotea enbor arteriosoaren eta aorta dortsalaren artean agertzen da, baina poliki-poliki endekatu eta ia [[x:arku osoa desagertzen]] da. Geratzen diren ataletatik [[lehen:arteria maxilarrak]] garatzen dira.',
+          text: '[[lehen:Lehenengo]] aorta-arku bikotea enbor arteriosoaren eta aorta dortsalaren artean agertzen da, baina poliki-poliki endekatu eta ia [[x:arku osoa desagertzen]] da. Geratzen diren ataletatik [[lehen:arteria maxilarrak]] garatzen dira.',
           beat: 1,
           notes: ['w12/2.1/p5/s1-s2'],
         },
         {
           head: 'II. arkua → hioide azpikoa eta ointokikoa',
-          text: '[[lehen:Bigarren aorta-arkuetan]] gauza bera: atal garrantzitsuenak [[x:desagertzen]] dira, eta atal txikitik bi arteria garatzen dira: [[lehen:hioide azpiko arteria]] (arteria infrahioideoak) eta [[lehen:ointoki hezurraren arteria]].',
+          text: '[[lehen:Bigarren]] aorta-arkuetan gauza bera: atal garrantzitsuenak [[x:desagertzen]] dira, eta atal txikitik bi arteria garatzen dira: [[lehen:hioide azpiko arteria]] (arteria infrahioideoak) eta [[lehen:ointoki hezurraren arteria]].',
           beat: 2,
           notes: ['w12/2.1/p6/s1-s2'],
         },
@@ -223,7 +223,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Ezkerreko luzapena (lodiagoa)',
-          text: '[[zaku:Ezkerreko luzapenetik]] (lodiagoa) [[k:aorta makoaren hasierako zatia]] eratzen da: goranzko aortaren jarraipena, beheranzko aortarekin jarraia.',
+          text: '[[zaku:Ezkerreko luzapenetik]] (lodiagoa) [[k:aorta makoaren hasierako]] zatia eratzen da: goranzko aortaren jarraipena, beheranzko aortarekin jarraia.',
           beat: 4,
           notes: ['w12/2.2.2/p5/s1', 'w12/2.2.2/p7/s1-s2'],
         },
@@ -259,7 +259,7 @@ export const DECK_12: Deck = {
       steps: [
         {
           head: 'I. arkua (28. eguna) → maxilarrak',
-          text: '[[lehen:Lehenengo eta bigarren arkuak]] gutxi gorabehera [[n:28. egunean]] agertu eta gutxira desagertzen dira. Lehenengo arkuetatik ataltxo txiki bat geratzen da: [[lehen:arteria maxilarrak]].',
+          text: '[[lehen:Lehenengo]] eta bigarren arkuak gutxi gorabehera [[n:28. egunean]] agertu eta gutxira desagertzen dira. Lehenengo arkuetatik ataltxo txiki bat geratzen da: [[lehen:arteria maxilarrak]].',
           beat: 0,
           notes: ['w12/2.3.1/p3/s1', 'w12/2.3.1/p4/s1'],
         },
@@ -277,7 +277,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Karotida komunak eta barnekoaren hurbila',
-          text: 'Ezkerreko eta eskuineko [[karot:III. arkuetatik]] [[karot:arteria karotida komunak]] sortzen dira, eta haietatik irteten diren [[karot:barneko karotiden hurbileko zatiak]].',
+          text: 'Ezkerreko eta eskuineko [[karot:III.]] arkuetatik [[karot:arteria karotida komunak]] sortzen dira, eta haietatik irteten diren [[karot:barneko karotiden]] hurbileko zatiak.',
           beat: 3,
           notes: ['w12/2.3.2/p4/s1'],
         },
@@ -318,7 +318,7 @@ export const DECK_12: Deck = {
       steps: [
         {
           head: 'IV. arkuen garapen asimetrikoa',
-          text: 'Ezkerreko eta eskuineko [[mako:laugarren aorta-arkuek]] [[k:garapen desberdina]] dute.',
+          text: 'Ezkerreko eta eskuineko [[mako:laugarren]] aorta-arkuek [[k:garapen desberdina]] dute.',
           beat: 0,
           notes: ['w12/2.3.2/p8/s1', 'w12/2.3.2/p14/s1'],
         },
@@ -336,13 +336,13 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Eskuineko IV. arkua → esk. subklabioaren hasiera',
-          text: 'Eskuineko IV. arkutik [[mako:eskuineko arteria subklabioaren]] (eskuineko lepauztaipeko arteria) [[k:hasierako (proximala) atala]] eratzen da.',
+          text: 'Eskuineko IV. arkutik [[mako:eskuineko arteria subklabioaren]] (eskuineko lepauztaipeko arteria) hasierako (proximala) atala eratzen da.',
           beat: 3,
           notes: ['w12/2.3.2/p11/s1', 'w12/2.3.2/p17/s1'],
         },
         {
           head: 'Eskuineko subklabioaren hiru zatiak',
-          text: 'Arkuetatik eratutako arteria honetan hiru jatorri: hasiera [[mako:esk. IV. arkutik]], [[k:bitarteko atala]] [[dort:eskuineko aorta dortsaletik]], eta [[k:urrutiko atala]] [[seg:eskuineko 7. lepoko segmentu arteko arteriatik]].',
+          text: 'Arkuetatik eratutako arteria honek hiru jatorri ditu: hasiera = [[mako:esk. IV. arkua]]; bitarteko atala = [[dort:eskuineko aorta dortsala]]; urrutiko atala = [[seg:eskuineko 7. lepoko segmentu arteko arteria]] (eskuineko aorta dortsaletik irteten dena).',
           beat: 4,
           notes: ['w12/2.3.2/p12/s1', 'w12/2.3.2/p13/s1', 'w12/2.3.2/p16/s1', 'w12/2.3.2/p17/s2'],
         },
@@ -379,25 +379,25 @@ export const DECK_12: Deck = {
       steps: [
         {
           head: 'Hasierako birika arteriak',
-          text: 'Eskuineko eta ezkerreko [[birik:seigarren arkuek]] garapen desberdina dute. Lehen momentutik, seigarren arkuetatik ebaginazio edo adartxoak garatzen dira: [[birik:hasierako birika arteria]].',
+          text: 'Eskuineko eta ezkerreko [[birik:seigarren]] arkuek garapen desberdina dute. Lehen momentutik, seigarren arkuetatik ebaginazio edo adartxoak garatzen dira: [[birik:hasierako birika arteria]].',
           beat: 0,
           notes: ['w12/2.3.4/p3/s1-s2', 'w12/2.3.4/p4/s1'],
         },
         {
           head: 'Ezkerreko hurbila → ezkerreko birika arteria',
-          text: 'Ezkerreko aldean, [[n:6.]] arkuaren [[k:hurbileko ataletik]] eta arku honetan garatutako hasierako ezkerreko birika-arteriatik [[birik:ezkerreko birika-arteria]] garatzen da.',
+          text: 'Ezkerreko aldean, [[n:6.]] arkuaren hurbileko ataletik eta arku honetan garatutako hasierako ezkerreko birika-arteriatik [[birik:ezkerreko birika-arteria]] garatzen da.',
           beat: 1,
           notes: ['w12/2.3.4/p5/s1', 'w12/2.3.4/p9/s1'],
         },
         {
           head: 'Ezkerreko urrutia → hodi arteriosoa',
-          text: 'Ezkerreko VI. arkuaren [[k:urrutiko ataletik]] [[birik:hodi arteriosoa]] garatzen da, ezkerreko birika-arteria aorta-arteriarekin komunikatzen duena.',
+          text: 'Ezkerreko VI. arkuaren urrutiko ataletik [[birik:hodi arteriosoa]] garatzen da, ezkerreko birika-arteria aorta-arteriarekin komunikatzen duena.',
           beat: 2,
           notes: ['w12/2.3.4/p6/s1', 'w12/2.3.4/p9/s2'],
         },
         {
           head: 'Eskuinean: urrutia desagertu, hurbila birika arteria',
-          text: 'Eskuineko aldean, seigarren arkuaren [[x:urrutiko atala desagertzen]] da, eta [[k:hurbileko ataletik]] (eta hasierako eskuineko birika-arteriatik) [[birik:eskuineko birika-arteria]] garatzen da.',
+          text: 'Eskuineko aldean, [[x:seigarren arkuaren urrutiko atala]] desagertzen da, eta hurbileko ataletik (eta hasierako eskuineko birika-arteriatik) [[birik:eskuineko birika-arteria]] garatzen da.',
           beat: 3,
           notes: ['w12/2.3.4/p7/s1', 'w12/2.3.4/p8/s1', 'w12/2.3.4/p10/s1'],
         },
@@ -437,7 +437,7 @@ export const DECK_12: Deck = {
         },
         {
           head: '2. Eskuineko aorta dortsala ixten',
-          text: '[[n:2.]] Eskuineko VII. lepoko segmentu arteko arteriaren eta aorta dortsal komunaren arteko [[x:eskuineko aortaren ataltxoa]] desagertzen da: [[dort:ezkerreko aorta]] bakarrik geratzen da, eta hortik eratuko da [[dort:beheranzko aorta]].',
+          text: '[[n:2.]] Eskuineko VII. lepoko segmentu arteko arteriaren eta aorta dortsal komunaren arteko [[x:eskuineko aortaren]] ataltxoa desagertzen da: [[dort:ezkerreko aorta]] bakarrik geratzen da, eta hortik eratuko da [[dort:beheranzko aorta]].',
           beat: 2,
           notes: ['w12/2.4/p5/s1-s3'],
         },
@@ -449,13 +449,13 @@ export const DECK_12: Deck = {
         },
         {
           head: '4. Ezkerreko subklabioa makora igotzen',
-          text: '[[n:4.]] Lepoaren eraketarekin arteria brakiozefalikoa eta karotidak luzatzen dira, eta [[seg:ezkerreko lepauztaipeko arteriak]] bere hasierako jatorria galdu eta [[k:askoz gorago]] kokatzen da, [[zaku:aortaren makotik]] irtenez.',
+          text: '[[n:4.]] Lepoaren eraketarekin arteria brakiozefalikoa eta karotidak luzatzen dira, eta ezkerreko lepauztaipeko arteriak ([[seg:ezkerreko subklabioak]]) bere hasierako jatorria galdu eta [[k:askoz gorago]] kokatzen da, [[zaku:aortaren makotik]] irtenez.',
           beat: 4,
           notes: ['w12/2.4/p7/s1'],
         },
         {
           head: 'Bihotza perikardio barrunbera',
-          text: 'Lepoaren eraketarekin, lepo mailan sortutako bihotza [[k:toraxeko perikardio barrunbera]] jaisten da.',
+          text: 'Lepoaren eraketarekin, lepo mailan sortutako [[k:bihotza]] toraxeko perikardio barrunbera jaisten da.',
           beat: 5,
           notes: ['w12/2.4/p7/s2'],
         },
@@ -754,7 +754,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Arteria iliako primitiboak (gerriko V.)',
-          text: 'Gerriko [[k:V. segmentu arteko arteriatik]] sortzen dira [[seg:arteria iliako primitiboak]] (ezker eta eskuinaldean), aorta dortsalarekin lotuta; haietatik [[n:bi]] adar sortzen dira.',
+          text: 'Gerriko V. segmentu arteko arteriatik sortzen dira [[seg:arteria iliako primitiboak]] (ezker eta eskuinaldean), aorta dortsalarekin lotuta; haietatik [[n:bi]] adar sortzen dira.',
           beat: 1,
           notes: ['w12/2.6/p3/s5-s7'],
         },
@@ -772,7 +772,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Jaio ondoren: lotailuak eta maskuriko arteria',
-          text: 'Jaio ondoren, [[dort:zilborreko arteriak]] (fetuaren odol desoxigenatua karenara zeramatenak) ixten dira: [[k:urrutiko ataletik]] [[dort:erdialdeko zilbor lotailuak]]; [[k:hurbileko ataletik]] [[dort:goiko gernu maskuriaren arteria]].',
+          text: 'Jaio ondoren, [[dort:zilborreko arteriak]] (fetuaren odol desoxigenatua karenara zeramatenak) ixten dira: urrutiko ataletik [[dort:erdialdeko zilbor lotailuak]]; hurbileko ataletik [[dort:goiko gernu maskuriaren arteria]].',
           beat: 4,
           notes: ['w12/2.6/p6/s1-s2', 'w12/2.6/p7/s1', 'w12/2.6/p8/s1'],
         },

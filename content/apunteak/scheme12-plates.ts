@@ -148,8 +148,8 @@ const RAW: StagePlate[] = [
       { id: 'a12', color: C.a1, width: 2, d: 'M144,64 C138,46 128,32 118,26 M156,64 C162,46 172,32 182,26', goneAt: 0, label: 'I. eta II. arku aortikoak', sub: 'desagertuta', labelAt: [208, 18], pin: [174, 31] },
       { id: 'asc', kind: 'organ', color: C.sac, d: blob(150, 74, 14, 11), at: 2, node: 'zk-goranzko', label: 'Goranzko aorta', sub: 'enbor arteriosotik', labelAt: [92, 34], pin: [148, 68], renamed: { at: 3, label: 'Aorta zakua → goranzko aorta', sub: 'bi luzapen, ez simetrikoak' } },
       // The sac's two horns, unequal from beat 3: the left thick, the right narrow.
-      { id: 'hornL', color: C.sac, width: 7, d: 'M156,70 C166,64 174,64 182,66', at: 3, labelFrom: 4, node: 'zk-makoa', label: 'Ezkerreko luzapena', sub: '(lodiagoa) → aorta makoaren hasiera', labelAt: [208, 42], pin: [170, 64] },
-      { id: 'hornR', color: C.sac, width: 4.5, d: 'M144,70 C134,64 126,64 118,66', at: 3, labelFrom: 5, node: 'zk-brakio', label: 'Eskuineko luzapena', sub: '(estuagoa) → arteria brakiozefalikoa', labelAt: [92, 62], pin: [130, 64] },
+      { id: 'hornL', color: C.sac, width: 7, d: 'M156,70 C166,64 174,64 182,66', at: 3, labelFrom: 4, node: 'zk-makoa', label: 'Ezk. luzapena → aorta makoaren hasiera', sub: '(lodiagoa)', labelAt: [208, 42], pin: [170, 64] },
+      { id: 'hornR', color: C.sac, width: 4.5, d: 'M144,70 C134,64 126,64 118,66', at: 3, labelFrom: 5, node: 'zk-brakio', label: 'Esk. luzapena → a. brakiozefalikoa', sub: '(estuagoa)', labelAt: [92, 62], pin: [130, 64] },
       // III & IV arches enlarged
       { id: 'a3', color: C.a3, width: 5.5, d: 'M136,64 C126,52 120,48 118,48 M164,64 C174,52 180,48 182,48', at: 1, node: 'a3-arkua', label: 'III. arkuak', labelAt: [208, 72], pin: [176, 54] },
       { id: 'a4', color: C.a4, width: 5, d: 'M136,74 C126,78 120,82 118,86 M164,74 C174,78 180,82 182,86', at: 1, node: 'a4-arkua', label: 'IV. arkuak', labelAt: [92, 92], pin: [124, 80] },
@@ -177,12 +177,12 @@ const RAW: StagePlate[] = [
       { id: 'a1g', color: C.a1, width: 2, d: 'M136,52 C120,44 114,48 114,56 M164,52 C180,44 186,48 186,56', goneAt: 0, label: 'I. → arteria maxilarrak', labelAt: [92, 34], pin: [122, 48] },
       { id: 'a2g', color: C.a2, width: 2, d: 'M136,68 C120,62 114,66 114,74 M164,68 C180,62 186,66 186,74', at: 1, goneAt: 1, node: 'a2-hio', label: 'II. → hioide + ointokikoa', labelAt: [208, 34], pin: [178, 66] },
       // III arches -> common carotid + proximal internal carotid
-      { id: 'ccR', color: C.a3, width: 5.5, d: 'M128,110 L128,76', at: 2, node: 'a3-kom', label: 'Karotida komunak', sub: 'III. arkuetatik', labelAt: [92, 108], pin: [128, 98] },
+      { id: 'ccR', color: C.a3, width: 5.5, d: 'M128,110 L128,76', at: 2, node: 'a3-kom', label: 'III. arkuak', sub: 'bi aldeetan berdin', labelAt: [92, 108], pin: [128, 98], renamed: { at: 3, label: 'Karotida komunak (III. arkuak)' } },
       { id: 'ccL', color: C.a3, width: 5.5, d: 'M172,110 L172,76', at: 2, node: 'a3-kom' },
       { id: 'icProxR', color: C.a3, width: 4.5, d: 'M128,76 C120,76 114,78 114,68', at: 3, node: 'a3-barn', label: 'Barneko karotida (hurbila)', sub: 'III. arkutik', labelAt: [92, 74], pin: [120, 76] },
       { id: 'icProxL', color: C.a3, width: 4.5, d: 'M172,76 C180,76 186,78 186,68', at: 3, node: 'a3-barn' },
       // Cranial dorsal aortas -> distal internal carotid
-      { id: 'icDistR', color: C.da, width: 4.5, d: 'M114,68 L114,24', at: 4, node: 'a3-barn', label: 'Barneko karotida (urrutia)', sub: 'aorta dortsaletik', labelAt: [208, 66], pin: [186, 46] },
+      { id: 'icDistR', color: C.da, width: 4.5, d: 'M114,68 L114,24', at: 4, node: 'a3-barn', label: 'Aorta dortsala → barneko karotida (urrutia)', labelAt: [208, 66], pin: [186, 46] },
       { id: 'icDistL', color: C.da, width: 4.5, d: 'M186,68 L186,24', at: 4, node: 'a3-barn' },
       // External carotids as buds
       { id: 'ecR', color: C.a3, width: 3.5, d: 'M130,76 L138,32', at: 5, node: 'a3-kanp', label: 'Kanpoko karotidak', sub: 'karotida komunaren kimuak', labelAt: [208, 104], pin: [164, 54] },
@@ -257,7 +257,7 @@ const RAW: StagePlate[] = [
       { at: 4, text: '3–4. Bihotza toraxera jaitsi; ezk. subklabioa makora igotzen' },
     ],
     parts: [
-      { id: 'mako', color: C.sac, width: 7, d: 'M148,144 L148,108 C148,88 184,88 186,116', node: 'zk-makoa' },
+      { id: 'mako', color: C.sac, width: 7, d: 'M148,144 L148,108 C148,88 184,88 186,116', node: 'zk-makoa', label: 'Aortaren makoa', labelAt: [208, 112], pin: [182, 100] },
       { id: 'daL', color: C.da, width: 7, d: 'M186,116 C184,142 168,162 156,178', at: 2, node: 'dr-beher', label: 'Beheranzko aorta', sub: 'ezk. aorta dortsaletik', labelAt: [208, 162], pin: [172, 156] },
       // Carotid ducts disappearing (beat 1)
       { id: 'cdR', color: C.da, width: 3, d: 'M116,70 L116,96', goneAt: 1, node: 'dr-karot', label: 'Hodi karotideoak', sub: 'III. eta IV. artean · desagertu', labelAt: [92, 74], pin: [116, 82] },
@@ -351,16 +351,21 @@ const RAW: StagePlate[] = [
       { id: 'body', kind: 'organ', color: C.wall, d: 'M128,28 C102,48 102,136 130,168 C166,180 194,148 194,96 C194,46 162,20 128,28 Z' },
       { id: 'heart', kind: 'organ', color: C.heart, d: blob(144, 62, 12, 14), label: 'Bihotza', labelAt: [92, 54], pin: [138, 62] },
       { id: 'gut', color: C.gut, width: 6, d: 'M158,40 L158,92 C156,112 142,126 144,144 C146,158 158,162 164,162', label: 'Hestea', labelAt: [92, 84], pin: [156, 86] },
-      { id: 'aorta', color: C.da, width: 6, d: 'M152,52 C170,46 178,66 176,104 C174,136 168,158 160,168', node: 'dr-beher', label: 'Beheranzko aorta', labelAt: [208, 42], pin: [176, 62] },
+      { id: 'aorta', color: C.da, width: 6, d: 'M152,52 C170,46 178,66 176,104 C174,136 168,158 160,168', node: 'dr-beher', label: 'Aorta dortsal fusionatua', labelAt: [208, 42], pin: [176, 62], renamed: { at: 3, label: 'Beheranzko aorta' } },
       // Vitelline plexus -> regresses
       { id: 'vit', color: C.a3, width: 2.5, d: 'M172,116 L130,118 M170,126 L126,128', at: 1, goneAt: 2, labelUntil: 1, label: 'Bitelo arteriak', labelAt: [92, 118], pin: [142, 120] },
       // 5 esophageal pairs (thorax)
-      { id: 'esoph', color: C.is7, width: 2.5, d: 'M175,64 L160,64 M176,72 L160,72 M176,80 L160,80 M176,88 L160,88', at: 4, node: 'dr-aurre', label: '5 hestegorri bikote', sub: 'torax mailan', labelAt: [208, 76], pin: [168, 76] },
-      // 3 abdominal trunks
-      { id: 'cel', color: C.a3, width: 3.5, d: 'M174,104 L152,104', at: 5, node: 'dr-aurre', label: 'Enbor zeliakoa', sub: 'aurreko hestea', labelAt: [208, 104], pin: [164, 104] },
-      { id: 'sma', color: C.a4, width: 3.5, d: 'M172,122 L144,124', at: 5, node: 'dr-aurre', label: 'Goiko a. mesenterikoa', sub: 'bitarteko hestea', labelAt: [208, 132], pin: [160, 123] },
-      { id: 'ima', color: '#7c5cff', width: 3.5, d: 'M168,142 L146,144', at: 5, node: 'dr-aurre', label: 'Beheko a. mesenterikoa', sub: 'atzeko hestea', labelAt: [208, 160], pin: [158, 143] },
-      { id: 'umb', color: C.da, width: 3.5, d: 'M164,156 C146,158 124,152 108,144', at: 0, node: 'dr-zilbor', label: 'Zilborreko arteriak', sub: 'karenara', labelAt: [92, 148], pin: [124, 150] },
+      { id: 'esoph', color: C.is7, width: 2.5, d: 'M175,64 L160,64 M176,72 L160,72 M176,80 L160,80 M176,88 L160,88', at: 4, node: 'dr-aurre', label: '5 hestegorri bikote', sub: 'torax mailan', labelAt: [208, 70], pin: [168, 76] },
+      // Beat 3: the other two groups — lateral visceral (to the paired ridge) and segmental (dorsal, at every level).
+      { id: 'ridge', kind: 'organ', color: C.kidney, d: blob(184, 124, 6, 12), at: 3 },
+      { id: 'latB', color: '#38bdf8', width: 2.5, d: 'M175,118 L182,116 M174,130 L182,132', at: 3, node: 'dr-alboko', label: 'Alboko errai adarrak', sub: 'abdomenean', labelAt: [208, 118], pin: [180, 117] },
+      { id: 'segB', color: C.is, width: 2, d: 'M176,58 L190,54 M178,74 L192,72 M178,90 L193,90 M177,106 L193,108 M172,142 L188,146 M166,158 L180,164', at: 3, node: 'sg-gorputz', label: 'Segmentu arteko adarrak', sub: 'atze albokoak', labelAt: [208, 150], pin: [186, 145] },
+      // 3 abdominal trunks: drawn where the vitelline arteries were (beat 2), named on beat 5
+      { id: 'antGroup', kind: 'label', d: '', at: 2, labelUntil: 4, node: 'dr-aurre', label: 'Aurreko errai adarrak', sub: 'bitelo arterien ordez', labelAt: [92, 118], pin: [156, 124] },
+      { id: 'cel', color: C.a3, width: 3.5, d: 'M174,104 L152,104', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Enbor zeliakoa', sub: 'aurreko hestea', labelAt: [92, 100], pin: [158, 104] },
+      { id: 'sma', color: C.a4, width: 3.5, d: 'M172,122 L144,124', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Goiko a. mesenterikoa', sub: 'bitarteko hestea', labelAt: [92, 124], pin: [152, 124] },
+      { id: 'ima', color: '#7c5cff', width: 3.5, d: 'M168,142 L146,144', at: 2, labelFrom: 5, node: 'dr-aurre', label: 'Beheko a. mesenterikoa', sub: 'atzeko hestea', labelAt: [92, 152], pin: [152, 143] },
+      { id: 'umb', color: C.da, width: 3.5, d: 'M164,156 C146,158 124,152 108,144', at: 0, node: 'dr-zilbor', label: 'Zilborreko arteriak', sub: 'karenara', labelAt: [92, 174], pin: [118, 148] },
     ],
   },
 
@@ -383,13 +388,14 @@ const RAW: StagePlate[] = [
     parts: [
       // Beats 0–2: abdominal lateral visceral branches (mirrors irudia-11); all four named together on beat 1.
       { id: 'aor', color: C.da, width: 8, d: 'M150,30 L150,168', goneAt: 3, labelUntil: 2, node: 'dr-beher', label: 'Abdomeneko aorta', labelAt: [92, 34], pin: [148, 42] },
-      { id: 'adrG', kind: 'organ', color: C.adrenal, d: `${blob(126, 62, 10, 12)} ${blob(174, 62, 10, 12)}`, at: 1, goneAt: 3, labelUntil: 2 },
-      { id: 'adrA', color: C.adrenal, width: 3, d: 'M146,60 L132,60 M154,60 L168,60', at: 1, goneAt: 3, labelUntil: 2, node: 'dr-alboko', label: 'Giltzurrun gaineko a.', sub: 'arteria adrenalak', labelAt: [208, 56], pin: [166, 60] },
-      { id: 'kidG', kind: 'organ', color: C.kidney, d: `${blob(122, 98, 13, 18)} ${blob(178, 98, 13, 18)}`, at: 1, goneAt: 3, labelUntil: 2 },
-      { id: 'kidA', color: '#38bdf8', width: 3.5, d: 'M146,96 L132,96 M154,96 L168,96', at: 1, goneAt: 3, labelUntil: 2, node: 'dr-alboko', label: 'Giltzurrun arteriak', labelAt: [208, 96], pin: [164, 96] },
-      { id: 'gonG', kind: 'organ', color: C.gonad, d: `${blob(130, 146, 9, 15)} ${blob(170, 146, 9, 15)}`, at: 1, goneAt: 3, labelUntil: 2 },
-      { id: 'gonA', color: C.gonad, width: 3, d: 'M146,118 C138,128 134,138 132,146 M154,118 C162,128 166,138 168,146', at: 1, goneAt: 3, labelUntil: 2, node: 'dr-alboko', label: 'Gonadalak: obulutegi / espermatikoak', labelAt: [208, 140], pin: [164, 134] },
-      { id: 'diaA', color: C.da, width: 2.5, d: 'M146,44 L126,38 M154,44 L174,38', at: 1, goneAt: 3, labelUntil: 2, label: 'Beheko diafragma a.', labelAt: [92, 66], pin: [132, 40] },
+      { id: 'latGroup', kind: 'label', d: '', labelUntil: 0, node: 'dr-alboko', label: 'Alboko errai arteriak', sub: 'abdomenean', labelAt: [208, 96], pin: [160, 96] },
+      { id: 'adrG', kind: 'organ', color: C.adrenal, d: `${blob(126, 62, 10, 12)} ${blob(174, 62, 10, 12)}`, goneAt: 3, labelFrom: 1, labelUntil: 2 },
+      { id: 'adrA', color: C.adrenal, width: 3, d: 'M146,60 L132,60 M154,60 L168,60', goneAt: 3, labelFrom: 1, labelUntil: 2, node: 'dr-alboko', label: 'Giltzurrun gaineko a.', sub: 'arteria adrenalak', labelAt: [208, 56], pin: [166, 60] },
+      { id: 'kidG', kind: 'organ', color: C.kidney, d: `${blob(122, 98, 13, 18)} ${blob(178, 98, 13, 18)}`, goneAt: 3, labelFrom: 1, labelUntil: 2 },
+      { id: 'kidA', color: '#38bdf8', width: 3.5, d: 'M146,96 L132,96 M154,96 L168,96', goneAt: 3, labelFrom: 1, labelUntil: 2, node: 'dr-alboko', label: 'Giltzurrun arteriak', labelAt: [208, 96], pin: [164, 96] },
+      { id: 'gonG', kind: 'organ', color: C.gonad, d: `${blob(130, 146, 9, 15)} ${blob(170, 146, 9, 15)}`, goneAt: 3, labelFrom: 1, labelUntil: 2 },
+      { id: 'gonA', color: C.gonad, width: 3, d: 'M146,118 C138,128 134,138 132,146 M154,118 C162,128 166,138 168,146', goneAt: 3, labelFrom: 1, labelUntil: 2, node: 'dr-alboko', label: 'Gonadalak: obulutegi / espermatikoak', labelAt: [208, 140], pin: [164, 134] },
+      { id: 'diaA', color: C.da, width: 2.5, d: 'M146,44 L126,38 M154,44 L174,38', goneAt: 3, labelFrom: 1, labelUntil: 2, label: 'Beheko diafragma a.', labelAt: [92, 66], pin: [132, 40] },
       // Beats 3–6: cross-section (mirrors irudia-9): spinal cord, vertebral body, aorta ventral to it; the medial
       // branch to the gut, the lateral ones to the paired ridges (kidneys, gonads), segmental ones round the wall.
       { id: 'bodyX', kind: 'organ', color: C.wall, d: blob(150, 98, 52, 64), at: 3 },
