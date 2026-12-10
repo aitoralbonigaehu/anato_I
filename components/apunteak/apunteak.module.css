@@ -1444,6 +1444,13 @@
   font-size: 14.5px;
 }
 
+.slideBlue .title,
+.slideBlue .lead,
+.slideBlue .stepBody,
+.slideBlue .stepBody b {
+  color: var(--note-blue);
+}
+
 .blueBanner b {
   color: var(--note-blue);
 }

@@ -582,7 +582,7 @@ export const DECK_11: Deck = {
         },
         {
           head: 'Trenkada laprana',
-          text: 'Bi endokardio kuxin horiek hazi, hurbildu eta fusionatzen dira, arteria konoa trenkadatuz. [[kuxin:Trenkada laprana]] da (gandor bat aurre-eskuinaldean eta bestea atze-ezkerrean agertu delako).',
+          text: 'Bi endokardio kuxin horiek hazi, hurbildu eta fusionatzen dira, arteria konoa trenkadatuz. [[kuxin:Trenkada laprana]] da, gandorrak alde aurkakoetan (aurrean/atzean eta eskuinean/ezkerrean) agertu direlako (ikus oharra).',
           beat: 2,
           notes: ['w11/5.1/p4/s3-s4'],
         },
@@ -606,6 +606,10 @@ export const DECK_11: Deck = {
       ],
       warn: [
         { text: 'Apunteetan «sarrera ganbarak atal muskularrak (lisoak)» agertzen da parentesi artean, baina sarrera ganbarak atal muskular trabekulatuak dira; atal lisoak irteera ganbarak (infundibuluak) dira.', notes: ['w11/5.1/p4/s16'] },
+        {
+          text: 'Apunteek bi gandorren kokapena bi modutara ematen dute: lehenik «atze-eskuineko aldean eta aurre-ezkerreko aldean», eta jarraian «gandor bat aurre-eskuinaldean eta bestea atze-ezkerrean». Lehenengoa da sortzen diren espazioekin bat datorrena: trenkada laprana gandorren artean doa, eta haren aurre-eskuinean eskuineko infundibulua (birika arteria) eta atze-ezkerrean ezkerrekoa (aorta) geratzen dira.',
+          notes: ['w11/5.1/p4/s2', 'w11/5.1/p4/s4-s6'],
+        },
       ],
       ask: [
         ['Non geratzen da infundibulu bakoitza konoaren trenkadarekiko?', 'Eskuineko bentrikuluaren infundibulua (birika arteria) aurre-eskuinaldean; ezkerrekoarena (aorta) atze-ezkerrean.'],

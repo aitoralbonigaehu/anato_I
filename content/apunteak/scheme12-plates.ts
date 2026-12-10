@@ -85,12 +85,12 @@ const RAW: StagePlate[] = [
       { id: 'daL', color: C.da, width: 4.5, d: 'M188,26 L188,130 C188,144 154,148 150,156', node: 'dr-aortak', label: 'Ezk. aorta dortsala', labelAt: [208, 36], pin: [188, 38], renamed: { at: 4, label: 'Ezk. aorta dortsala', sub: 'alde zefalikoan banatuta' } },
       { id: 'daFused', color: C.da, width: 7, d: 'M150,154 L150,178', at: 3, node: 'dr-aortak', label: 'Aorta dortsal bakarra', sub: 'T4tik behera fusionatuta', labelAt: [208, 162], pin: [150, 166] },
       // 6 arch pairs
-      { id: 'a1', color: C.a1, width: 3, d: 'M132,48 C118,44 112,48 112,56 M168,48 C182,44 188,48 188,56', at: 2, label: 'I. arkua', labelAt: [92, 56], pin: [120, 48] },
-      { id: 'a2', color: C.a2, width: 3, d: 'M132,62 C118,58 112,62 112,70 M168,62 C182,58 188,62 188,70', at: 2, label: 'II. arkua', labelAt: [208, 62], pin: [180, 62] },
-      { id: 'a3', color: C.a3, width: 3.5, d: 'M132,76 C118,72 112,76 112,84 M168,76 C182,72 188,76 188,84', at: 2, label: 'III. arkua', labelAt: [92, 78], pin: [120, 76] },
-      { id: 'a4', color: C.a4, width: 3.5, d: 'M132,90 C118,86 112,90 112,98 M168,90 C182,86 188,90 188,98', at: 2, label: 'IV. arkua', labelAt: [208, 90], pin: [180, 90] },
-      { id: 'a5', color: C.a5, width: 2, d: 'M132,102 C120,100 112,102 112,108 M168,102 C180,100 188,102 188,108', at: 2, label: 'V. arkua', labelAt: [92, 100], pin: [120, 102] },
-      { id: 'a6', color: C.a6, width: 3.5, d: 'M136,114 C120,114 112,118 112,126 M164,114 C180,114 188,118 188,126', at: 2, label: 'VI. arkua', labelAt: [208, 120], pin: [180, 118] },
+      { id: 'a1', color: C.a1, width: 3, d: 'M132,48 C118,44 112,48 112,56 M168,48 C182,44 188,48 188,56', at: 2, label: 'I. aorta-arkua', labelAt: [92, 56], pin: [120, 48] },
+      { id: 'a2', color: C.a2, width: 3, d: 'M132,62 C118,58 112,62 112,70 M168,62 C182,58 188,62 188,70', at: 2, label: 'II. aorta-arkua', labelAt: [208, 62], pin: [180, 62] },
+      { id: 'a3', color: C.a3, width: 3.5, d: 'M132,76 C118,72 112,76 112,84 M168,76 C182,72 188,76 188,84', at: 2, label: 'III. aorta-arkua', labelAt: [92, 78], pin: [120, 76] },
+      { id: 'a4', color: C.a4, width: 3.5, d: 'M132,90 C118,86 112,90 112,98 M168,90 C182,86 188,90 188,98', at: 2, label: 'IV. aorta-arkua', labelAt: [208, 90], pin: [180, 90] },
+      { id: 'a5', color: C.a5, width: 2, d: 'M132,102 C120,100 112,102 112,108 M168,102 C180,100 188,102 188,108', at: 2, label: 'V. aorta-arkua', labelAt: [92, 100], pin: [120, 102] },
+      { id: 'a6', color: C.a6, width: 3.5, d: 'M136,114 C120,114 112,118 112,126 M164,114 C180,114 188,118 188,126', at: 2, label: 'VI. aorta-arkua', labelAt: [208, 120], pin: [180, 118] },
     ],
   },
 
@@ -241,7 +241,7 @@ const RAW: StagePlate[] = [
       // Right VI proximal -> right pulmonary artery
       { id: 'rpa', color: C.a6, width: 5, d: 'M152,112 C136,110 124,112 114,122', at: 3, node: 'a6-eskbir', label: 'Esk. birika arteria', sub: 'esk. VI. hurbileko atala', labelAt: [92, 122], pin: [126, 114] },
       // Right VI distal -> disappears
-      { id: 'rdist', color: C.a6, width: 3, d: 'M130,110 C122,100 118,90 116,80', at: 0, goneAt: 3, node: 'a6-arkua', label: 'Esk. VI. urrutia', sub: 'desagertzen da', labelAt: [92, 76], pin: [122, 96] },
+      { id: 'rdist', color: C.a6, width: 3, d: 'M130,110 C122,100 118,90 116,80', at: 0, goneAt: 3, node: 'a6-arkua', label: 'Esk. VI. arkuaren urrutia', sub: 'desagertzen da', labelAt: [92, 76], pin: [122, 96] },
     ],
   },
 
@@ -409,7 +409,7 @@ const RAW: StagePlate[] = [
       { id: 'isX', color: C.is, width: 3.5, d: 'M145,72 C120,68 106,86 106,112 C106,136 124,152 146,154 M155,72 C180,68 194,86 194,112 C194,136 176,152 154,154', at: 3, node: 'sg-gorputz', label: 'Segmentu arteko arteriak', sub: 'atze albokoak · somiten artean', labelAt: [208, 118], pin: [192, 112], renamed: { at: 5, label: 'Saihets artekoak, lunbarrak, alboko sakroak', sub: 'toraxa · gerria · sakroa' } },
       { id: 'dorsBr', color: C.is, width: 2.5, d: 'M134,70 C130,62 130,52 134,40 M166,70 C170,62 170,52 166,40', at: 3, label: 'Atzeko adarrak (dortsora)', sub: 'muskuluak, orno muina, larruazala', labelAt: [208, 72], pin: [169, 56] },
       // Beat 4 (neck): longitudinal anastomoses between the segmental arteries → vertebral arteries beside the vertebra.
-      { id: 'vert', kind: 'organ', color: C.is, d: `${blob(132, 54, 4, 4)} ${blob(168, 54, 4, 4)}`, at: 4, goneAt: 5, labelUntil: 4, node: 'sg-orno', label: 'Orno arteriak', sub: 'lepoko anastomosietatik', labelAt: [92, 62], pin: [131, 54] },
+      { id: 'vert', kind: 'organ', color: C.is, d: `${blob(132, 54, 4, 4)} ${blob(168, 54, 4, 4)}`, at: 4, goneAt: 5, labelUntil: 4, node: 'sg-orno', label: 'Anastomosiak → orno a., lepoko sakonak', sub: 'lepoan', labelAt: [92, 62], pin: [131, 54] },
       // Beat 6: at the 7th level the segmental artery runs out into the limb bud: the subclavian artery.
       { id: 'budX', kind: 'organ', color: C.wall, d: `${blob(99, 84, 5, 10)} ${blob(201, 84, 5, 10)}`, at: 6 },
       { id: 'sub7', color: C.is7, width: 3.5, d: 'M108,88 L97,84 M192,88 L203,84', at: 6, node: 'sg-7', label: 'Arteria subklabioak', sub: '7. mailan', labelAt: [92, 62], pin: [100, 85] },

@@ -304,8 +304,8 @@ export const DECK_12: Deck = {
       ],
       warn: [
         {
-          text: 'Egunak ez datoz bat apunteetan: 2.1 atalak dio lehenengo aorta-arku bikotea 27. egunean agertuta dagoela eta endekatzen hasten dela; 2.3.1 atalak, berriz, lehenengo eta bigarren arkuak gutxi gorabehera 28. egunean agertzen direla. Bi zenbakiak apunteetakoak dira; biek diote I. eta II. arkuak agertu eta laster desagertzen direla.',
-          notes: ['w12/2.1/p5/s1', 'w12/2.3.1/p3/s1'],
+          text: 'Egunak ez datoz bat apunteetan: 2.1 atalak (27. eguna) dio lehenengo aorta-arku bikotea agertuta dagoela eta endekatzen hasten dela; arkuen garapenaren atalak, berriz, lehenengo eta bigarren arkuak gutxi gorabehera 28. egunean agertzen direla. Bi zenbakiak apunteetakoak dira; biek diote I. eta II. arkuak agertu eta laster desagertzen direla.',
+          notes: ['w12/2.1/p4/s1', 'w12/2.1/p5/s1', 'w12/2.3.1/p3/s1'],
         },
       ],
       figures: [
@@ -461,7 +461,7 @@ export const DECK_12: Deck = {
         },
         {
           head: '4. Ezkerreko subklabioa makora igotzen',
-          text: '[[n:4.]] Lepoaren eraketarekin arteria brakiozefalikoa eta karotidak luzatzen dira, eta ezkerreko lepauztaipeko arteriak ([[seg:ezkerreko subklabioak]]) bere hasierako jatorria galdu eta [[k:askoz gorago]] kokatzen da, [[zaku:aortaren makotik]] irtenez.',
+          text: '[[n:4.]] Lepoaren eraketarekin arteria brakiozefalikoa eta karotidak luzatzen dira, eta ezkerreko lepauztaipeko arteriak ([[seg:ezkerreko subklabioak]]) bere hasierako jatorria galdu eta [[k:askoz gorago]] kokatzen da, aortaren makotik irtenez.',
           beat: 4,
           notes: ['w12/2.4/p7/s1'],
         },
@@ -614,7 +614,7 @@ export const DECK_12: Deck = {
       warn: [
         { text: 'Arteria brakiozefalikoa BAKARRA da (eskuinean): ez idatzi inoiz «eskuineko» edo «ezkerreko» brakiozefalikoa.', notes: ['w12/2.3.4/p11/s7'] },
         {
-          text: 'Kontuz 2.4ko laburpenarekin. (1) Eskuineko subklabioari buruz «bertatik ezkerreko zazpigarren segmentuarteko arteria sortuko da» dio; ESKUINEKOA izan behar du: eskuineko subklabioaren urrutiko atala eskuineko 7. lepoko segmentu arteko arteriatik dator (2.3.2). (2) Beheranzko aortaren ondoan «urrutiko atala, ezkerreko 4. arkutik» dio: hori aortaren makoaren urrutiko atala da; beheranzko aorta ezkerreko aorta dortsaletik dator (2.4, 2. aldaketa).',
+          text: 'Kontuz 2.4 ataleko laburpenarekin. (1) Eskuineko subklabioari buruz «bertatik ezkerreko zazpigarren segmentuarteko arteria sortuko da» dio; ESKUINEKOA izan behar du: eskuineko subklabioaren urrutiko atala eskuineko zazpigarren lepoko segmentu arteko arteriatik dator (laugarren arkuen atala). (2) Beheranzko aortaren ondoan «urrutiko atala, ezkerreko 4. arkutik» dio: hori aortaren makoaren urrutiko atala da; beheranzko aorta ezkerreko aorta dortsaletik dator.',
           notes: ['w12/2.4/p16/s4', 'w12/2.4/p16/s8', 'w12/2.3.2/p17/s2', 'w12/2.4/p5/s3'],
         },
       ],
@@ -715,7 +715,7 @@ export const DECK_12: Deck = {
         },
         {
           head: 'Lepoan: luzetarako anastomosiak → orno arteriak',
-          text: 'Lepo eskualdean segmentu arteko arterien artean luzetarako [[k:anastomosiak]] (egitura tubularren arteko konexioak) agertzen dira, eta batzuek aortarekin zuten lotura galtzen dute: hortik [[seg:orno arteriak, lepoko arteria sakonak, lepoko goranzko arteria]], epigastrikoak, titiko arteriak…',
+          text: 'Lepo eskualdean segmentu arteko arterien artean luzetarako [[k:anastomosiak]] (egitura tubularren arteko konexioak) agertzen dira, eta batzuek aortarekin zuten lotura galtzen dute: hortik [[seg:orno arteriak, lepoko arteria sakonak]], lepoko goranzko arteria, epigastrikoak, titiko arteriak…',
           beat: 4,
           notes: ['w12/2.5.3/p4/s2-s3', 'w12/2.5.3/p9/s1'],
         },
@@ -864,7 +864,7 @@ export const DECK_12: Deck = {
       ],
       warn: [
         {
-          text: 'Atal hau (2.7) apunteetan «EZ DA JAKIN BEHARRA» da, amaierako laburpena izan ezik. Gainera apunteek ez datoz bat hankari buruz: sarrerak eta laburpenak diote ardatz arteriak femoralarekin / kanpoko iliakoarekin konektatzen direla, baina 2.7.2ak dio hankako ardatz arteria ez dela femoralarekin kontaktatzen, barneko iliakoarekin baizik (ziatikoa, popliteoa, peroneoaren ataltxo bat), eta gehienak femoraletik sortzen direla. Ikasi laburpena.',
+          text: 'Gorputz adarren atala apunteetan «EZ DA JAKIN BEHARRA» da, amaierako laburpena izan ezik. Gainera apunteek ez datoz bat hankari buruz: sarrerak eta laburpenak diote ardatz arteriak femoralarekin / kanpoko iliakoarekin konektatzen direla, baina beheko gorputz adarren atalak dio hankako ardatz arteria ez dela femoralarekin kontaktatzen, barneko iliakoarekin baizik (ziatikoa, popliteoa, peroneoaren ataltxo bat), eta gehienak femoraletik sortzen direla. Ikasi laburpena.',
           notes: ['w12/2.7/p3/s2', 'w12/2.7.2/p3/s2-s3', 'w12/2.7.2/p4/s1'],
         },
       ],

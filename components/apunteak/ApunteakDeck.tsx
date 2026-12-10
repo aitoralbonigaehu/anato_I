@@ -197,8 +197,29 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const sectionOf = (number: string) =>
     [...deck.sections].sort((a, b) => b.number.length - a.number.length).find((s) => number === s.number || number.startsWith(`${s.number}.`)) ?? deck.sections[0];
   const go = (k: number) => k >= 0 && k < pages.length && goTo(pages[k].id);
-  const prev = at > 0 ? pages[at - 1] : null;
-  const next = at < pages.length - 1 ? pages[at + 1] : null;
+  // «Aurten emandakoa»: the arrows step over what the notes set wholly in blue — a slide, or a review
+  // whose slides are all blue. The index still opens them (marked blue), and «Osoa» walks through them.
+  const skipped = (k: number) => {
+    const p = pages[k];
+    if (full || !p) return false;
+    if (p.kind === 'slide') return slideNotTaught(deck.week, p);
+    if (p.kind !== 'recap') return false;
+    const own: DeckSlide[] = [];
+    for (let j = k - 1; j > 0 && pages[j].kind !== 'recap'; j--) if (pages[j].kind === 'slide') own.push(pages[j] as DeckSlide);
+    return own.length > 0 && own.every((x) => slideNotTaught(deck.week, x));
+  };
+  const nextAt = (() => {
+    let k = at + 1;
+    while (k < pages.length - 1 && skipped(k)) k++;
+    return k;
+  })();
+  const prevAt = (() => {
+    let k = at - 1;
+    while (k > 0 && skipped(k)) k--;
+    return k;
+  })();
+  const prev = prevAt >= 0 ? pages[prevAt] : null;
+  const next = nextAt < pages.length ? pages[nextAt] : null;
   const known = slides.filter((s) => gradeOf(grades, s.id) === 'bai').length;
 
   // «Fokua» as in the simulator: the bars go and the browser goes full screen; leaving one leaves both.
@@ -232,8 +253,8 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
       if (g) setGrade(deck.week, page.id, gradeOf(grades, page.id) === g.g ? null : g.g);
       return; // the slide walks its own steps with the arrows
     }
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(at + 1);
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(at - 1);
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(nextAt);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(prevAt);
   });
   useEffect(() => {
     const h = (e: KeyboardEvent) => onKey(e);
@@ -377,8 +398,8 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
               total={slides.length}
               original={original[page.id] ?? []}
               full={full}
-              onPrev={() => go(at - 1)}
-              onNext={() => go(at + 1)}
+              onPrev={() => go(prevAt)}
+              onNext={() => go(nextAt)}
             />
           )}
           {page.kind === 'recap' && <RecapPage key={page.id} item={page} def={def} stageIndex={stageIndex} stages={stages} week={deck.week} />}
@@ -387,7 +408,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
       </div>
 
       <footer className={styles.foot}>
-        <button type="button" className={styles.prev} disabled={!prev} onClick={() => go(at - 1)}>
+        <button type="button" className={styles.prev} disabled={!prev} onClick={() => go(prevAt)}>
           <span aria-hidden="true">←</span>
           <span>
             <b>Aurrekoa</b>
@@ -433,7 +454,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
         </div>
 
         {next ? (
-          <button type="button" className={styles.next} onClick={() => go(at + 1)}>
+          <button type="button" className={styles.next} onClick={() => go(nextAt)}>
             <span>
               <b>Hurrengoa</b>
               <small>{titleOf(next)}</small>
@@ -648,11 +669,12 @@ function SlideView({
 
   const figures = slide.figures ?? [];
   return (
-    <article ref={articleRef} className={styles.slide} aria-labelledby={`t-${slide.id}`}>
+    <article ref={articleRef} className={`${styles.slide} ${wholeBlue ? styles.slideBlue : ''}`} aria-labelledby={`t-${slide.id}`}>
       <Highlighter week={week} slideId={slide.id} map={hls} root={articleRef} />
       <header className={styles.slideHead}>
         <p className={styles.kick}>
           {slide.section} · {number}/{total}
+          {wholeBlue && <i className={styles.blueTag}>urdinez · aurten ez</i>}
         </p>
         <h1 id={`t-${slide.id}`} className={styles.title}>
           {slide.title}
