@@ -3,10 +3,11 @@ import { structures, weeks } from '@/content/registry';
 import type { Answers } from '@/components/shell/answers';
 import { evidenceOf, fairHit, intentOf, numbersIn, passagesOfSentences, searchNotes, sectionAsked, strongHit, warmNotes, type NotesContext, type NotesHit } from './notes';
 import { boldName, followupsFor, fromSentence, lineageOf, mentions, notesTarget, offlineReply, SAYS_WHERE, sourceOf, targetsOf, type Evidence } from './offline';
-import { pickPractice, wantsPractice } from './practice';
+import { loadPracticePool, pickPractice, wantsPractice } from './practice';
 import { CONFIDENT, confident, describeHere, factsFrom, GO, isFormationQuestion, nearestFrom, search, toTarget, vocabulary, wantsPlace, withFrom, type Hit } from './search';
-import { askingWord, detectLang, keyWords, match, queryTokens, spell, tokens, topicIn, withoutTopic, type Lang } from './text';
+import { askingWord, detectLang, fold, keyWords, match, queryTokens, spell, tokens, topicIn, withoutTopic, type Lang } from './text';
 import type { KimuAsk, KimuHere, KimuModelReply, KimuReply, KimuTurn } from './types';
+import { topicNo } from '@/content/topic-no';
 
 /** "Explain this", "zer da hau?": the question is about what is on screen, not about a named thing. */
 const DEICTIC = /\b(esto|esta|este|eso|aqu[ií]|ahora|hau|hori|hemen|orain|this|here|now)\b/i;
@@ -110,7 +111,7 @@ function practiceReply(question: string, here: KimuHere | null, answers: Answers
   const c = PRACTICE[lang];
   if (!items.length) return { reply: c.none, targets: [], sources: [], followups: [], mood: 'curious', source: 'offline' };
   const stage = here && weeks.find((w) => w.week === here.week)?.stages.find((s) => s.id === here.stage);
-  const scopeName = concept ? structures.get(concept)?.name : items.every((q) => q.week === items[0].week && q.stageId === here?.stage) && stage ? stage.title : here ? `${here.week}. gaia` : null;
+  const scopeName = concept ? structures.get(concept)?.name : items.every((q) => q.week === items[0].week && q.stageId === here?.stage) && stage ? stage.title : here ? `${topicNo(here.week)}. gaia` : null;
   return { reply: c.start(scopeName ?? c.all), targets: [], sources: [], practice: items, followups: [], mood: 'happy', source: 'offline' };
 }
 
@@ -124,6 +125,8 @@ export function grounded(reply: string, ask: KimuAsk): boolean {
 }
 
 export interface AskOptions {
+  /** Answer from the local course index without contacting the optional model. */
+  offlineOnly?: boolean;
   /** The answer history (for practice rounds: what is due comes first). */
   answers?: Answers;
   /** How long to wait for the model before answering from the notes alone. */
@@ -138,7 +141,10 @@ export interface AskOptions {
  */
 export async function askKimu(question: string, history: KimuTurn[], here: KimuHere | null, opts: AskOptions = {}): Promise<KimuReply> {
   const lang = detectLang(question);
-  if (wantsPractice(question)) return practiceReply(question, here, opts.answers ?? {}, lang);
+  if (wantsPractice(question)) {
+    await loadPracticePool();
+    return practiceReply(question, here, opts.answers ?? {}, lang);
+  }
 
   const intent = intentOf(question);
   // "Eraman nazazu X-ra", "llévame a X": where to see it from here, not how it forms.
@@ -147,11 +153,23 @@ export async function askKimu(question: string, history: KimuTurn[], here: KimuH
   const step = aboutStep ? stepReply(here!, lang) : null;
 
   // "mediastinoa, 7. gaian": the topic is where to look; the rest is what to look for.
-  const asked = topicIn(question);
+  const asked = topicIn(question, here?.week);
   const week = asked ?? here?.week;
   const full = retrievalQuestion(question, history, here);
   const rq = withoutTopic(full);
   let places = step ? [] : search(full, 3, week);
+  // "Laringe-zuloa 17. gaian": a structure the named topic shows is found by its name alone ("17. gaian" is no
+  // part of it), even when another topic defines it first (laringe-zuloa, topic 18). One the topic does not
+  // show stays not found there ("mediastinoa 8. gaian").
+  if (!step && asked && rq.trim()) {
+    // By id, or by name: topic 18's "Aorta dortsala" is topic 10's "Aorta dortsalak" in the search.
+    const theirs = weeks.find((w) => w.week === asked)?.structures ?? [];
+    const shown = new Set(theirs.map((st) => st.id));
+    const names = new Set(theirs.flatMap((st) => [st.name, ...(st.aka ?? [])]).map((n) => fold(n)));
+    const shows = (id: string) => shown.has(id) || [structures.get(id)?.name ?? '', ...(structures.get(id)?.aka ?? [])].some((n) => !!n && names.has(fold(n)));
+    const mine = search(rq, 8, week).find((h) => h.doc.kind === 'structure' && !!h.doc.structure && shows(h.doc.structure) && confident(h));
+    if (mine && !places.some((h) => h.doc.structure === mine.doc.structure)) places = [mine, ...places].slice(0, 3);
+  }
   // The structure the question names: the best place that is one (not always the first place found).
   // A tie goes to the structure the question calls by its own name ("birika arteria"), not to one it names
   // only through an alias ("Birika enborraren sustraiak", aka birika arteria).
@@ -203,7 +221,7 @@ export async function askKimu(question: string, history: KimuTurn[], here: KimuH
   const offline = located(step ? step.reply : offlineReply(ev), here, ev.going ? lang : null);
 
   // Nothing the notes really answer: the model would have nothing to stand on, so it is not asked.
-  if (!step && !strongHit(notes[0]) && !(places[0] && confident(places[0]))) return offline;
+  if (opts.offlineOnly || (!step && !strongHit(notes[0]) && !(places[0] && confident(places[0])))) return offline;
 
   const hereInfo = here ? describeHere(here) : null;
   const ask: KimuAsk = { question, history, notes: notes.map((h) => evidenceOf(h)), places: places.slice(0, 2).map((h) => factsFrom(h, here)), here: hereInfo, lang };

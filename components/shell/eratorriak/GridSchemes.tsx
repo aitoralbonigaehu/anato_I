@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { gridSchemesFor, type GridCell, type GridScheme } from '@/content/eratorriak/grid-schemes';
+import { taughtGrid } from '@/content/eratorriak/taught';
+import { requestProgressSync } from '@/components/account/account';
+import { cycleGridMark, gridMarkKey, useGridMarks } from '@/lib/study/grid-marks';
 import styles from './GridSchemes.module.css';
 
 /** A placed cell: its grid position and the rows it covers. */
@@ -13,6 +16,8 @@ interface Placed {
   span: number;
   cols: number;
   tags: Set<string>;
+  /** Every row it covers is blue in the notes (not taught this year; shown in "Osoa" mode). */
+  blue: boolean;
 }
 
 function place(scheme: GridScheme): Placed[] {
@@ -21,8 +26,9 @@ function place(scheme: GridScheme): Placed[] {
     row.cells.forEach((cell, col) => {
       if (!cell) return;
       const span = cell.span ?? 1;
-      const tags = new Set(scheme.rows.slice(r, r + span).flatMap((x) => x.tags ?? []));
-      out.push({ cell, row: r, col, span, cols: cell.cols ?? 1, tags });
+      const covered = scheme.rows.slice(r, r + span);
+      const tags = new Set(covered.flatMap((x) => x.tags ?? []));
+      out.push({ cell, row: r, col, span, cols: cell.cols ?? 1, tags, blue: covered.every((x) => x.blue) });
     }),
   );
   return out;
@@ -35,7 +41,7 @@ const overlaps = (p: Placed, range: Range | null) => !!range && p.row < range[1]
 function Grid({ scheme }: { scheme: GridScheme }) {
   const cells = useMemo(() => place(scheme), [scheme]);
   const [focus, setFocus] = useState<Range | null>(null);
-  const [pinned, setPinned] = useState(false);
+  const marks = useGridMarks();
   const [filter, setFilter] = useState<string | null>(null);
   const [hide, setHide] = useState<number | null>(null);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
@@ -43,29 +49,27 @@ function Grid({ scheme }: { scheme: GridScheme }) {
   const hiddenLeft = hide === null ? 0 : cells.filter((p) => p.col === hide && !shown.has(`${p.row}-${p.col}`)).length;
   const template = scheme.columns.map((c) => `minmax(${scheme.path ? 116 : 104}px, ${c.w ?? 1}fr)`).join(' ');
 
-  const enter = (p: Placed) => !pinned && setFocus([p.row, p.row + p.span]);
+  const markKey = (p: Placed) => gridMarkKey(scheme.week, scheme.id, p.col, p.cell.text);
+  const enter = (p: Placed) => setFocus([p.row, p.row + p.span]);
+  // A click marks the cell: red (I don't know it), again orange (unsure), a third time clears it.
   const tap = (p: Placed, key: string, hidden: boolean) => {
     if (hidden) {
       setShown((s) => new Set(s).add(key));
       return;
     }
-    const same = focus && focus[0] === p.row && focus[1] === p.row + p.span;
-    if (pinned && same) {
-      setPinned(false);
-      setFocus(null);
-    } else {
-      setPinned(true);
-      setFocus([p.row, p.row + p.span]);
-    }
+    setFocus([p.row, p.row + p.span]);
+    cycleGridMark(markKey(p));
+    requestProgressSync();
   };
 
   return (
-    <article className={`${styles.scheme}${scheme.optional ? ` ${styles.optional}` : ''}`} id={`eskema-int-${scheme.id}`}>
+    <article className={`${styles.scheme}${scheme.optional ? ` ${styles.optional}` : ''}${scheme.blue ? ` ${styles.blueScheme}` : ''}`} id={`eskema-int-${scheme.id}`}>
       <header className={styles.schemeHead}>
         <div>
           <p className={styles.section}>
             Apunteak · {scheme.section}
             {scheme.optional && <span className={styles.optTag}>ez da jakin beharra</span>}
+            {scheme.blue && <span className={styles.blueTag}>urdinez: aurten ez da eman</span>}
           </p>
           <h3>{scheme.title}</h3>
           {scheme.lead && <p className={styles.lead}>{scheme.lead}</p>}
@@ -129,7 +133,7 @@ function Grid({ scheme }: { scheme: GridScheme }) {
         <div
           className={`${styles.grid}${scheme.path ? ` ${styles.isPath}` : ''}`}
           style={{ gridTemplateColumns: template }}
-          onMouseLeave={() => !pinned && setFocus(null)}
+          onMouseLeave={() => setFocus(null)}
         >
           {scheme.columns.map((c, i) => (
             <div key={`h${i}`} className={styles.colHead} data-tone={c.tone} style={{ gridColumn: i + 1, gridRow: 1 }}>
@@ -141,11 +145,13 @@ function Grid({ scheme }: { scheme: GridScheme }) {
             const key = `${p.row}-${p.col}`;
             const hidden = hide === p.col && !shown.has(key);
             const on = overlaps(p, focus);
+            const mark = hidden ? null : (marks[markKey(p)]?.state ?? null);
             const dim = (filter !== null && !p.tags.has(filter)) || (!!focus && !on);
             const cls = [
               styles.cell,
               scheme.path && p.col > 0 ? styles.arrow : '',
               p.cell.gone ? styles.gone : '',
+              p.blue ? styles.blue : '',
               p.cols > 1 ? styles.wide : '',
               p.cell.move ? styles.move : '',
               on ? styles.on : '',
@@ -160,8 +166,9 @@ function Grid({ scheme }: { scheme: GridScheme }) {
                 className={cls}
                 data-tone={p.cell.tone ?? scheme.columns[p.col].tone}
                 style={style}
+                data-mark={mark ?? undefined}
                 aria-label={hidden ? `${scheme.columns[p.col].label}: erakutsi erantzuna` : undefined}
-                aria-pressed={!hidden && pinned ? on : undefined}
+                aria-description={hidden ? undefined : mark === 'red' ? 'Gorriz markatuta. Sakatu laranjaz markatzeko' : mark === 'orange' ? 'Laranjaz markatuta. Sakatu marka kentzeko' : 'Sakatu gorriz markatzeko'}
                 onMouseEnter={() => enter(p)}
                 onFocus={() => enter(p)}
                 onClick={() => tap(p, key, hidden)}
@@ -211,11 +218,12 @@ function Grid({ scheme }: { scheme: GridScheme }) {
 
 /**
  * Integrated schemes for a topic: each grid puts origin, place, structure and nerve (or artery piece) on one
- * row, in the notes' order. Hover or tap a cell to light its whole path; a row filter narrows to one group;
+ * row, in the notes' order. Hover a cell to light its whole path; a click marks it red, then orange, then clears it; a row filter narrows to one group;
  * hiding a column turns the grid into a self-test.
  */
-export function GridSchemes({ week }: { week: number }) {
-  const schemes = useMemo(() => gridSchemesFor(week), [week]);
+export function GridSchemes({ week, taughtOnly = false }: { week: number; taughtOnly?: boolean }) {
+  // "Aurten emandakoa": without the notes' blue text (rows, whole sections, wording); "Osoa" keeps it, tinted.
+  const schemes = useMemo(() => gridSchemesFor(week).flatMap((s) => (taughtOnly ? (taughtGrid(s) ?? []) : [s])), [week, taughtOnly]);
   if (!schemes.length) return null;
   const go = (id: string) => document.getElementById(`eskema-int-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
@@ -223,7 +231,7 @@ export function GridSchemes({ week }: { week: number }) {
       <header className={styles.head}>
         <h3>Eskema integratuak</h3>
         <p>
-          Apunteen ordenan, gai bakoitzaren bideak eskema bakarrean. Pasatu sagua edo sakatu lauki bat haren bide osoa argitzeko; ezkutatu zutabe bat zeure burua probatzeko.
+          Apunteen ordenan, gai bakoitzaren bideak eskema bakarrean. Pasatu sagua lauki baten gainetik haren bide osoa argitzeko. Sakatu laukia gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko; ezkutatu zutabe bat zeure burua probatzeko.
         </p>
         <nav className={styles.toc} aria-label="Eskemen aurkibidea">
           {schemes.map((s) => (
@@ -235,7 +243,7 @@ export function GridSchemes({ week }: { week: number }) {
         </nav>
       </header>
       {schemes.map((s) => (
-        <Grid key={s.id} scheme={s} />
+        <Grid key={`${s.id}${taughtOnly ? '' : '-osoa'}`} scheme={s} />
       ))}
     </section>
   );

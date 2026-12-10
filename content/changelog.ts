@@ -30,6 +30,52 @@ export const KIND: Record<ChangeKind, { label: string; hue: number }> = {
 
 export const CHANGES: Change[] = [
   {
+    id: 'saio-azkarra',
+    date: '2026-12-07',
+    kind: 'berria',
+    title: 'Saio azkarra: irudiak eta Belortzioak, izenez izen',
+    text: 'Botoi bat sakatu eta bost minutuko saioa hasten da: PDFetako irudiak eta Belortzioak nahasian, pantaila osoan. Izen bat argitzen da, buruan esaten duzu, erakutsi eta erantzun. Dena teklatuarekin egin daiteke.',
+    points: [
+      'Huts egindakoa irudi beraren amaieran itzultzen da, eta hurrengo saioaren hasieran',
+      'Lehenik hutsak, gero izen berriak ikasgaiaren ordenan, eta azkenik aspaldi ikusitakoak',
+      'Gaika aukeratu daiteke, eta gai bakoitzean zenbat dakizun ikusten da',
+      'Erantzunak Irudiak, Belortzioak eta Nire irudiak orrietako berberak dira',
+    ],
+    href: '/irudiak/azkar',
+    cta: 'Hasi saio bat',
+    visual: 'cards',
+  },
+  {
+    id: 'burua-lepoa',
+    date: '2026-11-09',
+    kind: 'gaia',
+    title: 'Bi gai berri: burua eta lepoa',
+    text: '17. gaia (kraneoa eta faringe-arkuak: arku bakoitzaren nerbioa, kartilagoa eta muskuluak) eta 18. gaia (poltsak eta arraildurak, mihia, tiroidea, aurpegia, aho sabaia eta hortzak), 3D eredu animatuekin eta apunteetako esaldiekin. Arku bakoitzak kolore bat du enbrioitik heldura: laranja ikusten baduzu, I. arkutik dator.',
+    points: [
+      'Arkuen taula osoa: arkua, nerbioa, kartilago-hezurrak eta muskuluak errenkada bakarrean',
+      'Poltsen eta arrailduren taula, paratiroideen alderantzizko izenarekin argi azalduta',
+      'Galderak, eskemak eta kronologia, bi gaietarako',
+    ],
+    href: '/astea/17',
+    cta: 'Ireki 17. gaia',
+    visual: { topic: 17 },
+  },
+  {
+    id: 'belortzio-egitura-osoa',
+    date: '2026-11-08',
+    kind: 'hobekuntza',
+    title: 'Belortzioak: egitura osoa argitzen da',
+    text: 'Zirkulazio- eta digestio-irudietan, izen baten gainetik pasatzean ez da gezi-puntako zirkulu txiki bat bakarrik argitzen: egitura osoa argitzen da, hasieratik bukaeraraino. Adibidez, eskuineko aurreko zain kardinala burutik bihotzeraino, edo heste-lakioa adar biekin. Ertz fin batek erakusten du non bukatzen den.',
+    points: [
+      'Irudian bertan egituraren edozein lekutan jarrita ere, haren izena argitzen da',
+      '«Non dago?» galderetan, egituraren edozein puntu ukitzea zuzena da',
+      'Marrazkiak bere ertzik erakusten ez duenean, lehengo zirkulua geratzen da',
+    ],
+    href: '/belortzioak?irudia=p11',
+    cta: 'Probatu zainekin',
+    visual: { topic: 13 },
+  },
+  {
     id: 'sarrera-berria',
     date: '2026-11-07',
     kind: 'berria',

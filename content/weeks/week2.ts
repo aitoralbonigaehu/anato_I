@@ -3,6 +3,7 @@ import { Day8Disc, Day8Section } from '@/components/scenes/week2/Day8';
 import { Day9Heuser, Day9Lacunae, Day9Section } from '@/components/scenes/week2/Day9';
 import { Day1112Desidua, Day1112Meso, Day1112Section } from '@/components/scenes/week2/Day11_12';
 import { Day13Section, Day13Villi, Day13Yolk } from '@/components/scenes/week2/Day13';
+import { Day1112_3D, Day13_3D, Day8_3D, Day9_3D } from '@/components/scenes/week2/Implant3D';
 
 const FILE = '2. ENBRIOLOGIA_GARAPENAREN BIGARREN ASTEA (zuzenduta).pdf';
 
@@ -450,6 +451,15 @@ export const week2: WeekDef = {
       source: { file: FILE, section: '1. Garapenaren 8. eguna' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Endometrioa eta blastozistoa 3Dn, plano berean moztuta: trofoblastoa zito- eta sinzitiotrofoblastoan banatzen da, enbrioblastoa epiblasto eta hipoblastoan (bi orriko diskoa), eta amnios barrunbea irekitzen da. Arrastatu biratzeko.',
+          orientation: { top: 'Endometrioa (sakona)', bottom: 'Umetokiaren barrunbea' },
+          scene: Day8_3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Habiratze-gunea',
           plane: 'zeharkakoa',
@@ -473,7 +483,6 @@ export const week2: WeekDef = {
           text: 'Gogoratu: blastozistoak kanpoan trofoblastoa du, barruan enbrioblastoa eta blastozelea (barrunbe bat). Orain trofoblastoan barruko geruza, zitotrofoblastoa (nukleo bakarreko zelulak, berde argia), eta kanpokoa, sinzitiotrofoblastoa (nukleo ugariko «magma», berde iluna), bereizten dira.',
           key: 'Zito = zelulak mugekin (barruan). Sinzitio = mugarik gabeko magma (kanpoan, endometrioan sartzen).',
           focus: ['zitotrofoblastoa', 'sinzitiotrofoblastoa'],
-          view: 'mozketa',
         },
         {
           at: 0.12, notes: ['w2/1/p9/s2-s5'],
@@ -494,7 +503,6 @@ export const week2: WeekDef = {
           text: 'Epiblastoa: zelula zilindriko altuak (urdinak). Hipoblastoa: zelula kubiko txikiak (horiak), blastozelearen ondoan.',
           key: 'Epiblastoa goian (amniosaren aldean), hipoblastoa behean (blastozelearen aldean).',
           focus: ['epiblastoa', 'hipoblastoa'],
-          view: 'diskoa',
         },
         {
           at: 0.4, notes: ['w2/1/p4/s1-s3', 'w2/1/p13/s1', 'w2/1/p16/s1'],
@@ -503,35 +511,30 @@ export const week2: WeekDef = {
           key: '2. astea = «bikoen astea»: bi trofoblasto, bi orri, bi barrunbe.',
           // The disc IS its two layers: they light up with it.
           focus: ['bi-orriko-diskoa', 'epiblastoa', 'hipoblastoa'],
-          view: 'diskoa',
         },
         {
           at: 0.47, notes: ['w2/1/p14/s1'],
           idea: 'Epiblasto-zelulen artean barrunbe txiki bat irekitzen da: amnios barrunbea.',
           text: 'Hutsune txikiak agertu eta elkartzen dira epiblastoaren gainean. Hau ESPAZIOA da (etzanez etiketatua); ez da ehun bat.',
           focus: ['amnios-barrunbea'],
-          view: 'diskoa',
         },
         {
           at: 0.62, notes: ['w2/1/p14/s2-s3'],
           idea: 'Zitotrofoblastoaren ondoan geratzen diren epiblasto-zelulei amnioblasto deritze.',
           text: 'Amnios barrunbearen «sabaia» osatzen dute. Epiblastokoak dira jatorriz; kokapenak ematen die izen berria.',
           focus: ['amnioblastoak'],
-          view: 'diskoa',
         },
         {
           at: 0.74, notes: ['w2/1/p17/s1-s3'],
           idea: 'Amaren endometrioa ere aldatzen da: edematoso bihurtzen da.',
           text: 'Odol-hodiak handitu eta likidoa zelulen artean metatzen da. Guruinek glukogenoa, mukia eta glukoproteinak jariatzen dituzte.',
           focus: ['amaren-odol-hodiak', 'umetoki-guruina', 'endometrio-estroma'],
-          view: 'mozketa',
         },
         {
           at: 0.9, notes: ['w2/1/p17/s4'],
           idea: 'Epiblastoak eta hipoblastoak kokapen finkoa dute: polaritate dortso-bentrala ezarrita dago.',
           text: 'Epiblastoaren aldea dortsala izango da eta hipoblastoarena bentrala. Enbrioiaren lehen ardatza da.',
           focus: ['epiblastoa', 'hipoblastoa'],
-          view: 'diskoa',
         },
       ],
       structures: [
@@ -576,6 +579,15 @@ export const week2: WeekDef = {
       source: { file: FILE, section: '2. Garapenaren 9. eguna' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Blastozistoa ia guztiz sartuta, 3Dn erditik moztuta: fibrina-koagulua, bakuolak → lakuak sinzitioan, Heuser-en mintza zitoaren barruan eta sinusoideak. Arrastatu biratzeko.',
+          orientation: { top: 'Endometrioa (sakona)', bottom: 'Umetokiaren barrunbea' },
+          scene: Day9_3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Habiratze-gunea',
           plane: 'zeharkakoa',
@@ -606,21 +618,18 @@ export const week2: WeekDef = {
           idea: 'Blastozistoa ia guztiz sartuta dago endometrioan.',
           text: 'Sinzitiotrofoblastoak ia blastozisto osoa inguratzen du, eta mutur enbrionarioan lodiago da.',
           focus: ['blastozistoa', 'sinzitiotrofoblastoa'],
-          view: 'mozketa',
         },
         {
           at: 0.14, notes: ['w2/2/p3/s2'],
           idea: 'Sartu den lekuan, epitelioaren ordez fibrina-koagulu bat dago.',
           text: 'Endometrioaren gainazalean «tapoi» bat bezala: epitelioa oraindik ez da itxi.',
           focus: ['fibrina-koagulua', 'endometrio-epitelioa'],
-          view: 'mozketa',
         },
         {
           at: 0.28, notes: ['w2/2/p5/s1'],
           idea: 'Sinzitiotrofoblastoaren barruan hutsune txikiak (bakuolak) agertzen dira.',
           text: 'Ehunaren barruan irekitzen diren espazio txikiak dira, eta handituz doaz.',
           focus: ['bakuolak', 'sinzitiotrofoblastoa'],
-          view: 'lakuak',
         },
         {
           at: 0.42, notes: ['w2/2/p5/s2'],
@@ -628,14 +637,12 @@ export const week2: WeekDef = {
           text: 'Batez ere mutur enbrionarioan. Oraingoz hutsik daude: ez dago amaren odolik (hori 11–12. egunetan).',
           caution: 'Lakuak sinzitiotrofoblastoaren BARRUKO espazioak dira, ez amaren odol-hodiak.',
           focus: ['lakuak', 'bakuolak'],
-          view: 'lakuak',
         },
         {
           at: 0.5, notes: ['w2/2/p5/s3'],
           idea: 'Lakuengatik, une honi garai lakunarra deritzo.',
           text: 'Gogoratzeko lotura: 9. eguna = garai lakunarra (lakuen garaia).',
           focus: ['garai-lakunarra', 'lakuak'],
-          view: 'lakuak',
           ask: {
             q: 'Zer dira lakuak 9. egunean?',
             options: ['Sinzitiotrofoblastoaren barruko espazioak, oraindik odolik gabe', 'Amaren odolez betetako sinusoideak', 'Enbrioi kanpoko mesodermoaren barrunbeak'],
@@ -648,7 +655,6 @@ export const week2: WeekDef = {
           idea: 'Mutur anenbrionarioan, hipoblasto-zelula berriek zitotrofoblastoaren barrualdea estaltzen dute: Heuser-en mintza.',
           text: 'Hipoblastoa ugaltzen da eta zelula berriak zitoaren barruko aurpegitik zabaltzen dira, blastozelearen horma osatuz. Beste izenak: mintz exozelomikoa edo zeloma kanpoko mintza.',
           focus: ['hipoblastoa', 'heuser-mintza', 'zitotrofoblastoa'],
-          view: 'heuser',
         },
         {
           at: 0.78, notes: ['w2/2/p6/s3-s4'],
@@ -656,7 +662,6 @@ export const week2: WeekDef = {
           text: 'Barrunbe bera da, izen berriarekin: hasierako bitelo zakua edo barrunbe exozelomikoa. Goian hipoblastoa, beste guztian Heuser-en mintza.',
           key: 'Blastozelea → hasierako bitelo zakua (Heuser-en mintzak estaltzean).',
           focus: ['hasierako-bitelo-zakua', 'heuser-mintza', 'hipoblastoa'],
-          view: 'heuser',
           ask: {
             q: 'Zerk mugatzen du hasierako bitelo zakua?',
             options: ['Hipoblastoak eta Heuser-en mintzak', 'Epiblastoak eta amnioblastoek', 'Enbrioi kanpoko mesodermoak'],
@@ -669,7 +674,6 @@ export const week2: WeekDef = {
           idea: 'Endometrioko odol-hodiak handitu eta sinusoide izena hartzen dute.',
           text: 'Batez ere habiratze-gunearen inguruan. 11–12. egunetan sinzitioak horien paretak urratuko ditu.',
           focus: ['sinusoideak'],
-          view: 'mozketa',
         },
       ],
       structures: [
@@ -721,6 +725,15 @@ export const week2: WeekDef = {
       source: { file: FILE, section: '3. Garapenaren 11. eta 12. egunak' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Konzeptua 3Dn erditik moztuta: laku sarea, sinusoide urratuak eta amaren odola lakuetan; enbrioi kanpoko mesodermoa, korion barrunbea, finkapen pedikulua eta desidua erreakzioa. Arrastatu biratzeko.',
+          orientation: { top: 'Endometrioa (sakona)', bottom: 'Umetokiaren barrunbea' },
+          scene: Day1112_3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Habiratze-gunea',
           plane: 'zeharkakoa',
@@ -751,21 +764,18 @@ export const week2: WeekDef = {
           idea: 'Blastozistoa ia guztiz sartuta dago; fibrina-koagulua txiki-txikia da.',
           text: 'Epitelioa ez da oraindik guztiz berreskuratu. Endometrioaren paretan goragune bat antzematen da: hor habiratu da.',
           focus: ['fibrina-koagulua', 'endometrio-epitelioa'],
-          view: 'mozketa',
         },
         {
           at: 0.06, notes: ['w2/3/p4/s1'],
           idea: 'Lakuak handitu eta elkarrekin komunikatzen dira: laku sarea.',
           text: 'Sinzitiotrofoblastoaren barruko espazioak sare bakarra osatzen hasten dira.',
           focus: ['sare-lakunarra', 'lakuak'],
-          view: 'mozketa',
         },
         {
           at: 0.18, notes: ['w2/3/p5/s1-s2'],
           idea: 'Sinzitioak endometrioko sinusoideen paretak urratzen ditu.',
           text: 'Sinzitiotrofoblastoa endometrioan barrurago sartzen da eta amaren odol-hodi handituak (sinusoideak) apurtzen ditu.',
           focus: ['sinzitiotrofoblastoa', 'sinusoideak'],
-          view: 'mozketa',
         },
         {
           at: 0.28, notes: ['w2/3/p5/s3-s4'],
@@ -773,7 +783,6 @@ export const week2: WeekDef = {
           text: 'Sinusoideetatik irtendako odolak lakuak betetzen ditu (gorriak). Amaren eta enbrioiaren arteko truke-sistemaren hasiera da.',
           key: 'Laku sarea + sinusoide urratuak = zirkulazio uteroplazentarioa.',
           focus: ['zirkulazio-uteroplazentarioa', 'sare-lakunarra'],
-          view: 'mozketa',
         },
         {
           at: 0.42, notes: ['w2/3/p6/s1-s3'],
@@ -781,7 +790,6 @@ export const week2: WeekDef = {
           text: 'Hasierako bitelo zakuaren paretako zelulak ugaldu eta zelula-populazio berri bat agertzen da, zitoaren barruko azalaren eta amnios barrunbea/hasierako bitelo zakuaren artean. Konzeptua hazi ahala, ehun hori lodituz doa.',
           caution: 'Enbrioi KANPOKO mesodermoa da (2. astea); enbrioi barrukoa 3. astean sortuko da, gastrulazioan.',
           focus: ['enbrioi-kanpoko-mesodermoa', 'hasierako-bitelo-zakua'],
-          view: 'mesodermoa',
         },
         {
           at: 0.54, notes: ['w2/3/p7/s1-s2'],
@@ -789,7 +797,6 @@ export const week2: WeekDef = {
           text: 'Hasieran ehun betea da. Gero hutsune txikiak irekitzen dira leku askotan, handitu eta elkartu egiten dira, barrunbe handi bakar bat osatu arte: enbrioi kanpoko zeloma edo korion barrunbea.',
           key: 'Korion barrunbea BARRUNBEA da (hutsunea); haren paretak mesodermoak osatzen ditu.',
           focus: ['korion-barrunbea', 'enbrioi-kanpoko-mesodermoa'],
-          view: 'mesodermoa',
           ask: {
             q: 'Nola sortzen da korion barrunbea?',
             options: ['Enbrioi kanpoko mesodermoko hutsune txikiak elkartuz', 'Hasierako bitelo zakua handituz', 'Amnios barrunbea zabalduz'],
@@ -806,7 +813,6 @@ export const week2: WeekDef = {
           idea: 'Barrunbeak mesodermoa bi orritan banatzen du: somatopleura kanpoan, esplaknopleura bitelo zakuaren inguruan.',
           text: 'Zitoaren barruko azalean eta amniosaren inguruan geratzen dena paretako orria da (somatopleura); hasierako bitelo zakuaren inguruan geratzen dena, errai orria (esplaknopleura). Jarraiak dira; kokapenak ematen die izena.',
           focus: ['somatopleura-kanpokoa', 'esplaknopleura-kanpokoa'],
-          view: 'mesodermoa',
         },
         {
           at: 0.72, notes: ['w2/3/p7/s4-s6'],
@@ -814,21 +820,18 @@ export const week2: WeekDef = {
           text: 'Leku batean mesodermoa ez da hutsuneekin zulatzen: finkapen pedikulua, bi mesodermo-orriak elkartzen dituena. Hortik eskegita daude amniosa eta bitelo zakua; hemendik garatuko da zilbor-hestea.',
           key: 'Finkapen pedikulua → zilbor-hestea.',
           focus: ['finkapen-pedikulua'],
-          view: 'mesodermoa',
         },
         {
           at: 0.82, notes: ['w2/3/p12/s1-s4'],
           idea: 'Amaren endometrioak desidua erreakzioa jasaten du.',
           text: 'Sinusoideak handitu, likidoa zelulen artean metatu (endometrio edematosoa) eta estroma-zelulak poliedriko bihurtzen dira, glukogenoz eta lipidoz beteta.',
           focus: ['desidua-erreakzioa', 'desidua-zelulak'],
-          view: 'desidua',
         },
         {
           at: 0.92, notes: ['w2/3/p11/s1', 'w2/3/p10/s1'],
           idea: 'Erreakzioa habiratze-gunean hasi eta endometrio osora hedatzen da.',
           text: 'Bitartean, bi orriko diskoak hazten jarraitzen du, baina trofoblastoa baino motelago.',
           focus: ['desidua-erreakzioa', 'bi-orriko-diskoa'],
-          view: 'desidua',
         },
       ],
       structures: [
@@ -881,6 +884,15 @@ export const week2: WeekDef = {
       source: { file: FILE, section: '4. Garapenaren 13. eguna' },
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Konzeptua 13. egunean 3Dn erditik moztuta: biloxka primarioak (batzuk zeharka moztuta), korion plaka, bitelo zaku sekundarioa, kiste exozelomikoak eta finkapen pedikulua. Arrastatu biratzeko.',
+          orientation: { top: 'Endometrioa (sakona)', bottom: 'Umetokiaren barrunbea' },
+          scene: Day13_3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Konzeptua osorik',
           plane: 'zeharkakoa',
@@ -911,7 +923,6 @@ export const week2: WeekDef = {
           idea: '13. eguna: blastozistoa guztiz sartuta dago eta epitelioa itxi da.',
           text: 'Fibrina-koagulua desagertu da. Habiratze-lekuan goragune bat ikusten da umetokiaren barrunbera begira.',
           focus: ['endometrio-epitelioa'],
-          view: 'mozketa',
         },
         {
           at: 0.08, notes: ['w2/4/p4/s1-s2'],
@@ -919,7 +930,6 @@ export const week2: WeekDef = {
           text: 'Egun honetako aldaketarik garrantzitsuena. Zito-zelulak ugaldu eta hatz moduan sartzen dira sinzitioaren erdian (berde argiak), laku odoltsuen artean.',
           key: 'Biloxka primarioa = zito-ardatza + sinzitio-estalkia.',
           focus: ['biloxka-primarioa', 'zitotrofoblastoa'],
-          view: 'mozketa',
         },
         {
           at: 0.22, notes: ['w2/4/p4/s3'],
@@ -927,7 +937,6 @@ export const week2: WeekDef = {
           text: 'Irudietan horrela ezagutzen da: bi geruza bakarrik, barrukoa argia (zito) eta kanpokoa iluna (sinzitio).',
           caution: 'Biloxka primarioak EZ du mesodermorik (hori sekundarioa da, 3. astean).',
           focus: ['biloxka-primarioa', 'sinzitiotrofoblastoa'],
-          view: 'biloxkak',
           ask: {
             q: 'Zer ikusten da biloxka primario baten erdian?',
             options: ['Zitotrofoblastoa', 'Enbrioi kanpoko mesodermoa', 'Odol-kapilarrak'],
@@ -941,7 +950,6 @@ export const week2: WeekDef = {
           text: 'Zitotrofoblastoaren barruko aurpegia estaltzen duen enbrioi kanpoko mesodermoari orain korion plaka deritzo.',
           key: 'Korion barrunbea = ESPAZIOA. Korion plaka = haren kanpoko horma (mesodermoa, EHUNA).',
           focus: ['korion-barrunbea', 'korion-plaka'],
-          view: 'mozketa',
         },
         {
           at: 0.5, notes: ['w2/4/p5/s1-s3'],
@@ -949,14 +957,12 @@ export const week2: WeekDef = {
           idea: 'Hipoblasto-zelula berriek Heuser-en mintzaren barrualdea estaltzen dute: bitelo zaku sekundarioa.',
           text: 'Hasierako bitelo zakua txikitu egiten da eta behin betiko bitelo zakua (sekundarioa) geratzen da, gero eta txikiagoa. Haren inguruan errai orria (esplaknopleura) doa.',
           focus: ['bitelo-zaku-sekundarioa', 'hipoblastoa'],
-          view: 'bitelo-zakua',
         },
         {
           at: 0.62, notes: ['w2/4/p5/s2'],
           idea: 'Hasierako bitelo zakuaren zati batzuk korion barrunbean geratzen dira: kiste exozelomikoak.',
           text: 'Bitelo zakua txikitzean askatzen diren burbuila txikiak dira (horiak), korion barrunbean flotatzen.',
           focus: ['kiste-exozelomikoak'],
-          view: 'bitelo-zakua',
           ask: {
             q: 'Non daude kiste exozelomikoak?',
             options: ['Korion barrunbean', 'Amnios barrunbean', 'Sinzitiotrofoblastoaren lakuetan'],
@@ -970,14 +976,12 @@ export const week2: WeekDef = {
           text: 'Korion barrunbeak bien inguru osoa hartzen du, pedikulua izan ezik. Haien artean, bi orriko diskoa. Pedikuluaren mesodermotik zilbor-hestea garatuko da.',
           key: 'Finkapen pedikulua → zilbor-hestea.',
           focus: ['finkapen-pedikulua', 'amnios-barrunbea', 'bitelo-zaku-sekundarioa'],
-          view: 'mozketa',
         },
         {
           at: 0.86, notes: ['w2/4/p4/s6'],
           idea: 'Korioia = sinzitiotrofoblastoa + zitotrofoblastoa + korion plaka.',
           text: 'Hiru geruza horiek batera korioia osatzen dute; korion barrunbearen kanpoko mintza da, eta karena sortzen lagunduko du.',
           focus: ['korioia', 'korion-plaka'],
-          view: 'mozketa',
         },
         {
           at: 0.94, notes: ['w2/4/p3/s4-s6'],
@@ -985,7 +989,6 @@ export const week2: WeekDef = {
           text: 'Endometriotik sinzitiora odol-fluxu handiagoa iristen delako. Ez nahastu hilekoarekin (28. eguna): erditze-data kalkulatzeko garrantzitsua da.',
           caution: 'Habiratze-odoljarioa ≠ hilekoa.',
           focus: ['endometrio-epitelioa'],
-          view: 'mozketa',
         },
       ],
       structures: [

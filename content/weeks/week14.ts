@@ -30,7 +30,7 @@ const CLOACA =
 const LUNG =
   'Birikak 3D: aurretik ikusita enbrioiaren eskuina zure ezkerrean. Aurreko hestea horia (atzean), arnas aparatua urdin argia (endodermoa), kartilagoak zuriak, lobuluak arrosa gardena. Arrastatu biratzeko.';
 const ACINUS =
-  'Albeoloak 3D: bukaerazko bronkiolo bat eta haren adarrak, oso handituta. Bronkioloak urdin argiak, zakuak arrosa gardenak, kapilarrak gorriak, I. mailako pneumozitoak arrosa argia, II. mailakoak arrosa iluna, surfaktantea horia. Arrastatu biratzeko.';
+  'Albeoloak 3D: bronkio zuhaitzaren bukaera, oso handituta. Bronkioloak urdin argiak, zakuak arrosak, kapilarrak gorriak. Gero zaku bat aurretik moztuta: I. mailako pneumozitoak arrosa argia, II. mailakoak arrosa iluna, surfaktantea horia, jaiotzako likidoa urdina. Arrastatu biratzeko.';
 
 const view = (scene: StageDef['views'][number]['scene'], label = 'Hestea 3D', description = EMBRYO) => [{ id: '3d', label, plane: 'eskema' as const, description, orientation: ORIENT, scene, travel: false as const }];
 
@@ -2148,7 +2148,7 @@ const stages: StageDef[] = [
         view: '3d',
       },
     ],
-    structures: ['bukaerazko-bronkioloa', 'arnas-bronkioloak', 'bukaerazko-zakuak', 'kapilarrak', 'pneumozitoak-1', 'pneumozitoak-2', 'surfaktantea', 'albeoloak', 'albeoloetako-likidoa'],
+    structures: ['bronkio-segmentarioak', 'kartilago-eraztunak', 'bukaerazko-bronkioloa', 'arnas-bronkioloak', 'bukaerazko-zakuak', 'kapilarrak', 'pneumozitoak-1', 'pneumozitoak-2', 'surfaktantea', 'albeoloak', 'albeoloetako-likidoa'],
     keyPoints: [
       '16. astea bukaerazko bronkioloak (kartilagorik ez) · 16.–28. arnas bronkioloak · 28.–36. bukaerazko zakuak.',
       '36. astea: kapilarrak (errai orria) zakuen inguruan.',

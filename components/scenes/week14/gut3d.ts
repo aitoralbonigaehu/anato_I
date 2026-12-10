@@ -1,5 +1,5 @@
 import { add, cross, mix3, mul, norm, sub, type V3 } from '@/lib/three-d/math';
-import { curve3, grid } from '@/lib/three-d/mesh';
+import { curve3, frames, grid, merge, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
@@ -128,6 +128,11 @@ export interface GutOpts {
   septum?: number;
   /** Topic 12's vessels (aorta, arch and umbilical arteries): context, faint unless a step is about them. */
   vessels?: number;
+  /**
+   * Every part opaque (the peritoneum stage): what a step does not light keeps its body and only greys
+   * (common.tsx `recede`), instead of turning into dark glass; the septum and the membranes are drawn whole.
+   */
+  solid?: boolean;
 }
 
 export interface GutModel {
@@ -266,7 +271,8 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
   const lines: Record<string, V3[]> = {};
   const dim = o.dim;
   const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
-  const fade = (id: string, groups?: readonly string[], k = 0.8) => (lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
+  const solid = !!o.solid;
+  const fade = (id: string, groups?: readonly string[], k = 0.8) => (solid || lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
 
   // ———— the embryo (topic 12): body glass, heart, aortas, umbilical arteries ————
   const body = o.body ?? 1;
@@ -405,7 +411,7 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
   const sf = frameAt(sth);
   const sc = P(sth, -0.74, 0);
   if (septum > 0.01) {
-    items.push({ key: 'septum', id: 'septum-transversum', ...blobParts({ center: sc, radii: [0.56, 0.3, 0.42], axes: [[1, 0, 0], sf.along, sf.dorsal], rings: 18, sides: 26 }), color: GC.septum, deep: GC.septumDeep, tissue: 'mesenchyme', opacity: 0.36 * septum * fade('septum-transversum', undefined, 0.6), outline: false });
+    items.push({ key: 'septum', id: 'septum-transversum', ...blobParts({ center: sc, radii: [0.56, 0.3, 0.42], axes: [[1, 0, 0], sf.along, sf.dorsal], rings: 18, sides: 26 }), color: GC.septum, deep: GC.septumDeep, tissue: 'mesenchyme', opacity: solid ? 1 : 0.36 * septum * fade('septum-transversum', undefined, 0.6), outline: false });
     pts['septum-transversum'] = add(sc, [0.45, 0.05, 0.1]);
   }
   const lb = clamp01(pose.liverBud);
@@ -442,17 +448,17 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
   }
 
   // ———— the peritoneal cavity: the coelom below the diaphragm, lined by parietal peritoneum ————
+  // Opened on the embryo's left, the side every camera of these stages looks from: the right half of its lining is a
+  // solid trough (the cavity's green inside, the parietal peritoneum's pink on its cut edge and outside), so the gut
+  // and its mesentery lie in front of something instead of in a see-through bubble.
   const cav = clamp01(pose.cavity);
   if (cav > 0.01) {
-    const axis = L([P(TH.diaphragm - 0.02, -0.62, 0), P(0.3, -0.62, 0), P(-0.4, -0.66, 0), P(-1.2, -0.58, 0), P(-1.85, -0.5, 0)], 30);
-    const r = (u: number) => lerp(0.5, 0.36, u) * Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.94)) ** 0.35;
-    const around = (a: number) => 1 + 0.55 * Math.cos(a) ** 2;
-    const m = cachedMesh2('cavity', () => tubeOf(axis, r, 24, around));
-    items.push({ key: 'cavity', id: 'peritoneo-barrunbea', ...m, color: GC.cavity, deep: '#2f7a45', tissue: 'membrane', opacity: 0.26 * cav * fade('peritoneo-barrunbea', undefined, 0.5), outline: false, thin: 0.8 });
-    pts['peritoneo-barrunbea'] = P(-0.05, -0.7, 0.55);
-    const wall = cachedMesh2('parietal', () => tubeOf(axis, (u) => r(u) * 1.04, 24, around));
-    items.push({ key: 'parietal', id: 'paretako-peritoneoa', ...wall, color: GC.parietal, deep: darker(GC.parietal), tissue: 'membrane', opacity: 0.22 * cav * fade('paretako-peritoneoa', undefined, 0.5), outline: false, thin: 0.9 });
-    pts['paretako-peritoneoa'] = P(-1.2, -0.12, 0.62);
+    const c = cavityShell();
+    const k = ss(0, 1, cav);
+    items.push({ key: 'cavity', id: 'peritoneo-barrunbea', mesh: c.inner, hit: c.inner, color: GC.cavity, deep: '#2f7a45', tissue: 'membrane', show: k, outline: false });
+    pts['peritoneo-barrunbea'] = c.inside;
+    items.push({ key: 'parietal', id: 'paretako-peritoneoa', mesh: c.lining, hit: c.lining, color: GC.parietal, deep: darker(GC.parietal), tissue: 'membrane', show: k });
+    pts['paretako-peritoneoa'] = c.rim;
   }
 
   // ———— visceral peritoneum: a coat round every part below the diaphragm ————
@@ -463,7 +469,7 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
     const pts2 = GUT.line.slice(i0, i1 + 1);
     const ths = GUT.ths.slice(i0, i1 + 1);
     const m = cachedMesh2(`visc:${pose.stomach.toFixed(3)}:${pose.narrow.toFixed(3)}`, () => tubeOf(pts2, (u) => gutRadius(ths[Math.round(u * (ths.length - 1))], pose) + 0.035, 18));
-    items.push({ key: 'visc', id: 'errai-peritoneoa', ...m, color: GC.visceral, deep: darker(GC.visceral), tissue: 'membrane', opacity: 0.38 * visc * fade('errai-peritoneoa', undefined, 0.6), outline: false, thin: 0.7 });
+    items.push({ key: 'visc', id: 'errai-peritoneoa', ...m, color: GC.visceral, deep: darker(GC.visceral), tissue: 'membrane', ...(solid ? { show: visc } : { opacity: 0.38 * visc * fade('errai-peritoneoa', undefined, 0.6) }), outline: false, thin: 0.7 });
     pts['errai-peritoneoa'] = add(GUT.line[iAt(-1.3)], [0.12, 0, 0.1]);
   }
 
@@ -492,7 +498,7 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
       }
       const groups = id === 'mesenterio-dortsala' ? undefined : ['mesenterio-dortsala'];
       const s = sheet(key, wall, gut, 0.018);
-      const op = 0.78 * meso * show * fade(id, groups, 0.7);
+      const op = solid ? meso * show : 0.78 * meso * show * fade(id, groups, 0.7);
       items.push({ key: `${key}a`, id, groups, mesh: s.lo, color: GC.visceral, deep: darker(GC.visceral), tissue: 'membrane', opacity: op, thin: 0.6, outline: false });
       items.push({ key: `${key}b`, id, groups, mesh: s.hi, color: GC.visceral, deep: darker(GC.visceral), tissue: 'membrane', opacity: op, thin: 0.6, outline: false });
       const mid = Math.round(n / 2);
@@ -514,7 +520,7 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
       wall.push(P(th, -1.06, 0));
     }
     const s = sheet('ventral', st, wall, 0.016);
-    const op = 0.6 * ven * fade('mesogastrio-bentrala', undefined, 0.7);
+    const op = solid ? ven : 0.6 * ven * fade('mesogastrio-bentrala', undefined, 0.7);
     items.push({ key: 'venA', id: 'mesogastrio-bentrala', mesh: s.lo, color: GC.septum, deep: GC.septumDeep, tissue: 'membrane', opacity: op, thin: 0.6, outline: false });
     items.push({ key: 'venB', id: 'mesogastrio-bentrala', mesh: s.hi, color: GC.septum, deep: GC.septumDeep, tissue: 'membrane', opacity: op, thin: 0.6, outline: false });
     pts['mesogastrio-bentrala'] = mix3(st[n / 2], wall[n / 2], 0.3);
@@ -535,6 +541,48 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
 
   return { items, pts, lines };
 }
+
+/** The peritoneal cavity's right half: its inside (seen from the left), and its lining (cut edge, ends, outside). Made once. */
+let shell: { inner: Mesh; lining: Mesh; inside: V3; rim: V3 } | null = null;
+function cavityShell() {
+  if (shell) return shell;
+  const axis = L([P(TH.diaphragm - 0.02, -0.62, 0), P(0.3, -0.62, 0), P(-0.4, -0.66, 0), P(-1.2, -0.58, 0), P(-1.85, -0.5, 0)], 30);
+  const fr = frames(axis, [1, 0, 0]);
+  const n = axis.length - 1;
+  const r = (u: number) => lerp(0.5, 0.36, u) * Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.94)) ** 0.35;
+  const around = (a: number) => 1 + 0.55 * Math.cos(a) ** 2;
+  const at = (u: number, a: number, k: number): V3 => {
+    const f = fr[Math.round(u * n)], rr = r(u) * around(a) * k;
+    return add(f.p, add(mul(f.n, rr * Math.cos(a)), mul(f.b, rr * Math.sin(a))));
+  };
+  const A0 = Math.PI / 2, A1 = 1.5 * Math.PI, T = 1.12, side: V3 = [9, 0, 0];
+  const inner = grid(n, 24, (u, v) => at(u, lerp(A0, A1, v), 1), [9, 0, 0]);
+  // (Faces its own axis: the inside is what the eye sees.)
+  const outer = grid(n, 24, (u, v) => at(u, lerp(A0, A1, v), T), [-9, 0, 0]);
+  const edge = (a: number) => grid(n, 1, (u, v) => at(u, a, lerp(1, T, v)), side);
+  const end = (u: number) => grid(24, 1, (w, v) => at(u, lerp(A0, A1, w), lerp(1, T, v)), add(fr[Math.round(u * n)].p, mul(fr[Math.round(u * n)].t, u < 0.5 ? -9 : 9)));
+  // The inside faces the axis: flip any part of it the facing point got wrong (checked at its middle).
+  const mid = at(0.5, Math.PI, 1), c = fr[Math.round(0.5 * n)].p;
+  const k = Math.round(n / 2) * 25 + 12;
+  const nv: V3 = [inner.nrm[k * 3], inner.nrm[k * 3 + 1], inner.nrm[k * 3 + 2]];
+  const toAxis = sub(c, mid);
+  const innerOk = nv[0] * toAxis[0] + nv[1] * toAxis[1] + nv[2] * toAxis[2] > 0 ? inner : flip(inner);
+  // Its dorsal and ventral rims, a little way along: the ventral one carries the parietal peritoneum's name.
+  const rims = [A0, A1].map((a) => at(0.58, a, (1 + T) / 2));
+  const dors = frameAt(-0.6).dorsal;
+  const back = (p: V3) => (p[0] - c[0]) * dors[0] + (p[1] - c[1]) * dors[1] + (p[2] - c[2]) * dors[2];
+  const rim = back(rims[0]) < back(rims[1]) ? rims[0] : rims[1];
+  return (shell = { inner: innerOk, lining: merge([outer, edge(A0), edge(A1), end(0), end(1)]), inside: at(0.55, Math.PI, 0.995), rim: add(rim, [0.02, 0, 0]) });
+}
+const flip = (m: Mesh): Mesh => {
+  const idx = new Uint32Array(m.idx.length);
+  for (let i = 0; i < idx.length; i += 3) {
+    idx[i] = m.idx[i];
+    idx[i + 1] = m.idx[i + 2];
+    idx[i + 2] = m.idx[i + 1];
+  }
+  return { ...m, idx, nrm: m.nrm.map((v) => -v) };
+};
 
 /** The plane through the body at level θ (for marks and cut lines): centre, along, dorsal. */
 export function levelAt(th: number) {

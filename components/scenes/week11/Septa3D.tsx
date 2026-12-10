@@ -218,7 +218,7 @@ export const STEPS5: [number, string][] = [
   [P5[4], 'Ezkerreko aurikula: atzeko paretatik birika zain primitiboa'],
   [P5[5], '4 adar: birika hastapenetako zainekin (2 ezkerrean, 2 eskuinean)'],
   [P5[6], 'Pareta lisoan 4 birika zain; gainerakoa trabekulatua'],
-  [P5[7], 'Berriro, jatorritik: mesokardio dortsaleko mesenkima (grisez)'],
+  [P5[7], 'Berriro, jatorritik: mesokardio dortsaleko mesenkima (gehigarria)'],
 ];
 
 export function wallsStage(t: number) {

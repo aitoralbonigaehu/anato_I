@@ -1,11 +1,12 @@
 'use client';
 
-import { firstSentence } from '@/content/generate';
+import { firstSentence } from '@/content/sentence';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Beat, MicroQuestion, StageDef, StructureDef, ViewGuide } from '@/lib/sim/types';
 import { ModelGuide } from './ModelGuide';
+import styles from './frame-comparison.module.css';
 import { structures } from '@/content/registry';
-import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconVoice, IconVoiceOff } from './icons';
+import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconTree, IconVoice, IconVoiceOff } from './icons';
 import { Popover } from './Popover';
 import { categoryColor } from '@/lib/sim/palette';
 import type { AudioSnapshot } from './narrate';
@@ -17,6 +18,8 @@ import type { ExamDate } from '@/content/examDates';
 interface PlayerProps {
   modelGuide?: { key: string; content: ViewGuide; onOpen: () => void };
   stage: StageDef;
+  /** "Skip blue" mode: steps whose notes are all blue (not taught this year), shown faded on the timeline. */
+  skipped?: boolean[];
   stageIndex: number;
   stageCount: number;
   nextTitle?: string;
@@ -27,6 +30,7 @@ interface PlayerProps {
   autoContinue: boolean;
   day: string;
   onSeek: (t: number) => void;
+  onCompare?: (t: number) => void;
   onTogglePlay: () => void;
   onStage: (delta: number) => void;
   onBeat: (delta: number) => void;
@@ -57,6 +61,12 @@ interface PlayerProps {
   onAskDone?: () => void;
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
+  /** Whether this topic has a live-building scheme (enables the "Eskema" mode in the selector). */
+  hasScheme?: boolean;
+  /** Eskema mode with its panel open: steps where the drawing changes, marked on the steps bar. */
+  marks?: ReadonlySet<number>;
+  /** Eskema mode with its panel open: its «Gogoratu» line holds the fact to keep, so «Funtsezkoa» steps aside. */
+  quietExam?: boolean;
   onVoice: (v: boolean) => void;
   onContinue: () => void;
   onNextStage: () => void;
@@ -112,9 +122,16 @@ export const MODES: { id: PlayMode; label: string; title: string; hint: string }
     title: 'Modu azkarra: prozesua 20–60 segundotan berriz ikusteko, ideia nagusiak soilik',
     hint: 'Errepasoa: prozesu osoa 20–60 segundotan, ideia nagusiak soilik',
   },
+  {
+    id: 'eskema',
+    label: 'Eskema',
+    title: 'Eskema modua: azalpenarekin batera eskema eraikitzen doa izkinan, eta tarteka arbel bisualean laburpena egiten du',
+    hint: 'Eskema zuzenean izkinan + tarteka arbel bisuala',
+  },
 ];
 
-export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) => (mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : <IconPlay size={size - 3} />);
+export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) =>
+  mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : mode === 'eskema' ? <IconTree size={size} /> : <IconPlay size={size - 3} />;
 
 /** The date tag in front of the step's idea (exam dates, "HITO-DATAK"). */
 function DateTag({ dates }: { dates: ExamDate[] }) {
@@ -142,6 +159,7 @@ function Caption({
   terms,
   onPick,
   onTermHover,
+  quietExam = false,
 }: {
   beat: Beat | undefined;
   quick: boolean;
@@ -153,9 +171,11 @@ function Caption({
   terms: readonly Term[];
   onPick: (id: string) => void;
   onTermHover?: (id: string | null) => void;
+  quietExam?: boolean;
 }) {
   const [openKey, setOpenKey] = useState('');
   if (!beat) return null;
+  const exam = quietExam ? undefined : beat.exam;
   const key = `${stageId}-${k}`;
   // The structures the step names, each linked once (hover: lit in the scene; click: its card).
   const used = new Set<string>();
@@ -169,12 +189,20 @@ function Caption({
     );
   const open = openKey === key;
   const recall = (beat.recall ?? []).map((id) => structures.get(id)).filter((r): r is StructureDef => !!r);
-  const side = recall.length > 0 || !!(beat.key || beat.exam || beat.caution || beat.more) || !!extra;
+  const side = recall.length > 0 || !!(beat.key || exam || beat.caution || beat.more) || !!extra;
   // What is always shown beside the text: the fact to keep and the trap. The rest (the key idea, what to
   // recall, the step's structures, the longer detail) waits behind one «Gehiago» so the panel stays quiet.
   const hasMore = !!beat.key || recall.length > 0 || !!extra || !!beat.more;
+  // Closed, with no fact or trap to show: the side column would hold the «Gehiago» key alone behind
+  // its rule. The key then sits under the text, and the column opens with what it brings.
+  const sideNow = !!(exam || beat.caution) || (open && (!!beat.key || recall.length > 0 || !!extra));
+  const moreBtn = hasMore && (
+    <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
+      {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
+    </button>
+  );
   return (
-    <div className={`cap-text cap-v2${side ? ' has-side' : ''}`} key={key}>
+    <div className={`cap-text cap-v2${side && sideNow ? ' has-side' : ''}`} key={key}>
       <div className="cap-main">
         {beat.idea ? (
           <p className="cap-idea">
@@ -190,8 +218,9 @@ function Caption({
         )}
         <p>{link(beat.text)}</p>
         {open && beat.more && <p className="cap-more">{beat.more}</p>}
+        {!sideNow && moreBtn}
       </div>
-      {side && (
+      {side && sideNow && (
         <div className="cap-side">
           {open && beat.key && (
             <p className="cap-note is-key">
@@ -199,10 +228,10 @@ function Caption({
               {beat.key}
             </p>
           )}
-          {beat.exam && (
+          {exam && (
             <p className="cap-note is-exam">
               <b>Funtsezkoa</b>
-              {beat.exam}
+              {exam}
             </p>
           )}
           {beat.caution && (
@@ -231,11 +260,7 @@ function Caption({
             </p>
           )}
           {open && extra && <div className="cap-extra">{extra}</div>}
-          {hasMore && (
-            <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
-              {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
-            </button>
-          )}
+          {moreBtn}
         </div>
       )}
     </div>
@@ -364,6 +389,9 @@ export function Player(p: PlayerProps) {
   const [fullText, setFullText] = useState(false);
   const [hover, setHover] = useState<{ x: number; k: number } | null>(null);
   const beats = p.stage.beats;
+  const frames = useMemo(() => beats.flatMap((b) => b.compareLabel && b.completeAt !== undefined
+    ? [{ label: b.compareLabel, t: b.compareAt ?? b.completeAt }]
+    : []), [beats]);
   const n = beats.length;
   const beat = beats[p.activeBeat];
   const atEnd = p.t >= 1;
@@ -421,11 +449,12 @@ export function Player(p: PlayerProps) {
             onRecall={recall ? noop : undefined}
             terms={terms}
             onPick={noop}
+            quietExam={p.quietExam}
             extra={<StepKnow fresh={extras?.[k]?.fresh ?? []} tour={tourOf(b, extras?.[k]?.fresh ?? [])} onTour={noop} k={`s-${k}`} />}
           />
         </div>
       )),
-    [showText, beats, quick, p.stage.id, extras, recall, terms],
+    [showText, beats, quick, p.stage.id, extras, recall, terms, p.quietExam],
   );
 
   const tAt = (clientX: number) => {
@@ -442,6 +471,27 @@ export function Player(p: PlayerProps) {
 
   return (
     <div className={`dock${p.travelling ? ' is-travel' : ''}${p.guided ? ' is-guided' : ''}${p.mode === 'azkarra' ? ' is-quick' : ''}`}>
+      {p.onCompare && frames.length > 1 && (!p.ask || p.askState === 'answered') && !p.tourCard && !p.travelling && (
+        <div className={styles.strip} role="group" aria-label="Alderatu uneak">
+          <span aria-hidden="true">Alderatu</span>
+          {frames.map(({ label, t }, i) => (
+            <button key={label} type="button" aria-pressed={!p.playing && !p.intro && Math.abs(p.t - t) < 0.0001}
+              onClick={() => p.onCompare?.(t)}
+              onKeyDown={(event) => {
+                if (event.key === ' ') event.stopPropagation();
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const next = i + (event.key === 'ArrowLeft' ? -1 : 1);
+                const target = event.currentTarget.parentElement?.querySelectorAll('button')[next];
+                if (target) { target.focus(); target.click(); }
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {/* The step's text takes the card's whole width: the pager lives in the control row below, so it
           never moves and the text wraps (and reserves) fewer lines. */}
       <div className="cap" aria-live="polite">
@@ -469,6 +519,7 @@ export function Player(p: PlayerProps) {
                   terms={terms}
                   onPick={p.onPick}
                   onTermHover={p.onTermHover}
+                  quietExam={p.quietExam}
                   extra={p.onTour && <StepKnow fresh={p.fresh} tour={tourOf(beat, p.fresh)} onTour={p.onTour} onHover={p.onTermHover} k={`f-${p.stage.id}-${p.activeBeat}`} />}
                 />
               )}
@@ -514,7 +565,7 @@ export function Player(p: PlayerProps) {
             return (
               <span
                 key={k}
-                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}`}
+                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}${p.skipped?.[k] ? ' is-skipped' : ''}${p.marks?.has(k) ? ' is-change' : ''}`}
                 style={{
                   left: `${b.at * 100}%`,
                   width: `${(end - b.at) * 100}%`,
@@ -609,7 +660,7 @@ export function Player(p: PlayerProps) {
               up
               className="tp-set"
               trigger={({ open, toggle }) => (
-                <button className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
+                <button data-tour="modua" className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
                   <ModeIcon mode={p.mode} />
                   <span>{MODES.find((m) => m.id === p.mode)?.label}</span>
                   {p.speed !== 1 && <em>{p.speed}×</em>}
@@ -621,7 +672,7 @@ export function Player(p: PlayerProps) {
                 <div className="menu tp-menu">
                   <p className="menu-h">Erreprodukzio modua</p>
                   <div role="radiogroup" aria-label="Erreprodukzio modua" className="tp-modes">
-                    {MODES.map((m) => (
+                    {MODES.filter((m) => m.id !== 'eskema' || p.hasScheme).map((m) => (
                       <button key={m.id} role="radio" aria-checked={p.mode === m.id} className={p.mode === m.id ? 'is-on' : ''} onClick={() => p.onMode(m.id)} title={m.title}>
                         <ModeIcon mode={m.id} />
                         <span>

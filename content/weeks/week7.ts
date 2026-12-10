@@ -1,6 +1,8 @@
 import type { WeekDef } from '@/lib/sim/types';
 import { diaphragmGuide } from '../three-d-guides';
 import { CoelomFold } from '@/components/scenes/week7/Coelom';
+import { Coelom3D } from '@/components/scenes/week7/Coelom3D';
+import { Peritoneum3D } from '@/components/scenes/week7/Peritoneum3D';
 import { CoelomExtent, SeptumLateral, lateralOrientation } from '@/components/scenes/week7/Lateral';
 import { PeritoneumSection } from '@/components/scenes/week7/Peritoneum';
 import { LungBudFront, ThoraxSection } from '@/components/scenes/week7/Thorax';
@@ -10,8 +12,10 @@ import { CoelomMapDiaphragm, CoelomMapSeptum, CoelomMapThorax } from '@/componen
 import { DiaphragmFate } from '@/components/scenes/week7/DiaphragmFate';
 import { CavitySummary } from '@/components/scenes/week7/CavitySummary';
 import { PeritoneumTypes } from '@/components/scenes/week7/PeritoneumTypes';
-import { FATE, SUMMARY, TYPES } from '@/components/scenes/week7/timing';
+import { FATE, PLEURA, SUMMARY, TYPES } from '@/components/scenes/week7/timing';
 import { DiaphragmDome3D } from '@/components/scenes/week7/DiaphragmDome3D';
+import { DiaphragmAdult3D, DiaphragmMade3D } from '@/components/scenes/week7/Diaphragm3D';
+import { Septum3D, Thorax3D } from '@/components/scenes/week7/Trunk3D';
 import { remap, retime } from '@/components/scenes/week7/retime';
 import { structures7 } from './week7-structures';
 
@@ -40,6 +44,14 @@ export const week7: WeekDef = {
       source: src('1. Garapenaren 3. astea'),
       views: [
         {
+          id: '3d',
+          label: 'Zeloma 3D',
+          plane: 'xehetasuna',
+          description: 'Apunteetako irudia (A–D) 3Dn: diskoaren xerra goitik ikusita (dortsala goian). Zeloma alboko mesodermoan ireki eta tolespenarekin gorputz barruan ixten da; gero xerra bera enbor oso bihurtzen da. Arrastatu biratzeko.',
+          scene: Coelom3D,
+          travel: false,
+        },
+        {
           id: 'zeharkakoa',
           label: 'Zeharkako mozketa',
           plane: 'zeharkakoa',
@@ -66,7 +78,7 @@ export const week7: WeekDef = {
           exam: '3. astearen bukaeran disko laua tolestu egiten da: enbrioiaren atzeko, aurreko eta alboko paretak eratzen dira.',
           text: '3. astearen bukaeran disko laua tolestu egiten da enbrioiaren atzeko, aurreko eta alboko paretak eratzeko: zeharkako tolespena eta tolespen zefalokaudala. Enbrioi barruko mesodermoak hiru atal ditu: paraxiala, bitartekoa eta alboko mesodermoa.',
           focus: ['somitak', 'bitarteko-mesodermoa', 'alboko-mesodermoa'],
-          view: 'zeharkakoa',
+          view: '3d',
         },
         {
           at: 0.18,
@@ -131,7 +143,7 @@ export const week7: WeekDef = {
           idea: 'Albotik: zelomaren goiko aldean bihotza dago. Ez da hor sortu: buruaren tolespenak ekarri du.',
           key: 'Bihotz eremua mintz bukofaringeoaren kranealean sortu zen; buruaren tolespenak aurreko hestearen aurrera eraman zuen.',
           notes: ['w7/1/p4/s5'],
-          view: 'sagitala',
+          view: '3d',
           text: 'Albotik ikusita, zelomaren goiko aldean bihotza dago. Ez da hor sortu: 3. astean bihotz eremua buruaren aurrean zegoen, mintz bukofaringeoaren kranealean. Tolespen zefalokaudalean buruaren muturra aurrerantz tolesten da, eta bihotza aurreko hestearen aurrera eta behera eramaten du, geroko toraxera.',
           focus: ['bihotza'],
         },
@@ -194,6 +206,16 @@ export const week7: WeekDef = {
           orientation: lateralOrientation,
           // Steps: the plate, then the division (above / below), then across: how it is held and the canals behind.
           scene: remap(SeptumLateral, SEPT_STEPS),
+          // From the opened trunk (beat 0, where zeloma ends): it turns to its side and the camera goes into the cut.
+          bridges: [{ from: '3d', part: 'septum-transversum', section: true, look: 'side' }],
+        },
+        {
+          id: '3d',
+          label: 'Enborra 3D',
+          plane: 'xehetasuna',
+          description: 'Enborra 3Dn, aurretik irekita (apunteetako irudia): septuma apal gisa, gainean hasierako perikardio barrunbea, azpian peritoneo barrunbea, eta atzean bi pasabideak. Arrastatu biratzeko.',
+          scene: Septum3D,
+          travel: false,
         },
         {
           id: 'zeharkakoa',
@@ -221,6 +243,8 @@ export const week7: WeekDef = {
           recall: ['enbrioi-barruko-zeloma'],
           idea: 'Hasieran barrunbe bakarra da: goian bihotza, behean hestea.',
           notes: ['w7/1/p5/s2'],
+          // The trunk zeloma ends on: the same picture, so the stage change does not move.
+          view: '3d',
           text: 'Abiapuntua: enbrioi barruko zeloma barrunbe bakarra da, toraxetik abdomenera. Bihotza haren goiko aldean dago, eta hestea atzeko paretatik zintzilik.',
           focus: ['enbrioi-barruko-zeloma', 'bihotza', 'aurreko-hestea'],
         },
@@ -239,6 +263,8 @@ export const week7: WeekDef = {
             ],
           },
           notes: ['w7/2/p3/s1', 'w7/2/p3/s2', 'w7/2/p4/s1'],
+          // C3–C5 needs the somites: the notes' lateral figure (the 3D trunk has none).
+          view: 'sagitala',
           text: '4. astean, lepo mailan, trenkada horizontal bat garatzen da: septum transversuma, 3., 4. eta 5. lepo somiten mailan (C3–C5).',
           focus: ['septum-transversum', 'somitak'],
           exam: 'Septum transversuma: 4. astea, C3–C5 maila (lepoan, oso altu).',
@@ -253,17 +279,17 @@ export const week7: WeekDef = {
             options: ['Hasierako perikardio barrunbea', 'Peritoneo barrunbea', 'Amnios barrunbea'],
             answer: 0,
             why: [
-              'Hori da: torax osoa okupatzen du, eta bihotza barnean dago.',
+              'Hori da: bihotza bertan dago. Ez du torax barrunbe osoa okupatzen.',
               'Peritoneo barrunbea septumaren azpian dago.',
               'Amnios barrunbea enbrioiaren kanpoan dago.',
             ],
           },
-          notes: ['w7/2/p7/s1', 'w7/2/p9/s1'],
-          // Above and below the plate: only the side view shows both cavities.
-          view: 'sagitala',
-          text: 'Septumak zeloma bitan banatzen du: goiko atala hasierako perikardio barrunbea da (torax barrunbe osoa okupatzen du); azpikoa peritoneo barrunbea.',
+          notes: ['w7/2/p7/s1', 'w7/2/p8/s1', 'w7/2/p9/s1-s2'],
+          // Above and below the plate: the opened trunk shows the two rooms at once.
+          view: '3d',
+          text: 'Septumak zeloma bitan banatzen du: goiko atala hasierako perikardio barrunbea da; azpikoa, peritoneo barrunbea. Ez batak ez besteak ez dute osorik okupatzen bere eremua: ez toraxa, ez abdomena.',
           focus: ['hasierako-perikardio-barrunbea', 'peritoneo-barrunbea'],
-          exam: 'Septum transversuma: gainean hasierako perikardio barrunbea (torax osoa), azpian peritoneo barrunbea.',
+          exam: 'Septum transversuma: gainean hasierako perikardio barrunbea, azpian peritoneo barrunbea.',
         },
         {
           at: 0.58,
@@ -271,15 +297,15 @@ export const week7: WeekDef = {
           key: 'Aurrean eta alboetan itxita dago; atzean ez erabat.',
           notes: ['w7/2/p6/s1'],
           exam: 'Septuma gorputzaren aurreko eta alboko paretetan finkatzen da; atzetik, aurreko hestearen inguruko mesenkiman.',
-          // How the plate is held, seen across (after the division it makes, so the canals behind follow on).
-          view: 'zeharkakoa',
+          // How the plate is held, looked at from above on the same trunk: the canals behind follow on.
+          view: '3d',
           text: 'Mesodermoz (mesenkimaz) osatutako trenkada hori gorputzaren aurreko eta alboko paretetan finkatzen da; atzean, aurreko hestearen (geroko hestegorriaren) inguruko mesenkiman.',
           focus: ['septum-transversum', 'hestegorri-inguruko-mesenkima'],
         },
         {
           at: 0.78,
           idea: 'Banaketa ez da osoa: atzean, bi erretenek bi barrunbeak komunikatzen dituzte.',
-          key: 'Erretenak = atze-alboko bi kanal; 5. astean itxiko dira.',
+          key: 'Erretenak = atze-alboko bi kanal; 7. astean itxiko dira.',
           ask: {
             q: 'Septum transversumak zeloma osorik banatzen al du?',
             options: ['Ez: alde dortsolateraletan bi kanal geratzen dira irekita', 'Bai: 4. astetik osorik banatzen du', 'Ez: septumak ez du ezer banatzen, bihotzari eustea besterik ez du egiten'],
@@ -292,11 +318,11 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2/p10/s1', 'w7/2/p11/s1'],
           exam: 'Erreten perikardioperitonealak: septumaren atze-alboko bi kanal, zelomaren goiko eta beheko atalak komunikatzen dituztenak.',
-          // The canals beside the oesophagus: the same cross-section as the diaphragm's stage.
-          view: 'zeharkakoa',
+          // The canals beside the oesophagus, as the notes' figure shows them.
+          view: '3d',
           text: 'Banaketa partziala da: septumaren alde dortsolateraletan bi kanal geratzen dira, goiko eta beheko atalak komunikatzen dituztenak: erreten perikardioperitonealak.',
           focus: ['erreten-perikardioperitonealak'],
-          caution: 'Septum transversumak ez ditu barrunbeak erabat bereizten: erretenak 5. astean itxiko dira (mintz pleuroperitonealak).',
+          caution: 'Septum transversumak ez ditu barrunbeak erabat bereizten: erretenak 7. astean itxiko dira (mintz pleuroperitonealak).',
         },
       ],
       structures: [
@@ -317,7 +343,7 @@ export const week7: WeekDef = {
       keyPoints: [
         '4. astean, lepo mailan (C3–C5), septum transversuma: mesodermoz osatutako trenkada horizontala.',
         'Aurrean eta alboetan gorputz paretan finkatzen da; atzean aurreko hestearen (hestegorriaren) inguruko mesenkiman.',
-        'Goian hasierako perikardio barrunbea (torax osoa), behean peritoneo barrunbea.',
+        'Goian hasierako perikardio barrunbea, behean peritoneo barrunbea; ez dute osorik okupatzen ez toraxa ez abdomena.',
         'Banaketa partziala: atze-alboetako bi erreten perikardioperitonealek bi atalak komunikatzen dituzte.',
       ],
     },
@@ -330,6 +356,14 @@ export const week7: WeekDef = {
       duration: 39,
       source: src('2.1 Peritoneo barrunbea'),
       views: [
+        {
+          id: '3d',
+          label: 'Abdomena 3D',
+          plane: 'xehetasuna',
+          description: 'Apunteetako irudiak 3Dn: lehenengo A → C tolespena, gero abdomena zeharka moztuta eta goitik ikusita (dortsala goian). Hestea mesenteriotik zintzilik, giltzurrunak eta hodi handiak paretako peritoneoaren atzean, eta kolonak atzeko paretari fusionatzen. Arrastatu biratzeko.',
+          scene: Peritoneum3D,
+          travel: false,
+        },
         {
           id: 'zeharkakoa',
           label: 'Zeharkako mozketa',
@@ -366,7 +400,7 @@ export const week7: WeekDef = {
           at: 0,
           idea: 'Hestea errai orriak inguratzen du eta atzeko paretarekin lotuta dago.',
           // The notes' figure (A → C) where they print it: the fold the student knows from stage 1, ending on the gut hanging from the back wall.
-          view: 'irudia',
+          view: '3d',
           notes: ['w7/2.1/p3/s1-s2', 'w7/2.1/p5/s1'],
           exam: 'Hestea alde zefalikotik kaudalera hedatzen da, eta alboko mesodermoaren errai orriak inguratzen du.',
           text: 'Hestea alde zefalikotik alde kaudalera hedatzen da, eta alboko mesodermoaren errai orriak inguratzen du. Gorputzaren atzeko aldearekin lotuta dago, mesenkimaz osatutako lotura nahiko zabal baten bitartez.',
@@ -388,7 +422,7 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2.1/p3/s3', 'w7/2.1/p4/s1'],
           // Into the abdominal section: the wide link thins into the two-layer mesentery.
-          view: 'zeharkakoa',
+          view: '3d',
           text: 'Peritoneo barrunbean egoera ezberdina da: paretako eta errai orrien artean bi orriz osatutako atzeko lotura bat agertzen da, mesenterio dortsala.',
           focus: ['mesenterio-dortsala'],
           exam: 'Mesenterio dortsala (atzeko mesenterioa): paretako eta errai orrien arteko lotura, bi orrikoa.',
@@ -466,8 +500,8 @@ export const week7: WeekDef = {
           at: 0.792,
           age: '3. hilabetetik aurrera',
           idea: 'Peritoneo barrunbeak ez du abdomen osoa betetzen.',
-          key: 'Toraxean hasierako barrunbeak dena betetzen zuen; abdomenean ez.',
-          notes: ['w7/2.1/p13/s1', 'w7/2/p8/s1', 'w7/2.2/p3/s1', 'w7/2.1/p14/s1'],
+          key: 'Goian ere berdin: hasierako perikardio barrunbeak ez du torax osoa betetzen.',
+          notes: ['w7/2.1/p13/s1', 'w7/2.1/p9/s1', 'w7/2.1/p14/s1'],
           exam: 'Peritoneo barrunbeak ez du abdomeneko barrunbe osoa okupatzen: badaude peritoneo kanpoko eta peritoneo atzeko organoak.',
           text: 'Beraz, peritoneo barrunbeak ez du abdomeneko barrunbe osoa okupatzen: organo batzuk peritoneo kanpokoak dira eta beste batzuk peritoneo atzekoak (adibidez, duodenoa).',
           focus: ['peritoneo-barrunbea', 'peritoneo-kanpoko-egiturak', 'peritoneo-atzeko-egiturak'],
@@ -495,7 +529,7 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2.1/p9/s2', 'w7/2.1/p10/s1', 'w7/2.1/p11/s1-s4', 'w7/2.1/p12/s1-s2', 'w7/2.1/p13/s1'],
           exam: 'Peritoneo barrukoak (hestetik), kanpokoak (giltzurrunak, aorta) eta atzekoak (duodenoa, goranzko eta beheranzko kolona).',
-          view: 'motak',
+          view: '3d',
           text: 'Abdomenean hiru organo mota bereizten dira. Peritoneo barruko egiturak hestetik sortzen dira eta errai peritoneoz inguratuta daude, mesenterio batetik zintzilik. Peritoneo kanpoko egiturak (giltzurrunak, aorta, beheko bena kaba) ez daude peritoneo barrunbean, haren atzean baizik. Peritoneo atzeko egiturak hasieran barrukoak ziren, baina haien atzeko mesenterioa atzekaldeko paretako peritoneoarekin fusionatu da: duodenoa eta goranzko eta beheranzko kolona.',
           focus: ['peritoneo-kanpoko-egiturak', 'peritoneo-atzeko-egiturak'],
           tour: ['peritoneo-barruko-egiturak', 'peritoneo-kanpoko-egiturak', 'peritoneo-atzeko-egiturak'],
@@ -527,9 +561,9 @@ export const week7: WeekDef = {
         'Peritoneo barrukoak: hestetik sortutakoak (urdaila, duodenoa hasieran, heste lodia…), errai peritoneoz inguratuta.',
         'Peritoneo kanpokoak: giltzurrunak (bitarteko mesodermotik), abdomeneko aorta, beheko bena kaba.',
         'Peritoneo atzekoak: mesenterioa atzeko paretako peritoneoarekin fusionatu zaien organoak (duodenoa, goranzko eta beheranzko kolona).',
-        'Peritoneo barrunbeak ez du abdomen osoa okupatzen; hasierako perikardio barrunbeak, ordea, torax osoa.',
+        'Peritoneo barrunbeak ez du abdomen osoa okupatzen; hasierako perikardio barrunbeak ere ez torax osoa.',
       ],
-      cautions: ['Toraxean ez bezala, abdomenean barrunbeak ez du dena betetzen.'],
+      cautions: ['Barrunbea ez da eremu osoa: peritoneo barrunbeak ez du abdomen osoa betetzen, eta hasierako perikardio barrunbeak ez du torax osoa.'],
     },
     {
       id: 'pleura-perikardioa',
@@ -537,9 +571,17 @@ export const week7: WeekDef = {
       dayRange: [26, 49],
       title: 'Pleura eta perikardio barrunbeak',
       subtitle: 'Hasierako perikardio barrunbetik bi pleura barrunbe eta behin-betiko perikardio barrunbea',
-      duration: 44,
+      duration: 50,
       source: src('2.2 Hasierako perikardio barrunbea'),
       views: [
+        {
+          id: '3d',
+          label: 'Toraxa 3D',
+          plane: 'xehetasuna',
+          description: 'Enbor bera 3Dn: arnas hastapena, eta gero toraxa zeharka moztuta eta goitik (apunteetako irudiak, dortsala goian): birikak, mintz pleuroperikardikoak, hiru barrunbeak, orriak eta mediastinoa. Arrastatu biratzeko.',
+          scene: Thorax3D,
+          travel: false,
+        },
         {
           id: 'zeharkakoa',
           label: 'Toraxaren zeharkako mozketa',
@@ -547,7 +589,7 @@ export const week7: WeekDef = {
           description: 'Apunteetako irudia: toraxaren zeharkako mozketa (dortsala goian). Birika hastapenak, mintz pleuroperikardikoak (nerbio frenikoa eta bena kardinal komuna barnean), bihotza eta hestegorria.',
           orientation: { top: 'Dortsala', bottom: 'Bentrala' },
           // Step 2 (the three cavities to come) plays the section's opening over its own time.
-          scene: remap(ThoraxSection, [[0, 0], [0.14, 0], [0.24, 0.24], [1, 1]]),
+          scene: remap(ThoraxSection, [[0, 0], [0.14 * PLEURA.at, 0], [0.24 * PLEURA.at, 0.24], [PLEURA.at, 1]]),
           locator: { level: 0.25, note: 'Toraxa' },
         },
         {
@@ -558,7 +600,7 @@ export const week7: WeekDef = {
           // Two panels side by side (from the side, from the front), each with its own direction words: the frame names only the shared ones.
           orientation: { top: 'Kraneala', bottom: 'Kaudala' },
           // The stage opens on the lung bud: the drawing's bud phase (0.1–0.24) is step 1.
-          scene: remap(LungBudFront, [[0, 0.1], [0.14, 0.24], [1, 1]]),
+          scene: remap(LungBudFront, [[0, 0.1], [0.14 * PLEURA.at, 0.24], [PLEURA.at, 1]]),
         },
         {
           id: 'mapa',
@@ -568,7 +610,7 @@ export const week7: WeekDef = {
           frame: 'sagitala',
           description: 'Enborraren zeloma osoa aurretik, bloke garden gisa, eta ondoan plano zuriaren mailako zeharkako mozketa: birika hastapenak atze-alboko aldeetan, mintz pleuroperikardikoak eta perikardio barrunbea aurrean. Planoa arrastatu daiteke.',
           orientation: { top: 'Kraneala', bottom: 'Kaudala' },
-          scene: CoelomMapThorax,
+          scene: retime(CoelomMapThorax, PLEURA.at),
         },
       ],
       beats: [
@@ -588,12 +630,12 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2.2/p6/s1-s3'],
           exam: 'Arnas hastapena aurreko hestearen aurreko paretatik sortzen da (ebaginazio endodermikoa).',
-          view: 'birika-hastapena',
+          view: '3d',
           text: 'Aurreko hestea zelomaren atzealdean dago. Haren aurreko paretatik arnas aparatuaren hastapena agertzen da (ebaginazio endodermikoa); luzatu egiten da (hurbileko atala: hodi laringotrakeala) eta erpinetik bi birika hastapen sortzen dira, eskuinekoa eta ezkerrekoa.',
           focus: ['aurreko-hestea', 'arnas-hastapena', 'hodi-laringotrakeala', 'birika-hastapenak'],
         },
         {
-          at: 0.14,
+          at: PLEURA.steps[1],
           recall: ['septum-transversum'],
           idea: 'Hasierako perikardio barrunbetik hiru barrunbe sortuko dira: bi pleura eta perikardio bat.',
           key: 'Goiko barrunbe bakarra → hiru: 2 pleura (alboetan) + 1 perikardio (erdian, aurrean).',
@@ -609,12 +651,12 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2.2/p3/s1', 'w7/2.2/p4/s1', 'w7/2.2/p5/s1'],
           exam: 'Hasierako perikardio barrunbetik hiru barrunbe: bi pleura barrunbe (lateraletan) eta behin betiko perikardio barrunbea (aurre erdikaldean).',
-          view: 'zeharkakoa',
-          text: 'Hasierako perikardio barrunbeak torax barrunbe osoa okupatzen du. Hortik hiru barrunbe sortzen dira: bi pleura barrunbe (alboetan, birikentzat) eta behin-betiko perikardio barrunbea (aurre erdikaldean, bihotzarentzat).',
+          view: '3d',
+          text: 'Hasierako perikardio barrunbeak ez du torax barrunbe osoa okupatzen. Hortik hiru barrunbe sortzen dira: bi pleura barrunbe (alboetan, birikentzat) eta behin-betiko perikardio barrunbea (aurre erdikaldean, bihotzarentzat).',
           focus: ['hasierako-perikardio-barrunbea', 'bihotza'],
         },
         {
-          at: 0.24,
+          at: PLEURA.steps[2],
           idea: 'Birikak hazi ahala, atze-alboko espazioak betetzen dituzte: pleura barrunbeak hasten dira.',
           key: 'Birikak barrunbean sartzen dira errai orria aurretik bultzatuz: orri horrek estaltzen ditu (errai pleura).',
           ask: {
@@ -629,12 +671,12 @@ export const week7: WeekDef = {
           },
           notes: ['w7/2.2/p7/s1-s3'],
           exam: 'Birika hastapenek atzetik errai orria bultzatzen dute: horrela hasten dira pleura barrunbeak eratzen.',
-          view: 'zeharkakoa',
+          view: '3d',
           text: 'Birika hastapenak behera, alborantz eta aurrera hazten dira: atzetik zelomaren errai orria bultzatzen dute, poliki-poliki sartu egiten dira eta hasierako perikardio barrunbearen atze-alboko aldeak okupatzen hasten dira. Pleura barrunbeak hasten dira.',
           focus: ['birika-hastapenak', 'errai-orria'],
         },
         {
-          at: 0.36,
+          at: PLEURA.steps[3],
           idea: 'Alboetatik mintz pleuroperikardikoak agertzen dira; barnean, nerbio frenikoa eta bena kardinal komuna.',
           key: 'Mintz bakoitzak nerbio frenikoa darama barnean.',
           ask: {
@@ -648,11 +690,11 @@ export const week7: WeekDef = {
             ],
           },
           notes: ['w7/2.2/p8/s1-s2', 'w7/2.2/p18/s1'],
-          text: '5. asterako gorputzaren alboko aldeetatik bi mintz agertzen dira: mintz pleuroperikardikoak. Hiru geruza: erdian gorputz paretatik sortutako mesenkima, eta inguruan paretako orritik sortutako bi zelula geruza. Irudian, barnean nerbio frenikoa eta bena kardinal komuna.',
+          text: '4. asterako gorputzaren alboko aldeetatik bi tolesdura agertzen dira: mintz pleuroperikardikoak. Hiru geruza: erdian gorputz paretatik sortutako mesenkima, eta inguruan paretako orritik sortutako bi zelula geruza. Irudian, barnean nerbio frenikoa eta bena kardinal komuna.',
           focus: ['mintz-pleuroperikardikoak', 'nerbio-frenikoa', 'bena-kardinal-komuna'],
         },
         {
-          at: 0.48,
+          at: PLEURA.steps[4],
           idea: 'Mintzak erdirantz hazten dira eta fusionatzen dira: pleura eta perikardio barrunbeak bereizten dira.',
           key: 'Fusioaren ondoren: pleurak alboetan, perikardioa erdian, bakoitza bere aldetik.',
           ask: {
@@ -671,14 +713,14 @@ export const week7: WeekDef = {
           exam: 'Mintz pleuroperikardikoak 5. astean fusionatzen dira, elkarren artean eta hestegorri inguruko mesenkimarekin.',
         },
         {
-          at: 0.6,
+          at: PLEURA.steps[5],
           idea: 'Birikek hazten jarraitzen dute eta mintzak aurrerantz eta alborantz eramaten dituzte.',
           notes: ['w7/2.2/p10/s1-s2', 'w7/2.2/p11/s1'],
           text: 'Birikek hazten jarraitzen dute eta alboko espazio guztia okupatzen dute. Hazkuntza horregatik mintzen oinaldeak aurrerantz eta alborantz doaz; bukaeran gorputz paretako aurre erdikaldetik irteten dira.',
           focus: ['birikak', 'mintz-pleuroperikardikoak'],
         },
         {
-          at: 0.72,
+          at: PLEURA.steps[6],
           idea: 'Barrunbe bakoitzak bi orri ditu: paretakoa eta erraia.',
           key: 'Errai orria organoa estaltzen du; paretakoa barrunbearen pareta da; biak jarraiak dira.',
           ask: {
@@ -697,7 +739,7 @@ export const week7: WeekDef = {
           focus: ['pleura-barrunbea', 'paretako-pleura', 'errai-pleura', 'perikardio-barrunbea'],
         },
         {
-          at: 0.84,
+          at: PLEURA.steps[7],
           idea: 'Perikardio barrunbean ere bi orri: errai perikardioa bihotzean, eta paretako perikardioa.',
           key: 'Errai perikardioa bihotzarekin kontaktuan; erreflejatu eta paretako perikardioarekin jarraitzen du.',
           ask: {
@@ -716,7 +758,7 @@ export const week7: WeekDef = {
           exam: 'Errai perikardioa bihotzarekin kontaktuan; erreflejatu eta paretako perikardioarekin jarraitzen du.',
         },
         {
-          at: 0.93,
+          at: PLEURA.steps[8],
           idea: 'Pleura eta perikardio barrunbeak espazio birtualak dira: orriak elkarren ondoan daude.',
           key: 'Birtuala = tarterik gabea; patologian bakarrik bihurtzen da erreala (airea, odola).',
           ask: {
@@ -733,6 +775,28 @@ export const week7: WeekDef = {
           exam: 'Pleura eta perikardio barrunbeak espazio birtualak dira; espazio erreala egoera patologikoetan bakarrik (airea, odola).',
           text: 'Bi barrunbe hauek espazio birtualak dira: paretako eta errai orriak elkarren ondoan daude, tartean espaziorik gabe. Egoera patologikoetan bakarrik bihurtzen dira espazio erreal (adibidez, pleura barrunbean airea edo odola).',
           focus: ['pleura-barrunbea', 'perikardio-barrunbea'],
+        },
+        {
+          at: PLEURA.steps[9],
+          recall: ['perikardio-barrunbea'],
+          idea: 'Bi pleura barrunbeen artean mediastinoa geratzen da: aurrekoa, bitartekoa eta atzekoa.',
+          key: 'Bihotza bitartekoan; aorta, hestegorria eta nerbio bagoak atzekoan; aurrekoa oso estua da.',
+          ask: {
+            q: 'Mediastinoaren zein ataletan dago perikardio barrunbea?',
+            options: ['Bitarteko mediastinoan', 'Aurreko mediastinoan', 'Atzeko mediastinoan'],
+            answer: 0,
+            why: [
+              'Hori da: bitarteko mediastinoa perikardio barrunbeak (eta barruan bihotzak) betetzen du.',
+              'Ez: aurreko mediastinoa oso estua da, bihotzaren aurrean.',
+              'Ez: atzekotik aorta, hestegorria, nerbio bagoak eta linfa enborrak jaisten dira.',
+            ],
+          },
+          notes: ['w7/2.2/p13/s2', 'w7/2.2/p14/s1', 'w7/2.2/p15/s1'],
+          exam: 'Mediastinoa: bi pleura barrunbeen arteko gunea; aurrekoa (oso estua), bitartekoa (perikardio barrunbea) eta atzekoa (aorta, hestegorria, nerbio bagoak, linfa enborrak).',
+          view: '3d',
+          text: 'Bi pleura barrunbeen artean gune bat geratzen da: mediastinoa. Hiru atal ditu: aurreko mediastinoa, oso estua; bitarteko mediastinoa, non perikardio barrunbea dagoen; eta atzeko mediastinoa, nondik toraxeko aorta, hestegorria, nerbio bagoak eta toraxeko linfa enborrak jaisten diren.',
+          focus: ['mediastinoa', 'aorta', 'hestegorria', 'nerbio-bagoa', 'toraxeko-linfa-enborrak'],
+          caution: 'Egitura horiek ez daude enbrioi barruko zelomaren barnean.',
         },
       ],
       structures: [
@@ -756,22 +820,26 @@ export const week7: WeekDef = {
         'paretako-perikardioa',
         'errai-perikardioa',
         'aorta',
+        'mediastinoa',
+        'nerbio-bagoa',
+        'toraxeko-linfa-enborrak',
       ],
       keyPoints: [
         'Hasierako perikardio barrunbea → 2 pleura barrunbe (alboetan) + behin-betiko perikardio barrunbea (aurre erdikaldean).',
         'Arnas hastapena aurreko hestearen aurreko paretatik; hodi laringotrakeala; erpinetik bi birika hastapen.',
         'Birika hastapenek errai orria bultzatzen dute eta atze-alboko aldeak okupatzen dituzte.',
-        '5. astea: mintz pleuroperikardikoak (3 geruza) erdirantz; elkarren artean eta hestegorri inguruko mesenkimarekin fusionatzen dira.',
+        'Mintz pleuroperikardikoak (3 geruza): 4. astean agertu; 5. astean erdirantz, elkarren artean eta hestegorri inguruko mesenkimarekin fusionatzen dira.',
         'Birikek hazten jarraitzean mintzen oinaldeak aurrerantz eta alborantz doaz.',
         'Pleura eta perikardioa: paretako orria + errai orria; errai perikardioa bihotzarekin kontaktuan.',
         'Pleura eta perikardio barrunbeak espazio birtualak dira (errealak patologian: airea, odola).',
+        'Mediastinoa: bi pleura barrunbeen artean; aurrekoa (oso estua), bitartekoa (perikardio barrunbea) eta atzekoa (aorta, hestegorria, nerbio bagoak, linfa enborrak).',
       ],
       cautions: ['Mintz pleuroperikardikoak (pleura eta perikardioa bereizten) ≠ mintz pleuroperitonealak (pleura eta peritoneoa bereizten, diafragma).'],
     },
     {
       id: 'diafragma-eraketa',
-      day: '4.–5. asteak',
-      dayRange: [22, 35],
+      day: '4.–7. asteak',
+      dayRange: [22, 49],
       title: 'Diafragmaren eraketa',
       subtitle: 'Septumaren jaitsiera, nerbio frenikoa eta erreten perikardioperitonealen itxiera',
       duration: 50,
@@ -786,6 +854,16 @@ export const week7: WeekDef = {
           // The trunk from the neck to the lumbar spine, not the whole embryo.
           span: [0.18, 0.74],
           scene: retime(DiaphragmDescent, FATE.at),
+          // From the pleura stage's trunk: it turns to its side and the camera goes into the cut, no cross-fade.
+          bridges: [{ from: 'pleura-perikardioa/3d', part: 'septum-transversum', section: true, look: 'side' }],
+        },
+        {
+          id: '3d',
+          label: 'Diafragma 3D',
+          plane: 'xehetasuna',
+          description: 'Enbor bera 3Dn, goitik ikusita (dortsala goian): erretenak irekita, mintz pleuroperitonealek itxi egiten dituzte, eta lau osagaiak, bakoitza bere kolorez, kupula bihurtzen dira. Arrastatu biratzeko.',
+          scene: DiaphragmMade3D,
+          travel: false,
         },
         {
           id: 'zeharkakoa',
@@ -902,7 +980,7 @@ export const week7: WeekDef = {
           key: 'Erretenak irekita daude diafragma osatu arte.',
           notes: ['w7/3/p6/s1'],
           exam: 'Hasierako perikardio barrunbea peritoneo barrunbearekin komunikatuta: erreten perikardioperitonealak (alde dortsalean).',
-          view: 'mapa',
+          view: '3d',
           text: '4. astean, goiko hasierako perikardio barrunbea (gero pleura barrunbeak) eta beheko peritoneo barrunbea erreten perikardioperitonealen bitartez (alde dortsalean) komunikatuta daude.',
           focus: ['erreten-perikardioperitonealak'],
         },
@@ -910,7 +988,7 @@ export const week7: WeekDef = {
           at: 0.6364,
           idea: 'Mintz pleuroperitonealek erretenak ixten dituzte: pleura eta peritoneo barrunbeak bereizten dira.',
           key: 'Mintz pleuroperitonealak itxi arte, atzean komunikazioa dago.',
-          more: 'Mintz pleuroperitonealak behar bezala ixten ez badira, diafragmak atzeko-alboko zulo bat izaten du (diafragma-hernia kongenitoa, Bochdalek-ena) eta abdomeneko organoak toraxera igo daitezke. Gehienetan ezkerrekoa da (testuliburuen datua; apunteetako irudian: "Mintz pleuroperitonealaren eza").',
+          more: 'Mintz pleuroperitonealak behar bezala ixten ez badira, diafragmak atzeko-alboko zulo bat izaten du (diafragma-hernia kongenitoa, Bochdalek-ena) eta abdomeneko organoak toraxera igo daitezke. Ezkerreko erretena eskuinekoa baino handiagoa da: herniak ezkerreko horretatik gertatzen dira (apunteetako irudian: "Mintz pleuroperitonealaren eza").',
           ask: {
             q: 'Zer ixten dute mintz pleuroperitonealek?',
             options: ['Erreten perikardioperitonealak', 'Mintz pleuroperikardikoak', 'Hestegorriaren hiatoa'],
@@ -922,10 +1000,10 @@ export const week7: WeekDef = {
             ],
           },
           notes: ['w7/3/p7/s1-s2', 'w7/3/p8/s1', 'w7/3.1/p7/s1'],
-          view: 'zeharkakoa',
-          text: '5. astean gorputzaren atze-alboko paretetatik mintz pleuroperitonealak agertzen dira. Hazi eta hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira: erretenak itxi egiten dira, pleura eta peritoneo barrunbeen arteko komunikazioa galduz.',
+          view: '3d',
+          text: '5. astean gorputzaren atze-alboko paretetatik mintz pleuroperitonealak agertzen dira. Hazi, eta 7. astean hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira: erretenak itxi egiten dira, pleura eta peritoneo barrunbeen arteko komunikazioa galduz. Ezkerreko erretena eskuinekoa baino handiagoa da.',
           focus: ['mintz-pleuroperitonealak', 'hestegorri-inguruko-mesenkima', 'septum-transversum'],
-          exam: 'Mintz pleuroperitonealak: 5. astea, erreten perikardioperitonealak ixten dituzte.',
+          exam: 'Mintz pleuroperitonealak: 5. astean agertu; 7. astean fusionatu eta erreten perikardioperitonealak ixten dituzte.',
         },
         {
           at: 0.7568,
@@ -944,8 +1022,8 @@ export const week7: WeekDef = {
           },
           notes: ['w7/3.1/p3/s1', 'w7/3.1/p4/s1-s3', 'w7/3.1/p5/s1-s2', 'w7/3.1/p6/s1-s2'],
           exam: 'Diafragmaren lau osagaiak: septum transversuma, mintz pleuroperitonealak, hestegorri inguruko mesenkima eta alde periferikoko atal muskularra.',
-          view: 'kupula',
-          text: 'Diafragmaren lau osagaiak: septum transversuma (haren miozitoak mintz pleuroperitonealetara migratzen dute), mintz pleuroperitonealak, hestegorri inguruko mesenkima (gerriko atal muskularra) eta alde periferikoko atal muskularra (gorputz paretako mesodermoa, paraxialetik).',
+          view: '3d',
+          text: 'Diafragmaren lau osagaiak: septum transversuma (haren miozitoak mintz pleuroperitonealetara migratzen dute), mintz pleuroperitonealak, hestegorri inguruko mesenkima (gerriko atal muskularra) eta alde periferikoko atal muskularra (eraztun formakoa; gorputzeko mesodermo paraxialetik, toraxeko beheko sei somitetatik).',
           focus: ['septum-transversum', 'mintz-pleuroperitonealak', 'hestegorri-inguruko-mesenkima', 'gorputz-paretako-mesodermoa'],
         },
         {
@@ -965,7 +1043,7 @@ export const week7: WeekDef = {
             ],
           },
           notes: ['w7/3.1/p3/s1', 'w7/3.1/p5/s1-s2', 'w7/3.1/p6/s1', 'w7/3.1/p8/s1-s2'],
-          view: 'patua',
+          view: '3d',
           text: 'Garapenean lau osagaiak diafragma helduaren kupula bihurtzen dira, eta bakoitzak bere tokia gordetzen du. Septum transversumetik zentro tendinosoa garatzen da; hestegorri inguruko mesenkimatik, gerriko atal muskularra; gorputz paretako mesodermotik, alde periferikoko atal muskularra. Mintz pleuroperitonealak atze-alboetan daude, septumetik migratutako miozitoekin. Tendoiaren inguruko zuntz muskularrak septumetik eta gainontzeko osagaietatik datoz.',
           focus: ['zentro-tendinosoa', 'gerriko-atala', 'diafragmaren-alde-periferikoa'],
           tour: ['septum-transversum', 'zentro-tendinosoa', 'hestegorri-inguruko-mesenkima', 'gerriko-atala', 'gorputz-paretako-mesodermoa', 'diafragmaren-alde-periferikoa', 'mintz-pleuroperitonealak'],
@@ -999,7 +1077,7 @@ export const week7: WeekDef = {
         'Septum transversuma C3–C5 mailan; mesenkiman mioblastoak → miozitoak.',
         'C3, C4 eta C5 nerbio espinalen zuntzak elkartuz nerbio frenikoa (motorea eta sentsoriala).',
         'Jaitsiera: 5. astearen bukaeran aurrea T7, atzea T12; nerbio frenikoa luzatzen da.',
-        '5. astea: mintz pleuroperitonealak atze-alboetatik; hestegorri inguruko mesenkimarekin eta septumarekin fusionatu → erretenak itxita.',
+        'Mintz pleuroperitonealak: 5. astean atze-alboetatik agertu; 7. astean hestegorri inguruko mesenkimarekin eta septumarekin fusionatu → erretenak itxita.',
         'Lau osagai: septum transversuma, mintz pleuroperitonealak, hestegorri inguruko mesenkima, gorputz paretako mesodermoa.',
       ],
       cautions: ['Diafragma lepo mailan sortzen da: horregatik inerbazioa C3–C5 (nerbio frenikoa), ez torax mailakoa.'],
@@ -1013,6 +1091,15 @@ export const week7: WeekDef = {
       duration: 43,
       source: src('3.1 Diafragmaren atalak · 4. Gogoratu beharrekoa'),
       views: [
+        {
+          id: '3d',
+          label: 'Diafragma 3D',
+          plane: 'xehetasuna',
+          age: 'Heldua',
+          description: 'Kupula bera helduan, aurretik eta behetik (apunteetako irudia): zentro tendinosoa, bularrezur, saihets-hezur eta gerriko atalak beren hezurretan lotuta, zutabeak eta zuloak; gero albotik, eta barrunbeak gainean eta azpian. Arrastatu biratzeko.',
+          scene: DiaphragmAdult3D,
+          travel: false,
+        },
         {
           id: 'azpitik',
           label: 'Behetik ikusita',
@@ -1063,7 +1150,7 @@ export const week7: WeekDef = {
             ],
           },
           notes: ['w7/3.1/p8/s1-s3'],
-          view: 'azpitik',
+          view: '3d',
           text: 'Septum transversumetik diafragmaren erdiko atal tendinosoa garatzen da: zentro tendinosoa (erdiko tendoia). Inguruan zuntz muskularrak daude. Zentro tendinosoan hiru hosto bereizten dira: eskuinekoa, erdikoa eta ezkerrekoa.',
           focus: ['zentro-tendinosoa'],
           exam: 'Zentro tendinosoa ← septum transversuma (3 hosto).',
@@ -1073,7 +1160,7 @@ export const week7: WeekDef = {
           idea: 'Zentroaren inguruan muskulu-zuntzak daude: bularrezur atala eta saihets-hezur atala.',
           key: 'Izenak adierazten du non lotzen den: bularrezurrean edo saihetsetan.',
           notes: ['w7/3.1/p8/s4', 'w7/3.1/p9/s1', 'w7/3.1/p10/s1'],
-          text: 'Zentro tendinosoaren inguruko zuntz muskularretan hiru atal bereizten dira. Lehen biak: bularrezur atala (goi-aurrekaldean, bularrezurrean insertatuta) eta saihets-hezur atala (saihets-hezurretan insertatuta).',
+          text: 'Zentro tendinosoaren inguruko zuntz muskularretan hiru atal bereizten dira. Lehen biak: bularrezur atala (goi-aurrekaldean, bularrezurraren atzeko aurpegian insertatuta) eta saihets-hezur atala (7.–12. saihets-hezurretan insertatuta).',
           focus: ['bularrezur-atala', 'saihets-hezur-atala'],
         },
         {
@@ -1090,8 +1177,8 @@ export const week7: WeekDef = {
               'T7 eta T12 septumaren jaitsiera mailak dira, ez zutabeen lotura.',
             ],
           },
-          notes: ['w7/3.1/p11/s1-s2', 'w7/3.1/p12/s3', 'w7/3.1/p13/s1-s2'],
-          text: 'Hirugarrena gerriko atala da (atal lumbarra), hestegorriaren inguruko mesenkimatik sortua. Bi zutabe ditu: eskuinekoa, lehen 3 gerri-ornoen aurre-alboko aurpegian insertatua (L1–L3), eta ezkerrekoa, lehen 2 gerri-ornoetan (L1–L2). Bien artean erdiko lotailu arkutua.',
+          notes: ['w7/3.1/p11/s1-s2', 'w7/3.1/p12/s3', 'w7/3.1/p13/s1-s2', 'w7/3.1/p14/s1'],
+          text: 'Hirugarrena gerriko atala da (atal lumbarra), aurreko hestearen (hestegorriaren) inguruko mesenkimatik sortua. Bi zutabe ditu: eskuinekoa, luzeagoa, lehen 3 gerri-ornoen aurre-alboko aurpegian insertatua (L1–L3), eta ezkerrekoa, lehen 2 gerri-ornoetan (L1–L2). Bien artean erdiko lotailu arkutua.',
           focus: ['gerriko-atala', 'diafragmaren-zutabeak', 'erdiko-lotailu-arkutua'],
           exam: 'Eskuineko zutabea L1–L3; ezkerrekoa L1–L2; tartean erdiko lotailu arkutua.',
         },
@@ -1099,7 +1186,6 @@ export const week7: WeekDef = {
           at: 0.448,
           idea: 'Hiru egiturak zeharkatzen dute diafragma: aorta, beheko kaba zaina eta hestegorria.',
           key: 'Beheko kaba tendoian zeharkatzen du; aorta zutabeen artean, atzean.',
-      more: 'Apunteek beste egitura batzuk ere aipatzen dituzte (nerbio begetatibo desberdinak, toraxeko nerbio esplaknikoak…): zerrenda irekita dago apunteetan.',
           ask: {
             q: 'Non zeharkatzen du beheko kaba zainak diafragma?',
             options: ['Zentro tendinosoan', 'Eskuineko zutabean', 'Saihets-hezur atalean'],
@@ -1112,7 +1198,7 @@ export const week7: WeekDef = {
           },
           notes: ['w7/3.1/p18/s1', 'w7/3.1/p19/s1', 'w7/3.1/p20/s1-s2', 'w7/3.1/p21/s1-s2'],
           exam: 'Aorta: aortaren hiatoa (erdiko lotailu arkutua); beheko kaba: erdiko eta eskuineko hostoen artean; hestegorria: abdomeneko hestegorria bihurtzen da.',
-          text: 'Diafragma zeharkatzen duten egiturak: aorta (aortaren hiatoa, erdiko lotailu arkuaren atzetik abdomenera), beheko kaba zaina (tendoian, erdiko eta eskuineko hostoen artean, toraxera eta eskuineko aurikulara) eta hestegorria (abdomenean urdailarekin jarraitzen du).',
+          text: 'Diafragma zeharkatzen duten egiturak: aorta (aortaren hiatoa, T12 mailan, erdiko lotailu arkuaren atzetik abdomenera), beheko kaba zaina (tendoian, erdiko eta eskuineko hostoen artean, toraxera eta eskuineko aurikulara) eta hestegorria (abdomenean urdailarekin jarraitzen du).',
           focus: ['aortaren-hiatoa', 'aorta', 'beheko-kabaren-zuloa', 'beheko-kaba-zaina', 'hestegorriaren-hiatoa', 'hestegorria'],
         },
         {
@@ -1131,7 +1217,7 @@ export const week7: WeekDef = {
           },
           notes: ['w7/3.1/p15/s1'],
           exam: 'Diafragmaren zuntz muskularrak aurretik askoz gorago insertatzen dira atzetik baino.',
-          view: 'sagitala',
+          view: '3d',
           text: 'Laburpena: diafragmaren zuntz muskularrak aurrean askoz gorago insertatzen dira atzean baino.',
           focus: ['diafragma', 'bularrezur-atala', 'gerriko-atala'],
         },
@@ -1204,7 +1290,7 @@ export const week7: WeekDef = {
       ],
       keyPoints: [
         'Zentro tendinosoa septum transversumetik: eskuineko, erdiko eta ezkerreko hostoak.',
-        'Atal muskularrak: bularrezur atala (bularrezurra), saihets-hezur atala (saihetsak), gerriko atala (hestegorri inguruko mesenkimatik).',
+        'Atal muskularrak: bularrezur atala (bularrezurraren atzeko aurpegia), saihets-hezur atala (7.–12. saihetsak), gerriko atala (hestegorri inguruko mesenkimatik).',
         'Zutabeak: eskuinekoa L1–L3, ezkerrekoa L1–L2; tartean erdiko lotailu arkutua.',
         'Zeharkatzen dute: aorta (aortaren hiatoa, lotailu arkutuaren atzetik), beheko kaba (tendoian, erdiko eta eskuineko hostoen artean), hestegorria (hestegorriaren hiatoa).',
         'Aurrean askoz gorago insertatzen da atzean baino.',
@@ -1288,7 +1374,7 @@ export const week7: WeekDef = {
       question: 'Zerk ixten ditu erreten perikardioperitonealak?',
       options: ['Mintz pleuroperitonealek, hestegorri inguruko mesenkimarekin eta septumarekin fusionatuz', 'Mintz pleuroperikardikoek', 'Birika hastapenek', 'Mesenterio dortsalak'],
       answer: 0,
-      explanation: '5. astean mintz pleuroperitonealak atze-alboko paretetatik hazi eta hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira.',
+      explanation: 'Mintz pleuroperitonealak 5. astean agertzen dira atze-alboko paretetan; 7. astean hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira.',
       stageId: 'diafragma-eraketa',
     },
     {
@@ -1304,7 +1390,7 @@ export const week7: WeekDef = {
       question: 'Zer gertatzen da mintz pleuroperitonealak behar bezala ixten ez badira?',
       options: ['Diafragmak atzeko-alboko zulo bat izaten du (diafragma-hernia kongenitoa)', 'Septum transversuma ez da agertzen', 'Nerbio frenikoa C1 mailan sortzen da', 'Perikardio barrunbea bi barrunbetan banatzen da'],
       answer: 0,
-      explanation: 'Mintzek erretenak ixten dituzte; huts egiten badute, diafragmak zulo bat geratzen du (apunteetako irudia: "Mintz pleuroperitonealaren eza") eta abdomeneko organoak toraxera igo daitezke. Gehienetan ezkerrekoa da (testuliburuen datua).',
+      explanation: 'Mintzek erretenak ixten dituzte; huts egiten badute, diafragmak zulo bat geratzen du (apunteetako irudia: "Mintz pleuroperitonealaren eza") eta abdomeneko organoak toraxera igo daitezke. Ezkerreko erretena eskuinekoa baino handiagoa da, eta herniak hortik gertatzen dira.',
       stageId: 'diafragma-eraketa',
     },
     {
@@ -1325,7 +1411,7 @@ export const week7: WeekDef = {
     },
     {
       id: 'w7-q-peritoneo-ez-osoa',
-      question: 'Torax barrunbe osoa hasierako perikardio barrunbeak okupatzen du. Zergatik ez du peritoneo barrunbeak abdomeneko barrunbe osoa okupatzen?',
+      question: 'Zergatik ez du peritoneo barrunbeak abdomeneko barrunbe osoa okupatzen?',
       options: [
         'Organo batzuk peritoneo kanpokoak eta beste batzuk peritoneo atzekoak direlako',
         'Erreten perikardioperitonealak irekita geratzen direlako',

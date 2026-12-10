@@ -31,6 +31,8 @@ interface ViewportProps {
   onFullscreenChange?: (on: boolean) => void;
   /** A card sits over the left of the scene (the stage preview): the specimen glides aside to stay in view. */
   makeRoom?: boolean;
+  /** Told the side word on the frame's left edge whenever it changes (a 3D model turning included). */
+  onLeftEdge?: (left: string | null) => void;
   /**
    * Name whatever the pointer is on when the scene shows no label for it, so nothing drawn is ever
    * unnamed. Off while names are hidden on purpose (labels off, the find quiz).
@@ -79,6 +81,11 @@ const FROM: Record<string, string> = {
   Atzea: 'Atzetik',
   Goia: 'Goitik',
   Behea: 'Behetik',
+  // The embryo lying on its yolk sac (topic 4): above is its back, not its head.
+  'Dortsala (bizkarra)': 'Bizkarretik',
+  'Bentrala (sabela)': 'Sabeletik',
+  'Kraneala (burua)': 'Burutik',
+  'Kaudala (buztana)': 'Buztanetik',
 };
 const fromWord = (name: string) => FROM[name] ?? `${name}etik`;
 /** Key order: front and back, the two sides (the embryo's left first), above and below. */
@@ -193,7 +200,7 @@ const sameMarks = (a: Mark[], b: Mark[]) =>
 
 /** SVG stage with wheel/drag zoom-pan, orientation edges and a feathered specimen backdrop. */
 export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewport(
-  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, hoverNames, onTurn, reveal, revealKey, interactive3d },
+  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, onLeftEdge, hoverNames, onTurn, reveal, revealKey, interactive3d },
   svgRef,
 ) {
   const [tag, setTag] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -389,6 +396,9 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   const labelK = Math.round(Math.min(1.5, Math.max(1, 1 / (fit * z.k * room.k))) * 50) / 50;
   const edges = orientation && liveOrient?.key === resetKey ? liveOrient.o : orientation;
   const pillL = !!edges?.left;
+  const leftEdge = edges?.left ?? null;
+  const tellLeftEdge = useEffectEvent((l: string | null) => onLeftEdge?.(l));
+  useEffect(() => tellLeftEdge(leftEdge), [leftEdge]);
   const pillR = !!edges?.right;
   // What sits over the picture, in frame units: the named camera keys (bottom right, over the frame above
   // 820 px), the scene tools, the 3D turn button and drag hint (top right), Kimu (bottom left) and a 3D
@@ -574,7 +584,8 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
         onClick={onBackgroundClick}
-        role="img"
+        role="group"
+        aria-label="Eszena"
       >
         <Defs />
         <g transform={`translate(${z.x} ${z.y}) scale(${z.k})`}>

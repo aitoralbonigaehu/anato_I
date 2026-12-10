@@ -32,6 +32,24 @@ const ctx: SceneContextValue = {
  * step), so by the tour and finished frames they are gone or not yet named. `week/stage/step/id` → why.
  */
 const GONE: Record<string, string> = {
+  '23/tinpano-kutxa/3/meato-tapoia': 'zelulak apoptosi bidez hiltzen dira urrats honetan (hasieran izendatuta): hodia irekitzen da',
+  '23/hodi-erdizirkularrak/3/itsatsitako-hormak': 'urrats honetan desagertzen dira (hasieran izendatuta): zulo bat geratzen da',
+  '24/arteria-hialoidea/2/arteria-hialoidea': 'urrats honetan desagertzen da (hasieran izendatuta): kanala geratzen da',
+  '24/ikusmen-kopa/6/ildo-koroidea': '7. astean ixten da urrats honetan (hasieran izendatuta)',
+  '24/kristalinoa/1/kristalinoaren-plaka': 'barnerantz sartu eta hobitxo bihurtzen da urrats honetan (hasieran izendatuta)',
+  '24/erretina/3/erretinaren-barrunbea': 'geruzak fusionatzean desagertzen da urrats honetan (hasieran izendatuta)',
+  '24/ikusmen-nerbioa/4/arteria-hialoidea': 'desagertzen da urrats honetan; bere tokian erretinaren erdiko arteria',
+  '19/metentzefaloa/6/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
+  '20/zubia-garuntxoa/6/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
+  '22/garuntxoa/2/ezpain-erronboideak': 'erdian fusionatu eta garuntxo bihurtzen dira urrats honetan (hasieran izendatuta)',
+  '17/josturak-fontanelak/4/atzeko-fontanela': 'urrats honetan ixten da (hasieran izendatuta)',
+  '17/josturak-fontanelak/5/aurreko-fontanela': 'urrats honetan ixten da (hasieran izendatuta)',
+  '17/faringe-arkuak/3/bosgarren-arkua': 'agertu eta endekatzen da urrats honetan (bira-irudian izendatuta)',
+  '17/lehen-arkua-kartilagoak/3/meckel-kartilagoa': 'endekatu eta desagertzen da urrats honetan (hasieran izendatuta)',
+  '17/bigarren-arkua/2/reichert-kartilagoa': 'endekatu eta desagertzen da urrats honetan (hasieran izendatuta)',
+  '18/tiroidea-jaisketa/3/hodi-tiroglosoa': 'itxi eta endekatzen da urrats honetan (hasieran izendatuta)',
+  '18/txano-kanpai/4/hortz-lamina': 'txanoa askatzean lamina endekatzen da urrats honetan (hasieran izendatuta)',
+  '18/esne-behin-betiko/5/esne-hortzak': 'urrats honetan ateratzen da (hasieran izendatuta)',
   '1/ibilbidea/2/folikulu-heldua': 'folikulua apurtzen da (obulazioa); gero gorputz luteoa',
   '1/ibilbidea/4/zigotoa': 'zigotoa 2 blastomero bihurtzen da urrats berean',
   '1/blastozistoa/2/mintz-peluzidoa': 'mintz peluzidoa galtzen du urrats honetan',
@@ -63,6 +81,43 @@ const GONE: Record<string, string> = {
 
 /** Names a step's text says without showing them, on purpose: `week/stage/step/id` → why. */
 const MENTION_ONLY: Record<string, string> = {
+  '23/hezurtxoak/1/gandor-neuraleko-zelulak': 'metaketak bera dira gandor neuraleko zelulak: "Hezurtxoen metaketak" izenaren azpitituluan esanda',
+  '23/tinpano-kutxa/3/tinpano-mintza': '"barnetik, tinpano mintzean amaitzen da": mintza hurrengo urratsean eratzen eta izendatzen da',
+  '23/kanpoko-belarria/1/belarriaren-pabiloia': 'jatorria aipatzen da: pabiloia 3. urratsean eratzen eta izendatzen da',
+  '23/gongoil-estatoakustikoa/1/nerbio-estatoakustikoa': '"VIII. bikote kranealaren gongoila": nerbioa 4. urratsean eratzen eta izendatzen da',
+  '24/arteria-hialoidea/3/arteria-hialoidea': 'jada desagertuta: bere zati hurbila erretinaren erdiko arteria bihurtzen da',
+  '19/garuneko-meningeak/2/ornomuina': 'garuna eta ornomuina alderatzen dira: ornomuineko meningeak 6. etapan ikusi dira',
+  '19/garuneko-meningeak/4/ornomuina': '"bai garunean bai ornomuinean": ornomuina 6. etapan ikusi da',
+  '21/garuneko-meningeak/2/ornomuina': 'garuna eta ornomuina alderatzen dira: ornomuineko meningeak aurreko etapan ikusi dira',
+  '21/garuneko-meningeak/4/ornomuina': '"bai garunean bai ornomuinean": ornomuina aurreko etapan ikusi da',
+  '20/garun-ornomuin/2/gai-grisa': 'garunaren kanpoko geruza "Burmuinean: gai grisa kanpoan" izenez (garun hemisferioetan); gai grisaren zatia ornomuinekoa da',
+  '22/garun-ornomuin/2/gai-grisa': 'garunaren kanpoko geruza "Burmuinean: gai grisa kanpoan" izenez (garun hemisferioetan); gai grisaren zatia ornomuinekoa da',
+  '20/erraboila/1/ornomuina': 'lotura azaltzeko: ornomuina hurrengo urratsean izendatuta',
+  '22/erraboila/1/ornomuina': 'lotura azaltzeko: ornomuina hurrengo urratsean izendatuta',
+  '20/dientzefaloa/1/prosentzefaloa': 'jatorria aipatzen da: xixkua 19. gaian (burmuina); hemen bere eratorriak',
+  '22/dientzefaloa/1/prosentzefaloa': 'jatorria aipatzen da: xixkua 19. gaian (burmuina); hemen bere eratorriak',
+  '20/hipofisia/4/estomodeoa': 'jatorria aipatzen da: estomodeoa 2. urratsean izendatuta',
+  '22/hipofisia/4/estomodeoa': 'jatorria aipatzen da: estomodeoa 2. urratsean izendatuta',
+  '22/zubia/1/erraboila': '"erraboiletik gorantz": erraboila aurreko etapan, zeharkako mozketa honen azpian',
+  '22/zubia/4/garuntxoa': '"sabaian zerebeloa eratuko da": hurrengo etapan eratzen da',
+  '19/borondatezko-mugimenduak/5/kortex-motorra': 'kortex motorra aurreko urratsean izendatu da; hemen bere axoiaren bidea jarraitzen da ornomuinean behera, kortexa irudiaz kanpo dagoela',
+  '19/aktu-erreflexua/4/motoneurona': 'interneuronek neurona motorrak aktibatzen dituztela esaten da: neurona motorra eta haren axoia hurrengo urratsean pizten dira',
+  '19/bentrikuluak/6/erronbentzefaloa': 'xixkuaren izena (erronbentzefaloa) bentrikuluaren jatorria esateko: helduaren garunean bere eratorriak daude (zubia, garuntxoa, erraboila), ez xixkua',
+  '19/bikote-kranealak/2/erraboila': '"usaimen erraboila" esaten da, ez mielentzefaloaren erraboila: usaimen nerbioaren puntan izendatuta dago',
+  '19/bikote-kranealak/3/erraboila': '"usaimen erraboila" (aurreko urratsekoa) aipatzen da, ez mielentzefaloaren erraboila',
+  '17/lehen-arkua-kartilagoak/1/baraila': '"barail luzapena" aipatzen da: baraila 2. urratsean eratzen da',
+  '17/lehen-arkua-kartilagoak/7/baraila': '"barail prozesutik": luzapena da (beste liburuen bertsioa), ez hezurra; hemen hezurtxoak dira gaia',
+  '17/lehen-arkua-kartilagoak/6/meckel-kartilagoa': 'jada endekatuta (3. urratsa): haren goiko muturra dira mailua eta ingudea, marraztuta',
+  '17/bigarren-arkua-muskuluak/1/muskulu-mimikoak': 'taldearen izena: lehenik haien nerbioa (VII); muskuluak hurrengo urratsean eratzen dira',
+  '17/hirugarren-arkua/2/muskulu-estilofaringeoa': 'nerbioak inerbatuko duena: hurrengo urratsean eratzen da',
+  '17/laugarren-seigarren-muskuluak/3/faringea': '"faringea kendu": ikuspegi honetan kenduta dago',
+  '18/aho-sabai-gandorrak/3/hasierako-aho-sabaia': 'ebaki koronalaren aurrean geratzen da: hurrengo urratsean behetik izendatuta',
+  '18/beste-arraildurak/4/sinu-zerbikala': 'urrats honetan desagertzen da (aurreko urratsean izendatuta)',
+  '18/guruinen-jaisketa/2/hirugarren-poltsa': 'jatorria aipatzen da: guruina jada jaisten ari da',
+  '18/guruinen-jaisketa/3/laugarren-poltsa': 'jatorria aipatzen da: guruina jada bere tokian',
+  '18/tiroidea-sorrera/1/tiroide-guruina': '"eratzen hasten da": hurrengo urratsetan marraztuta',
+  '18/tiroidea-sorrera/3/tiroide-guruina': '"tiro-": izenaren azalpena; guruina hurrengo eszenan marraztuta',
+  '18/hortz-lamina/3/baraila': 'ebaki bakarra: baraila eta maxilarra 1. urratsean izendatuta',
   '11/enbor-arteriosoa/1/trenkada-aortikopulmonarra': 'sarrera: trenkada hurrengo urratsean hazten da',
   '11/septum-primum/1/aurikula-arteko-trenkada': 'sarrera: "sortuko da"; 2. urratsetik septum primumarekin izendatuta',
   '11/enbor-arteriosoa/1/birika-arteria': 'sarrera: enborra banatzean sortuko da (3. urratsetik)',
@@ -88,6 +143,7 @@ const MENTION_ONLY: Record<string, string> = {
   '16/jaisketa-arrak/1/iztai-hodia': 'kokapena: iztai hodia 5. urratsean eratzen da',
   '16/jaisketa-arrak/5/gubernakulua': 'urrats honetan desagertzen da',
   '16/jaisketa-emeak/2/gubernakulua': 'urrats honetan endekatu eta bi lotailu bihurtzen da',
+  '16/hodi-genitalak-emeak/5/hodi-mesonefrikoa': 'aurreko urratsean endekatu da: haren aztarnak (epooforoa, paraooforoa) izendatzen dira',
   '16/kanpo-genitalak/4/mintz-urogenitala': 'urrats honetan apurtzen da: ildo urogenitala',
   '15/metanefrosa/1/metanefrosa': 'sarrera: ureter kimua eta blastema hurrengo bi urratsetan eratzen dira (metanefrosa bera)',
   '15/sinu-urogenitala/2/kloaka': 'urrats honetan trenkadatzen da: hasieran marraztuta, bukaeran bi atal',
@@ -122,6 +178,7 @@ const MENTION_ONLY: Record<string, string> = {
   '7/pleura-perikardioa/3/pleura-barrunbea': '"hasten dira": birika hastapenek bultzatutako hasierako perikardio barrunbearen atze-aldeak',
   '7/pleura-perikardioa/7/errai-orria': 'errai orria hemen errai pleura bezala marraztuta eta izendatuta',
   '7/pleura-perikardioa/8/mintz-pleuroperikardikoak': 'urrats honetan perikardio fibroso bihurtzen dira (izena aldatzen da)',
+  '7/pleura-perikardioa/8/errai-orria': 'errai orria hemen errai perikardioa bezala marraztuta eta izendatuta',
   '7/pleura-perikardioa/9/errai-orria': 'errai orria hemen errai pleura bezala marraztuta eta izendatuta',
   '7/diafragma-eraketa/6/peritoneo-barrunbea': 'mozketa-planoaren azpian: mintzek komunikazioa ixten dute',
   '8/jatorriak/4/esklerotoma': 'esklerotoma zelulak mesenkima bihurtzen dira: urratsean izena aldatzen da (mesenkima izendatuta)',
@@ -134,7 +191,7 @@ const MENTION_ONLY: Record<string, string> = {
 };
 
 /** Ids drawn only inside a figure part (no part of their own), named by a label on the spot. */
-const LABEL_ONLY = new Set(['blastozistoa', 'bi-orriko-diskoa', 'gantz-metaketa', 'eskumuturra', 'karena']);
+const LABEL_ONLY = new Set(['agenesia', 'blastozistoa', 'bi-orriko-diskoa', 'gantz-metaketa', 'eskumuturra', 'karena']);
 
 interface Seen {
   parts: Map<string, number>;

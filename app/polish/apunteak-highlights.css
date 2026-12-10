@@ -1,0 +1,14 @@
+/*
+ * «Apunte bisualak» · the student's own highlights (components/apunteak/Highlighter.tsx registers them
+ * with the CSS Custom Highlight API). Global on purpose: a CSS module would rename the highlight names.
+ */
+::highlight(apunteak-hori) { background-color: rgb(255 212 59 / 0.62); color: #1b1512; }
+::highlight(apunteak-berde) { background-color: rgb(96 214 140 / 0.5); color: #10261a; }
+::highlight(apunteak-arrosa) { background-color: rgb(255 128 178 / 0.48); color: #2a0f1c; }
+::highlight(apunteak-urdin) { background-color: rgb(110 170 255 / 0.5); color: #0f1b30; }
+
+/* On the dark «Gakoa» card: the same colours, stronger, still with dark letters. */
+[data-hl-dark] ::highlight(apunteak-hori) { background-color: rgb(255 212 59 / 0.92); }
+[data-hl-dark] ::highlight(apunteak-berde) { background-color: rgb(96 214 140 / 0.88); }
+[data-hl-dark] ::highlight(apunteak-arrosa) { background-color: rgb(255 128 178 / 0.88); }
+[data-hl-dark] ::highlight(apunteak-urdin) { background-color: rgb(110 170 255 / 0.88); }

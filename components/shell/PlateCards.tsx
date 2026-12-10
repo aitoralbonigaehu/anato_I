@@ -1,16 +1,18 @@
 'use client';
 
+import { studyKey } from '@/lib/study/storage-scope';
 import Link from 'next/link';
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Defs } from '@/components/kit/Defs';
 import { SceneContext, type SceneContextValue } from '@/components/kit/context';
 import { SceneView } from '@/components/kit';
-import { firstSentence } from '@/content/generate';
+import { firstSentence } from '@/content/sentence';
 import { KEY_PLATES, PLATES, PLATE_GROUPS, platesOf, type Plate } from '@/content/plates';
-import { imageId } from '@/content/pool';
+import { imageId } from '@/content/pool-keys';
 import { isSpace, nameOf, partsOf, structures, weeks } from '@/content/registry';
 import { recordAnswer } from './answers';
 import { LandFoot, LandNav } from './LandNav';
+import { topicNo } from '@/content/topic-no';
 
 /**
  * Image cards: the atlas's own figures as numbered plates, the way a printed figure is read. Study mode
@@ -43,7 +45,7 @@ interface Quiz {
 const BEST_KEY = 'enbrioatlas:fitxak';
 const readBest = (): Record<string, number> => {
   try {
-    return JSON.parse(window.localStorage.getItem(BEST_KEY) ?? '{}') as Record<string, number>;
+    return JSON.parse(window.localStorage.getItem(studyKey(BEST_KEY)) ?? '{}') as Record<string, number>;
   } catch {
     return {};
   }
@@ -51,7 +53,7 @@ const readBest = (): Record<string, number> => {
 const saveBest = (id: string, pct: number) => {
   try {
     const all = readBest();
-    if ((all[id] ?? -1) < pct) window.localStorage.setItem(BEST_KEY, JSON.stringify({ ...all, [id]: pct }));
+    if ((all[id] ?? -1) < pct) window.localStorage.setItem(studyKey(BEST_KEY), JSON.stringify({ ...all, [id]: pct }));
   } catch {
     // Without storage the score is only lost; the cards still work.
   }
@@ -314,7 +316,7 @@ export function PlateCards() {
         </ol>
 
         <div className="lab-main">
-          <div className={`lab-fig plate-fig${gray ? ' is-print' : ''}${names && !quizOn ? ' is-named' : ''}${quizOn && quiz.kind === 'non' && !answered ? ' is-pointing' : ''}`}>
+          <div className={`lab-fig plate-fig theme-stage${gray ? ' is-print' : ''}${names && !quizOn ? ' is-named' : ''}${quizOn && quiz.kind === 'non' && !answered ? ' is-pointing' : ''}`}>
             {hydrated && Scene && (
               <svg ref={svg} viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" className={`lab-svg plate-svg${ready ? '' : ' is-fitting'}`} style={{ ['--lab-ar' as string]: '1.5625' }} role="img" aria-label={plate.title}>
                 <Defs />
@@ -330,7 +332,7 @@ export function PlateCards() {
 
           <aside className="lab-side plate-side">
             <p className="kicker">
-              {plate.week}. gaia{plate.key ? ' · ' : ''}
+              {topicNo(plate.week)}. gaia{plate.key ? ' · ' : ''}
               {plate.key && <span className="plate-key">★ Funtsezkoa</span>}
             </p>
             <h2 className="lab-q plate-title">{plate.title}</h2>
@@ -347,25 +349,6 @@ export function PlateCards() {
             {mode === 'ikasi' && (
               <>
                 {plate.hint && <p className="muted plate-hint">{plate.hint}</p>}
-                <ol className="plate-legend" onPointerLeave={() => setHovered(null)}>
-                  {(ready ? (found?.items ?? []) : []).map((it, i) => {
-                    const hidden = cover && !revealed.has(it.id);
-                    return (
-                      <li key={it.id} className={`${hovered === it.id ? 'is-on' : ''}${hidden ? ' is-covered' : ''}`} onPointerEnter={() => setHovered(it.id)}>
-                        <button
-                          onClick={() => {
-                            if (hidden) setRevealed((r) => new Set(r).add(it.id));
-                            setHovered(it.id);
-                          }}
-                          aria-label={hidden ? `${i + 1}: estalita, sakatu ikusteko` : `${i + 1}: ${it.name}`}
-                        >
-                          <span className="num-chip">{i + 1}</span>
-                          <span className="plate-legend-name">{hidden ? 'Sakatu ikusteko' : it.name}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
                 <div className="lab-actions">
                   <button
                     className={`btn small ghost${cover ? ' is-on' : ''}`}
@@ -385,6 +368,25 @@ export function PlateCards() {
                     Zuri-beltza
                   </button>
                 </div>
+                <ol className="plate-legend" onPointerLeave={() => setHovered(null)}>
+                  {(ready ? (found?.items ?? []) : []).map((it, i) => {
+                    const hidden = cover && !revealed.has(it.id);
+                    return (
+                      <li key={it.id} className={`${hovered === it.id ? 'is-on' : ''}${hidden ? ' is-covered' : ''}`} onPointerEnter={() => setHovered(it.id)}>
+                        <button
+                          onClick={() => {
+                            if (hidden) setRevealed((r) => new Set(r).add(it.id));
+                            setHovered(it.id);
+                          }}
+                          aria-label={hidden ? `${i + 1}: estalita, sakatu ikusteko` : `${i + 1}: ${it.name}`}
+                        >
+                          <span className="num-chip">{i + 1}</span>
+                          <span className="plate-legend-name">{hidden ? 'Sakatu ikusteko' : it.name}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
               </>
             )}
 

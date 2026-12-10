@@ -6,7 +6,7 @@ import type { StructureCategory } from '@/lib/sim/types';
 import { KimuFace } from '@/components/kimu/KimuFace';
 import { IconCalendar, IconClose, IconExpand, IconGuide, IconHelp, IconLayers, IconMore, IconNext, IconNotes, IconPlay, IconQuiz, IconSkipNext, IconTag, IconTarget, IconVoice, IconZoomIn, PlaneGlyph } from './icons';
 import { IconRail } from './SidePanel';
-import { startTour } from './tour/store';
+import { GUIDE_STOP, openWelcome } from '@/components/onboarding/Welcome';
 import './tour/tour.css';
 
 /** The help sheet opens only when asked ("?", the menu). The first visit gets the guide's quiet offer instead. */
@@ -47,6 +47,7 @@ const CONTROLS: { area: string; items: { icon: ReactNode; name: string; text: st
     area: 'Irudia',
     items: [
       { icon: <IconTag size={16} />, name: 'Izenak', text: 'Hiru modu: urratsez urrats (izen bat agertzen da azalpenak aipatzen duenean; etaparen azken urratsean, denak), izen guztiak, edo izenik gabe (zure burua probatzeko). Izenik gabeko egitura baten gainean pasatzean, haren izena ikusten da.', key: 'L' },
+      { icon: <IconTag size={16} />, name: 'Izenak errepasatu', text: 'Sakatu eszenako izena gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko. Gordetako izenak eta eszenetarako estekak «Aurrerapena» orrian daude.' },
       { icon: <IconLayers size={16} />, name: 'Kolore-kodea', text: 'Kolore bakoitzak zer ehun edo orri esan nahi duen.' },
       { icon: <IconZoomIn size={16} />, name: 'Zooma', text: 'Handitu, txikitu edo irudia osorik ikusi. Arrastatuta mugitzen da.' },
       { icon: <IconExpand size={16} />, name: 'Pantaila osoa', text: 'Irudia ahalik eta handien, azalpena behean. F teklak gauza bera egiten du leihoaren barruan (foku modua). Irteteko: Esc, F edo tresnen azpiko botoia.', key: 'F' },
@@ -114,15 +115,15 @@ export function Help({ onClose }: { onClose: () => void }) {
             <IconHelp size={16} />
           </span>
           <span className="help-tour-text">
-            <b>Gida laburra</b>
-            <small>Minutu bat: pantaila bera, atalez atal, eta nola ikasi.</small>
+            <b>Gida</b>
+            <small>Simulagailua, Kimu, Belortzioak eta Eratorriak, benetan: zer egiten duten eta nola ikasi.</small>
           </span>
           <button
             className="btn small btn-light"
             autoFocus
             onClick={() => {
               onClose();
-              startTour('sim');
+              openWelcome('journey', GUIDE_STOP.sim);
             }}
           >
             Hasi gida <kbd>↵</kbd>

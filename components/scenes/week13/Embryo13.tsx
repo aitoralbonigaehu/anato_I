@@ -48,19 +48,19 @@ export function IntroView({ t }: SceneProps) {
       over={() => (
         <>
           <ColourKey items={[{ color: EC.umbVein, text: 'odol oxigenatua' }, { color: EC.vein, text: 'oxigeno gutxikoa' }]} show={1} title="Kolorea = odola" />
-          <Note x={500} y={612} tone="accent" show={vis(t, 0, S1[1])}>
+          <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, 0, S1[1])}>
             5. astean hiru zain mota heltzen dira zain sinura, denak bikoitzak (eskuinekoa eta ezkerrekoa)
           </Note>
-          <Note x={500} y={612} tone="accent" show={vis(t, S1[1], S1[2])}>
+          <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, S1[1], S1[2])}>
             Zain bitelinoak (onfalomesenterikoak): bitelo zakutik, oxigeno gutxiko odola
           </Note>
-          <Note x={500} y={612} tone="accent" show={vis(t, S1[2], S1[3])}>
+          <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, S1[2], S1[3])}>
             Zilborreko zainak: karenatik, odol oxigenatua
           </Note>
-          <Note x={500} y={612} tone="accent" show={vis(t, S1[3], S1[4])}>
+          <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, S1[3], S1[4])}>
             Aurreko kardinalak (alde zefalikotik) + atzeko kardinalak (alde kaudaletik) → kardinal komuna; oxigeno gutxiko odola
           </Note>
-          <Note x={500} y={612} tone="accent" show={vis(t, S1[4], 2)}>
+          <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, S1[4], 2)}>
             Zain bakoitza bere aldeko luzapenera; zain sinuan odol oxigenatua eta oxigeno gutxikoa nahasten dira
           </Note>
         </>

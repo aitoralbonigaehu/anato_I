@@ -74,7 +74,7 @@ export function ColourKey({ items, show, title = 'Kolorea = jatorria', y = 22 }:
     else row.push(c);
   }
   return (
-    <g opacity={show} pointerEvents="none">
+    <g className="colour-key" opacity={show} pointerEvents="none">
       {rows.map((row, r) => {
         const ry = y * s + r * ROW * s;
         let cx = end(ry) - row.reduce((sum, d, i) => sum + d.w + (i ? 8 : 0), 0);

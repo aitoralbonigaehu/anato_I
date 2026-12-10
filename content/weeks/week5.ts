@@ -1,9 +1,14 @@
 import type { WeekDef } from '@/lib/sim/types';
 import { Embryo42to56 } from '@/components/scenes/week5/Embryo56';
 import { Embryo28to32 } from '@/components/scenes/week5/Embryo28';
+import { Embryo28in3D } from '@/components/scenes/week5/Embryo28x3D';
+import { Embryo56in3D } from '@/components/scenes/week5/Embryo56x3D';
+import { Fetus3rdIn3D, Fetus4to5in3D, Fetus6to9in3D, FetusRowIn3D } from '@/components/scenes/week5/Fetus3D';
+import { OpenedSacIn3D } from '@/components/scenes/week5/OpenedSac3D';
 import { LimbDevelopment } from '@/components/scenes/week5/Limbs';
-import { Fetus3rdMonth, Fetus4to5, Fetus6to9, FetusLineup } from '@/components/scenes/week5/Fetus';
+import { Fetus3rdMonth, Fetus4to5, Fetus6to9 } from '@/components/scenes/week5/Fetus';
 import { HeadProportions } from '@/components/scenes/week5/Proportions';
+import { StandingIn3D } from '@/components/scenes/week5/Standing3D';
 import { GrowthChartLength, GrowthChartWeight } from '@/components/scenes/week5/GrowthChart';
 import { UmbilicalHernia } from '@/components/scenes/week5/Hernia';
 import { FetalMilestones, PregnancyTimeline } from '@/components/scenes/week5/Timeline';
@@ -34,6 +39,14 @@ export const week5: WeekDef = {
       duration: 32,
       source: src('1. Enbrioi aroan'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'kanpokoa',
+          description: 'Enbrioia 3Dn, apunteetako 28. eta 32. eguneko irudien arabera: somitak bizkarretik zenbatu, plakak, hasikinak eta lepoa. Arrastatu biratzeko.',
+          scene: Embryo28in3D,
+          travel: false,
+        },
         {
           id: 'albokoa',
           label: 'Alboko ikuspegia',
@@ -97,6 +110,14 @@ export const week5: WeekDef = {
       duration: 38,
       source: src('1. Enbrioi aroan'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'kanpokoa',
+          description: 'Enbrioia 3Dn, apunteetako 42., 48. eta 56. eguneko irudien arabera: aurpegia, belarria, plaketatik eskura eta oinera. Arrastatu biratzeko.',
+          scene: Embryo56in3D,
+          travel: false,
+        },
         {
           id: 'albokoa',
           label: 'Alboko ikuspegia',
@@ -266,6 +287,14 @@ export const week5: WeekDef = {
           description: 'Fetua zutik, eskala berean: buruaren tamaina vertex–orpo luzerarekin alderatuta (3. hilabetea, 5. hilabetea, jaioberria).',
           scene: HeadProportions,
         },
+        {
+          id: 'zutik',
+          label: '9, 12, 16 eta 38 aste (3D)',
+          plane: 'kanpokoa',
+          description: 'Apunteetako irudia 3Dn: lau gorputz altuera berean eta laurdenetan zatituta (9, 12, 16 eta 38 aste). Buruaren zatia txikitzen doa; hankena, handitzen.',
+          travel: false,
+          scene: StandingIn3D,
+        },
       ],
       beats: [
         { at: 0, notes: ['w5/2/p9/s1-s3'], text: 'Fetu aroan buruak hazten jarraitzen du, baina motelago: gorputzaren gainerako atalak askoz gehiago hazten dira.', focus: ['buruaren-tamaina'] },
@@ -290,6 +319,14 @@ export const week5: WeekDef = {
       source: src('2.1. Hirugarren hilabetea'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'kanpokoa',
+          description: 'Fetua 9. astetik 12.era, 3Dn: aurpegia, gorputz-adarrak, lehen hezurrak larruazal gardenaren azpian, zilborrestea eta lehen mugimenduak.',
+          travel: false,
+          scene: Fetus3rdIn3D,
+        },
+        {
           id: 'fetua',
           label: 'Fetua',
           plane: 'kanpokoa',
@@ -304,6 +341,14 @@ export const week5: WeekDef = {
           description: 'Eskema, bere aste-erlojuarekin (6.–12. astea): heste lakioak 6. astean zilborrestera irteten dira eta 12. asterako barrunbe abdominalera itzultzen dira.',
           scene: UmbilicalHernia,
         },
+        {
+          id: 'zaku-irekia',
+          label: 'Korion-zakua irekita',
+          plane: 'kanpokoa',
+          description: '9. astea, apunteetako argazkia 3Dn: korion-zakua ireki egiten da eta enbrioia kanpora ateratzen da, zilborresteak lotuta. Zakuaren barruan bitelo zakua eta korionaren odol-hodiak; kanpoan, biloxkak.',
+          travel: false,
+          scene: OpenedSacIn3D,
+        },
       ],
       beats: [
         { at: 0, notes: ['w5/2/p3/s1-s2', 'w5/2/p4/s1'], text: 'Umeki edo fetu aroa (9. astetik jaio arte): organo guztiak enbrioi aroan sortu dira; orain heltze prozesuak eta hazkuntza baino ez.', focus: ['fetu-aroa'] },
@@ -312,7 +357,7 @@ export const week5: WeekDef = {
         { at: 0.46, notes: ['w5/2.1/p5/s1-s2'], text: '12. asterako hezurtzapen zentro primarioak: izterrezurrean eta garezurreko hezur batzuetan.', focus: ['hezurtzapen-zentroak'] },
         { at: 0.6, notes: ['w5/2.1/p6/s1-s3'], view: 'ernia', text: 'Zilborrestean goragunea: heste lakioak (6. astetik) zilborrestera irten dira. Ernia fisiologikoa da, ez patologikoa.', focus: ['zilbor-ernia-fisiologikoa', 'heste-lakioak'] },
         { at: 0.74, notes: ['w5/2.1/p6/s4'], text: '12. asterako lakioak barrunbe abdominalera itzultzen dira, barrunbea handiagoa egiten baita.', focus: ['barrunbe-abdominala', 'heste-lakioak'] },
-        { at: 0.86, notes: ['w5/2.1/p7/s1', 'w5/2.1/p8/s1'], view: 'fetua', text: '12. astea: kanpoko genitalak agerian (sexua jakin daiteke). Muskulu ildaskatuetan aktibitate txikia; ama ez da ohartzen.', focus: ['kanpoko-genitalak', 'aktibitate-muskularra'] },
+        { at: 0.86, notes: ['w5/2.1/p7/s1', 'w5/2.1/p8/s1'], view: '3d', text: '12. astea: kanpoko genitalak agerian (sexua jakin daiteke). Muskulu ildaskatuetan aktibitate txikia; ama ez da ohartzen.', focus: ['kanpoko-genitalak', 'aktibitate-muskularra'] },
       ],
       structures: [
         'fetu-aroa',
@@ -329,6 +374,10 @@ export const week5: WeekDef = {
         'erdiko-hestea',
         'kanpoko-genitalak',
         'aktibitate-muskularra',
+        'korion-plaka',
+        'biloxka-tertziarioa',
+        'korioneko-odol-hodiak',
+        'bitelo-zaku-sekundarioa',
       ],
       keyPoints: [
         'Fetu aroa: 9. astetik jaio arte (3.–9. hilabeteak). Organo guztiak enbrioi aroan sortu dira; orain heltzea, luzetarako hazkuntza eta pisu gehikuntza.',
@@ -349,6 +398,14 @@ export const week5: WeekDef = {
       duration: 28,
       source: src('2.2. Laugarren eta bosgarren hilabeteak'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'kanpokoa',
+          description: 'Fetua 13. astetik 20.era, 3Dn eta eskala berean: luzera neurtuta, lanugoa, bekainak, buruko ilea eta mugimenduak.',
+          travel: false,
+          scene: Fetus4to5in3D,
+        },
         {
           id: 'fetua',
           label: 'Fetua',
@@ -390,6 +447,14 @@ export const week5: WeekDef = {
       source: src('2.3. Garapenaren azken hilabeteak'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'kanpokoa',
+          description: 'Fetua 21. astetik jaiotzara, 3Dn eta eskala berean: larruazal gorrixkatik gorputz borobilera, vernix caseosa eta jaiotzako neurriak.',
+          travel: false,
+          scene: Fetus6to9in3D,
+        },
+        {
           id: 'fetua',
           label: 'Fetua',
           plane: 'kanpokoa',
@@ -409,7 +474,8 @@ export const week5: WeekDef = {
           label: 'Fetuak eskalan',
           plane: 'kanpokoa',
           description: 'Apunteetako irudia: 9., 12., 20., 28. eta 38. asteetako fetuak eskala berean (A–E).',
-          scene: FetusLineup,
+          scene: FetusRowIn3D,
+          travel: false,
         },
         {
           id: 'gertaerak',

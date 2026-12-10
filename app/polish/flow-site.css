@@ -1,0 +1,81 @@
+/* Interface pass (2026-12-07): study pages — controls and feedback. Loaded after flow.css. */
+
+/* /irudiak: the native selects (Dokumentua, PDFko orria, deck document) join the pill control language. */
+html:root:root .landing select[class*='CourseFigures'],
+html:root:root .landing select[class*='course-figure-deck'] {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.2rem;
+  border-color: transparent;
+  border-radius: var(--r-pill);
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23aca295' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 0.72rem;
+  box-shadow: var(--hairline-2);
+  transition: background-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+/* Light theme: the same chevron in the light ink. */
+html:root:root[data-theme='light'] .landing select[class*='CourseFigures'],
+html:root:root[data-theme='light'] .landing select[class*='course-figure-deck'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%235c5850' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+}
+
+html:root:root .landing select[class*='CourseFigures']:hover:not(:disabled),
+html:root:root .landing select[class*='course-figure-deck']:hover:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--line-3);
+}
+
+html:root:root .landing select[class*='CourseFigures']:focus-visible,
+html:root:root .landing select[class*='course-figure-deck']:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+html:root:root .landing select[class*='CourseFigures']:disabled,
+html:root:root .landing select[class*='course-figure-deck']:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* /irudiak: Ikasi / Arakatu read as a pair of pills, not boxes; the pressed colours stay the module's own. */
+html:root:root .landing [class*='modePicker'] > button {
+  border-radius: var(--r-pill);
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease), scale var(--dur-1) var(--ease-out);
+}
+
+html:root:root .landing [class*='modePicker'] > button:not([aria-pressed='true']) {
+  border-color: transparent;
+  background-color: var(--surface-2);
+  box-shadow: var(--hairline-2);
+}
+
+html:root:root .landing [class*='modePicker'] > button:not([aria-pressed='true']):hover {
+  background-color: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--line-3);
+}
+
+html:root:root .landing [class*='modePicker'] > button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Press feedback for the module buttons of the study pages (none of these sheets had an :active state).
+   The `scale` property composes with any transform a button already carries. */
+.landing button[class*='CourseFigures']:active:not(:disabled),
+.landing button[class*='course-figure-deck']:active:not(:disabled),
+.landing button[class*='quick-session']:active:not(:disabled),
+.landing button[class*='image-priority']:active:not(:disabled),
+.landing button[class*='image-progress']:active:not(:disabled),
+.landing button[class*='bel-study']:active:not(:disabled) {
+  scale: var(--press);
+}
+
+/* Zero-specificity transition: only buttons whose module sets none pick it up. */
+:where(.landing) :where(button[class*='quick-session'], button[class*='image-priority'], button[class*='image-progress'], button[class*='belortzioak'], button[class*='bel-study'], button[class*='course-figure-deck'], button[class*='CourseFigures']) {
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease), scale var(--dur-1) var(--ease-out);
+}

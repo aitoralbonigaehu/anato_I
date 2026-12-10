@@ -768,7 +768,7 @@ export function DiaphragmSection({ t, reduced, early, grow = 1 }: SceneProps & {
         Erretenak zabalik: pleura barrunbea (goian) ↔ peritoneo barrunbea (behean)
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.74, 0.88)}>
-        5. astea: mintz pleuroperitonealak hestegorri inguruko mesenkimarekin eta septumarekin fusionatzen dira
+        7. astea: mintz pleuroperitonealak hestegorri inguruko mesenkimarekin eta septumarekin fusionatzen dira
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, 0.88)}>
         Lau osagai: septuma · mintz pleuroperitonealak · hestegorri inguruko mesenkima · gorputz pareta

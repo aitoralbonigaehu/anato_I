@@ -7,6 +7,10 @@ import { descendantsOf } from './lineage';
 import { SUPPLEMENTAL_7_11 } from './eratorriak/supplemental-schemes-7-11';
 import { SUPPLEMENTAL_12_14 } from './eratorriak/supplemental-schemes-12-14';
 import { SCHEMES_15_16 } from './eratorriak/schemes-15-16';
+import { SCHEMES_17_18 } from './eratorriak/schemes-17-18';
+import { SCHEMES_19 } from './eratorriak/schemes-19';
+import { SCHEMES_20 } from './eratorriak/schemes-20';
+import { SCHEMES_23, SCHEMES_24 } from './eratorriak/schemes-23-24';
 
 /** One box of a scheme: a structure id (or a plain label when the notes name no structure). */
 export interface MNode {
@@ -20,6 +24,15 @@ export interface MNode {
   move?: boolean;
   /** It disappears: drawn muted and nothing follows it. */
   gone?: boolean;
+  /**
+   * Only in the notes' blue text (topics 16+: not taught this year). "Aurten emandakoa" mode leaves the node
+   * out and hangs its children on its parent; see content/eratorriak/taught.ts.
+   */
+  blue?: boolean;
+  /** A heading that sorts the branches below it (e.g. «Nerbioa», «Muskuluak»), not a structure to recall. */
+  group?: boolean;
+  /** What the node says in "Aurten emandakoa" mode when only part of it is blue. */
+  plain?: { label?: string; via?: string; note?: string | null };
   kids?: MNode[];
 }
 
@@ -28,6 +41,8 @@ export interface Flow {
   title: string;
   /** One line from the notes that says what the scheme shows. */
   lead?: string;
+  /** Traps from the notes, shown under the scheme («Kontuz»), so the schemes alone are enough to study from. */
+  pitfalls?: string[];
   /** Stage of the topic where the simulator shows it. */
   stage: string;
   /** Trees drawn one under the other; with `join`, chains that converge into it. */
@@ -35,6 +50,11 @@ export interface Flow {
   join?: MNode;
   /** Process on the converging arrow. */
   joinVia?: string;
+  /** Topics 15+: the whole scheme is notes text not taught this year (left out in "Aurten emandakoa" mode). */
+  blue?: boolean;
+  /** "Aurten emandakoa" wording of the lead / traps when part of them is not taught. */
+  plainLead?: string;
+  plainPitfalls?: string[];
 }
 
 export interface MigrationTopic {
@@ -886,7 +906,7 @@ const CORE_MIGRATIONS: MigrationTopic[] = [
           ], { note: '2–3 minutu' }),
           n('ezkerreko-zilbor-zaina', [n('gibeleko-lotailu-borobila', undefined, { via: 'itxi' })]),
           n('hodi-benosoa', [n('gibeleko-lotailu-benosoa', undefined, { via: 'itxi' })]),
-          n('hodi-arteriosoa', [n('lotailu-arteriosoa', undefined, { via: 'itxi', note: '2–3 hilabete' })]),
+          n('hodi-arteriosoa', [n('lotailu-arteriosoa', undefined, { via: 'itxi', note: '3. hilabeterako' })]),
           n('zulo-obala', [l('Itxita', undefined, { via: 'septumak fusionatu', note: '~1 urte; %20 ez osoa' })]),
         ],
       },
@@ -913,7 +933,7 @@ const CORE_MIGRATIONS: MigrationTopic[] = [
 /** Keep all schemes in the same topic so navigation, source following and recall work together. */
 export const MIGRATIONS: MigrationTopic[] = (() => {
   const topics = CORE_MIGRATIONS.map((topic) => ({ ...topic, flows: [...topic.flows] }));
-  for (const extra of [...SUPPLEMENTAL_7_11, ...SUPPLEMENTAL_12_14, ...SCHEMES_15_16]) {
+  for (const extra of [...SUPPLEMENTAL_7_11, ...SUPPLEMENTAL_12_14, ...SCHEMES_15_16, ...SCHEMES_17_18, SCHEMES_19, SCHEMES_20, SCHEMES_23, SCHEMES_24]) {
     const topic = topics.find((item) => item.week === extra.week);
     if (topic) topic.flows.push(...extra.flows);
     else topics.push({ ...extra, flows: [...extra.flows] });

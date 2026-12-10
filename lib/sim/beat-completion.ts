@@ -10,3 +10,12 @@ export function doneAt(stage: Pick<StageDef, 'beats'>, k: number): number {
     ? fallback
     : Math.max(beat.at, Math.min(next.at - 1e-4, beat.completeAt));
 }
+
+/** The view a step is seen in: its own, else the one the steps before it left on screen (the stage's first view to begin with). */
+export function viewOfBeat(stage: Pick<StageDef, 'beats' | 'views'>, k: number): string | undefined {
+  for (let i = k; i >= 0; i--) {
+    const v = stage.beats[i]?.view;
+    if (v && stage.views.some((x) => x.id === v)) return v;
+  }
+  return stage.views[0]?.id;
+}

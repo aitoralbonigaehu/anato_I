@@ -6,6 +6,7 @@ import { AtlasCards } from '@/components/shell/AtlasCards';
 import { POOL } from '@/content/pool';
 import { appearances, structures } from '@/content/registry';
 import { atlasTopics } from '@/content/structure-atlas';
+import { topicNo } from '@/content/topic-no';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -46,7 +47,8 @@ describe('structure atlas cards', () => {
     expect(first.length).toBeGreaterThan(0);
     for (const s of first) {
       const a = appearances.get(s.id)![0];
-      expect(html).toContain(esc(`${a.week.week}. gaia · ${a.stage.title} · ${a.stage.day}`));
+      // The topic's number as the class gives it (topic id 23 is "21. gaia").
+      expect(html).toContain(esc(`${topicNo(a.week.week)}. gaia · ${a.stage.title} · ${a.stage.day}`));
     }
   });
 });

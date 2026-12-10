@@ -18,7 +18,7 @@ const SH: [number, number] = [30, 0];
 
 /** The venous side at term: everything in its adult place, but the left umbilical vein and the ductus venosus still open. */
 const TERM: VeinPose = { ...ADULT, sinus: 0, intercostal: 0, teres: 0, venosum: 0, colour: 0, names: { ...ADULT.names } };
-const VOPTS = { heart: 0, liverOp: 0.42, gut: 0.15, kidneys: 0.55, ghosts: 0, glass: 0.55 };
+const VOPTS = { heart: 0, liverOp: 0.42, gut: 0.15, kidneys: 0.55, ghosts: 0, glass: 0.3, venous: '#7893fa' };
 
 /** Vein walls by what they are (umbilical red, the rest blue; the cells carry the mixing, never a purple wall), turning grey as they close. */
 const blood = (pose: VeinPose) => {
@@ -40,7 +40,7 @@ const base = (S: readonly number[]): Pick<StageSpec, 'S' | 'pose' | 'opts' | 'ex
   extra: circExtra,
   blood,
   key: ORIGIN_KEY13.blood,
-  dimStrength: 0.62,
+  dimStrength: 0.36,
   cellGap: 0.42,
 });
 
@@ -268,7 +268,7 @@ export const Birth3D = veinStage({
       cam: C_GREAT,
       glide: 0.08,
       dim: ['lotailu-arteriosoa', 'hodi-arteriosoa', 'birika-enborra', 'birika-arteria', 'aortaren-makoa', 'beheranzko-aorta', 'aorta'],
-      names: [{ id: 'lotailu-arteriosoa', sub: '(2–3 hilabete beranduago)', from: 0.45 }, { id: 'birika-enborra', small: true }, { id: 'aortaren-makoa', small: true }],
+      names: [{ id: 'lotailu-arteriosoa', sub: '(hirugarren hilabeterako)', from: 0.45 }, { id: 'birika-enborra', small: true }, { id: 'aortaren-makoa', small: true }],
       note: 'Hodi arteriosoa ixten da: lotailu arteriosoa. Birika arteriaren eta aortaren arteko komunikazioa eteten da',
       flows: TO_LUNGS,
     },
@@ -322,7 +322,7 @@ export const Postnatal3D = veinStage({
   extra: circExtra,
   blood,
   key: ORIGIN_KEY13.blood,
-  dimStrength: 0.62,
+  dimStrength: 0.36,
   cellGap: 0.42,
   x0: { ...CS0, ...BORN },
   caption: 'Jaio osteko zirkulazioa',

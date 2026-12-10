@@ -33,9 +33,32 @@ FILES = [
     '13. GAIA_ZAIN SISTEMA (zirkulazio-sistema IV) (zuzendu gabe).pdf',
     # Topic 14 came in two PDFs (part 2 = sections 4–6 and the respiratory system): one notes file, part 2's blocks after part 1's.
     ('14.GAIA_DIGESTIO APARATUA 1.ATALA (Zuzenduta).pdf', '14.GAIA_DIGESTIO APARATUA 2.Atala (Zuzenduta).docx.pdf'),
-    '15._GAIA_SISTEMA_UROGENITALA_Zuzenduta.pdf',
-    '16_GAIA_SISTEMA_UROGENITALA_GONADAK_zuzenduta.pdf',
+    # Topics 15-18: the owner's final notes of 2026-11-18 (topic 18 came as DOCX: exported to PDF with Word, same name + .pdf).
+    '15. GAIA. SISTEMA-UROGENITALA zuzenduta.pdf',
+    # Topic 16: the corrected copy of 2026-11-27 (DOCX, exported to PDF with Word): the gubernaculum's two ligaments fixed.
+    '16 GAIA_SISTEMA UROGENITALA (GONADAK) (zuzenduta) fitxategiaren kopia fitxategiaren kopia (2).docx.pdf',
+    '17. GAIA. BURUA ETA LEPOA (ZUZENDUTA) fitxategiaren kopia (1).pdf',
+    '18. GAIA. Burua eta lepoa ll (Zuzenduta).docx.pdf',
+    # Topic 19: the owner's new notes of 2026-11-23 (PDF, 11 sections; they replace the first DOCX of 13 sections).
+    '19. gaia_ Nerbio sistema (ZUZENDU GABE).pdf',
+    # Topics 19 and 20 come in two versions, one per class (taldea). Internal ids: 19–20 = class 32, 21–22 = class 31
+    # (shown as "19. gaia" and "20. gaia" with the class: content/taldeak.ts). The DOCX were exported to PDF with Word.
+    'Copy of 20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDUTA).docx.pdf',
+    '19. GAIA. NERBIO SISTEMA (zuzenduta).docx.pdf',
+    '20. GAIA_ ENTZEFALOAREN GARAPENA (ZUZENDU GABE).docx.pdf',
+    # Topics 21 (the ear) and 22 (the eye), 2026-12-03: ids 23 and 24 (21 and 22 are class 31's versions of 19–20).
+    # The DOCX were exported to PDF with Word (same name + .pdf).
+    '21. GAIA_ BELARRIA (zuzenduta).docx.pdf',
+    '22. GAIA BEGIA (zuzenduta).docx.pdf',
 ]
+
+# The nervous-system topics of both classes (their quirks are shared).
+NERVE = {19, 20, 21, 22}
+
+# First topic whose blue (supplementary) text is marked for the "skip blue" reading mode.
+BLUE_FROM = 15
+# Colours that mark text not taught this year: pure blue, and the greys some passages are set in (owner, 2026-11-21).
+NOT_TAUGHT = {0x0000ff, 0x999999, 0xb7b7b7, 0x666666}
 
 # Week 14 part 2's unnumbered headings open sections of their own.
 HEADINGS_14 = {'ERATORRIEN KOKAPENA LABURBILDUTA': 'laburpena', 'ARNAS APARATUA': 'arnas'}
@@ -56,7 +79,75 @@ def block_text(block):
 def furniture(line, page):
     text = norm(''.join(s['text'] for s in line['spans']))
     y = line['bbox'][1]
-    return (y < 65 and bool(re.search(r'GIZA ANATOMIA|ANATOMIA I|MEDIKUNTZA 1|RAFAEL SARRIA|31 TALDEA', text, re.I)) or (y < 90 and bool(re.fullmatch(r'31\. TALDEA \d{4}/\d\d/\d\d', text)))) or (y > page.rect.height - 65 and bool(re.fullmatch(r'\d+', text)))
+    return (y < 65 and bool(re.search(r'GIZA ANATOMIA|ANATOMIA I|MEDIKUNTZA 1|RAFAEL SARRIA|31 TALDEA', text, re.I)) or (y < 90 and bool(re.fullmatch(r'31\. TALDEA \d{4}/\d\d/\d\d', text))) or (y < 65 and bool(re.fullmatch(r'[38]\. taldea(?: +2026-2027 +ENBRIOLOGIA BEREZIA II)?', text, re.I))) or (y < 65 and bool(re.search(r'32\. Taldea|^_{20,}$', text)))) or (y > page.rect.height - 65 and bool(re.fullmatch(r'\d+', text)))
+
+
+# The teacher's remarks about what will or will not be asked, or about names not to use, never reach the app
+# (topic 19's uncorrected notes carry a few). Removed from the text before it is split into sentences.
+REMARKS = [
+    (re.compile(r'\s*→\s*HOBETO AZALDUKO DU HURRENGO URTEAN\s*'), ' '),
+    (re.compile(r'\s*\(Silvioren akueduktoa, berak ez erabili\)'), ''),
+    (re.compile(r',\s*berak ez galdetu\)'), ')'),
+    # Final notes of topics 15–18 (2026-11-18).
+    (re.compile(r'\s*○\u200b?\s*Hurrengo gaikoa!+'), ''),
+    (re.compile(r'Oharra: Azterketan ez dira izen propioak galdetuko\.'), ''),
+    (re.compile(r'EZ DU HAU ESATEN BAINA ONDO DAGO PARTEA HOBETO ULERTZEKO:\s*'), ''),
+    (re.compile(r'Oharra: Irudi osagarriak ez dira azterketan agertuko\.'), ''),
+    (re.compile(r'Irudia ez ikasi(?:, irudi osgarria!*)?'), ''),
+    (re.compile(r'\*Irakasleak ez du hau aipatu klasean \(2023/24\) baina ulertzeko lagungarria izan daiteke'), ''),
+    (re.compile(r'\s*\(hau ez da garrantzitsua; datorren urtean emango dugu\)'), ''),
+    (re.compile(r'HAU EZ DA IKASI BEHAR:\s*'), ''),
+    (re.compile(r'EZ DU AIPATU\s+'), ''),
+    (re.compile(r'\s*Oraindik ez dago dena zuzenduta'), ''),
+    # Topic 19's new notes (2026-11-23): where the class stopped, what need not be known, and the word "exam".
+    (re.compile(r'\s*\(HEMEN BUKATU DU 20/11 an\)'), ''),
+    # Class 31's topic 19 (2026-11-27): the note-takers' own reminders.
+    (re.compile(r'FALTAFOTO[^.]*\.\.\.\s*'), ''),
+    (re.compile(r'\s*\(hau azalpenean gehitu\)'), ''),
+    (re.compile(r'\s*\(ez dago detaileak jakin beharrik\)'), ''),
+    (re.compile(r'KONTUZ AZTERKETAN'), 'KONTUZ'),
+    (re.compile(r'\s+azterketan(?= TXARTO DAGO)'), ''),
+    # Topic 20 (both classes, 2026-11-27): what is or is not asked, and a remark about the previous class.
+    (re.compile(r'AZTERKETARAKO:\s*'), ''),
+    (re.compile(r'EZ DU AZTERKETAN GALDETUKO:\s*'), ''),
+    (re.compile(r'\s*\(aurreko klasean aipatu zuen\)'), ''),
+    # Topic 21 (the ear, 2026-12-03): a remark about what will be taught next year.
+    (re.compile(r'\s*\(Datorren urtean ikasiko dugula esan du baina berez ez du esan aurten sartuko ez denik\)\.'), ''),
+]
+
+# Topic 20's notes run some headings into the body line ("2.1.2. ZUBIA: egitura trinkoa…") or space the number
+# ("3. 1 Sistema sinpatikoa"): such a line opens its section (the line stays body text).
+RUNIN = {
+    20: {'1.Garun eta ornomuinaren': '1', '3. 1 Sistema sinpatikoa': '3.1'},
+    22: {'2.1. ENTZEFALO ENBORRA': '2.1', '2.1.2. ZUBIA': '2.1.2', '3. 1 Sistema sinpatikoa': '3.1'},
+}
+
+
+def strip_text(t):
+    for rx, rep in REMARKS:
+        t = rx.sub(rep, t)
+    return t
+
+
+def strip_remarks(parts):
+    # A remark can run across a bold/italic change or a line break (two parts): it is found in the joined
+    # text, and its characters are removed from whichever parts hold them; the formatting of the rest is kept.
+    for rx, rep in REMARKS:
+        while True:
+            joined = ''.join(p['text'] for p in parts)
+            m = rx.search(joined)
+            if not m or m.end() == m.start():
+                break
+            out, pos, put = [], 0, False
+            for p in parts:
+                t, lo, hi = p['text'], max(m.start() - pos, 0), min(m.end() - pos, len(p['text']))
+                if hi > lo:
+                    t = t[:lo] + ('' if put else m.expand(rep)) + t[hi:]
+                    put = True
+                pos += len(p['text'])
+                out.append({**p, 'text': t})
+            parts = out
+    return parts
 
 
 def compact(parts):
@@ -64,8 +155,13 @@ def compact(parts):
     for p in parts:
         if not p['text']:
             continue
-        if out and (out[-1].get('b'), out[-1].get('i')) == (p.get('b'), p.get('i')):
+        # A space between two blue runs is not a colour change of its own: it joins the run before it
+        # (and a blue run absorbs the spaces left before it), so blue passages stay whole.
+        same = out and (out[-1].get('b'), out[-1].get('i')) == (p.get('b'), p.get('i'))
+        if same and (out[-1].get('u') == p.get('u') or not p['text'].strip()):
             out[-1]['text'] += p['text']
+        elif same and not out[-1]['text'].strip():
+            out[-1] = {**p, 'text': out[-1]['text'] + p['text']}
         else:
             out.append(dict(p))
     return out
@@ -79,7 +175,7 @@ def split_sentences(parts, week=0):
         prefix = text[:m.start()]
         token = re.search(r'[\w,]+$', prefix)
         word = token.group() if token else ''
-        if word.isdigit() or re.fullmatch(r'\d+,\d+', word) or len(word) == 1 or word.lower() in {'adib', 'etab', 'etc', 'dr', 'irud', 'vs'} or (week == 12 and word == 'ezk') or (week in {9, 12, 14} and re.fullmatch(r'[IVX]+', word)):
+        if word.isdigit() or re.fullmatch(r'\d+,\d+', word) or len(word) == 1 or word.lower() in {'adib', 'etab', 'etc', 'dr', 'irud', 'vs'} or (week == 12 and word == 'ezk') or (week in {9, 12, 14, 23, 24} | NERVE and re.fullmatch(r'[IVX]+', word)):
             continue
         ends.append(m.end())
     if not ends or ends[-1] != len(text):
@@ -134,6 +230,10 @@ def extract(path, week, part=1, counts=None):
                         p['b'] = True
                     if span['flags'] & 2:
                         p['i'] = True
+                    # From topic 15 the notes set what was not taught this year in pure blue or grey: kept as `u`
+                    # so the reader can skip it. Earlier topics' colours are not marked.
+                    if week >= BLUE_FROM and span['color'] in NOT_TAUGHT and span['text'].strip():
+                        p['u'] = True
                     parts.append(p)
                 joined = ''.join(p['text'] for p in parts)
                 # Trim edges without changing any non-whitespace character.
@@ -180,18 +280,22 @@ def extract(path, week, part=1, counts=None):
         elif toc and week in {11, 13}:
             # Weeks 11 and 13 set each TOC number ("2.1.") on its own bold line: the TOC ends at the first body heading.
             toc = not text.startswith('1. SARRERA')
-        elif toc and heading and (line['bold'] > .75 and text.upper() == text or text.startswith('0. 2.astearen') or line['size'] >= 15.5):
+        elif toc and heading and week != 24 and (line['bold'] > .75 and text.upper() == text or text.startswith('0. 2.astearen') or line['size'] >= 15.5):
             # Some last TOC lines have an empty 22pt span: size above ignores it.
             toc = False
+        runin = next((s for k, s in RUNIN.get(week, {}).items() if text.startswith(k)), None)
         if toc:
             kind = 'toc'
+        elif runin:
+            section, kind = runin, 'h2' if len(text) < 40 else 'p'
         elif week == 14 and text in HEADINGS_14:
             section, kind = HEADINGS_14[text], 'h1'
         elif line['size'] >= 20 and line['bold'] > .7:
             kind = 'title'
         elif heading:
             # "28. EGUNETIK AURRERA" and week 8's "5. astea" are headings inside a section.
-            if int(number.group(1).split('.')[0]) <= 9 and not re.match(r'^\d+\.\s*astea', text, re.I):
+            # Topic 19 numbers its sections up to 13.
+            if int(number.group(1).split('.')[0]) <= (13 if week in NERVE else 9) and not re.match(r'^\d+\.\s*astea', text, re.I):
                 section = number.group(1)
                 kind = 'h2' if '.' in section else 'h1'
             else:
@@ -199,7 +303,7 @@ def extract(path, week, part=1, counts=None):
         elif re.match(r'^(?:[●•➔\-]|\d+\.\u200b)', text) or (week == 14 and re.match(r'^[a-z]\.​', text)):
             kind = 'li'
         # Weeks 11–14 wrap body text beside their figures (indented lines); week 12's tables have a right column.
-        elif (line['italic'] and line['size'] <= 11.2 and len(text) < 110 and line['box'][0] > 100) or re.match(r'^\d+\.?\s*irudia', text, re.I) or (week not in {11, 12, 13, 14} and line['box'][0] > 150 and len(text) < 100 and not line['bold']):
+        elif (line['italic'] and line['size'] <= 11.2 and len(text) < 110 and line['box'][0] > 100) or re.match(r'^\d+\.?\s*irudia', text, re.I) or (week not in {11, 12, 13, 14} | NERVE and line['box'][0] > 150 and len(text) < 100 and not line['bold']):
             kind = 'caption'
         elif week == 14 and part == 1 and line['all_italic'] and line['size'] <= 11.2 and len(text) < 110:
             # Week 14's first caption sits left of its figure, at body indent.
@@ -230,6 +334,15 @@ def extract(path, week, part=1, counts=None):
             blocks[-1]['parts'].extend([{'text': ' '}, *line['parts']])
         else:
             blocks.append({'kind': kind, 'section': block_section, 'parts': list(line['parts'])})
+        # Week 18's TOC box comes after page 1's first paragraphs and is followed by body text, not a heading.
+        if week == 18 and toc and text.strip() == 'Odontogenesia':
+            toc = False
+        # Topic 20's TOC ends at its last entry (the first body heading is set like a TOC line).
+        if week in {20, 22} and toc and text.strip() == '3.2 Parasinpatikoa':
+            toc = False
+        # Topic 22 (the eye) sets its TOC entries as headings: the TOC ends at its last entry.
+        if week == 24 and toc and text.strip().endswith('Ikusmen nerbioa'):
+            toc = False
         previous = line
     # A later part of the same topic numbers its blocks on from the earlier parts' (part 1's TOC already holds sections 4–6).
     counts = counts if counts is not None else collections.Counter()
@@ -238,8 +351,10 @@ def extract(path, week, part=1, counts=None):
         # Week prefix avoids collisions between sections shared by different topics.
         bid = f"w{week}/{b['section']}/p{counts[b['section']]}"
         b['id'] = bid
-        b['sentences'] = [{'id': f'{bid}/s{i}', 'parts': p} for i, p in enumerate(split_sentences(compact(b.pop('parts')), week), 1)]
+        b['sentences'] = [{'id': f'{bid}/s{i}', 'parts': p} for i, p in enumerate(split_sentences(compact(strip_remarks(b.pop('parts'))), week), 1) if ''.join(x['text'] for x in p).strip()]
+    blocks = [b for b in blocks if b['sentences']]
     generated = norm(' '.join(block_text(b) for b in blocks))
+    reference = norm(strip_text(reference))
     if generated != reference:
         print('\n'.join(difflib.unified_diff(reference.split(), generated.split(), fromfile='PDF', tofile='extracted', n=3)))
         raise ValueError(f'{path.name}: text fidelity failed')

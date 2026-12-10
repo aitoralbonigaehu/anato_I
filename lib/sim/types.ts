@@ -121,10 +121,33 @@ export interface MicroQuestion {
   concept?: string;
 }
 
+/** A step's wording for the default "taught this year" mode: replaces fields that state not-taught facts; null drops the field. */
+export interface TaughtWording {
+  text?: string;
+  idea?: string | null;
+  key?: string | null;
+  exam?: string | null;
+  caution?: string | null;
+  more?: string | null;
+  /** The step's question, when it asks about not-taught text (null: no question in the default mode). */
+  ask?: null;
+}
+
 export interface Beat {
   at: number;
+  /**
+   * Topics 15+: the step's point is not-taught (blue/grey) notes text although some of its notes are taught.
+   * Skipped in the default "taught this year" mode, like a step whose notes are all blue.
+   */
+  notTaught?: boolean;
+  /** Topics 15+: taught-only wording shown in the default mode when a field also states not-taught facts. */
+  plain?: TaughtWording;
   /** Explicit resting frame when the animation finishes later than the default reading hold. Must precede the next beat. */
   completeAt?: number;
+  /** Short name of a resting frame the learner can compare directly with other frames of this stage. */
+  compareLabel?: string;
+  /** Optional teaching frame within the motion, independent of the completed reading hold. */
+  compareAt?: number;
   /** The age this step shows when it runs ahead of the stage's days (a later stage drawn in advance). Same forms as `ViewDef.age`. */
   age?: number | string | null;
   /** Original notes sentence ids (week-prefixed), or paragraph ranges such as w1/4.2/p3/s1-s4. */
@@ -246,7 +269,7 @@ export interface QuizQuestion {
 }
 
 export interface WeekDef {
-  week: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+  week: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24;
   slug: string;
   title: string;
   subtitle: string;

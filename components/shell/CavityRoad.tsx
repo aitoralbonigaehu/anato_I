@@ -116,7 +116,7 @@ export function CavityRoad({
 
         {/* The canals: the upper and lower cavities still open into each other at the back, until the pleuroperitoneal membranes close them. */}
         <g className={`road-canal ${canals}${closed ? ' is-closed' : ''}`} {...act('erreten-perikardioperitonealak', 'septum-transversum')}>
-          <title>Erreten perikardioperitonealak: goiko eta beheko barrunbeak atzean komunikatzen dituzte, 5. astean itxi arte</title>
+          <title>Erreten perikardioperitonealak: goiko eta beheko barrunbeak atzean komunikatzen dituzte, 7. astean itxi arte</title>
           <path d={`M${HP.x + HP.w},${cy} H${PE.x}`} style={{ stroke: colorOf('erreten-perikardioperitonealak') }} />
           {closed && <path className="road-x" d={`M${(HP.x + HP.w + PE.x) / 2 - 4},${cy - 4} l8,8 m0,-8 l-8,8`} />}
           <text x={(HP.x + HP.w + PE.x) / 2} y={HP.y + BH + 14} textAnchor="middle" className="road-t2">

@@ -1,0 +1,168 @@
+import type { StageDef } from '@/lib/sim/types';
+import { Intro17, SA, SB, SC, SD, SE, Sutures17, TwoParts17, Vault17, Viscero17 } from '@/components/scenes/week17/Skull17';
+
+const FILE = '17. GAIA. BURUA ETA LEPOA (ZUZENDUTA) fitxategiaren kopia.pdf';
+const src = (section: string) => ({ file: FILE, section });
+const ORIENT = { top: 'Kraneala', bottom: 'Kaudala' };
+const TOP_O = { top: 'Aurrea', bottom: 'Atzea' };
+const v = (scene: StageDef['views'][number]['scene'], label: string, description: string, id = '3d', orientation = ORIENT) => ({ id, label, plane: 'eskema' as const, description, orientation, scene, travel: false as const });
+
+const SKULL = 'Fetuaren burezurra 3D: hezurrak marfil kolorekoak, josturak eta fontanelak mintz urdinak. Arrastatu biratzeko.';
+const TOPV = 'Burezurra goitik 3D (apunteetako irudia bezala): kopeta goian, fetuaren ezkerra zure ezkerrean. Hezurrak marfil kolorekoak, josturak eta fontanelak mintz urdinak. Arrastatu biratzeko.';
+
+export const stages17a: StageDef[] = [
+  {
+    id: 'sarrera',
+    day: 'Enbrioitik jaiotzera',
+    dayRange: [22, 56],
+    title: 'Burua eta lepoa: gaiaren bidea',
+    subtitle: 'Kraneoa, faringe-arkuak eta eratorriak',
+    intro: 'Gai honetan burua eta lepoa ikusten dira: lehenik kraneoaren garapena (neurokraneoa eta jatorri ezberdinak), gero faringe-arkuak eta haien eratorriak.',
+    duration: 24,
+    source: src('1. Kraneoaren garapena'),
+    views: [v(Intro17, 'Burezurra 3D', SKULL)],
+    beats: [
+      { at: SA[0], notes: ['w17/intro/p1/s1', 'w17/intro/p2/s1', 'w17/1/p1/s1', 'w17/1.1/p1/s1', 'w17/1.2/p1/s1', 'w17/1/p2/s1'], idea: 'Lehen kraneoa: neurokraneoa eta errai kraneoa.', text: 'Burua eta lepoaren lehen zatia: kraneoaren garapena, neurokraneoa eta errai kraneoa eta haien jatorri ezberdinak, eta ondoren faringe-arkuak eta eratorriak.', focus: ['neurokraneoa', 'errai-kraneoa'], view: '3d' },
+      { at: SA[1], notes: ['w17/intro/p2/s1', 'w17/2/p1/s1'], idea: 'Kolore bakoitza arku bat da, enbrioitik helduraino.', text: 'Eratorri batek bere arkuaren kolorea darama gai osoan: I. arkua laranja, II.a urdina, III.a horia. Baraila laranja da, hioidearen zati bat urdina eta bestea horia.', focus: ['baraila', 'hioide-hezurra'], view: '3d' },
+    ],
+    structures: ['neurokraneoa', 'errai-kraneoa', 'baraila', 'hioide-hezurra'],
+    keyPoints: ['Kraneoa: neurokraneoa eta errai kraneoa.', 'Eratorri bakoitzak bere arkuaren kolorea darama.'],
+  },
+  {
+    id: 'kraneoaren-bi-atalak',
+    day: 'Enbrioi eta fetu aroa',
+    dayRange: [22, 56],
+    title: 'Kraneoaren bi atalak',
+    subtitle: 'Neurokraneoa (garunaren kutxa) eta errai kraneoa (aurpegia)',
+    intro: 'Kraneoan bi atal nagusi bereizten dira. Neurokraneoak garuna inguratu eta babesten du; errai kraneoa aurpegiko hezurrek osatzen dute. Jatorria ere desberdina da.',
+    duration: 34,
+    source: src('1. Kraneoaren garapena'),
+    views: [v(TwoParts17, 'Burezurra 3D', SKULL)],
+    beats: [
+      { at: SB[0], notes: ['w17/1/p3/s1'], idea: 'Bi atal: neurokraneoa eta errai kraneoa.', text: 'Kraneoan bi atal nagusi bereizi behar dira: neurokraneoa eta errai kraneoa.', focus: ['neurokraneoa', 'errai-kraneoa'], view: '3d' },
+      { plain: { idea: 'Neurokraneoa: garuna inguratu eta babesten du.', text: 'Neurokraneoa garuna inguratu eta babesten duten hezurrek osatzen dute.', exam: 'Neurokraneoak garuna inguratu eta babesten du.' }, at: SB[1], notes: ['w17/1/p4/s1', 'w17/1/p5/s2'], idea: 'Neurokraneoa: garuna babesten du; entzefaloa barnean.', text: 'Neurokraneoa garuna inguratu eta babesten duten hezurrek osatzen dute. Entzefaloa dago barnean.', focus: ['neurokraneoa', 'entzefaloa'], view: '3d', exam: 'Neurokraneoak entzefaloa inguratzen du.' },
+      { at: SB[2], notes: ['w17/1/p5/s1'], idea: 'Neurokraneoa: mesodermo paraxiala + gandor neurala.', text: 'Neurokraneoko hezurrak bi jatorritik datoz: somita okzipitaletako mesodermo paraxialetik (neurokraneoko hezur leunak, mintzezko hezurtzapenaz) eta gandor neuraleko zeluletatik.', focus: ['hezur-frontala', 'hezur-parietala'], view: '3d', exam: 'Neurokraneoa: somita okzipitalen mesodermo paraxiala eta gandor neurala.' },
+      { at: SB[3], notes: ['w17/1/p6/s1', 'w17/1/p6/s2'], idea: 'Errai kraneoa: ia hezur guztiak gandor neuraletik.', text: 'Errai kraneoa aurpegian dauden hezurrek osatzen dute. Bertako ia hezur guztiak gandor neuraleko zeluletatik sortzen dira.', focus: ['errai-kraneoa'], view: '3d', exam: 'Errai kraneoa: ia hezur guztiak gandor neuraletik.' },
+    ],
+    structures: ['neurokraneoa', 'errai-kraneoa', 'entzefaloa', 'hezur-frontala', 'hezur-parietala'],
+    keyPoints: ['Neurokraneoa: entzefaloa barnean; mesodermo paraxiala + gandor neurala.', 'Errai kraneoa: aurpegia; ia hezur guztiak gandor neuraletik.'],
+  },
+  {
+    id: 'josturak-fontanelak',
+    day: 'Jaiotza eta lehen urteak',
+    dayRange: [266, 266],
+    title: 'Josturak eta fontanelak',
+    subtitle: 'Goitik ikusita: bi hezurren artean jostura, bi baino gehiagoren artean fontanela',
+    intro: 'Bi hezurren arteko lotura jostura da. Bi hezur baino gehiago elkartzen diren tokian fontanelak agertzen dira. Erditzean ezinbestekoak dira, buruaren neurria gutxitzeko.',
+    duration: 46,
+    source: src('1.1. Neurokraneoa'),
+    views: [v(Sutures17, 'Goitik 3D', TOPV, '3d', TOP_O)],
+    beats: [
+      { at: SC[0], notes: ['w17/1.1/p2/s1', 'w17/1.1/p3/s2'], idea: 'Jostura: bi hezurren arteko lotura.', text: 'Neurokraneoan, bi hezurren artean gertatzen den lotura jostura deitzen da. Goitik: frontala, koronala, sagitala eta lambdoidea.', focus: ['joskura-metopikoa', 'joskura-koronala', 'joskura-sagitala', 'joskura-lanbdoidea'], view: '3d' },
+      { at: SC[1], notes: ['w17/1.1/p3/s1'], idea: 'Fontanelak: bi hezur baino gehiago elkartzen diren tokian.', text: 'Bi hezur baino gehiago lotzen diren tokian fontanelak agertzen dira. Bi nagusienak aurrekoa eta atzekoa dira.', focus: ['aurreko-fontanela', 'atzeko-fontanela'], view: '3d', exam: 'Jostura: bi hezurren artean. Fontanela: bi hezur baino gehiagoren artean.' },
+      { at: SC[2], notes: ['w17/1.1/p3/s4'], idea: 'Erditzean ezinbestekoak: buruaren neurria gutxitzeko.', text: 'Fontanelak erditzerakoan ezinbestekoak dira, buruaren neurria gutxitzeko: oraindik josita ez daudenez, hezurrak hurbildu egin daitezke eta jaioberriaren burua txikiagoa da.', focus: ['hezur-parietala', 'aurreko-fontanela'], view: '3d', exam: 'Fontanelen funtzioa: erditzean buruaren neurria gutxitzea.' },
+      { at: SC[3], notes: ['w17/1.1/p3/s3'], idea: 'Atzeko fontanela: txikiagoa; jaio ondoko lehen hilabetean ixten da.', text: 'Atzeko fontanela txikiagoa da eta arinago hezurtzen da: jaio ondoko lehen hilabetean. Kontuz: apunteetako irudiak «3. hilabetean» dio, baina testua da nagusi.', caution: 'Atzeko fontanela: testuak «jaiota lehen hilabetean» dio; irudiak «3. hilabetean». Testua da nagusi.', focus: ['atzeko-fontanela'], view: '3d', exam: 'Atzeko fontanela: jaio ondoko 1. hilabetean.' },
+      {
+        at: SC[4],
+        notes: ['w17/1.1/p3/s3'],
+        idea: 'Aurreko fontanela: jaio ondoko 18. hilabetean ixten da (hezurtu egiten da).',
+        text: 'Aurreko fontanela jaio ondoko 18. hilabetean ixten da: hezurtu egiten da. Apunteetako irudiak «2. urtean» dio; testua da nagusi.',
+        caution: 'Aurreko fontanela: testuak «jaiota 18. hilabetean» dio; irudiak «2. urtean». Testua da nagusi.',
+        focus: ['aurreko-fontanela'],
+        view: '3d',
+        exam: 'Aurreko fontanela: jaio ondoko 18. hilabetean.',
+        ask: {
+          q: 'Apunteen testuaren arabera, noiz ixten dira bi fontanela nagusiak?',
+          options: ['Aurrekoa jaio ondoko 18. hilabetean; atzekoa lehen hilabetean', 'Aurrekoa 2. urtean; atzekoa 3. hilabetean', 'Aurrekoa lehen hilabetean; atzekoa 18. hilabetean', 'Biak jaiotzean'],
+          answer: 0,
+          why: ['Hori da: atzekoa txikiagoa da eta arinago hezurtzen da.', 'Hori irudiak dio; testua da nagusi.', 'Alderantziz: atzekoa da arinago ixten dena.', 'Ez: jaio ondoren ixten dira; erditzean irekita behar dute.'],
+        },
+      },
+    ],
+    structures: ['joskura-metopikoa', 'joskura-koronala', 'joskura-sagitala', 'joskura-lanbdoidea', 'joskurak', 'aurreko-fontanela', 'atzeko-fontanela', 'fontanelak', 'hezur-frontala', 'hezur-parietala'],
+    keyPoints: ['Jostura: bi hezurren arteko lotura. Fontanela: bi hezur baino gehiago lotzen diren tokian.', 'Aurreko fontanela jaio ondoko 18. hilabetean ixten da; atzekoa (txikiagoa) lehen hilabetean.', 'Erditzean ezinbestekoak: buruaren neurria gutxitzen dute.'],
+    cautions: ['Fontanelak: testuak aurrekoa «jaiota 18. hilabetean» eta atzekoa «jaiota lehen hilabetean» ixten direla dio; apunteetako irudiak «2. urtean» eta «3. hilabetean». Testua da nagusi.'],
+  },
+  {
+    id: 'buru-ganga',
+    day: 'Fetu aroa',
+    dayRange: [56, 266],
+    title: 'Buru ganga: mintzezko neurokraneoa',
+    subtitle: 'Frontalak gandor neuraletik; parietalak eta okzipitalaren ezkata mesodermo paraxialetik',
+    intro: 'Neurokraneoan bi atal bereizten dira: buru ganga, mintzezkoa, eta oinaldea, endokondrala. Buru gangako hezurrak bi jatorritakoak dira.',
+    duration: 36,
+    source: src('1. Kraneoaren garapena'),
+    views: [v(Vault17, 'Buru ganga 3D', SKULL)],
+    beats: [
+      { plain: { idea: 'Neurokraneoaren atal batzuk mintzezkoak; oinaldea endokondrala.', text: 'Neurokraneoaren atal batzuk mintzezko hezurtzapenetik sortzen dira. Oinaldeko hezur gehienak, aldiz, endokondralak dira.' }, at: SD[0], notes: ['w17/1/p7/s1', 'w17/1/p4/s3', 'w17/1/p4/s5'], idea: 'Buru ganga mintzezkoa; oinaldea endokondrala.', text: 'Neurokraneoan bi atal bereizten dira. Lehena buru ganga edo mintzezko neurokraneoa da: bere hezur lauak mesenkimatik zuzenean sortzen dira, mintzezko hezurtzapenez. Oinaldeko hezur gehienak, aldiz, endokondralak dira.', focus: ['buru-ganga', 'mintza'], view: '3d' },
+      { at: SD[1], notes: ['w17/1/p8/s1'], idea: 'Frontalak: gandor neurala, mintzezkoak.', text: 'Hezur frontalak gandor neuraleko zeluletatik garatu eta mintzezko hezurtzez eratzen dira.', focus: ['hezur-frontala'], view: '3d', exam: 'Frontalak: gandor neurala.' },
+      { at: SD[2], notes: ['w17/1/p8/s2'], idea: 'Parietalak eta okzipitalaren ezkata: mesodermo paraxiala.', text: 'Parietalak eta okzipitalaren ezkata mesodermo paraxialaren eratorriak dira, eta mintzezko hezurtzez eratuko dira.', focus: ['hezur-parietala', 'okzipitalaren-ezkata'], view: '3d', exam: 'Parietalak eta okzipitalaren ezkata: mesodermo paraxiala.' },
+    ],
+    structures: ['buru-ganga', 'mintza', 'hezur-frontala', 'hezur-parietala', 'okzipitalaren-ezkata'],
+    keyPoints: ['Buru ganga: mintzezko hezurtzea.', 'Frontalak: gandor neurala.', 'Parietalak eta okzipitalaren ezkata: mesodermo paraxiala.'],
+  },
+  {
+    id: 'errai-kraneoa',
+    day: 'Enbrioi eta fetu aroa',
+    dayRange: [22, 266],
+    title: 'Jatorri ezberdinak',
+    subtitle: 'Gandor neurala, mesodermo paraxiala, alboko mesodermoa eta plakodak: buruan zer dator nondik',
+    intro: 'Buruko egiturak jatorri ezberdinetatik datoz. Gandor neuraletik errai kraneoko hezurrak; mesodermo paraxialetik muskulu somatikoak eta dura materra; alboko mesodermotik laringeko kartilago txikiak; plakodetatik eta gandor neuraletik nerbio batzuen gongoilak.',
+    duration: 40,
+    source: src('1.2. Jatorri ezberdinak'),
+    views: [v(Viscero17, 'Aurpegia 3D', SKULL)],
+    beats: [
+      {
+        at: SE[0],
+        notes: ['w17/1.2/p2/s1', 'w17/1.2/p3/s4', 'w17/1.2/p3/s5'],
+        idea: 'Gandor neuraletik: errai kraneoko hezurrak (eta beste batzuk).',
+        text: 'Gandor neuraleko zeluletatik errai kraneoko hezurrak ateratzen dira, eta beste hezur batzuk ere bai. Kontuz: loki hezurra ia osoa, esfenoidea eta «zelotoki hezurra» ez dira errai kraneoa.',
+        focus: ['hezur-maxilarra', 'zigomatikoa', 'baraila'],
+        view: '3d',
+        exam: 'Errai kraneoko hezurrak: gandor neuraletik.',
+      },
+      {
+        at: SE[1],
+        notes: ['w17/1.2/p3/s1', 'w17/1.2/p3/s2', 'w17/1.2/p3/s3'],
+        idea: 'Mesodermo paraxiala: muskulu somatikoak eta dura materra. Alboko mesodermoa: aritenoide eta krikoide kartilagoak.',
+        text: 'Mesodermo paraxialetik errai kraneoko muskulu somatikoak (borondatezkoak) eta dura materra (meninge bat) ateratzen dira. Alboko mesodermotik edo plakatik, kartilago txikiak: aritenoide eta krikoide kartilagoak, laringekoak. Apunteek «trikoide» idazten dute; irudiak «Krikoide».',
+        caution: 'Laringeko kartilagoak: 1.2 atalak aritenoidea eta krikoidea alboko mesodermotik ateratzen ditu; 2.6.2 atalak laringeko kartilago guztiak 4. eta 6. arkuetatik. Biak daude apunteetan.',
+        focus: ['dura-materra', 'muskulu-somatikoak', 'krikoide-kartilagoa', 'aritenoide-kartilagoa'],
+        view: '3d',
+        exam: 'Mesodermo paraxiala: muskulu somatikoak eta dura materra. Alboko mesodermoa: aritenoidea eta krikoidea.',
+      },
+      {
+        at: SE[2],
+        notes: ['w17/1.2/p3/s6'],
+        idea: 'Gandor neuraletik bi meninge: aragnoidea eta pia materra.',
+        text: 'Hiru meningeetatik bi gandor neuraleko zeluletatik sortzen dira: aragnoidea eta pia materra.',
+        focus: ['aragnoidea-pia', 'dura-materra'],
+        view: '3d',
+        exam: 'Aragnoidea eta pia materra: gandor neurala. Dura materra: mesodermo paraxiala.',
+      },
+      {
+        at: SE[3],
+        notes: ['w17/1.2/p3/s7', 'w17/1.2/p3/s8'],
+        idea: 'Plakodetatik eta gandor neuraletik: V, VII, IX eta X nerbioen gongoilak.',
+        text: 'Buruko ektodermo plakodetatik (ektodermoan bertan, kanpoan, goragune bezala ikusten diren zelula metaketak: sudur plakoda, plakoda optikoa…) V., VII., IX. eta X. nerbioetako gongoiletako zelulak eratzen dira, eta gandor neuraletik ere bai.',
+        focus: ['nerbio-kranialen-gongoilak'],
+        view: '3d',
+        exam: 'V, VII, IX eta X nerbioen gongoilak: plakodak + gandor neurala.',
+        ask: {
+          q: 'Apunteen arabera, zein egitura dator mesodermo paraxialetik?',
+          options: ['Dura materra eta errai kraneoko muskulu somatikoak', 'Aragnoidea eta pia materra', 'Aritenoide eta krikoide kartilagoak', 'Errai kraneoko hezurrak'],
+          answer: 0,
+          why: ['Hori da.', 'Ez: bi meninge horiek gandor neuraletik datoz.', 'Ez: horiek alboko mesodermotik (1.2 atala).', 'Ez: errai kraneoko hezurrak gandor neuraletik datoz.'],
+        },
+      },
+    ],
+    structures: ['errai-kraneoa', 'hezur-maxilarra', 'zigomatikoa', 'baraila', 'dura-materra', 'muskulu-somatikoak', 'krikoide-kartilagoa', 'aritenoide-kartilagoa', 'aragnoidea-pia', 'nerbio-kranialen-gongoilak'],
+    keyPoints: [
+      'Gandor neurala: errai kraneoko hezurrak (eta beste batzuk); aragnoidea eta pia materra.',
+      'Mesodermo paraxiala: errai kraneoko muskulu somatikoak eta dura materra.',
+      'Alboko mesodermoa: aritenoide eta krikoide kartilagoak.',
+      'Plakodak (+ gandor neurala): V, VII, IX eta X nerbioen gongoilak.',
+    ],
+    cautions: ['Aritenoidea eta krikoidea: 1.2 atalean alboko mesodermotik, 2.6.2 atalean 4. eta 6. arkuetatik (laringeko kartilago guztiak). Biak daude apunteetan.'],
+  },
+];

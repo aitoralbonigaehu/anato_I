@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { FATES, ORIGINS, SEGS, STAGE_COUNT, changedAt, lifeAt, type Seg } from '@/content/eratorriak/arteries';
 import styles from './eratorriak.module.css';
 
@@ -139,6 +140,10 @@ export function ArchLadder({
   mini = false,
   onPick,
   onHover,
+  colourFor,
+  mask,
+  under,
+  overlay,
 }: {
   stage: number;
   mode: ColourMode;
@@ -153,6 +158,13 @@ export function ArchLadder({
   mini?: boolean;
   onPick?: (key: string) => void;
   onHover?: (key: string | null) => void;
+  /** A colour of its own for a piece (the Ulertu colouring puzzle); null keeps the mode's colour. */
+  colourFor?: (s: Seg) => string | null;
+  /** Pieces whose names show as "?" (the Ulertu predict steps, before the answer). */
+  mask?: ReadonlySet<string>;
+  /** Drawn under the vessels (glows) and over them, before the names (nerves). */
+  under?: ReactNode;
+  overlay?: ReactNode;
 }) {
   const st = Math.max(0, Math.min(STAGE_COUNT - 1, stage));
   const any = !!lit && lit.size > 0;
@@ -194,6 +206,7 @@ export function ArchLadder({
         <ellipse key={s.key} cx={s.side === 'R' ? 318 : W - 318} cy={486} rx={20} ry={12} className={styles.lung} />
       ))}
 
+      {under}
       {order.map((s) => {
         const life = lifeAt(s, st);
         const d = pathOf(s, st);
@@ -201,7 +214,7 @@ export function ArchLadder({
         const isLit = !any || lit!.has(s.key);
         const ghost = life === 3;
         const going = life === 2;
-        const col = ghost ? GHOST : colourOf(s, mode);
+        const col = ghost ? GHOST : (colourFor?.(s) ?? colourOf(s, mode));
         const changed = glow && !any && changedAt(s, st) && !ghost;
         const op = ghost ? (any && isLit ? 0.5 : 0.17) : isLit ? (going ? 0.8 : 1) : 0.16;
         const sw = ghost ? 3 : going ? Math.max(2.5, w * 0.42) : w;
@@ -227,6 +240,8 @@ export function ArchLadder({
           </g>
         );
       })}
+
+      {overlay}
 
       {/* Arch numbers on the rungs. */}
       {BADGES.flatMap((b) =>
@@ -254,8 +269,9 @@ export function ArchLadder({
       {labels &&
         !mini &&
         segs.map((s) => {
-          const l = labelOf(s, st);
-          if (!l) return null;
+          const found = labelOf(s, st);
+          if (!found) return null;
+          const l = mask?.has(s.key) ? { ...found, t: '?', sub: undefined } : found;
           const life = lifeAt(s, st);
           const isLit = !any || lit!.has(s.key);
           const gone = life === 3 || (s.fate === 'gone' && st >= s.fateFrom);

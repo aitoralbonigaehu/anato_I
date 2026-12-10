@@ -92,6 +92,22 @@ export interface Item3 {
   stream?: Stream3;
   /** 0–1: a thin wall (membrane, valve) that lets light through, glowing warm on the side away from the light. */
   thin?: number;
+  /**
+   * The ground the scene stands on (the posterior wall, a cut block): neutral already, it keeps its own colour
+   * when a step's unlit structures recede to grey, so the lit ones still have a body to lie on.
+   */
+  ground?: boolean;
+  /**
+   * Part of one continuous living surface (the swellings, folds and tubercle of the perineal skin): when a step
+   * lights others it steps back by losing a little colour, and never goes dark or grey: a dark lump on the skin
+   * reads as a bruise, not as "not now".
+   */
+  calm?: boolean;
+  /**
+   * 0–1: how much a mesh's per-vertex tint (field-surface.ts, the colour melting across a region's border) counts.
+   * Default 1 when the mesh has one (a mesh without tint is drawn exactly as ever).
+   */
+  soft?: number;
 }
 
 /** Points in a stream's route. */
@@ -119,12 +135,27 @@ export interface Scene3 {
   items: Item3[];
   /** Key light direction in camera space (x right, y up, z towards the viewer). */
   light?: V3;
+  /** How the picture is lit beyond the key light (topic 15 on); omitted = the earlier topics' look. */
+  look?: Look3;
 }
+
+/**
+ * The rendering of topics 15 on (see docs/quality/3d-quality-bar.md): ambient occlusion so contacts, folds
+ * and hollows read as depth, and its reach as a share of the camera's distance to its target.
+ */
+export interface Look3 {
+  /** 0–1. */
+  ao?: number;
+  /** Reach of the occlusion as a share of the camera distance (default 0.04). */
+  aoReach?: number;
+}
+
+export const LOOK_V2: Look3 = { ao: 1, aoReach: 0.06 };
 
 export const KEY_LIGHT: V3 = norm([-0.5, 0.7, 0.55]);
 
 export interface Projected {
-  /** Front-facing triangles as one SVG path (frame units), for pointing. */
+  /** Front-facing triangles as one SVG path (frame units), for pointing; with WebGL up, only their box. */
   d: string;
   /** The same triangles split by how lit they are (3 bands), for the flat fallback. */
   bands: [string, string, string];
@@ -137,7 +168,7 @@ const f1 = (v: number) => (Math.round(v * 10) / 10).toString();
 
 /**
  * Project an item's coarse mesh: its visible triangles and how lit each is. Without `flat` (WebGL draws
- * the tissue) only the pointing outline is made: the lit bands are left empty.
+ * the tissue) only the box of its facing triangles is made (the same extent as the outline): no bands.
  */
 export function projectItem(item: Item3, v: View3, light: V3, flat = true): Projected {
   perfCount('project');
@@ -166,6 +197,10 @@ export function projectItem(item: Item3, v: View3, light: V3, flat = true): Proj
   }
   const parts: string[] = [];
   const bands: [string[], string[], string[]] = [[], [], []];
+  // With WebGL drawing the picture (and pointing by pixel), the outline is read only for its box (zooming
+  // onto a part, framing the anatomy): the box of the facing triangles, as one rectangle. Writing every
+  // triangle out cost the main thread most of a big model's playback (tens of thousands, every 100 ms).
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let t = 0; t < mesh.idx.length; t += 3) {
     const a = mesh.idx[t];
     const b = mesh.idx[t + 1];
@@ -175,9 +210,15 @@ export function projectItem(item: Item3, v: View3, light: V3, flat = true): Proj
     // Counter-clockwise in WebGL (y up) is clockwise in the frame (y down): negative area = facing us.
     const area = (sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a]);
     if (area >= 0) continue;
+    if (!flat) {
+      x0 = Math.min(x0, sx[a], sx[b], sx[c]);
+      x1 = Math.max(x1, sx[a], sx[b], sx[c]);
+      y0 = Math.min(y0, sy[a], sy[b], sy[c]);
+      y1 = Math.max(y1, sy[a], sy[b], sy[c]);
+      continue;
+    }
     const tri = `M${f1(sx[a])},${f1(sy[a])}L${f1(sx[b])},${f1(sy[b])}L${f1(sx[c])},${f1(sy[c])}Z`;
     parts.push(tri);
-    if (!flat) continue;
     // Lit band from the face normal in camera space.
     const nx = mesh.nrm[a * 3] + mesh.nrm[b * 3] + mesh.nrm[c * 3];
     const ny = mesh.nrm[a * 3 + 1] + mesh.nrm[b * 3 + 1] + mesh.nrm[c * 3 + 1];
@@ -185,6 +226,11 @@ export function projectItem(item: Item3, v: View3, light: V3, flat = true): Proj
     const vn = norm([mv[0] * nx + mv[4] * ny + mv[8] * nz, mv[1] * nx + mv[5] * ny + mv[9] * nz, mv[2] * nx + mv[6] * ny + mv[10] * nz]);
     const k = dot(vn, light);
     bands[k > 0.45 ? 2 : k > 0 ? 1 : 0].push(tri);
+  }
+  if (!flat) {
+    const any = x0 <= x1;
+    const d = any ? `M${f1(x0)},${f1(y0)}H${f1(x1)}V${f1(y1)}H${f1(x0)}Z` : '';
+    return { d, bands: ['', '', ''], depth: depth / Math.max(1, n), any };
   }
   return { d: parts.join(''), bands: [bands[0].join(''), bands[1].join(''), bands[2].join('')], depth: depth / Math.max(1, n), any: parts.length > 0 };
 }

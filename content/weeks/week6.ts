@@ -4,6 +4,8 @@ import { ChorionicSac, SacCirculation } from '@/components/scenes/week6/Sac';
 import { BloodDirection } from '@/components/scenes/week6/BloodDirection';
 import { UterusSagittal } from '@/components/scenes/week6/Uterus';
 import { Cotyledons, PlacentaCirculation, PlacentaFaces, PlacentaFunctions } from '@/components/scenes/week6/Placenta';
+import { Placenta3D } from '@/components/scenes/week6/Placenta3D';
+import { Sac3D, Womb3D } from '@/components/scenes/week6/Womb3D';
 import { CordFormation, CordSections } from '@/components/scenes/week6/Cord';
 import { AmnioticFluid, PrenatalTests } from '@/components/scenes/week6/Amniotic';
 import { structures6 } from './week6-structures';
@@ -96,6 +98,14 @@ export const week6: WeekDef = {
       source: src('1.3 · 1.4 · 1.5'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Korion-zakua 3Dn umetokiaren paretan: hasieran osorik, biloxkak alde guztietara; gero erditik irekita, enborrak, biloxka askeak, biloxka arteko gunea eta enbrioia barruan. Arrastatu biratzeko.',
+          scene: Sac3D,
+          travel: false,
+        },
+        {
           id: 'korion-zakua',
           label: 'Korion-zakua',
           plane: 'eskema',
@@ -131,7 +141,7 @@ export const week6: WeekDef = {
         { at: 0.16, notes: ['w6/1.3/p3/s2-s3', 'w6/1.3/p4/s1'], text: 'Adarkadura guzti hauek biloxka askeak dira: poliki-poliki biloxka arteko espazioa okupatzen dute.', focus: ['biloxka-askea', 'biloxka-arteko-espazioa'] },
         { at: 0.34, notes: ['w6/1.4/p4/s1-s2'], text: '4. hilabetetik aurrera biloxka askeen paretetan desagerpen prozesua: lehenik adarkadura txikiko biloxketan, gero handiagoetan.', focus: ['karena-mugaren-meheketa', 'biloxka-askea'] },
         { at: 0.5, notes: ['w6/1.4/p5/s1-s3'], view: 'karena-muga', text: 'Zitotrofoblastoa eta ehun konektiboko zelulak desagertzen dira: karena muga bi geruzakoa da (endotelioa + sinzitiotrofoblastoa), askoz meheagoa eta eraginkorragoa.', focus: ['karena-muga', 'endotelioa', 'sinzitiotrofoblastoa'] },
-        { at: 0.7, notes: ['w6/1.4/p4/s3-s4'], view: 'korion-zakua', text: 'Desagerpena ez da inoiz enborrezko/aingurazko biloxketara heltzen: hauek ez dute elkartrukeetan parte hartzen, biloxka askeek bakarrik.', focus: ['biloxka-enborra', 'biloxka-askea'] },
+        { at: 0.7, notes: ['w6/1.4/p4/s3-s4'], view: '3d', text: 'Desagerpena ez da inoiz enborrezko/aingurazko biloxketara heltzen: hauek ez dute elkartrukeetan parte hartzen, biloxka askeek bakarrik.', focus: ['biloxka-enborra', 'biloxka-askea'] },
         {
           at: 0.8,
           notes: ['w6/1.5/p3/s1', 'w6/1.5/p4/s1-s4'],
@@ -193,6 +203,14 @@ export const week6: WeekDef = {
       duration: 34,
       source: src('2. Trofoblastoan ematen diren aldaketak'),
       views: [
+        {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'sagitala',
+          description: 'Umetokia 3Dn, erditik moztuta (apunteetako A → B irudia): korion hostotsua eta leuna, hiru deziduak eta barrunbeak; zakua hazi ahala umetokiaren barrunbea ixten da. Arrastatu biratzeko.',
+          scene: Womb3D,
+          travel: false,
+        },
         {
           id: 'sagitala',
           label: 'Umetokia, mozketa sagitala',
@@ -300,6 +318,14 @@ export const week6: WeekDef = {
       source: src('3. Bukaerako karena · 3.1 · 3.2'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Karena osoa 3Dn: umetokiaren paretatik askatu, fetuaren aurpegitik amaren aurpegira biratu eta berriz paretan, arteria espiralekin eta endometrio-zainekin. Arrastatu biratzeko.',
+          scene: Placenta3D,
+          travel: false,
+        },
+        {
           id: 'aurpegiak',
           label: 'Fetuaren eta amaren aurpegiak',
           plane: 'kanpokoa',
@@ -329,7 +355,7 @@ export const week6: WeekDef = {
         { at: 0.3, notes: ['w6/3/p5/s1'], text: 'Amaren aurpegia: kotiledoiak, dezidua basalez inguratuta.', focus: ['amaren-aurpegia', 'kotiledoiak', 'dezidua-basala'] },
         { at: 0.4, notes: ['w6/3.1/p3/s1-s4'], view: 'zirkulazioa', text: 'Amaren odola biloxka arteko espazioetara 80–100 arteria espiralen (kiribilen) bidez iristen da; lumena oso estua denez, presio handiz iristen da biloxka aske guztietara.', focus: ['arteria-espiralak', 'karenaren-zirkulazioa'] },
         { at: 0.5, notes: ['w6/3.1/p4/s1-s2'], text: 'Elkartrukearen ondoren, presioa jaistean, odola endometrio-zainetatik itzultzen da. 150–200 ml odol trukatzen dira; 3–4 aldiz berritzen da minutuko.', focus: ['endometrio-zainak', 'karenaren-zirkulazioa'] },
-        { at: 0.6, notes: ['w6/3.1/p5/s1-s3'], view: 'aurpegiak', text: 'Karenak umetokiaren azaleraren %20–30 hartzen du, eta gero eta lodiagoa da (biloxka tertziarioen adarkadurak areagotzen dira).', focus: ['karena'] },
+        { at: 0.6, notes: ['w6/3.1/p5/s1-s3'], view: '3d', text: 'Karenak umetokiaren azaleraren %20–30 hartzen du, eta gero eta lodiagoa da (biloxka tertziarioen adarkadurak areagotzen dira).', focus: ['karena'] },
         { at: 0.68, notes: ['w6/3.2/p3/s1-s2', 'w6/3.2/p4/s1'], view: 'funtzioak', text: 'Funtzioak: 1) gasen elkartrukea difusioz (O2 fetura; CO eta CO2 amarengana); 2) elikagai eta elektrolitoak (aminoazidoak, karbohidratoak, gantz-azido askeak, bitaminak).', focus: ['gasen-elkartrukea', 'elikagaien-elkartrukea'] },
         { at: 0.78, notes: ['w6/3.2/p5/s1', 'w6/3.2/p6/s1', 'w6/3.2/p7/s1', 'w6/3.2/p8/s1', 'w6/3.2/p9/s1', 'w6/3.2/p10/s1', 'w6/3.2/p11/s1-s2'], text: '3) Hormonen sintesia: estrogenoa, progesterona, gonadotropina, hazkuntza hormonaren antzekoa eta somatomamotropina. 4) IgG antigorputzak amarengandik fetura.', focus: ['karenaren-hormonak', 'igg-antigorputzak'] },
         { at: 0.88, notes: ['w6/3.2/p12/s1-s6', 'w6/3.2/p13/s1-s2'], text: 'Ez dira beti onuragarriak: eritroblastosi fetala (Rh), birusak (biruela, barizela, poliomielitisa, errubeola), drogak eta alkohola.', focus: ['eritroblastosi-fetala', 'karena-zeharkatzen-duten-kalteak'] },
