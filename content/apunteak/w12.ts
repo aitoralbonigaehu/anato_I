@@ -854,7 +854,7 @@ export const DECK_12: Deck = {
         {
           head: 'Jakin beharrekoa (laburpena)',
           text: 'ATAL HONETAN JAKIN BEHARREKOA: hasieran goiko eta beheko gorputz adarretan sortzen diren [[ard:ardatzeko arteriek]] bertaraino iritsitako [[seg:kanpoko arteria iliakoarekin]] edo [[seg:arteria subklabioekin]] kontaktatzen dute. Ez ahaztu aortak dauzkan atal desberdinak eta aortatik irteten diren adarrak eta haien jatorria.',
-          beat: 5,
+          beat: 6,
           notes: ['w12/2.7.2/p4/s1-s2'],
         },
       ],

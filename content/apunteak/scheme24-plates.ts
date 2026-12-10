@@ -1,5 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
-import { spreadLabels } from './plate-kit';
+import { spreadLabels, studyPlate } from './plate-kit';
 
 /**
  * Topic 22 (the eye, id 24) stage drawings for «Apunte bisualak» (300 × 190 frame, midline x = 150,
@@ -345,7 +345,8 @@ const RAW: StagePlate[] = [
       { id: 'sch', kind: 'organ', color: C.vein, d: `${blob(187, 67, 2.5, 2.5)} ${blob(187, 125, 2.5, 2.5)}`, at: 4, label: 'Berxurgapena (ertzak)', sub: '→ zain sistema', labelAt: [208, 156], pin: [187, 125] },
     ],
     rules: [
-      { at: 1, text: 'Euspen lotailua: tiratu → kristalinoa argaldu · gutxiago → kurbadura handiago' },
+      { at: 1, text: 'Euspen lotailua: muskulu ziliarretik kristalinora (enfokatzeko)' },
+      { at: 2, text: 'Tiratu → kristalinoa argaldu · gutxiago tiratu → kurbadura handiago' },
       { at: 3, text: 'Gorputz ziliarrak humore urtsua ekoitzi → atzeko → ninia → aurreko ganbara' },
       { at: 5, text: 'Kanpoko muskuluak borondatezkoak · barnekoak autonomoak (neuroekt.)' },
       { at: 6, text: 'Erretina itsua = aurreko 1/5 (ganglionarrik ez) · ikusmen erretina = atzeko 4/5' },
@@ -514,4 +515,4 @@ const RAW: StagePlate[] = [
 ];
 
 /** Names stacked so none overlaps in the simulator's Eskema panel too (the slides also spread them per beat). */
-export const PLATES_24: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));
+export const PLATES_24: StagePlate[] = RAW.map(studyPlate).map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

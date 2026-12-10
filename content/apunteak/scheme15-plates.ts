@@ -1,5 +1,5 @@
 import type { PlateView, StagePlate } from '@/content/sim-scheme';
-import { blob, spreadLabels } from './plate-kit';
+import { blob, spreadLabels, studyPlate } from './plate-kit';
 
 /**
  * Schematic plates for Topic 15 (urinary system & adrenal glands).
@@ -65,6 +65,7 @@ const RAW: StagePlate[] = [
     title: 'Nefrotomatik hodi pronefrikora',
     view: TRANS,
     tree: ['pr-pro'],
+    rules: [{ at: 2, text: 'Hodixkaren bi mutur: laterala zabaldu eta biribildu · mediala zelomara irekita' }],
     parts: [
       { id: 'wall', kind: 'organ', d: 'M102 68 C108 42 192 42 198 68 C202 104 192 146 150 156 C108 146 98 104 102 68 Z', color: WALL },
       { id: 'nt', kind: 'organ', d: blob(150, 56, 8, 11), color: WALL },
@@ -103,6 +104,7 @@ const RAW: StagePlate[] = [
     title: 'Mesonefrosa eta gandor urogenitala',
     view: FRONT,
     tree: ['ms-meso', 'wf-hodi'],
+    rules: [{ at: 2, text: 'Kordoi nefrogenoan 2 osagai: gernukoa + genitala → gandor urogenitala' }],
     parts: [
       { id: 'wall', kind: 'organ', d: 'M118 24 C104 52 104 142 126 170 L174 170 C196 142 196 52 182 24 Z', color: WALL },
       { id: 'pro-g', node: 'pr-pro', kind: 'organ', d: 'M130 34 h10 v5 h-10 Z M130 42 h10 v5 h-10 Z M160 34 h10 v5 h-10 Z M160 42 h10 v5 h-10 Z', color: PRO, at: 0, goneAt: 1, labelUntil: 0, label: 'Pronefrosa', sub: 'endekatzen', labelAt: [86, 40], pin: [134, 40] },
@@ -121,6 +123,7 @@ const RAW: StagePlate[] = [
     title: 'Hodixka mesonefrikoak eta Bowman kapsula',
     view: TRANS,
     tree: ['ms-meso', 'wf-hodi'],
+    rules: [{ at: 4, text: 'Glomerulua + Bowman kapsula = korpuskulua · mesonefrosa ez da funtzionala' }],
     parts: [
       { id: 'wall', kind: 'organ', d: 'M100 58 C112 36 188 36 200 58 C202 106 188 148 150 156 C112 148 98 106 100 58 Z', color: WALL },
       { id: 'ao', kind: 'organ', d: blob(132, 72, 8, 8), color: RED, at: 0, label: 'Aorta dortsala', labelAt: [86, 58], pin: [132, 72] },
@@ -175,6 +178,7 @@ const RAW: StagePlate[] = [
     title: 'Sistema iraizlea: nefronaren eraketa',
     view: FRONT,
     tree: ['bl-blast', 'km-biltz'],
+    rules: [{ at: 5, text: 'Nefrona = unitate iraizle funtzionala (blastematik) · 14. astetik gernua' }],
     parts: [
       { id: 'biltz', node: 'km-biltz', kind: 'vessel', d: 'M184 32 L184 162 M184 72 L168 72', color: KIMU, width: 5.5, at: 0, label: 'Hodi biltzailea', sub: 'ureter kimutik', labelAt: [214, 118], pin: [184, 118] },
       { id: 'kaps', node: 'bl-kaps', kind: 'organ', d: 'M158 58 C170 54 176 68 164 76 C158 72 156 64 158 58 Z', color: BLAST, at: 0, goneAt: 1, labelUntil: 0, label: 'Kapsula metanefrikoa', labelAt: [86, 62], pin: [164, 66] },
@@ -193,6 +197,7 @@ const RAW: StagePlate[] = [
     title: 'Giltzurrunen igoera',
     view: FRONT,
     tree: ['bl-giltz', 'km-ureter'],
+    rules: [{ at: 1, text: 'Gernua 12. astetik · nefrogenesia 35. astean amaitzen da' }],
     parts: [
       { id: 'wall', kind: 'organ', d: 'M116 24 C106 60 108 136 128 172 L172 172 C192 136 194 60 184 24 Z', color: WALL },
       { id: 'meso-g', node: 'ms-meso', kind: 'organ', d: `${blob(126, 86, 7, 16)} ${blob(174, 86, 7, 16)}`, color: MESO, at: 0, goneAt: 2, labelUntil: 1, label: 'Mesonefrosa', sub: 'endekatzen', labelAt: [86, 84], pin: [124, 86] },
@@ -248,6 +253,7 @@ const RAW: StagePlate[] = [
     title: 'Gernu maskuria eta trigonoa',
     view: BACK,
     tree: ['en-mask', 'wf-hodi'],
+    rules: [{ at: 4, text: 'Helduan epitelio osoa endodermikoa · trigonoaren aztarna beti geratzen da' }],
     parts: [
       { id: 'mask', node: 'en-mask', kind: 'organ', d: 'M150 48 C184 56 190 106 174 134 L162 152 L138 152 L126 134 C110 106 116 56 150 48 Z', color: ENDO, at: 0, label: 'Gernu maskuria', sub: 'atzeko horma', labelAt: [86, 86], pin: [122, 92] },
       { id: 'urako', node: 'en-urako', kind: 'vessel', d: 'M150 48 L150 28', color: ENDO, width: 4, at: 5, label: 'Urakoa', sub: 'erdiko zilbor-lotailua', labelAt: [86, 42], pin: [150, 36] },
@@ -297,4 +303,4 @@ const RAW: StagePlate[] = [
   },
 ];
 
-export const PLATES_15: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));
+export const PLATES_15: StagePlate[] = RAW.map(studyPlate).map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

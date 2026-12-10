@@ -84,7 +84,7 @@ export function EskemaPlate({ def, plate, beat, lit, onHoverNode, onPickNode, mi
           <path
             key={p.id}
             d={p.d}
-            className={`${styles.organ}${st.fresh ? ` ${styles.fadeIn}` : ''}${(p.node && lit.has(p.node)) || isSaid(p) ? ` ${styles.litOrgan}` : ''}${hit(p)}`}
+            className={`${styles.organ}${p.solid ? ` ${styles.solidOrgan}` : ''}${st.fresh ? ` ${styles.fadeIn}` : ''}${(p.node && lit.has(p.node)) || isSaid(p) ? ` ${styles.litOrgan}` : ''}${hit(p)}`}
             style={{ '--c': color } as CSSProperties}
             {...hoverProps(p)}
           />

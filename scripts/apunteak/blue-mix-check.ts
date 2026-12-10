@@ -5,7 +5,7 @@
  *    but a whole blue sentence usually reads better as its own folded step.
  * Usage: npx tsx scripts/apunteak/blue-mix-check.ts <week>
  */
-import { deckOf, blueShare, isNotTaught, expandRef } from '@/content/apunteak';
+import { deckOf, blueShare, stepNotTaught, expandRef } from '@/content/apunteak';
 
 const week = Number(process.argv[2]);
 const deck = deckOf(week);
@@ -15,7 +15,7 @@ for (const s of deck?.items ?? []) {
   s.steps.forEach((st, k) => {
     const ids = st.notes.flatMap(expandRef);
     const shares = ids.map((id) => [id, blueShare(week, id)] as const);
-    const folded = isNotTaught(week, st.notes);
+    const folded = stepNotTaught(week, st);
     const black = shares.filter(([, b]) => b < 0.3);
     const part = shares.filter(([, b]) => b >= 0.3 && b < 0.9);
     const blue = shares.filter(([, b]) => b >= 0.9);

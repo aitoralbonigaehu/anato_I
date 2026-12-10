@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { blueShare, deckOf, deckSchemeOf, DECK_WEEKS, expandRef, isNotTaught, slideRefs, type DeckSlide } from '@/content/apunteak';
+import { blueShare, deckOf, deckSchemeOf, DECK_WEEKS, expandRef, slideRefs, stepNotTaught, type DeckSlide } from '@/content/apunteak';
+import { w7 } from '@/content/notes-text/w7';
+import { w8 } from '@/content/notes-text/w8';
+import { w9 } from '@/content/notes-text/w9';
 import { w10 } from '@/content/notes-text/w10';
 import { w11 } from '@/content/notes-text/w11';
 import { w12 } from '@/content/notes-text/w12';
@@ -20,7 +23,7 @@ import { getWeek } from '@/content/registry';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const NOTES = { 10: w10, 11: w11, 12: w12, 13: w13, 14: w14, 15: w15, 16: w16, 17: w17, 18: w18, 19: w19, 20: w20, 21: w21, 22: w22, 23: w23, 24: w24 } as const;
+const NOTES = { 7: w7, 8: w8, 9: w9, 10: w10, 11: w11, 12: w12, 13: w13, 14: w14, 15: w15, 16: w16, 17: w17, 18: w18, 19: w19, 20: w20, 21: w21, 22: w22, 23: w23, 24: w24 } as const;
 const sentenceText = (p: { text: string }[]) => p.map((x) => x.text).join('');
 
 describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
@@ -129,7 +132,7 @@ describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {
     // A wholly blue sentence cited by a step that is not blue itself must be marked [[u:…]] in that step.
     const bad = slides.flatMap((sl) =>
       sl.steps
-        .filter((st) => !isNotTaught(week, st.notes))
+        .filter((st) => !stepNotTaught(week, st))
         .filter((st) => st.notes.flatMap(expandRef).some((id) => blueShare(week, id) >= 0.9) && !st.text.includes('[[u:'))
         .map((st) => `${sl.id}: ${st.head}`),
     );

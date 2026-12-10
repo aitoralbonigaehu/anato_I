@@ -1,4 +1,5 @@
 import type { LiveSchemeDef } from './types';
+import { SCHEME_7 } from '@/content/apunteak/scheme7';
 import { SCHEME_10 } from '@/content/apunteak/scheme10';
 import { SCHEME_11 } from '@/content/apunteak/scheme11';
 import { SCHEME_12 } from '@/content/apunteak/scheme12';
@@ -24,6 +25,7 @@ export type {
 export * from './state';
 
 const SCHEMES: Record<number, LiveSchemeDef> = {
+  7: SCHEME_7,
   10: SCHEME_10,
   11: SCHEME_11,
   12: SCHEME_12,

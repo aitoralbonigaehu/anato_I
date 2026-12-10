@@ -1,5 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
-import { spreadLabels } from './plate-kit';
+import { spreadLabels, studyPlate } from './plate-kit';
 
 /**
  * Topic 21 (the ear, id 23) stage drawings for «Apunte bisualak» (300 × 190 frame, midline x = 150,
@@ -416,6 +416,7 @@ const RAW: StagePlate[] = [
     ],
     rules: [
       { at: 0, text: 'Anpulua: zilioak kupulan; endolinfak kupula mugitu → buruaren errotazioa' },
+      { at: 2, text: 'Anpuluak = buruaren errotazioa (biraketa)' },
       { at: 3, text: 'Makula: zilioak otolito mintzean + otolitoak gainean' },
       { at: 4, text: 'Tolestu/hedatu → grabitateak otolitoak mugitu → zilioak' },
       { at: 5, text: 'Otolitoak lekuz kanpo → mugimendu kaotikoa → bertigoa' },
@@ -574,4 +575,4 @@ const RAW: StagePlate[] = [
 ];
 
 /** Names stacked so none overlaps in the simulator's Eskema panel too (the slides also spread them per beat). */
-export const PLATES_23: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));
+export const PLATES_23: StagePlate[] = RAW.map(studyPlate).map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

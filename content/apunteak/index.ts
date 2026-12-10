@@ -1,5 +1,6 @@
 import type { Deck, DeckSlide, NotesRef } from './types';
 import { liveSchemeOf, type LiveSchemeDef } from '@/content/sim-scheme';
+import { DECK_7 } from './w7';
 import { DECK_10 } from './w10';
 import { DECK_11 } from './w11';
 import { DECK_12 } from './w12';
@@ -12,6 +13,7 @@ import { DECK_24 } from './w24';
 import { SCHEME_14 } from './scheme14';
 import { SCHEME_23 } from './scheme23';
 import { SCHEME_24 } from './scheme24';
+import BLUE_7 from './blue-7.json';
 import BLUE_10 from './blue-10.json';
 import BLUE_11 from './blue-11.json';
 import BLUE_12 from './blue-12.json';
@@ -24,8 +26,8 @@ import BLUE_24 from './blue-24.json';
 
 export type { Deck, DeckItem, DeckRecap, DeckSlide, DeckStep, DeckWarning, NotesRef } from './types';
 
-const DECKS: Record<number, Deck> = { 10: DECK_10, 11: DECK_11, 12: DECK_12, 13: DECK_13, 14: DECK_14, 15: DECK_15, 16: DECK_16, 23: DECK_23, 24: DECK_24 };
-const BLUE: Record<number, Record<string, number>> = { 10: BLUE_10, 11: BLUE_11, 12: BLUE_12, 13: BLUE_13, 14: BLUE_14, 15: BLUE_15, 16: BLUE_16, 23: BLUE_23, 24: BLUE_24 };
+const DECKS: Record<number, Deck> = { 7: DECK_7, 10: DECK_10, 11: DECK_11, 12: DECK_12, 13: DECK_13, 14: DECK_14, 15: DECK_15, 16: DECK_16, 23: DECK_23, 24: DECK_24 };
+const BLUE: Record<number, Record<string, number>> = { 7: BLUE_7, 10: BLUE_10, 11: BLUE_11, 12: BLUE_12, 13: BLUE_13, 14: BLUE_14, 15: BLUE_15, 16: BLUE_16, 23: BLUE_23, 24: BLUE_24 };
 /** Schemes drawn for the slides only (the simulator's Eskema does not offer them). */
 const DECK_SCHEMES: Record<number, LiveSchemeDef> = { 14: SCHEME_14, 23: SCHEME_23, 24: SCHEME_24 };
 
@@ -57,4 +59,15 @@ export const blueShare = (week: number, sentenceId: string) => BLUE[week]?.[sent
 export function isNotTaught(week: number, refs: NotesRef[]) {
   const ids = refs.flatMap(expandRef);
   return ids.length > 0 && ids.reduce((a, id) => a + blueShare(week, id), 0) / ids.length >= 0.6;
+}
+
+/**
+ * A deck step is folded as «not this year» when its sentences are mostly blue, unless its text marks its
+ * blue part ([[u:…]]) and leaves black words outside it: those words were said in class and must show.
+ */
+export function stepNotTaught(week: number, step: { text: string; notes: NotesRef[] }) {
+  if (!isNotTaught(week, step.notes)) return false;
+  if (!step.text.includes('[[u:')) return true;
+  const black = step.text.replace(/\[\[u:[^\]]*\]\]/g, ' ').replace(/\[\[[a-z0-9]+:([^\]]*)\]\]/g, '$1');
+  return !/[A-Za-zÀ-ÿ]{3,}/.test(black);
 }

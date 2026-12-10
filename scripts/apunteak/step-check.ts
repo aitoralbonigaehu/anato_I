@@ -9,7 +9,7 @@
 //   npx tsx scripts/apunteak/step-check.ts <week> [--strict]
 //
 // Without --strict only the first two checks fail the run; --strict fails on unnamed structures too.
-import { deckOf, deckSchemeOf, isNotTaught, type DeckSlide } from '@/content/apunteak';
+import { deckOf, deckSchemeOf, stepNotTaught, type DeckSlide } from '@/content/apunteak';
 import { markedNames, namedParts, names } from '@/content/apunteak/named';
 import { partStateAt } from '@/content/sim-scheme';
 
@@ -35,9 +35,9 @@ for (const s of deck.items.filter((i): i is DeckSlide => i.kind === 'slide')) {
       !!plate.views?.some((v) => v.at === b) ||
       !!plate.rules?.some((r) => r.at === b); // the rule line under the drawing is part of the picture
     if (k > 0 && !changes && !lit)
-      (isNotTaught(week, st.notes) ? notes : fails).push(`${where}: the picture is the previous one — nothing new is drawn and nothing the text names lights up${isNotTaught(week, st.notes) ? ' (blue step, folded by default)' : ''}`);
+      (stepNotTaught(week, st) ? notes : fails).push(`${where}: the picture is the previous one — nothing new is drawn and nothing the text names lights up${stepNotTaught(week, st) ? ' (blue step, folded by default)' : ''}`);
     const twin = pictures.findIndex((p) => p.beat === b && p.stage === stage && p.lit === lit);
-    if (twin >= 0) fails.push(`${where}: same picture as step ${twin + 1}`);
+    if (twin >= 0) (stepNotTaught(week, st) ? notes : fails).push(`${where}: same picture as step ${twin + 1}${stepNotTaught(week, st) ? ' (blue step, folded by default)' : ''}`);
     pictures.push({ beat: b, stage, lit });
     const drawn = plate.parts
       .filter((p) => partStateAt(p, b).shown)

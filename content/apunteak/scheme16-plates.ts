@@ -1,5 +1,5 @@
 import type { PlateView, StagePlate } from '@/content/sim-scheme';
-import { blob, spreadLabels } from './plate-kit';
+import { blob, spreadLabels, studyPlate } from './plate-kit';
 
 /**
  * Schematic plates for Topic 16 (gonads, genital ducts, descent & external genitalia).
@@ -61,6 +61,7 @@ const RAW: StagePlate[] = [
     title: 'Desberdindu gabeko gonada',
     view: TRANS,
     tree: ['gn-gandor'],
+    rules: [{ at: 2, text: '7. astetik gonadak desberdintzen · sexua fekundazioan determinatuta' }],
     parts: [
       { id: 'wall', kind: 'organ', d: 'M106 54 C118 40 182 40 194 54 L194 114 C178 106 166 110 156 126 C146 110 132 106 106 114 Z', color: WALL },
       { id: 'epi', node: 'gn-gandor', kind: 'vessel', d: 'M126 106 C132 138 168 138 174 106', color: GONAD, width: 5, at: 0, label: 'Epitelio loditua', labelAt: [90, 140], pin: [134, 126] },
@@ -93,6 +94,7 @@ const RAW: StagePlate[] = [
     title: 'Barrabila: kordoiak, Sertoli eta Leydig',
     view: TRANS,
     tree: ['gn-barr', 'ml-azt'],
+    rules: [{ at: 3, text: 'Sertoli zelulak (4. hil.): euspena + espermatozoideen ekoizpenaren erregulazioa' }],
     parts: [
       { id: 'alb', node: 'gn-barr', kind: 'organ', d: 'M136 52 C178 44 196 76 192 110 C188 144 156 156 136 140 C128 122 128 74 136 52 Z', color: GONAD, at: 1, label: 'Tunika albuginea', sub: 'epitelio loditua', labelAt: [210, 52], pin: [176, 60] },
       { id: 'kord', node: 'gn-semi', kind: 'vessel', d: 'M144 72 C176 62 182 80 144 86 M144 96 C182 90 184 110 144 112 M144 122 C178 122 174 138 144 132', color: '#0f766e', width: 4, at: 0, label: 'Barrabil kordoiak', sub: 'pubertaroan seminiferoak', labelAt: [210, 102], pin: [174, 102] },
@@ -173,6 +175,7 @@ const RAW: StagePlate[] = [
     title: 'Hodi genitalak emeetan',
     view: FRONT,
     tree: ['ml-tronp', 'ml-utero', 'wf-epoo'],
+    rules: [{ at: 1, text: 'Testosteronarik ez + estrogenoak → Müller mantendu, Wolff endekatu' }],
     parts: [
       { id: 'utero', node: 'ml-utero', kind: 'organ', d: 'M134 86 L166 86 L158 134 L142 134 Z', color: MULLER, at: 2, label: 'Uteroa (gorputza, lepoa)', sub: 'endometrioa (Müller)', labelAt: [210, 114], pin: [160, 106] },
       { id: 'tronp', node: 'ml-tronp', kind: 'vessel', d: 'M136 88 C122 86 112 76 108 60 M164 88 C178 86 188 76 192 60', color: MULLER, width: 5, at: 3, label: 'Falopioren tronpak', sub: 'goian irekita', labelAt: [210, 62], pin: [186, 72] },
@@ -252,6 +255,7 @@ const RAW: StagePlate[] = [
     title: 'Barrabilaren jaisketa eta iztai hodia',
     view: SIDE,
     tree: ['gb-arr'],
+    rules: [{ at: 2, text: 'Luzapenak abdomen hormaren geruza guztiak eskrotora darama' }],
     parts: [
       { id: 'abdo', kind: 'organ', d: 'M116 34 L184 34 L184 114 L152 114 L144 162 L124 162 L124 114 L116 114 Z', color: WALL, at: 0 },
       { id: 'pubis', kind: 'organ', d: blob(156, 122, 8, 11), color: '#d6d3d1', at: 0, label: 'Sinfisi pubikoa', labelAt: [210, 118], pin: [158, 122] },
@@ -326,4 +330,4 @@ const RAW: StagePlate[] = [
   },
 ];
 
-export const PLATES_16: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));
+export const PLATES_16: StagePlate[] = RAW.map(studyPlate).map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

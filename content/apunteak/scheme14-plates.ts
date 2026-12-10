@@ -1,5 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
-import { spreadLabels } from './plate-kit';
+import { spreadLabels, studyPlate } from './plate-kit';
 
 /**
  * Topic 14 stage drawings for the «Apunte bisualak» deck (300 × 190 frame, midline x = 150, names in
@@ -366,6 +366,7 @@ const RAW: StagePlate[] = [
       { at: 1, text: 'Gastroesplenikoa (urdaila–barea) · esplenoerrenala (barea–atzeko pareta)' },
       { at: 2, text: 'Mesogastrioa beherantz luzatu: epiploi handia, kolonaren eta lakioen aurrean' },
       { at: 4, text: 'Bi orriak fusionatu → luzapena desagertu; kolonarekin ere fusioa' },
+      { at: 5, text: 'Laburki: mesogastrio dortsala ezkerrera eta behera → epiploi handia; barea bi orrien artean' },
     ],
   },
 
@@ -791,4 +792,4 @@ const RAW: StagePlate[] = [
 ];
 
 /** Names stacked so none overlaps (the slides also spread them per beat). */
-export const PLATES_14: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));
+export const PLATES_14: StagePlate[] = RAW.map(studyPlate).map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

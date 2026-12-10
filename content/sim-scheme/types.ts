@@ -81,6 +81,9 @@ export interface PlatePart {
   group?: string;
   color?: string;
   width?: number;
+  /** An organ that is the subject of the drawing (a heart-tube segment, a chamber): filled strongly,
+   *  not as a pale landmark. Only the study slides set it. */
+  solid?: boolean;
   /** First beat of the stage it shows on (default 0). */
   at?: number;
   /** Also shown on these earlier beats (e.g. the adult result previewed on beat 0). */

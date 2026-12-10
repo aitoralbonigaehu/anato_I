@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Wordmark } from '@/components/shell/LandNav';
 import { StudyMenu } from '@/components/shell/NavMenu';
 import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type RefObject, type CSSProperties, type ReactNode } from 'react';
-import { DECK_WEEKS, deckOf, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import { DECK_WEEKS, deckOf, deckSchemeOf, stepNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
 import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
 import { topicNo } from '@/content/topic-no';
 import { namedParts } from '@/content/apunteak/named';
@@ -167,7 +167,7 @@ const groupOfPart = (def: LiveSchemeDef, p: { group?: string; node?: string }) =
 /** A line wholly in blue (`[[u:…]]` from start to end): not mentioned in class this year. */
 const allBlue = (text: string) => /^\[\[u:[^\]]*\]\]$/.test(text.trim());
 /** Every step of the slide is blue: the whole slide was not mentioned this year. */
-const slideNotTaught = (week: number, s: DeckSlide) => s.steps.every((st) => isNotTaught(week, st.notes));
+const slideNotTaught = (week: number, s: DeckSlide) => s.steps.every((st) => stepNotTaught(week, st));
 
 /**
  * «Apunte bisualak»: the topic's notes, reorganised into study slides. Each slide puts the stage's
@@ -578,7 +578,7 @@ function SlideView({
   onNext: () => void;
 }) {
   const wholeBlue = slideNotTaught(week, slide);
-  const blueStep = slide.steps.map((s) => isNotTaught(week, s.notes));
+  const blueStep = slide.steps.map((s) => stepNotTaught(week, s));
   /** Folded steps: blue ones, in «Aurten emandakoa», unless the whole slide is blue or the step was opened. */
   const [opened, setOpened] = useState<ReadonlySet<number>>(new Set());
   const folded = (k: number) => !full && !wholeBlue && blueStep[k] && !opened.has(k);
