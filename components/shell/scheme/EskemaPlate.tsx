@@ -39,6 +39,8 @@ interface Props {
   mirror?: boolean;
   /** Scheme nodes the narration is naming right now: they glow softly (when nothing is pointed at). */
   said?: ReadonlySet<string>;
+  /** Parts (by part id) the text is naming right now: they glow like `said` ones, node or not. */
+  saidParts?: ReadonlySet<string>;
   /** Self-test: names show as "?" until clicked (part ids in `revealed`). */
   quiz?: { revealed: ReadonlySet<string>; onReveal: (partId: string) => void } | null;
 }
@@ -48,11 +50,11 @@ interface Props {
  * flow as moving arrows. Parts draw themselves in on the beat the narration names them, thin out or
  * leave a faint trace when they disappear, and change name when they become something else.
  */
-export function EskemaPlate({ def, plate, beat, lit, onHoverNode, onPickNode, mirror = false, said, quiz = null }: Props) {
+export function EskemaPlate({ def, plate, beat, lit, onHoverNode, onPickNode, mirror = false, said, saidParts, quiz = null }: Props) {
   const fx = (x: number) => (mirror ? PLATE_W - x : x);
   const parts = plate.parts.map((p) => ({ p, st: partStateAt(p, beat), color: colorOf(def, p) })).filter((x) => x.st.shown);
   const anyLit = parts.some((x) => x.p.node && lit.has(x.p.node));
-  const isSaid = (p: PlatePart) => !anyLit && !!p.node && !!said?.has(p.node);
+  const isSaid = (p: PlatePart) => !anyLit && ((!!p.node && !!said?.has(p.node)) || !!saidParts?.has(p.id));
 
   const hoverProps = (p: PlatePart) =>
     p.node

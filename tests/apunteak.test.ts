@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { blueShare, deckOf, deckSchemeOf, DECK_WEEKS, expandRef, isNotTaught, slideRefs, type DeckSlide } from '@/content/apunteak';
+import { w10 } from '@/content/notes-text/w10';
+import { w11 } from '@/content/notes-text/w11';
+import { w12 } from '@/content/notes-text/w12';
 import { w13 } from '@/content/notes-text/w13';
 import { w14 } from '@/content/notes-text/w14';
+import { w15 } from '@/content/notes-text/w15';
+import { w16 } from '@/content/notes-text/w16';
+import { w17 } from '@/content/notes-text/w17';
+import { w18 } from '@/content/notes-text/w18';
+import { w19 } from '@/content/notes-text/w19';
+import { w20 } from '@/content/notes-text/w20';
+import { w21 } from '@/content/notes-text/w21';
+import { w22 } from '@/content/notes-text/w22';
 import { w23 } from '@/content/notes-text/w23';
 import { w24 } from '@/content/notes-text/w24';
 import { partStateAt } from '@/content/sim-scheme';
@@ -9,7 +20,7 @@ import { getWeek } from '@/content/registry';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const NOTES = { 13: w13, 14: w14, 23: w23, 24: w24 } as const;
+const NOTES = { 10: w10, 11: w11, 12: w12, 13: w13, 14: w14, 15: w15, 16: w16, 17: w17, 18: w18, 19: w19, 20: w20, 21: w21, 22: w22, 23: w23, 24: w24 } as const;
 const sentenceText = (p: { text: string }[]) => p.map((x) => x.text).join('');
 
 describe.each(DECK_WEEKS)('Apunte bisualak, topic %i', (week) => {

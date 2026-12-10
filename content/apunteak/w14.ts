@@ -1225,7 +1225,7 @@ export const DECK_14: Deck = {
         },
         {
           head: 'Tertziarioak',
-          text: 'Aste bat beranduago ([[n:6. astea]]) [[resp:bronkio tertziarioak]]: lobuluetako segmentuetara, [[k:bronkio segmentarioak]].',
+          text: '[[n:Aste bat beranduago]] [[resp:bronkio tertziarioak]]: lobuluetako segmentuetara, [[k:bronkio segmentarioak]].',
           beat: 3,
           notes: ['w14/arnas/p3/s1', 'w14/arnas/p3/s4'],
         },
@@ -1236,7 +1236,7 @@ export const DECK_14: Deck = {
           notes: ['w14/arnas/p12/s1-s2'],
         },
       ],
-      exam: ['22. eguna: hastapena → birika hastapenak → 5. astea sekundarioak (esk. 3, ezk. 2) → 6. astea tertziarioak (segmentarioak).'],
+      exam: ['22. eguna: hastapena → birika hastapenak → 5. astea sekundarioak (esk. 3, ezk. 2) → aste bat geroago tertziarioak (segmentarioak).'],
       ask: [['Zenbat bronkio sekundario ditu ezkerreko birikak, eta zergatik?', 'Bi, bi lobulu dituelako.']],
     },
     {

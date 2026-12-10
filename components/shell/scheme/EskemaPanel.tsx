@@ -92,6 +92,10 @@ export function EskemaPanel(props: Props) {
     if (s) onPickStructure(s);
   };
   const rule = ruleAt(plate, beat);
+  /** How the drawing is seen: a front view follows the 3D (flipped when the 3D is seen from behind);
+   *  a section, a back or an inside view keeps its own orientation words and is never flipped. */
+  const view = [...(plate.views ?? [])].reverse().find((v) => v.at <= beat)?.view ?? plate.view;
+  const frontLike = !view || (view.left === 'eskuina' && view.right === 'ezkerra' && /aurretik/i.test(view.name));
 
   // The origin chain of what is pointed at (or picked), shown under the drawing.
   const rowById = new Map(rows.map((r) => [r.node.id, r]));
@@ -161,9 +165,19 @@ export function EskemaPanel(props: Props) {
 
       <figure className={styles.figure}>
         <div className={styles.sides} aria-hidden>
-          <span>◂ {fromBehind ? 'ezkerra' : 'eskuina'}</span>
-          <span>{fromBehind ? 'atzetik' : 'aurretik'}</span>
-          <span>{fromBehind ? 'eskuina' : 'ezkerra'} ▸</span>
+          {frontLike ? (
+            <>
+              <span>◂ {fromBehind ? 'ezkerra' : 'eskuina'}</span>
+              <span>{fromBehind ? 'atzetik' : 'aurretik'}</span>
+              <span>{fromBehind ? 'eskuina' : 'ezkerra'} ▸</span>
+            </>
+          ) : (
+            <>
+              <span>{view!.left ? `◂ ${view!.left}` : ''}</span>
+              <span>{view!.name.toLowerCase()}</span>
+              <span>{view!.right ? `${view!.right} ▸` : ''}</span>
+            </>
+          )}
         </div>
         <EskemaPlate
           def={def}
@@ -173,7 +187,7 @@ export function EskemaPanel(props: Props) {
           said={saidNodes}
           onHoverNode={hoverNode}
           onPickNode={pickNode}
-          mirror={fromBehind}
+          mirror={fromBehind && frontLike}
           quiz={quizOn && !peek ? { revealed: new Set([...revealed].filter((k) => k.startsWith('p:')).map((k) => k.slice(2))), onReveal: (id) => reveal(`p:${id}`) } : null}
         />
         <div className={styles.steps}>

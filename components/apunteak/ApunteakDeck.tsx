@@ -7,6 +7,7 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalS
 import { DECK_WEEKS, deckOf, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
 import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
 import { topicNo } from '@/content/topic-no';
+import { namedParts } from '@/content/apunteak/named';
 import { EskemaPlate, GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
 import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/EskemaRecap';
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
@@ -587,6 +588,8 @@ function SlideView({
   const beat = start ? 0 : cur.beat;
   const stageInfo = stages.find((s) => s.id === stageId) ?? stage;
   const said = new Set(plate.parts.filter((p) => p.node && partStateAt(p, beat).fresh).map((p) => p.node!));
+  /** What the step's text names glows on the drawing too, also when the step adds nothing new to it. */
+  const saidParts = new Set(start ? [] : namedParts(plate, beat, cur.text).map((p) => p.id));
   const pv = [...(plate.views ?? [])].reverse().find((v) => v.at <= beat)?.view ?? plate.view ?? FRONT_VIEW;
   const shownParts = plate.parts.filter((p) => partStateAt(p, beat).shown);
   const lit = new Set(
@@ -688,7 +691,7 @@ function SlideView({
                   <b>{pv.name}</b>
                   {pv.top && <span>{pv.top}</span>}
                 </div>
-                <EskemaPlate def={def} plate={spreadNames(plate, beat)} beat={beat} lit={lit} said={said} onHoverNode={setHover} onPickNode={() => {}} />
+                <EskemaPlate def={def} plate={spreadNames(plate, beat)} beat={beat} lit={lit} said={said} saidParts={saidParts} onHoverNode={setHover} onPickNode={() => {}} />
                 <div className={styles.viewFoot}>
                   <span>{pv.left && `◀ ${pv.left}`}</span>
                   <span className={styles.plateTag}>{start ? 'Hasieran' : plate.title}</span>

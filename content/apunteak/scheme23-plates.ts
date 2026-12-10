@@ -1,4 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
+import { spreadLabels } from './plate-kit';
 
 /**
  * Topic 21 (the ear, id 23) stage drawings for «Apunte bisualak» (300 × 190 frame, midline x = 150,
@@ -44,7 +45,7 @@ const CORONAL_R: PlateView = { name: 'Ebaketa koronala (eskuineko belarria)', to
 const TRANS_HEAD: PlateView = { name: 'Buruaren zeharkako ebaketa', top: 'dortsala goian', left: 'kanpoaldea (esk.)', right: 'erdialdea' };
 const LAB_LAT: PlateView = { name: 'Mintzezko labirintoa (eskuina, kanpotik)', top: 'dortsala goian', left: 'atzea', right: 'aurrea' };
 const COCH_CROSS: PlateView = { name: 'Koklearen zeharkako ebaketa', top: 'goikoa', left: 'kanpoaldea', right: 'erdialdea (modioloa)' };
-const HEAR_SCH: PlateView = { name: 'Entzumenaren ibilbidea (eskema)', top: 'goikoa', left: 'kanpoaldea', right: 'koklearen muturra' };
+const HEAR_SCH: PlateView = { name: 'Entzumenaren ibilbidea (eskema)', top: 'goikoa', left: 'kanpoaldea', right: 'barrualdea (koklearen muturra)' };
 const SENSORS: PlateView = { name: 'Orekaren erraiak, handituta: ezkerrean anpulua, eskuinean makula', top: 'goikoa' };
 const AUR_LAT: PlateView = { name: 'Buruaren eskuineko alboa', top: 'goikoa', left: 'atzea', right: 'aurrea' };
 
@@ -57,7 +58,7 @@ const headContext = (): PlatePart[] => [
   { id: 'ctx-aorta', kind: 'organ', color: '#e5989b', d: blob(176, 126, 6, 4.5) },
 ];
 
-export const PLATES_23: StagePlate[] = [
+const RAW: StagePlate[] = [
   /* ═══════════════ 1 · Sarrera: belarriaren hiru atalak ═══════════════ */
   {
     stage: 'sarrera',
@@ -571,3 +572,6 @@ export const PLATES_23: StagePlate[] = [
     ],
   },
 ];
+
+/** Names stacked so none overlaps in the simulator's Eskema panel too (the slides also spread them per beat). */
+export const PLATES_23: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

@@ -1,21 +1,31 @@
 import type { Deck, DeckSlide, NotesRef } from './types';
 import { liveSchemeOf, type LiveSchemeDef } from '@/content/sim-scheme';
+import { DECK_10 } from './w10';
+import { DECK_11 } from './w11';
+import { DECK_12 } from './w12';
 import { DECK_13 } from './w13';
 import { DECK_14 } from './w14';
+import { DECK_15 } from './w15';
+import { DECK_16 } from './w16';
 import { DECK_23 } from './w23';
 import { DECK_24 } from './w24';
 import { SCHEME_14 } from './scheme14';
 import { SCHEME_23 } from './scheme23';
 import { SCHEME_24 } from './scheme24';
+import BLUE_10 from './blue-10.json';
+import BLUE_11 from './blue-11.json';
+import BLUE_12 from './blue-12.json';
 import BLUE_13 from './blue-13.json';
 import BLUE_14 from './blue-14.json';
+import BLUE_15 from './blue-15.json';
+import BLUE_16 from './blue-16.json';
 import BLUE_23 from './blue-23.json';
 import BLUE_24 from './blue-24.json';
 
 export type { Deck, DeckItem, DeckRecap, DeckSlide, DeckStep, DeckWarning, NotesRef } from './types';
 
-const DECKS: Record<number, Deck> = { 13: DECK_13, 14: DECK_14, 23: DECK_23, 24: DECK_24 };
-const BLUE: Record<number, Record<string, number>> = { 13: BLUE_13, 14: BLUE_14, 23: BLUE_23, 24: BLUE_24 };
+const DECKS: Record<number, Deck> = { 10: DECK_10, 11: DECK_11, 12: DECK_12, 13: DECK_13, 14: DECK_14, 15: DECK_15, 16: DECK_16, 23: DECK_23, 24: DECK_24 };
+const BLUE: Record<number, Record<string, number>> = { 10: BLUE_10, 11: BLUE_11, 12: BLUE_12, 13: BLUE_13, 14: BLUE_14, 15: BLUE_15, 16: BLUE_16, 23: BLUE_23, 24: BLUE_24 };
 /** Schemes drawn for the slides only (the simulator's Eskema does not offer them). */
 const DECK_SCHEMES: Record<number, LiveSchemeDef> = { 14: SCHEME_14, 23: SCHEME_23, 24: SCHEME_24 };
 

@@ -683,7 +683,7 @@ export const DECK_23: Deck = {
           head: 'Tinpano mintza: 3 jatorri',
           text: 'Tinpano mintzak [[n:3]] jatorri ditu: [[ecto:ektodermikoa]] kanpotik (1. arrailduratik), [[meso:mesodermikoa]] erdian (mesenkimatik) eta [[endo:barneko epitelio endodermikoa]] (1. poltsatik).',
           beat: 3,
-          notes: ['w23/3.1/p6/s1'],
+          notes: ['w23/3.1/p6/s1', 'w23/3.1/p3/s1', 'w23/3.1/p5/s1'],
         },
         {
           head: '8. hilabetea: kutxa hezurtxoen inguruan',

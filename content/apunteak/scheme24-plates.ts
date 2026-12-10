@@ -1,4 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
+import { spreadLabels } from './plate-kit';
 
 /**
  * Topic 22 (the eye, id 24) stage drawings for «Apunte bisualak» (300 × 190 frame, midline x = 150,
@@ -41,7 +42,7 @@ const SAG_EYE: PlateView = { name: 'Ebaketa sagitala (eskuineko begia)', top: 'g
 const TRANS_FORE: PlateView = { name: 'Prosentzefaloaren zeharkako ebaketa', top: 'dortsala goian', left: 'eskuina', right: 'ezkerra' };
 const CUP_LAT: PlateView = { name: 'Ikusmen kopa (eskuina)', top: 'goikoa', left: 'erdialdea', right: 'kanpoaldea' };
 const LENS_SAG: PlateView = { name: 'Kristalinoaren ebaketa sagitala', top: 'goikoa', left: 'atzea (kopa)', right: 'aurrea (ekto.)' };
-const RET_CROSS: PlateView = { name: 'Erretinaren zeharkako ebaketa', top: 'goikoa', left: 'koroidea', right: 'beirakara' };
+const RET_CROSS: PlateView = { name: 'Erretinaren zeharkako ebaketa', top: 'goikoa', left: 'kanpoaldea (koroidea)', right: 'barrualdea (beirakara)' };
 const STALK_X: PlateView = { name: 'Ikusmen pedikuluaren ebaketa', top: 'goikoa', left: 'atzea', right: 'aurrea' };
 
 /**
@@ -58,7 +59,7 @@ const eyeShell = (): PlatePart[] => [
   { id: 'bg-lens', kind: 'organ', color: C.ectoLight, d: 'M173,80 C180,82 182,110 173,112 C164,110 166,82 173,80 Z' },
 ];
 
-export const PLATES_24: StagePlate[] = [
+const RAW: StagePlate[] = [
   /* ═══════════════ 1 · Sarrera: hiru geruza eta jatorriak ═══════════════ */
   {
     stage: 'sarrera',
@@ -429,7 +430,7 @@ export const PLATES_24: StagePlate[] = [
     tree: ['me-ganbara', 'ne-ganglio'],
     parts: [
       ...eyeShell(),
-      { id: 'antCh', kind: 'organ', color: C.aqueous, d: 'M182,69 C202,80 202,112 182,123 L179,114 L179,78 Z', node: 'me-ganbara', label: 'Aurreko ganbara', sub: 'kornea–irisa–kristalinoa', labelAt: [208, 44], pin: [190, 82] },
+      { id: 'antCh', kind: 'organ', color: C.aqueous, d: 'M182,69 C202,80 202,112 182,123 L179,114 L179,78 Z', node: 'me-ganbara', label: 'Aurreko ganbara', sub: 'kornea – irisa – kristalinoa', labelAt: [208, 44], pin: [190, 82] },
       { id: 'postCh', kind: 'organ', color: C.posteriorCh, d: 'M175,74 L183,76 L183,116 L175,118 Z', label: 'Atzeko ganbara', sub: 'irisaren azpian', labelAt: [208, 86], pin: [180, 86] },
       { id: 'vitLbl', kind: 'label', d: '', pin: [144, 96], label: 'Gorputz beirakara', sub: 'atzeko alde osoa', labelAt: [92, 46] },
       { id: 'iris', group: 'crest', width: 4.5, d: 'M183,74 L183,88 M183,104 L183,118' },
@@ -511,3 +512,6 @@ export const PLATES_24: StagePlate[] = [
     ],
   },
 ];
+
+/** Names stacked so none overlaps in the simulator's Eskema panel too (the slides also spread them per beat). */
+export const PLATES_24: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

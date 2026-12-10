@@ -1,4 +1,5 @@
 import type { PlatePart, PlateView, StagePlate } from '@/content/sim-scheme';
+import { spreadLabels } from './plate-kit';
 
 /**
  * Topic 14 stage drawings for the «Apunte bisualak» deck (300 × 190 frame, midline x = 150, names in
@@ -117,7 +118,7 @@ const FR = {
   pancreas: 'M108,92 C124,86 156,84 180,80 C190,78 198,80 200,84 C196,90 160,94 130,100 C118,102 110,100 108,92 Z',
 };
 
-export const PLATES_14: StagePlate[] = [
+const RAW: StagePlate[] = [
   /* ═══════════════ 1 · Sarrera: tolespenak ═══════════════ */
   {
     stage: 'sarrera',
@@ -322,7 +323,7 @@ export const PLATES_14: StagePlate[] = [
       { id: 'cav', kind: 'organ', color: C.cavity, d: TX_CAVITY, label: 'Peritoneo barrunbea', labelAt: [92, 160], pin: [112, 156] },
       { id: 'lining', kind: 'thin', color: C.visc, width: 3, d: TX_CAVITY },
       { id: 'meso0', color: C.meso, width: 5, d: 'M150,58 L150,96', goneAt: 1, node: 'meso-atzmg', label: 'Atzeko mesogastrioa', labelAt: [208, 74], pin: [150, 76] },
-      { id: 'st0', kind: 'organ', color: C.fgLight, d: blob(150, 114, 18, 16), goneAt: 1, label: 'Urdaila', labelAt: [92, 112], pin: [134, 112] },
+      { id: 'st0', kind: 'organ', color: C.fgLight, d: blob(150, 114, 18, 16), goneAt: 1, labelUntil: 0, label: 'Urdaila', labelAt: [92, 112], pin: [134, 112] },
       { id: 'st0b', kind: 'organ', color: C.fgDark, d: 'M132,112 C132,92 168,92 168,112 Z', goneAt: 1 },
       { id: 'bursa', kind: 'organ', color: C.bursa, d: 'M152,60 C176,66 186,92 172,108 C160,116 140,104 142,80 C144,70 148,62 152,60 Z', at: 2, node: 'meso-poltsa', label: 'Poltsa omentala', sub: 'epiploiaren trans kabitatea', labelAt: [92, 76], pin: [156, 84] },
       { id: 'meso1', color: C.meso, width: 5, d: 'M152,58 C184,66 198,90 178,116', at: 1, node: 'meso-atzmg', label: 'Mesogastrioa ezkerrera', labelAt: [208, 84], pin: [192, 92] },
@@ -345,7 +346,7 @@ export const PLATES_14: StagePlate[] = [
     parts: [
       ...transContext().map((p) => ({ ...p, goneAt: 2 })),
       { id: 'cav', kind: 'organ', color: C.cavity, d: TX_CAVITY, goneAt: 2 },
-      { id: 'st', kind: 'organ', group: 'fg', d: blob(128, 118, 18, 15), goneAt: 2, label: 'Urdaila', labelAt: [92, 128], pin: [118, 124] },
+      { id: 'st', kind: 'organ', group: 'fg', d: blob(128, 118, 18, 15), goneAt: 2, labelUntil: 1, label: 'Urdaila', labelAt: [92, 128], pin: [118, 124] },
       { id: 'mg', color: C.meso, width: 5, d: 'M144,112 C182,110 204,84 160,56', goneAt: 2, node: 'meso-atzmg', label: 'Atzeko mesogastrioa', sub: 'bi orri, ezkerrean', labelAt: [208, 140], pin: [186, 104] },
       { id: 'spleen', kind: 'organ', color: C.spleen, d: blob(194, 86, 9, 12), goneAt: 2, node: 'meso-barea', label: 'Barea (bazoa)', labelAt: [208, 108], pin: [200, 92] },
       { id: 'gs', color: C.meso2, width: 7, d: 'M146,112 C164,110 178,104 186,96', at: 1, goneAt: 2, node: 'meso-gastrospl', label: 'Lotailu gastroesplenikoa', labelAt: [92, 96], pin: [160, 110] },
@@ -788,3 +789,6 @@ export const PLATES_14: StagePlate[] = [
     ],
   },
 ];
+
+/** Names stacked so none overlaps (the slides also spread them per beat). */
+export const PLATES_14: StagePlate[] = RAW.map((pl) => ({ ...pl, parts: spreadLabels(pl.parts) }));

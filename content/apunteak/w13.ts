@@ -382,6 +382,12 @@ export const DECK_13: Deck = {
           notes: ['w13/2.3.1/p5/s4'],
         },
         {
+          head: 'Ezkerreko lehen hiru espazioak',
+          text: 'Ezkerreko [[n:1., 2. eta 3.]] saihets arteko espazioetako zainek beste enbor bat osatzen dute: [[k:goi ezkerreko saihets arteko zaina]]. Zuzenean [[ant:ezkerreko zain brakiozefalikora]] heltzen da (ez azigosera).',
+          beat: 4,
+          notes: ['w13/2.3.1/p9/s2-s3'],
+        },
+        {
           head: 'Ezkerreko kardinal gainekoa: bi zain',
           text: '[[supra:Ezkerreko kardinal gaineko zainetik]] bi zain sortzen dira: [[k:hemiazigos zaina]], ezkerreko [[n:9., 10. eta 11.]] saihets arteko espazioetako zainak jasotzen dituena, eta [[k:hemiazigos laguntzailea]], pixka bat gorago, ezkerreko [[n:4., 5., 6., 7. eta 8.]] espazioetakoak jasotzen dituena.',
           beat: 5,
@@ -392,12 +398,6 @@ export const DECK_13: Deck = {
           text: 'Biek, zeharkako komunikazioen bidez ([[u:anastomosi bidez]]), ezkerreko odola [[k:azigos zainera]] eramaten dute, eta hortik goiko bena kabara doa.',
           beat: 7,
           notes: ['w13/2.3.1/p9/s1'],
-        },
-        {
-          head: 'Ezkerreko lehen hiru espazioak',
-          text: 'Ezkerreko [[n:1., 2. eta 3.]] saihets arteko espazioetako zainek beste enbor bat osatzen dute: [[k:goi ezkerreko saihets arteko zaina]]. Zuzenean [[ant:ezkerreko zain brakiozefalikora]] heltzen da (ez azigosera).',
-          beat: 7,
-          notes: ['w13/2.3.1/p9/s2-s3'],
         },
       ],
       exam: [

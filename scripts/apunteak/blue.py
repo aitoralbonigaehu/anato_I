@@ -40,16 +40,20 @@ def main(week: int, pdfs: list[str]) -> None:
             if not key:
                 continue
             i, n = full.find(key, pos), len(key)
+            if i < 0:  # laid out elsewhere in the PDF (a caption, a column): look in the whole text
+                i = full.find(key)
             if i < 0:  # a few sentences differ by a stray character: match their first and last words
                 head, tail = key[:24], key[-24:]
                 i = full.find(head, pos)
+                if i < 0:
+                    i = full.find(head)
                 j = full.find(tail, i) if i >= 0 else -1
                 if i < 0:
                     lost.append(s['id'])
                     continue
                 n = j + len(tail) - i if 0 <= j and j - i < 2 * n else n
             share = sum(blue[i : i + n]) / n
-            pos = i + n
+            pos = max(pos, i + n)
             if share > 0:
                 out[s['id']] = round(share, 2)
     out.update(OVERRIDES.get(week, {}))

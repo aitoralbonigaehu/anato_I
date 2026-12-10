@@ -3,7 +3,8 @@
 //
 //   node scripts/apunteak/plate-shots.mjs <week> <out dir> [width] [height] [--first]
 //
-// --first shoots the first step instead. Prints one line per slide: id, title and any page error.
+// --first shoots the first step instead. --steps shoots the drawing alone at EVERY step (NN-id-sK.png),
+// to check that each step has its own picture. Prints one line per slide: id, title and any page error.
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,9 +12,11 @@ import { join, resolve } from 'node:path';
 
 const [week, outDir, w = '1440', h = '900'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const first = process.argv.includes('--first');
+const everyStep = process.argv.includes('--steps');
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 if (!week || !outDir) throw new Error('usage: node scripts/apunteak/plate-shots.mjs <week> <out dir> [width] [height] [--first]');
 const src = readFileSync(resolve(`content/apunteak/w${week}.ts`), 'utf8');
-const ids = [...src.matchAll(/kind: 'slide',\s*id: '([^']+)'/g)].map((m) => m[1]);
+const ids = [...src.matchAll(/kind: 'slide',\s*id: '([^']+)'/g)].map((m) => m[1]).filter((id) => !only || only.includes(id));
 mkdirSync(outDir, { recursive: true });
 
 const PORT = 9334;
@@ -54,6 +57,18 @@ for (const [k, id] of ids.entries()) {
   await sleep(150);
   await send('Page.navigate', { url: `http://localhost:3000/apunteak/${week}#${id}` });
   await sleep(k === 0 ? 7000 : 4500);
+  if (everyStep) {
+    const count = await evaluate("[...document.querySelectorAll('button')].filter((x) => /^[0-9]+$/.test(x.textContent.trim())).length");
+    for (let st = 1; st <= count; st++) {
+      await evaluate(`[...document.querySelectorAll('button')].filter((x) => /^[0-9]+$/.test(x.textContent.trim()))[${st - 1}].click()`);
+      await sleep(1600);
+      const r = await evaluate("(() => { const b = document.querySelector('[class*=plateBox]')?.getBoundingClientRect(); return b && { x: b.x, y: b.y, width: b.width, height: b.height + 40 }; })()");
+      const step = await send('Page.captureScreenshot', { format: 'png', ...(r ? { clip: { ...r, scale: 1 } } : {}) });
+      writeFileSync(join(outDir, `${String(k + 1).padStart(2, '0')}-${id}-s${st}.png`), Buffer.from(step.result.data, 'base64'));
+    }
+    console.log(`${id}\t${count} steps\t${errors.length ? 'ERRORS: ' + errors.join(' | ') : 'ok'}`);
+    continue;
+  }
   if (!first) await evaluate(lastStep);
   await sleep(2800);
   const title = await evaluate("document.querySelector('main h1, main h2')?.textContent ?? '(no title)'");
