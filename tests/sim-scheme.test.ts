@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getWeek, structures } from '@/content/registry';
-import { allLiveSchemes, nodeMap, partStateAt, recapEndingAt, recapTree, schemeStateAt, stageIndexOf, stageTree, orderOf } from '@/content/sim-scheme';
+import { RECAP_MAX_COLS, allLiveSchemes, nodeMap, partStateAt, recapEndingAt, recapTree, schemeStateAt, stageIndexOf, stageTree, orderOf } from '@/content/sim-scheme';
 
 /** Every live scheme ("Eskema" mode) must point at real stages, beats, nodes and registry structures. */
 describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, topic %i', (_w, def) => {
@@ -83,6 +83,8 @@ describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, t
       // Nothing named on the last beat is hidden by the plate (every part with a name shows by then or was removed on purpose).
       const shownLast = pl.parts.filter((p) => partStateAt(p, last).shown).length;
       expect(shownLast, `${pl.stage}: parts shown on the last beat`).toBeGreaterThan(0);
+      const endRows = stageTree(def, idx, pl, { stage: pl.stage, beat: last }).map((r) => r.node.id);
+      expect(new Set(endRows).size, `${pl.stage}: each name once in the tree`).toBe(endRows.length);
       const first = stageTree(def, idx, pl, { stage: pl.stage, beat: 0 }).length;
       const end = stageTree(def, idx, pl, { stage: pl.stage, beat: last }).length;
       expect(end, `${pl.stage}: tree grows or holds`).toBeGreaterThanOrEqual(first);
@@ -109,7 +111,8 @@ describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, t
       }
       expect(r.keys.length, `${where}: key lines`).toBeGreaterThanOrEqual(1);
       expect(r.keys.length, `${where}: key lines`).toBeLessThanOrEqual(3);
-      for (const k of r.keys) expect(k.length, `${where}: «${k}» short`).toBeLessThanOrEqual(120);
+      // Everything the notes say must appear (owner, 2026-12-10): a key line may run to two or three lines.
+      for (const k of r.keys) expect(k.length, `${where}: «${k}» short`).toBeLessThanOrEqual(200);
       expect(recapEndingAt(def, r.stages[r.stages.length - 1])?.id, `${where}: opens at its last stage`).toBe(r.id);
       const tree = recapTree(def, idx, r);
       expect(tree.groups.length, `${where}: every group drawn`).toBe(r.groups.length);
@@ -118,7 +121,7 @@ describe.each(allLiveSchemes().map((s) => [s.week, s] as const))('live scheme, t
         expect(new Set(keys).size, `${where}: unique cells`).toBe(keys.length);
         for (const c of g.cells) if (c.parent) expect(keys, `${where}: ${c.key}'s parent`).toContain(c.parent);
       }
-      expect(tree.cols, `${where}: columns`).toBeLessThanOrEqual(4);
+      expect(tree.cols, `${where}: columns`).toBeLessThanOrEqual(RECAP_MAX_COLS);
     }
   });
 });

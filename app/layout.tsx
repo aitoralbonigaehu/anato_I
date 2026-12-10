@@ -10,6 +10,7 @@ import './polish/sim-head.css';
 import './polish/sim-dock.css';
 import './polish/klasea.css';
 import './polish/ikasgela.css';
+import './polish/apunteak-highlights.css';
 import './polish/eratorriak.css';
 import './polish/belortzioak.css';
 import './polish/plates.css';

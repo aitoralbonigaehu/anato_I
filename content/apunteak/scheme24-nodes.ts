@@ -16,40 +16,40 @@ export const GROUPS_24: SchemeGroup[] = [
 
 export const NODES_24: SchemeNode[] = [
   // ── DIENTZEFALOKO NEUROEKTODERMOA ──
-  { id: 'ne-ildoak', group: 'neuro', label: 'Ikusmen ildoak', sub: '22. eguna · prosentzefalotik alboetara', kind: 'origin', at: at('ikusmen-ildoak', 0) },
-  { id: 'ne-xixkua', group: 'neuro', parentId: 'ne-ildoak', label: 'Ikusmen xixkuak', sub: 'ildoak zabalduz', kind: 'step', at: at('ikusmen-ildoak', 1) },
-  { id: 'ne-kopa', group: 'neuro', parentId: 'ne-xixkua', label: 'Ikusmen kopa', sub: 'bi geruza + ildo koroidea (7. astean itxi)', kind: 'step', at: at('ikusmen-ildoak', 3) },
-  { id: 'ne-pedikulu', group: 'neuro', parentId: 'ne-kopa', label: 'Ikusmen pedikulua', sub: 'kopa ↔ dientzefaloa', kind: 'step', at: at('ikusmen-ildoak', 4) },
-  { id: 'ne-pigmentu', group: 'neuro', parentId: 'ne-kopa', label: 'Pigmentu geruza', sub: 'koparen kanpoko geruza · gehiegizko argia hartu', kind: 'fate', at: at('erretina', 0) },
-  { id: 'ne-erretina', group: 'neuro', parentId: 'ne-kopa', label: 'Ikusmen erretina (atzeko 4/5)', sub: '5. astea neuroblastoak · 9. astea fusioa · 3. hilab. eratua', kind: 'step', at: at('erretina', 1) },
-  { id: 'ne-foto', group: 'neuro', parentId: 'ne-erretina', label: 'Konoak eta bastoiak', sub: 'kanpoko neuroblasto geruza · 6. hilabetea', kind: 'fate', at: at('konoak-bastoiak', 0) },
-  { id: 'ne-bipolar', group: 'neuro', parentId: 'ne-erretina', label: 'Zelula bipolarrak', sub: 'barneko nukleo geruza · sinapsia', kind: 'fate', at: at('konoak-bastoiak', 3) },
-  { id: 'ne-ganglio', group: 'neuro', parentId: 'ne-erretina', label: 'Zelula ganglionarrak', sub: 'barneko neuroblasto geruza · ez dira erregeneratzen', kind: 'fate', at: at('erretina', 5) },
-  { id: 'ne-itsua', group: 'neuro', parentId: 'ne-kopa', label: 'Erretina itsua (aurreko 1/5)', sub: 'zelula ganglionarrik ez · ez funtzionala', kind: 'fate', at: at('gorputz-ziliarra', 6) },
-  { id: 'ne-iris-m', group: 'neuro', parentId: 'ne-kopa', label: 'Begi niniaren muskuluak', sub: 'zabaltzailea + esfinterra · autonomoak', kind: 'fate', at: at('gorputz-ziliarra', 5) },
-  { id: 'ne-nerbioa', group: 'neuro', parentId: 'ne-pedikulu', label: 'Ikusmen nerbioa (II)', sub: 'zelula ganglionarren axoiak · II. bikote kraneala', kind: 'fate', at: at('ikusmen-nerbioa', 1) },
+  { id: 'ne-ildoak', structureId: 'ikusmen-ildoak', group: 'neuro', label: 'Ikusmen ildoak', sub: '22. eguna · prosentzefalotik alboetara', kind: 'origin', at: at('ikusmen-ildoak', 0) },
+  { id: 'ne-xixkua', structureId: 'ikusmen-xixkua', group: 'neuro', parentId: 'ne-ildoak', label: 'Ikusmen xixkuak', sub: 'ildoak zabalduz', kind: 'step', at: at('ikusmen-ildoak', 1) },
+  { id: 'ne-kopa', structureId: 'ikusmen-kopa', match: ['koparen-kanpoko-geruza', 'koparen-barneko-geruza', 'koparen-barrunbea'], group: 'neuro', parentId: 'ne-xixkua', label: 'Ikusmen kopa', sub: 'bi geruza + ildo koroidea (7. astean itxi)', kind: 'step', at: at('ikusmen-ildoak', 3) },
+  { id: 'ne-pedikulu', structureId: 'ikusmen-pedikulua', match: ['pedikuluaren-kanpoko-geruza', 'pedikuluaren-barneko-geruza', 'pedikuluaren-barrunbea'], group: 'neuro', parentId: 'ne-kopa', label: 'Ikusmen pedikulua', sub: 'kopa ↔ dientzefaloa', kind: 'step', at: at('ikusmen-ildoak', 4) },
+  { id: 'ne-pigmentu', structureId: 'pigmentu-geruza', group: 'neuro', parentId: 'ne-kopa', label: 'Pigmentu geruza', sub: 'koparen kanpoko geruza · gehiegizko argia hartu', kind: 'fate', at: at('erretina', 0) },
+  { id: 'ne-erretina', structureId: 'ikusmen-erretina', match: ['erretina', 'kanpoko-neuroblasto-geruza', 'barneko-neuroblasto-geruza', 'erretinaren-barrunbea'], group: 'neuro', parentId: 'ne-kopa', label: 'Ikusmen erretina (atzeko 4/5)', sub: '5. astea neuroblastoak · 9. astea fusioa · 3. hilab. eratua', kind: 'step', at: at('erretina', 1) },
+  { id: 'ne-foto', structureId: 'foto-hartzaileak', match: ['konoak', 'bastoiak'], group: 'neuro', parentId: 'ne-erretina', label: 'Konoak eta bastoiak', sub: 'kanpoko neuroblasto geruza · 6. hilabetea', kind: 'fate', at: at('konoak-bastoiak', 0) },
+  { id: 'ne-bipolar', structureId: 'zelula-bipolarrak', match: ['barneko-nukleo-geruza'], group: 'neuro', parentId: 'ne-erretina', label: 'Zelula bipolarrak', sub: 'barneko nukleo geruza · sinapsia', kind: 'fate', at: at('konoak-bastoiak', 3) },
+  { id: 'ne-ganglio', structureId: 'zelula-ganglionarrak', match: ['nerbio-zuntzen-geruza'], group: 'neuro', parentId: 'ne-erretina', label: 'Zelula ganglionarrak', sub: 'barneko neuroblasto geruza · ez dira erregeneratzen', kind: 'fate', at: at('erretina', 5) },
+  { id: 'ne-itsua', structureId: 'erretina-itsua', group: 'neuro', parentId: 'ne-kopa', label: 'Erretina itsua (aurreko 1/5)', sub: 'zelula ganglionarrik ez · ez funtzionala', kind: 'fate', at: at('gorputz-ziliarra', 6) },
+  { id: 'ne-iris-m', structureId: 'begi-niniaren-muskuluak', group: 'neuro', parentId: 'ne-kopa', label: 'Begi niniaren muskuluak', sub: 'zabaltzailea + esfinterra · autonomoak', kind: 'fate', at: at('gorputz-ziliarra', 5) },
+  { id: 'ne-nerbioa', structureId: 'axoiak', group: 'neuro', parentId: 'ne-pedikulu', label: 'Ikusmen nerbioa (II)', sub: 'zelula ganglionarren axoiak · II. bikote kraneala', kind: 'fate', at: at('ikusmen-nerbioa', 1) },
 
   // ── AZALEKO EKTODERMOA ──
   { id: 'ec-plakoda', group: 'ecto', label: 'Kristalinoaren plakoda', sub: 'xixkuen parean (ez begi plakoda)', kind: 'origin', at: at('ikusmen-ildoak', 2) },
-  { id: 'ec-xixkua', group: 'ecto', parentId: 'ec-plakoda', label: 'Kristalinoaren xixkua', sub: '5. astea · koparen barnean', kind: 'step', at: at('ikusmen-kopa', 1) },
-  { id: 'ec-kristalinoa', group: 'ecto', parentId: 'ec-xixkua', label: 'Kristalinoa (trinkoa)', sub: '7. astea hasierako zuntzak · sekundarioak bizitza osoan', kind: 'fate', at: at('kristalinoa', 3) },
-  { id: 'ec-kornea', group: 'ecto', label: 'Kornearen azaleko epitelioa', sub: 'gardena · odoleztatu gabea', kind: 'fate', at: at('sarrera', 4) },
+  { id: 'ec-xixkua', structureId: 'kristalino-xixkua', match: ['kristalinoaren-barrunbea'], group: 'ecto', parentId: 'ec-plakoda', label: 'Kristalinoaren xixkua', sub: '5. astea · koparen barnean', kind: 'step', at: at('ikusmen-kopa', 1) },
+  { id: 'ec-kristalinoa', structureId: 'kristalinoa', match: ['kristalino-zuntzak', 'zuntz-sekundarioak'], group: 'ecto', parentId: 'ec-xixkua', label: 'Kristalinoa (trinkoa)', sub: '7. astea hasierako zuntzak · sekundarioak bizitza osoan', kind: 'fate', at: at('kristalinoa', 3) },
+  { id: 'ec-kornea', structureId: 'kornea', group: 'ecto', label: 'Kornearen azaleko epitelioa', sub: 'gardena · odoleztatu gabea', kind: 'fate', at: at('sarrera', 4) },
   { id: 'ec-betazalak', group: 'ecto', label: 'Betazalak', sub: 'larruazaleko 2 tolespen · 10. astean batuta · 26.ean irekita', kind: 'fate', at: at('betazalak', 0) },
 
   // ── GANDOR NEURALA ──
   { id: 'cr-root', group: 'crest', label: 'Gandor neuraleko zelulak', sub: 'begiaren inguruko mesenkima', kind: 'origin', at: at('sarrera', 4) },
-  { id: 'cr-ubea', group: 'crest', parentId: 'cr-root', label: 'Ubea (koroidea, gorputz ziliarra, irisa)', sub: 'geruza baskularra · erretina odoleztatu', kind: 'fate', at: at('koroidea', 0) },
-  { id: 'cr-esklero', group: 'crest', parentId: 'cr-root', label: 'Esklerotika', sub: 'kanpoko geruza gogorrena (exoeskeletoa)', kind: 'fate', at: at('esklerotika', 0) },
-  { id: 'cr-kornea', group: 'crest', parentId: 'cr-root', label: 'Kornea (stroma)', sub: 'esklerotikaren aurreko atal gardena', kind: 'fate', at: at('esklerotika', 1) },
+  { id: 'cr-ubea', structureId: 'ubea', match: ['koroidea', 'gorputz-ziliarra', 'irisa', 'muskulu-ziliarra'], group: 'crest', parentId: 'cr-root', label: 'Ubea (koroidea, gorputz ziliarra, irisa)', sub: 'geruza baskularra · erretina odoleztatu', kind: 'fate', at: at('koroidea', 0) },
+  { id: 'cr-esklero', structureId: 'esklerotika', group: 'crest', parentId: 'cr-root', label: 'Esklerotika', sub: 'kanpoko geruza gogorrena (exoeskeletoa)', kind: 'fate', at: at('esklerotika', 0) },
+  { id: 'cr-kornea', structureId: 'kornea', group: 'crest', parentId: 'cr-root', label: 'Kornea (stroma)', sub: 'esklerotikaren aurreko atal gardena', kind: 'fate', at: at('esklerotika', 1) },
 
   // ── MESODERMO PARAXIALA / MESENKIMA ──
   { id: 'me-root', group: 'meso', label: 'Mesodermo paraxiala / mesenkima', sub: 'esklerotika, koroidea eta hodiak', kind: 'origin', at: at('sarrera', 4) },
   {
-    id: 'me-hialoidea', group: 'meso', parentId: 'me-root', label: 'Arteria hialoidea', sub: 'ildo koroidetik kristalinora', kind: 'step', at: at('ikusmen-kopa', 3),
+    id: 'me-hialoidea', structureId: 'arteria-hialoidea', match: ['hodi-hialoidea'], group: 'meso', parentId: 'me-root', label: 'Arteria hialoidea', sub: 'ildo koroidetik kristalinora', kind: 'step', at: at('ikusmen-kopa', 3),
     late: { at: at('arteria-hialoidea', 1), label: 'Hodi hialoidea', sub: 'arteria desagertu → marka gorputz beirakarean', gone: true },
   },
-  { id: 'me-erdikoak', group: 'meso', parentId: 'me-root', label: 'Erretinaren erdiko arteria eta zaina', sub: 'nerbioaren barnetik, erretinaren gainetik', kind: 'fate', at: at('arteria-hialoidea', 2) },
-  { id: 'me-ganbara', group: 'meso', parentId: 'me-root', label: 'Aurreko ganbara', sub: 'mesenkimaren bakuolizazioa (apoptosia)', kind: 'fate', at: at('kornea', 0) },
+  { id: 'me-erdikoak', structureId: 'erretinaren-erdiko-arteria', match: ['erretinaren-erdiko-zaina'], group: 'meso', parentId: 'me-root', label: 'Erretinaren erdiko arteria eta zaina', sub: 'nerbioaren barnetik, erretinaren gainetik', kind: 'fate', at: at('arteria-hialoidea', 2) },
+  { id: 'me-ganbara', structureId: 'aurreko-ganbara', match: ['begi-niniaren-mintza'], group: 'meso', parentId: 'me-root', label: 'Aurreko ganbara', sub: 'mesenkimaren bakuolizazioa (apoptosia)', kind: 'fate', at: at('kornea', 0) },
   { id: 'me-kanpomusk', group: 'meso', parentId: 'me-root', label: 'Begiaren kanpoko muskuluak', sub: 'borondatezkoak · esklerotikan txertatuak', kind: 'fate', at: at('gorputz-ziliarra', 5) },
 ];
 

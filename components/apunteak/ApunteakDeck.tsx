@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { Wordmark } from '@/components/shell/LandNav';
 import { StudyMenu } from '@/components/shell/NavMenu';
-import { Fragment, useEffect, useEffectEvent, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { DECK_WEEKS, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type RefObject, type CSSProperties, type ReactNode } from 'react';
+import { DECK_WEEKS, deckOf, deckSchemeOf, isNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
 import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
 import { topicNo } from '@/content/topic-no';
 import { EskemaPlate, GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
@@ -12,6 +12,10 @@ import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/E
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
 import eskema from '@/components/shell/scheme/eskema.module.css';
 import { gradeOf, setFocusMode, setFullNotes, setGrade, setRailFolded, useFocusMode, useFullNotes, useGrades, useRailFolded, type Grade } from './grades';
+import { Highlighter } from './Highlighter';
+import { clearSlideHighlights, countBySlide, useHighlights, type HlMap } from './highlights';
+import { DeckTopicPicker } from './DeckTopicPicker';
+import { IconExpand, IconShrink } from '@/components/shell/icons';
 import styles from './apunteak.module.css';
 
 export interface DeckStage {
@@ -177,6 +181,8 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const at = Math.max(0, pages.findIndex((p) => p.id === hash));
   const page = pages[at];
   const grades = useGrades(deck.week);
+  const hls = useHighlights(deck.week);
+  const hlCount = countBySlide(hls);
   const full = useFullNotes();
   const [railOpen, setRailOpen] = useState(false);
   /** «Fokua»: no top bar, only the slide; the index rail folds away on its own switch. */
@@ -194,13 +200,32 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const next = at < pages.length - 1 ? pages[at + 1] : null;
   const known = slides.filter((s) => gradeOf(grades, s.id) === 'bai').length;
 
+  // «Fokua» as in the simulator: the bars go and the browser goes full screen; leaving one leaves both.
+  const enterFocus = () => {
+    setFocusMode(true);
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) void el.requestFullscreen().catch(() => {});
+  };
+  const leaveFocus = () => {
+    setFocusMode(false);
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  };
+  const onFullscreen = useEffectEvent(() => {
+    if (!document.fullscreenElement && focus) setFocusMode(false);
+  });
+  useEffect(() => {
+    const f = () => onFullscreen();
+    document.addEventListener('fullscreenchange', f);
+    return () => document.removeEventListener('fullscreenchange', f);
+  }, []);
+
   // Keys for the whole page: grades (1/2/3) and, on pages without steps, the arrows.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'f' || e.key === 'F') return setFocusMode(!focus);
+    if (e.key === 'f' || e.key === 'F') return focus ? leaveFocus() : enterFocus();
     if (e.key === 'i' || e.key === 'I') return setRailFolded(!folded);
-    if (e.key === 'Escape' && focus) return setFocusMode(false);
+    if (e.key === 'Escape' && focus) return leaveFocus();
     if (page.kind === 'slide') {
       const g = GRADES.find((x) => x.key === e.key);
       if (g) setGrade(deck.week, page.id, gradeOf(grades, page.id) === g.g ? null : g.g);
@@ -246,7 +271,16 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           >
             {it.kind === 'recap' ? <span className={styles.railIcon}>↺</span> : <span className={`${styles.dot} ${g ? styles[`dot_${g}`] : ''}`} aria-hidden="true" />}
             <span>{it.kind === 'slide' ? it.title : titleOf(it)}</span>
-            {it.kind === 'slide' && <em>{blue ? 'aurten ez' : it.section}</em>}
+            {it.kind === 'slide' && (
+              <em>
+                {(hlCount.get(it.id) ?? 0) > 0 && (
+                  <i className={styles.railHl} title="Azpimarrak dituzu hemen">
+                    ✎
+                  </i>
+                )}
+                {blue ? 'aurten ez' : it.section}
+              </em>
+            )}
           </button>
         </li>
       </Fragment>
@@ -267,8 +301,8 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
             ☰ Aurkibidea
           </button>
           {focus && (
-            <button type="button" onClick={() => setFocusMode(false)} title="Goiko barra itzuli (F edo Esc)">
-              ⤡ Irten fokutik
+            <button type="button" className="icon-btn" onClick={leaveFocus} aria-label="Irten foku modutik" data-tip="Irten: barrak berriro · F" data-tip-pos="left">
+              <IconShrink size={16} />
             </button>
           )}
         </div>
@@ -278,16 +312,10 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           <Wordmark size={20} />
         </Link>
         <StudyMenu current="apunteak" />
+        <DeckTopicPicker key={deck.week} week={deck.week} />
         <button type="button" className={styles.railToggle} onClick={() => setRailOpen((o) => !o)} aria-expanded={railOpen}>
           ☰ Aurkibidea
         </button>
-        <div className={styles.where}>
-          <span className={`${styles.kick} ${styles.barTopics}`}>
-            <TopicSwitch week={deck.week} />
-            <span className={styles.kickRest}> · Apunte bisualak</span>
-          </span>
-          <b>{deck.title}</b>
-        </div>
         <span className={styles.count}>
           {at + 1} / {pages.length}
         </span>
@@ -303,8 +331,8 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           </button>
         </div>
         <Legend def={def} />
-        <button type="button" className={styles.focusBtn} onClick={() => setFocusMode(true)} title="Fokua: goiko barra kendu (F)">
-          ⤢ Fokua
+        <button type="button" className="icon-btn" onClick={enterFocus} aria-label="Pantaila osoa" data-tip="Pantaila osoan ikusi · F" data-tip-pos="bottom-end">
+          <IconExpand size={15} />
         </button>
         <Link href={`/astea/${deck.week}`} className={styles.topLink}>
           Simulagailua →
@@ -316,11 +344,6 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           <button type="button" className={styles.railFold} onClick={() => setRailFolded(true)} title="Aurkibidea tolestu (I)">
             ‹ Tolestu
           </button>
-          {DECK_WEEKS.length > 1 && (
-            <p className={styles.railTopics}>
-              <TopicSwitch week={deck.week} />
-            </p>
-          )}
           <ul>
             <li>
               <button type="button" className={`${styles.railItem} ${page.kind === 'cover' ? styles.railOn : ''}`} onClick={() => goTo('azala')}>
@@ -358,7 +381,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
             />
           )}
           {page.kind === 'recap' && <RecapPage key={page.id} item={page} def={def} stageIndex={stageIndex} stages={stages} week={deck.week} />}
-          {page.kind === 'summary' && <Summary deck={deck} def={def} grades={grades} full={full} />}
+          {page.kind === 'summary' && <Summary deck={deck} def={def} grades={grades} full={full} hls={hls} />}
         </main>
       </div>
 
@@ -463,25 +486,6 @@ function Legend({ def }: { def: LiveSchemeDef }) {
   );
 }
 
-/** The topics that have slides: the current one plain, the others as links (13. gaia · 14. gaia). */
-function TopicSwitch({ week }: { week: number }) {
-  return (
-    <span className={styles.topics} aria-label="Gaia">
-      {DECK_WEEKS.map((w) =>
-        w === week ? (
-          <span key={w} className={styles.topicOn} aria-current="page">
-            {topicNo(w)}. gaia
-          </span>
-        ) : (
-          <Link key={w} href={`/apunteak/${w}`} className={styles.topicLink} title={`Joan ${topicNo(w)}. gaiaren apunteetara`}>
-            {topicNo(w)}. gaia
-          </Link>
-        ),
-      )}
-    </span>
-  );
-}
-
 /* ——— Cover: the topic map, and how to use the slides. ——— */
 function Cover({ deck, topic, sectionOf, onStart }: { deck: Deck; topic: number; sectionOf: (n: string) => { number: string; title: string }; onStart: () => void }) {
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
@@ -489,7 +493,7 @@ function Cover({ deck, topic, sectionOf, onStart }: { deck: Deck; topic: number;
   return (
     <section className={styles.cover}>
       <p className={styles.kick}>
-        <TopicSwitch week={deck.week} /> · Apunte bisualak
+        {topicNo(deck.week)}. gaia · Apunte bisualak
       </p>
       <h1 className={styles.coverTitle}>{deck.title}</h1>
       <p className={styles.coverLead}>
@@ -565,6 +569,17 @@ function SlideView({
   /** An origin word pointed at in the text: its lineage lights in the drawing. */
   const [hoverGroup, setHoverGroup] = useState<string | null>(null);
   const [start, setStart] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
+  const hls = useHighlights(week);
+  const myHls = countBySlide(hls).get(slide.id) ?? 0;
+  /** Choose a step, unless the click ended a text selection (the student is highlighting). */
+  const pickStep = (k: number) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    setStep(k);
+    setStart(false);
+    setView('eskema');
+  };
 
   const cur = slide.steps[step];
   const stageId = cur.stage ?? slide.stage;
@@ -615,9 +630,23 @@ function SlideView({
     return () => window.removeEventListener('keydown', h);
   }, []);
 
+  // The step being read stays in sight in the text column (it scrolls on its own on wide screens).
+  // Owner: stepping on, the text follows by itself: the step read now rises near the top of its column.
+  useEffect(() => {
+    const li = articleRef.current?.querySelector<HTMLElement>('[aria-current="step"]')?.closest('li');
+    if (!li) return;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const col = li.closest<HTMLElement>(`.${styles.text}`);
+    if (col && col.scrollHeight > col.clientHeight + 2) {
+      const top = li.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop;
+      col.scrollTo({ top: Math.max(0, top - Math.min(56, col.clientHeight * 0.12)), behavior });
+    } else li.scrollIntoView({ block: 'nearest', behavior });
+  }, [step]);
+
   const figures = slide.figures ?? [];
   return (
-    <article className={styles.slide} aria-labelledby={`t-${slide.id}`}>
+    <article ref={articleRef} className={styles.slide} aria-labelledby={`t-${slide.id}`}>
+      <Highlighter week={week} slideId={slide.id} map={hls} root={articleRef} />
       <header className={styles.slideHead}>
         <p className={styles.kick}>
           {slide.section} · {number}/{total}
@@ -625,7 +654,7 @@ function SlideView({
         <h1 id={`t-${slide.id}`} className={styles.title}>
           {slide.title}
         </h1>
-        <p className={styles.lead}>
+        <p className={styles.lead} data-hl="lead">
           <Marked text={slide.lead} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
         </p>
         {wholeBlue && (
@@ -748,14 +777,13 @@ function SlideView({
                 </li>
               ) : (
               <li key={k} className={`${styles.step} ${k === step ? styles.stepOn : ''} ${blueStep[k] && !wholeBlue ? styles.stepBlue : ''}`}>
-                <button
-                  type="button"
+                {/* Not a <button>: its words must be selectable, to highlight them. */}
+                <div
+                  role="button"
+                  tabIndex={0}
                   className={styles.stepHit}
-                  onClick={() => {
-                    setStep(k);
-                    setStart(false);
-                    setView('eskema');
-                  }}
+                  onClick={() => pickStep(k)}
+                  onKeyDown={(e) => e.key === 'Enter' && pickStep(k)}
                   aria-current={k === step ? 'step' : undefined}
                 >
                   <span className={styles.stepNo}>{k + 1}</span>
@@ -764,11 +792,11 @@ function SlideView({
                       {s.head}
                       {blueStep[k] && !wholeBlue && <i className={styles.blueTag}>aurten ez</i>}
                     </b>
-                    <span>
+                    <span data-hl={`s${k}`}>
                       <Marked text={s.text} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
                     </span>
                   </span>
-                </button>
+                </div>
               </li>
               ),
             )}
@@ -779,24 +807,40 @@ function SlideView({
               <b>Kontuz</b>
               <ul>
                 {slide.warn.map((w, k) => (
-                  <li key={k}>{w.text}</li>
+                  <li key={k} data-hl={`w${k}`}>
+                    {w.text}
+                  </li>
                 ))}
               </ul>
             </aside>
           )}
 
-          <aside className={styles.exam}>
+          <aside className={styles.exam} data-hl-dark>
             <b>Gakoa · gogoratu azterketarako</b>
             <ul>
               {slide.exam
-                .filter((x) => full || wholeBlue || !allBlue(x))
-                .map((x, k) => (
-                  <li key={k}>
+                .map((x, k) => [x, k] as const)
+                .filter(([x]) => full || wholeBlue || !allBlue(x))
+                .map(([x, k]) => (
+                  <li key={k} data-hl={`e${k}`}>
                     <Marked text={x} def={def} />
                   </li>
                 ))}
             </ul>
           </aside>
+
+          <p className={styles.hlHint}>
+            {myHls > 0 ? (
+              <>
+                ✎ {myHls} azpimarra diapositiba honetan ·{' '}
+                <button type="button" onClick={() => clearSlideHighlights(week, slide.id)}>
+                  Kendu denak
+                </button>
+              </>
+            ) : (
+              <>✎ Hautatu hitzak eta aukeratu kolore bat azpimarratzeko (H: horia)</>
+            )}
+          </p>
 
           <section className={styles.ask} aria-label="Galdetu zeure buruari">
             <b>Galdetu zeure buruari</b>
@@ -850,6 +894,46 @@ function SlideView({
 }
 
 /* ——— A section recap: the lineage trees whole, the lines that must stick, and a self-test. ——— */
+/**
+ * The whole recap in the window on desktop (owner: no scrolling to see it all): the page's zoom is the
+ * room the main column has over the page's natural height, between 70 % (still readable; below it the page scrolls) and 100 %.
+ */
+function useFitZoom(box: RefObject<HTMLElement | null>): number {
+  const [zoom, setZoom] = useState(1);
+  const fit = useEffectEvent(() => {
+    const el = box.current;
+    const main = el?.parentElement;
+    if (!el || !main) return;
+    if (window.innerWidth < 1000) return setZoom(1);
+    const cs = getComputedStyle(main);
+    const own = getComputedStyle(el);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const room = main.clientHeight - pad;
+    const now = Number(own.zoom) || 1;
+    // The page's height at 100 %, its margins included (they zoom with it).
+    const natural = el.getBoundingClientRect().height / now + parseFloat(own.marginTop) + parseFloat(own.marginBottom);
+    let z = Math.floor((room / natural) * 100) / 100;
+    // Still spilling over at this zoom (text wraps differently): shrink by what spills.
+    if (main.scrollHeight > main.clientHeight + 1) z = Math.min(z, Math.floor(((now * room) / (main.scrollHeight - pad)) * 100) / 100);
+    if (natural > 0) setZoom(Math.max(0.7, Math.min(1, z)));
+  });
+  useEffect(() => {
+    const el = box.current;
+    const main = el?.parentElement;
+    if (!el || !main) return;
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(main);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [box]);
+  // Once more after each zoom: the new width rewraps the text.
+  useEffect(() => {
+    const r = requestAnimationFrame(() => fit());
+    return () => cancelAnimationFrame(r);
+  }, [zoom]);
+  return zoom;
+}
+
 function RecapPage({ item, def, stageIndex, stages, week }: { item: DeckRecap; def: LiveSchemeDef; stageIndex: ReadonlyMap<string, number>; stages: DeckStage[]; week: number }) {
   const recap = def.recaps!.find((r) => r.id === item.recap)!;
   const tree = recapTree(def, stageIndex, recap);
@@ -864,8 +948,10 @@ function RecapPage({ item, def, stageIndex, stages, week }: { item: DeckRecap; d
     setQuiz((q) => (q ? { ...q, grades: { ...q.grades, [c.key]: ok } } : q));
     markWeak(week, c.node.id, !ok);
   };
+  const box = useRef<HTMLElement>(null);
+  const zoom = useFitZoom(box);
   return (
-    <article className={styles.recapPage} aria-labelledby={`t-${item.id}`}>
+    <article ref={box} className={styles.recapPage} style={{ zoom }} aria-labelledby={`t-${item.id}`}>
       <header className={styles.slideHead}>
         <p className={styles.kick}>↺ Errepasoa · {recap.number}</p>
         <h1 id={`t-${item.id}`} className={styles.title}>
@@ -922,10 +1008,22 @@ function RecapPage({ item, def, stageIndex, stages, week }: { item: DeckRecap; d
 }
 
 /* ——— The end: every exam line of the topic on one page, with what is still not known. ——— */
-function Summary({ deck, def, grades, full }: { deck: Deck; def: LiveSchemeDef; grades: Record<string, Grade>; full: boolean }) {
+function Summary({ deck, def, grades, full, hls }: { deck: Deck; def: LiveSchemeDef; grades: Record<string, Grade>; full: boolean; hls: HlMap }) {
   const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide' && (full || !slideNotTaught(deck.week, i)));
   const skipped = deck.items.filter((i): i is DeckSlide => i.kind === 'slide' && !full && slideNotTaught(deck.week, i));
   const todo = slides.filter((s) => gradeOf(grades, s.id) !== 'bai');
+  /** The student's own highlights, slide by slide in deck order, block by block in reading order. */
+  const blockOrder = (b: string) => (b === 'lead' ? 0 : b[0] === 's' ? 1 : b[0] === 'w' ? 2 : 3) * 100 + (Number(b.slice(1)) || 0);
+  const mine = deck.items
+    .filter((i): i is DeckSlide => i.kind === 'slide')
+    .map((sl) => ({
+      sl,
+      list: Object.entries(hls)
+        .filter(([k]) => k.startsWith(`${sl.id}|`))
+        .sort(([a], [b]) => blockOrder(a.split('|')[1]) - blockOrder(b.split('|')[1]))
+        .flatMap(([, l]) => l),
+    }))
+    .filter((x) => x.list.length > 0);
   return (
     <section className={styles.summary}>
       <p className={styles.kick}>Laburpena</p>
@@ -941,6 +1039,27 @@ function Summary({ deck, def, grades, full }: { deck: Deck; def: LiveSchemeDef; 
           </>
         )}
       </p>
+      {mine.length > 0 && (
+        <section className={styles.myHls} aria-label="Nire azpimarrak">
+          <h2>✎ Nire azpimarrak</h2>
+          <ol>
+            {mine.map(({ sl, list }) => (
+              <li key={sl.id}>
+                <button type="button" onClick={() => goTo(sl.id)}>
+                  <em>{sl.section}</em> {sl.title}
+                </button>
+                <p>
+                  {list.map((h, k) => (
+                    <mark key={k} className={styles[`hlm_${h.c}`]}>
+                      {h.t}
+                    </mark>
+                  ))}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <div className={styles.sumGrid}>
         {slides.map((s) => {
           const g = gradeOf(grades, s.id);

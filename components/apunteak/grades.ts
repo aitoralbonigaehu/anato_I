@@ -125,3 +125,21 @@ export const useFocusMode = () => usePref(FOCUS_KEY);
 export const setFocusMode = (on: boolean) => setPref(FOCUS_KEY, on);
 export const useRailFolded = () => usePref(FOLD_KEY);
 export const setRailFolded = (on: boolean) => setPref(FOLD_KEY, on);
+
+/** The grades of several topics at once (the topic picker shows how far each one is known). */
+export function useGradesOf(weeks: readonly number[]): Record<number, Record<string, Grade>> {
+  const raw = useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      window.addEventListener('storage', cb);
+      return () => {
+        listeners.delete(cb);
+        window.removeEventListener('storage', cb);
+      };
+    },
+    () => weeks.map(read).join('\u0000'),
+    () => weeks.map(() => '{}').join('\u0000'),
+  );
+  const parts = raw.split('\u0000');
+  return Object.fromEntries(weeks.map((w, i) => [w, parse(parts[i] ?? '{}')]));
+}

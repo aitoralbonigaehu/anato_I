@@ -45,7 +45,7 @@ const TRANS_HEAD: PlateView = { name: 'Buruaren zeharkako ebaketa', top: 'dortsa
 const LAB_LAT: PlateView = { name: 'Mintzezko labirintoa (eskuina, kanpotik)', top: 'dortsala goian', left: 'atzea', right: 'aurrea' };
 const COCH_CROSS: PlateView = { name: 'Koklearen zeharkako ebaketa', top: 'goikoa', left: 'kanpoaldea', right: 'erdialdea (modioloa)' };
 const HEAR_SCH: PlateView = { name: 'Entzumenaren ibilbidea (eskema)', top: 'goikoa', left: 'kanpoaldea', right: 'koklearen muturra' };
-const SENSORS: PlateView = { name: 'Orekaren erraiak (handituta)', top: 'goikoa', left: 'anpulua', right: 'makula' };
+const SENSORS: PlateView = { name: 'Orekaren erraiak, handituta: ezkerrean anpulua, eskuinean makula', top: 'goikoa' };
 const AUR_LAT: PlateView = { name: 'Buruaren eskuineko alboa', top: 'goikoa', left: 'atzea', right: 'aurrea' };
 
 /** Quiet embryonic head cross-section: mesenchyme, rhombencephalon with lumen, notochord, dorsal aorta. */
@@ -562,7 +562,6 @@ export const PLATES_23: StagePlate[] = [
       { id: 'antihelix', kind: 'thin', color: C.ectoDeep, width: 2.2, d: 'M154,62 C136,58 130,82 134,106 C136,124 144,132 152,130', at: 2 },
       { id: 'tragus', kind: 'organ', color: C.ectoMid, d: 'M168,94 C160,96 160,114 168,116 Z', at: 2 },
       { id: 'hole', kind: 'organ', color: C.ectoDeep, d: blob(156, 108, 7, 9), at: 2, node: 'ec-hodia', label: 'Kanpoko entzumen hodia', labelAt: [92, 114], pin: [152, 108] },
-      { id: 'uniq', kind: 'label', d: '', at: 3, pin: [148, 154], label: 'Ez daude bi pabiloi berdin', labelAt: [208, 148] },
     ],
     rules: [
       { at: 0, text: 'Kanpoko belarria: pabiloia (ektodermoa) + entzumen hodia (1. arraildura)' },

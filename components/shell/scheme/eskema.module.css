@@ -436,6 +436,8 @@
 
 .rowBtn:disabled {
   cursor: default;
+  /* A name with no 3D structure is still a name to learn: read it as clearly as the others. */
+  opacity: 1;
 }
 
 .rowBtn:hover,

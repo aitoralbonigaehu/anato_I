@@ -190,7 +190,11 @@ export function stageTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, nu
   const kids = (id: string) =>
     def.nodes.filter((n) => n.parentId === id && formed(n)).sort((a, b) => orderOf(stageIndex, a.at) - orderOf(stageIndex, b.at));
   const rows: TreeRow[] = [];
+  // A root listed after an ancestor already in the tree is drawn once, under its ancestor.
+  const seen = new Set<string>();
   const walk = (n: SchemeNode, depth: number, lastChild: boolean) => {
+    if (seen.has(n.id)) return;
+    seen.add(n.id);
     const born = orderOf(stageIndex, n.at);
     const lateOrd = n.late ? orderOf(stageIndex, n.late.at) : Infinity;
     rows.push({ node: n, depth, fresh: born === now, lateOn: lateOrd <= now, lateFresh: lateOrd === now, before: born < stageStart, lastChild });
@@ -242,7 +246,20 @@ export function recapFor(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, num
 }
 
 /** The recap's trees: per group, every node known by the section's end (or the picked ones and where they come from). */
+/** The most columns a recap sheet draws legibly. */
+export const RECAP_MAX_COLS = 4;
+
+/**
+ * A long lineage (the ear: plakoda → hobitxoa → xixkua → sakulu atala → sakulua → koklea → Corti) is
+ * wider than the sheet: then a step with a single successor shares its card with it («A → B»), so every
+ * name stays and the tree fits. Trees that fit are drawn one name per card.
+ */
 export function recapTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, number>, recap: SchemeRecap): { groups: RecapGroup[]; cols: number } {
+  const plain = recapTreeOf(def, stageIndex, recap, false);
+  return plain.cols <= RECAP_MAX_COLS ? plain : recapTreeOf(def, stageIndex, recap, true);
+}
+
+function recapTreeOf(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, number>, recap: SchemeRecap, pair: boolean): { groups: RecapGroup[]; cols: number } {
   const end = stageIndex.get(recap.stages[recap.stages.length - 1]) ?? -1;
   const known = (p: SchemePoint) => (stageIndex.get(p.stage) ?? 999) <= end;
   const byId = nodeMap(def);
@@ -264,10 +281,18 @@ export function recapTree(def: LiveSchemeDef, stageIndex: ReadonlyMap<string, nu
     const cells: RecapCell[] = [];
     let next = 0;
     const kindOf = (n: SchemeNode, depth: number): RecapKind => (n.kind === 'origin' || depth === 0 ? 'origin' : n.kind === 'gone' ? 'gone' : n.kind === 'fate' ? 'fate' : 'way');
-    const place = (n: SchemeNode, depth: number, parent?: string): number => {
+    const place = (first: SchemeNode, depth: number, parent?: string): number => {
+      let n = first;
+      let label = n.label;
+      // Pairing: a node with one successor (and no later name) shares its card with it.
+      const only = kids(n.id);
+      if (pair && only.length === 1 && !(n.late && known(n.late.at))) {
+        n = only[0];
+        label = `${first.label} → ${n.label}`;
+      }
       const children = kids(n.id);
       const late = n.late && known(n.late.at) ? n.late : null;
-      const cell: RecapCell = { key: n.id, node: n, label: n.label, sub: n.sub, kind: kindOf(n, depth), depth, row: 0, parent };
+      const cell: RecapCell = { key: n.id, node: n, label, sub: n.sub, kind: kindOf(first.kind === 'origin' ? first : n, depth), depth, row: 0, parent };
       cells.push(cell);
       const rows: number[] = children.map((c) => place(c, depth + 1, n.id));
       if (late) {

@@ -628,7 +628,7 @@ export const DECK_23: Deck = {
         },
         {
           head: 'Barneko belarriarekin batera',
-          text: 'Hezurtxoak utrikulu eta sakulu atalekin [[k:batera]] eratzen dira (28.–30. egunetik aurrera metaketak agertuz).',
+          text: 'Hezurtxoak ere [[k:batera]] eratzen dira, barneko belarriaren utrikulu eta sakulu atalekin batera.',
           beat: 2,
           notes: ['w23/2.1/p7/s4'],
         },

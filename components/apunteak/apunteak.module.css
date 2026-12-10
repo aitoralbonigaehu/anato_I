@@ -927,6 +927,8 @@
   align-items: center;
   gap: 14px;
   margin-top: 18px;
+  /* Room for Kimu's «Galdetu» key, which floats in the bottom-right corner. */
+  padding-right: 150px;
   color: var(--text-3);
   font-size: 14px;
 }
@@ -1758,6 +1760,148 @@
     overflow-y: auto;
     scrollbar-width: thin;
     padding-right: 6px;
-    padding-bottom: 16px;
+    /* Room under the last line (the «Galdetu» key sits there) and a soft fade that says «more below». */
+    padding-bottom: 56px;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  }
+}
+
+/* ——— «Azpimarratu»: the student's own highlights. The ::highlight() colours live in
+   app/polish/apunteak-highlights.css (a CSS module would rename the highlights). ——— */
+/* The steps' words can be selected (the whole step is still the click target). */
+.stepHit { user-select: text; }
+.stepHit:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.stepBody > span[data-hl] { cursor: text; }
+
+.hlBar {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.45);
+  transform: translate(-50%, calc(-100% - 10px));
+  animation: hl-in 140ms ease-out;
+}
+.hlBarBelow { transform: translate(-50%, 10px); }
+@keyframes hl-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hlBar { animation: none; }
+}
+.hlLabel {
+  margin-right: 2px;
+  font: 600 10.5px/1 var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.hlSwatch {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-2);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.hlSwatch:hover { transform: scale(1.12); }
+.hlSwatch:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.hlSwatchOn { box-shadow: 0 0 0 2px var(--text); }
+.hl_hori { background: rgb(255 212 59); }
+.hl_berde { background: rgb(96 214 140); }
+.hl_arrosa { background: rgb(255 128 178); }
+.hl_urdin { background: rgb(110 170 255); }
+.hlRemove {
+  margin-left: 2px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.hlRemove:hover { background: var(--surface-2); color: var(--text); }
+
+.hlHint {
+  margin: 14px 2px 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.hlHint button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.railHl {
+  margin-right: 5px;
+  font-style: normal;
+  color: var(--signal);
+}
+
+/* «Nire azpimarrak» at the top of «Laburpena». */
+.myHls {
+  margin: 18px 0 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.myHls h2 { margin: 0 0 10px; font-size: 17px; }
+.myHls ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.myHls button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.myHls button em { margin-right: 6px; font: 500 12px/1 var(--font-mono, ui-monospace, monospace); font-style: normal; color: var(--text-3); }
+.myHls p { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 6px 0 0; }
+.myHls mark { padding: 1px 6px; border-radius: 4px; color: #1b1512; font-size: 14px; line-height: 1.5; }
+.hlm_hori { background: rgb(255 212 59 / 0.62); }
+.hlm_berde { background: rgb(96 214 140 / 0.5); }
+.hlm_arrosa { background: rgb(255 128 178 / 0.48); }
+.hlm_urdin { background: rgb(110 170 255 / 0.5); }
+
+/* The focus exit is the simulator's icon key (round, icon only). */
+.cornerKeys button:global(.icon-btn) {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+/* ——— The recap fits the window on desktop: the page zooms down (RecapPage, ≥ 70 %) instead of scrolling. ——— */
+@media (min-width: 1000px) {
+  .main:has(> .recapPage) {
+    height: calc(100dvh - var(--top-h) - var(--foot-h));
+    padding: 14px clamp(18px, 2.4vw, 36px) 12px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .folded .main:has(> .recapPage),
+  .focus .main:has(> .recapPage) {
+    padding-top: 44px;
   }
 }
