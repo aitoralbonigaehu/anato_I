@@ -1,5 +1,5 @@
 .desk{scroll-margin-top:calc(var(--navH) + 10px);min-width:0}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);margin:0 0 16px}
 .tabs button{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:center;padding:11px 6px;border-bottom:3px solid transparent;font-size:15px;font-weight:650}
 .tabs button[aria-pressed=true]{border-color:var(--jade);color:var(--jade);background:var(--wash);border-radius:8px 8px 0 0}
 .tabs small,.history small,.chart small,.excerpt small,.more{font:500 12px/1.5 var(--font-mono),monospace;color:var(--text-3)}
@@ -44,7 +44,7 @@
 .chart section button{display:block;text-align:left;width:100%;border-top:1px solid var(--line);padding:10px 0;font-size:15px;line-height:1.4;font-weight:550}
 @media(max-width:760px){
   .tabs{margin:0 0 10px}
-  .tabs button{display:block;padding:7px 2px;font-size:14px}
+  .tabs button{display:block;padding:7px 1px;font-size:clamp(11px,3.35vw,14px)}
   .tabs small{display:block;font-size:11px}
   .filter{padding:6px 7px;font-size:13px;max-width:52%}
   .chart{grid-template-columns:1fr;gap:12px;margin:14px 0}

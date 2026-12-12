@@ -8,6 +8,7 @@ import type { LocalPassage } from '@/lib/local-class-transcript';
 import { ClassTranscript } from './ExamClassTranscript';
 import { Findings } from './ExamClassEvidence';
 import { ExamHintPhotos } from './ExamHintPhotos';
+import { Balanced } from './ExamBalanced';
 import { useClassMaterial, useHintCount } from '@/lib/exam-class-context';
 import css from './exam-class.module.css';
 import { Wordmark } from './LandNav';
@@ -217,7 +218,7 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
       <div className={s.eyebrow}>03 · Irudiak · {photoSelections[t-1].points.length} egitura</div>
       <h2>Zer ezagutu behar dut?</h2>
       <div className={css.launch}>
-        <button onClick={()=>p.change(9,'gaia-'+t)}>Lehentasunezko irudiak →</button>
+        <button onClick={()=>p.change(9,'gaia-'+t)}>Hautaketa orekatua · Irudiak →</button>
         <button onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak eta irudiak →</button>
       </div>
       <Priorities {...c}/>
@@ -242,6 +243,8 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
   const t=u.topic;
   const pick=(p.classMode?classSelections:photoSelections)[t-1];
   const [full,setFull]=useState<LocalPassage[]>([]);
+  const [practice,setPractice]=useState(false);
+  const balanced=p.classMode===9&&!practice;
   const hints=p.classMode===12;
   const scope=p.allHints?0:t;
   return <div className={s.album}>
@@ -249,7 +252,7 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
       <Link href="/" aria-label="Hasiera"><Wordmark size={19}/></Link>
       <div className={s.deckMenu}><StudyMenu current={hints?'azterketa-pistak':p.classMode===10?'transkripzioak':p.classMode?'pistak':'irudigakoak'} examTopic={p.topic}/></div>
       <Picker actions={p}/>
-      <span className={s.meter}>{hints?topicHintCount(scope)+' pista':pick.plates.length+' irudi · '+pick.points.length+' gezi'}</span>
+      <span className={s.meter}>{hints?topicHintCount(scope)+' pista':balanced?'Hautaketa orekatua':pick.plates.length+' irudi · '+pick.points.length+' gezi'}</span>
       <button className={s.closeDeck} onClick={()=>p.change(0,'gaia-'+t)}>Beste batzuk ↗</button>
     </header>
     <div className={s.layout}>
@@ -259,18 +262,22 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
         <ExamHintPhotos topic={scope}/>
         {!p.allHints&&<div className={css.launch}>
           <button onClick={()=>p.change(12)}>Gai guztietako pistak →</button>
-          <button onClick={()=>p.change(9,'gaia-'+t)}>Geziak praktikatu →</button>
+          <button onClick={()=>{setPractice(true);p.change(9,'gaia-'+t);}}>Geziak praktikatu →</button>
         </div>}
       </main>:<main className={s.page} key={t}>
-        <div className={s.eyebrow}>{p.classMode?'Klaseko pistak':'Irudi nagusiak'} · {num(t)}. gaia · {pick.plates.length} irudi</div>
+        <div className={s.eyebrow}>{p.classMode?'Klaseko pistak':'Irudi nagusiak'} · {num(t)}. gaia{!balanced&&' · '+pick.plates.length+' irudi'}</div>
         <h1>{rows[t-1].title}</h1>
         <button className={css.hintLink} onClick={()=>p.change(12,'gaia-'+t)}>Azterketako pistak + irudiak · {topicHintCount(t)} →</button>
         {p.classMode?<nav className={css.tabs} aria-label="Klaseko pistak">
           {['Lehentasunak','Transkripzioak','Analisia'].map((name,i)=><button key={name} onClick={()=>p.change(i+9,'gaia-'+t)}
             aria-pressed={p.classMode===i+9}>{name}<small>{[pick.points.length+' gezi',classClues.filter(q=>q.topic===t).length+' ohar','Testa × irudiak'][i]}</small></button>)}
-        </nav>:<div className={css.launch}><button onClick={()=>p.change(9,'gaia-'+t)}>Klaseko pistak · Lehentasunak →</button>
+        </nav>:<div className={css.launch}><button onClick={()=>{setPractice(false);p.change(9,'gaia-'+t);}}>Hautaketa orekatua · Klasea eta testa →</button>
           <button onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak eta irudiak →</button></div>}
-        {p.classMode===10?<ClassTranscript topic={t} full={full} setFull={setFull}/>:p.classMode===11?<Findings unit={u}/>:
+        {p.classMode===9&&<div className={s.pills}>
+          <button aria-pressed={!practice} onClick={()=>setPractice(false)}>Hautaketa orekatua</button>
+          <button aria-pressed={practice} onClick={()=>setPractice(true)}>Geziak praktikatu · {pick.points.length}</button>
+        </div>}
+        {balanced?<Balanced topic={t}/>:p.classMode===10?<ClassTranscript topic={t} full={full} setFull={setFull}/>:p.classMode===11?<Findings unit={u}/>:
           <Priorities {...c} key={p.classMode??8} standalone classOnly={p.classMode===9}/>}
         <div className={s.bar}>
           <button className={s.subtle} disabled={t===1} onClick={()=>p.select(t-1)}>← Aurreko gaia</button>

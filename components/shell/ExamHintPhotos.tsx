@@ -6,6 +6,7 @@ import { useClassMaterial, useHintPhotos } from '@/lib/exam-class-context';
 import { moment, passages, photoHistory, type Hint } from '@/lib/exam-audio';
 import { createEvidence } from '@/lib/exam-evidence-order';
 import { AudioNotes, AudioSignals, History } from './ExamAudio';
+import { Balanced } from './ExamBalanced';
 import a from './exam-audio.module.css';
 import { CourseFigure } from './ExamBoard';
 import s from './exam-study.module.css';
@@ -23,7 +24,7 @@ function AudioDesk({topic,hints:original}:{topic:number;hints:Hint[]}){
   const evidence=useMemo(()=>createEvidence(clues,signals),[clues,signals]);
   const ranked=evidenceOn?evidence:undefined;
   const hints=useMemo(()=>ranked?[...original].sort(ranked.compare):original,[original,ranked]);
-  const [view,setView]=useState(0);
+  const [view,setView]=useState(3);
   const [focus,pick]=useState(0);
   const [filter,choose]=useState('all');
   const start=useRef<HTMLDivElement>(null);
@@ -31,19 +32,23 @@ function AudioDesk({topic,hints:original}:{topic:number;hints:Hint[]}){
   const warnings=notes.filter(list=>list.some(q=>q.tag==='Azterketa')).length;
   const count=signals.filter(r=>!topic||r.topic===topic).reduce((sum,r)=>sum+r.blocks,0);
   function open(q:Hint){
+    const position=hints.findIndex(h=>moment(h)===moment(q));
+    if(position<0)return;
     choose('all');
-    pick(hints.indexOf(q));
+    pick(position);
     setView(0);
     start.current?.scrollIntoView({block:'start'});
     start.current?.focus({preventScroll:true});
   }
   return <div ref={start} tabIndex={-1} className={a.desk}>
     <nav className={a.tabs} aria-label="Grabazioen azterketa">
+      <button aria-pressed={view===3} onClick={()=>setView(3)}>Hautaketa<small>Bi itzuli</small></button>
       {['Irudiak','Pasarteak','Aipamenak'].map((name,i)=><button key={i} aria-pressed={i===view} onClick={()=>setView(i)}>
         {name}<small>{[hints.length+' pista',warnings?warnings+' abisu':notes.length+' pasarte',count.toLocaleString('eu-ES')+' bloke'][i]}</small>
       </button>)}
     </nav>
-    <label className={c.order}>
+    <div hidden={view!==3}><Balanced topic={topic} open={open}/></div>
+    {view!==3&&<label className={c.order}>
       Ordenatu
       <select value={evidenceOn?'evidence':'original'} onChange={e=>{
         order(e.target.value==='evidence');pick(0);
@@ -51,7 +56,7 @@ function AudioDesk({topic,hints:original}:{topic:number;hints:Hint[]}){
         <option value="evidence">Azterketako zantzuak ↓</option>
         <option value="original">{view===2?'Aipamen kopurua ↓':'Ohiko ordena'}</option>
       </select>
-    </label>
+    </label>}
     <div hidden={view!==0}>{view===0&&<HintReader hints={hints} index={focus} select={pick}
       filter={filter} choose={choose} evidence={ranked}/>}</div>
     <div hidden={view!==1}><AudioNotes topic={topic} hints={hints} open={open} evidence={ranked}/></div>

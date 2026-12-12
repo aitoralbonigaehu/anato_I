@@ -4,6 +4,9 @@ import clues from '@/content/azterketa/class-clues.json';
 import topics from '@/content/azterketa/class-topics.json';
 import highlights from '@/content/azterketa/class-highlights.json';
 import signals from '@/content/azterketa/class-signals.json';
+import emphasis from '@/content/azterketa/class-emphasis.json';
+import transfer from '@/content/azterketa/visual-transfer.json';
+import type { ClassMaterial } from '@/lib/exam-class-context';
 import { isSameOriginNarrationRequest as isSameOrigin, NarrationError, readBoundedBody } from '@/lib/narration/server-utils';
 
 export const runtime = 'nodejs';
@@ -55,5 +58,5 @@ export async function POST(request: Request) {
     return reject(401);
   }
   failures.delete(key);
-  return Response.json({ clues, topics, highlights, signals }, { headers });
+  return Response.json({ clues, topics, highlights, signals, emphasis, transfer } satisfies ClassMaterial, { headers });
 }

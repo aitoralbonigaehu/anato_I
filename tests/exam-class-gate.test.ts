@@ -55,7 +55,18 @@ describe('Beste batzuk', () => {
     expect(response.headers.get('cache-control')).toContain('no-store');
     expect(response.headers.has('set-cookie')).toBe(false);
     const data = await response.json();
-    expect(Object.keys(data).sort()).toEqual(['clues', 'highlights', 'signals', 'topics']);
+    expect(Object.keys(data).sort()).toEqual(['clues', 'emphasis', 'highlights', 'signals', 'topics', 'transfer']);
+    for (const [rows, keys] of [
+      [data.emphasis, ['code', 'kind', 'label', 'session', 'time', 'why']],
+      [data.transfer, ['bank', 'code', 'label', 'parts', 'tests', 'why']],
+    ] as const) {
+      expect(rows).toHaveLength(22);
+      for (const row of rows) {
+        expect(Object.keys(row).sort()).toEqual(['items', 'topic']);
+        expect(Array.isArray(row.items)).toBe(true);
+        for (const item of row.items) expect(Object.keys(item).sort()).toEqual(keys);
+      }
+    }
     expect(Array.isArray(data.signals)).toBe(true);
     expect(data.clues.length).toBeGreaterThan(0);
     expect(data.topics).toHaveLength(22);

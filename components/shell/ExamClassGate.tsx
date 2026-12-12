@@ -52,7 +52,8 @@ export function ExamClassGate({ children, onExit }: { children: ReactNode; onExi
       } else {
         const result: ClassMaterial = await response.json();
         if (!Array.isArray(result?.clues) || !Array.isArray(result.topics) ||
-            !Array.isArray(result.signals) || !result.highlights) {
+            !Array.isArray(result.signals) || !Array.isArray(result.emphasis) ||
+            !Array.isArray(result.transfer) || !result.highlights) {
           throw new Error('Invalid response');
         }
         if (!controller.signal.aborted) setMaterial(result);
