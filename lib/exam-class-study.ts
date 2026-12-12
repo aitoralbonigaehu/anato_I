@@ -1,13 +1,10 @@
 import atlas from '@/content/exam-image-order.json';
-import clues from '@/content/azterketa/class-clues.json';
-import topics from '@/content/azterketa/class-topics.json';
+import type clues from '@/content/azterketa/class-clues.json';
 import { classPinById } from './exam-locations';
 import { classRanking } from './exam-class-ranking';
 import { selections, type PhotoPoint } from './exam-priorities';
 import { type PageFigure } from './exam-photos';
 
-export const classClues = clues;
-export const classTopics = topics;
 export type ClassClue = typeof clues[number];
 export const num = (n:number) => String(n).padStart(2,'0');
 export const stamp = (c:Pick<ClassClue,'session'|'time'|'page'>) =>
@@ -31,7 +28,7 @@ const related: Record<string,string[]> = {
   '19/19.02':['19.06'], '20/20.03':['20.01'],
 };
 export const relatedPanels=(topic:number,code:string)=>related[topic+'/'+code]??[];
-export function panelPassages(topic:number,code:string) {
+export function panelPassages(clues:ClassClue[],topic:number,code:string) {
   const keys=[...(panelAliases[code]??[code]),...relatedPanels(topic,code)];
   const matches = clues.filter(c=>keys.includes(c.code)&&c.session!==12);
   return matches.sort((a,b)=>Number(b.topic===topic)-Number(a.topic===topic)||Number(b.tag==='Azterketa')-Number(a.tag==='Azterketa'));

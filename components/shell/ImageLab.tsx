@@ -565,7 +565,6 @@ export function ImageLab() {
             <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
           </div>
           <nav className="lab-tab-links" aria-label="Irudiak lantzeko aukerak">
-            <Link href="/azterketa" className="lab-tab-link">Azterketa →</Link>
             <Link href="/irudiak/azterketa" className="lab-tab-link" title="1–22. gaiak, irudien eta atalen lehentasunaren arabera">
               Azterketarako lehentasunak →
             </Link>

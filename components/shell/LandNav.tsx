@@ -75,7 +75,6 @@ export function LandFoot({ children }: { children?: ReactNode }) {
           <Link href="/ikasgela">Ikasgelak</Link>
           <Link href="/kronologia">Kronologia</Link>
           <Link href="/eratorriak">Eratorriak</Link>
-          <Link href="/azterketa">Azterketa</Link>
           <Link href="/berriak">Berriak</Link>
           <Link href="/aurrerapena">Aurrerapena</Link>
           <WelcomeLink />

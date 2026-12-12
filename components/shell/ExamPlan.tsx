@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { LandNav } from './LandNav';
 import { calls, categories, examReport, short } from '@/lib/exam-report';
@@ -9,6 +10,7 @@ import shared from './exam-analysis.module.css';
 import s from './exam-plan.module.css';
 import { ExamReview, useExamProgress } from './ExamReview';
 import { ExamStudy } from './ExamStudy';
+import { ExamClassGate } from './ExamClassGate';
 import { ExamCross } from './ExamCross';
 import { ExamPins } from './ExamPins';
 import links from './exam-links.module.css';
@@ -156,7 +158,16 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
 
 const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak'];
 const imageSections=[1,4,5];
-export function ExamPlan({section,group}:{section?:string;group?:string}) {
+type ExamPlanProps = {section?:string;group?:string};
+
+export function ExamPlan(props: ExamPlanProps) {
+  const router = useRouter();
+  return <ExamClassGate onExit={() => router.push('/ikasgela')}>
+    <ExamContent {...props} />
+  </ExamClassGate>;
+}
+
+function ExamContent({section,group}: ExamPlanProps) {
   const { progress, save, temporary } = useExamProgress();
   const [mode, setMode] = useState(Math.max(0,sections.indexOf(section??'')));
   const [gallery, focus] = useState(section==='loturak'?ordered.find(c=>c.id===group)?.id:group);
@@ -211,7 +222,7 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
     <LandNav current="analisia" examTopic={selected} />
     <main className={shared.main + ' ' + s.main}>
       <div className={s.top}>
-        <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Azterketa</h1></div>
+        <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Beste batzuk</h1></div>
         <div className={review.mode}>{[0,1,3,2].map(i=><button key={i} aria-pressed={mode===i||(i===1&&imageSections.includes(mode))} onClick={()=>switchMode(i)}>{['Gaiz gai','Irudiak + testa','Analisia','Proba'][i]}</button>)}</div>
         <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link prefetch={false} href={analysis}>Iturriak eta maiztasunak →</Link><Link prefetch={false} href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
       </div>

@@ -125,9 +125,9 @@ export function ExamAnalysis({ initial, images }: { initial: number; images: boo
     if (scroll) document.getElementById('gaia')?.scrollIntoView();
   }
   return <div className="landing">
-    <LandNav current="analisia" />
+    <LandNav current="irudiak" />
     <main className={s.main}>
-      <div className={s.bar}><Link href="/azterketa">← Azterketa</Link><Link href="/irudiak/azterketa">Lehentasunen arabera praktikatu →</Link></div>
+      <div className={s.bar}><Link href="/irudiak">← Irudiak</Link><Link href="/irudiak/azterketa">Lehentasunen arabera praktikatu →</Link></div>
       <h1>Azterketen analisia</h1>
       <div className={s.intro}>
         <button onClick={() => { restrict(1); go(14, false, true); }}><b>4/4 ohiko</b>Peritoneo barruan ala kanpoan? 14. gaian beti galdetu dute lagin honetan.</button>

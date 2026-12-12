@@ -1,8 +1,9 @@
 'use client';
-import { classSelections, classClues, classTopics, stamp, num, panelPassages, relatedPanels, type ClassClue } from '@/lib/exam-class-study';
+import { classSelections, stamp, num, panelPassages, relatedPanels, type ClassClue } from '@/lib/exam-class-study';
 import { priorMatches, reference, type StudyTopic } from '@/lib/exam-study';
 import { bankById, groupNames, linkTypes, photosById } from '@/lib/exam-photos';
 import { bridgeSummary, compareWithin } from '@/lib/exam-locations';
+import { useClassMaterial } from '@/lib/exam-class-context';
 import s from './exam-study.module.css';
 import c from './exam-class.module.css';
 
@@ -16,7 +17,7 @@ export function Passage({clue:q}:{clue:ClassClue}) {
 
 export function ClassEvidence({topic,code,uid}:{topic:number;code:string;uid:string}){
   const point=classSelections[topic-1].points.find(x=>x.uid===uid)!;
-  const panel=panelPassages(topic,code);
+  const panel=panelPassages(useClassMaterial().clues,topic,code);
   const card=point.pin.board.card;
   const bank=Array.from(new Set(card.links.flatMap(x=>x.bank)));
   const past=Array.from(new Set(point.refs.flatMap(id=>priorMatches(id).exact)));
@@ -47,8 +48,9 @@ export function ClassEvidence({topic,code,uid}:{topic:number;code:string;uid:str
 
 const summary=bridgeSummary(compareWithin(0));
 const advice=[[26,'43:41'],[26,'44:25'],[26,'44:49'],[26,'46:02'],[26,'47:45'],[26,'48:08'],[24,'20:38'],[23,'45:13'],[19,'21:21']] as const;
-const keyTips=advice.flatMap(([i,t])=>classClues.filter(q=>q.session===i&&q.time===t));
 export function Findings({unit:u}:{unit:StudyTopic}){
+  const {clues:classClues,topics:classTopics}=useClassMaterial();
+  const keyTips=advice.flatMap(([i,t])=>classClues.filter(q=>q.session===i&&q.time===t));
   const n=u.topic;
   const {tip,series,terms}=classTopics[n-1];
   const cards=[...new Set(u.pictures.map(p=>p.card))];

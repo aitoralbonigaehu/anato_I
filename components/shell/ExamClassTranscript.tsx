@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
-import { classClues, classCodes, classFigure, num, stamp, type ClassClue } from '@/lib/exam-class-study';
+import { classCodes, classFigure, num, stamp, type ClassClue } from '@/lib/exam-class-study';
+import { useClassMaterial } from '@/lib/exam-class-context';
 import { readLocalTranscript, type LocalPassage } from '@/lib/local-class-transcript';
 import { CourseFigure } from './ExamBoard';
 import c from './exam-class.module.css';
@@ -8,12 +9,6 @@ import s from './exam-study.module.css';
 
 type Entry=LocalPassage & {notes:ClassClue[]};
 const id=(q:LocalPassage)=>q.session+'-'+q.time;
-const notesByStamp=new Map<string,ClassClue[]>();
-for (const q of classClues) {
-  const key=id(q);
-  notesByStamp.set(key,[...(notesByStamp.get(key)??[]),q]);
-}
-const excerpts=Array.from(notesByStamp.values(),notes=>({...notes[0],notes}));
 const normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const sessions=['','','','','','4. gaiaren amaiera eta 5. gaia','','','','','','11. gaia · 39 min','11. gaia · 23 min','','','14. gaia · I','14. gaia · II','','','','','19. gaia · 52 min','19. gaia · 13 min','20. gaia · II','20. gaia · I'];
 
@@ -38,6 +33,13 @@ function Illustrated({entry:q}:{entry:Entry}){
   </article>;
 }
 export function ClassTranscript({topic,full,setFull}:{topic:number;full:LocalPassage[];setFull:(value:LocalPassage[])=>void}){
+  const {clues:classClues}=useClassMaterial();
+  const notesByStamp=new Map<string,ClassClue[]>();
+  for (const q of classClues) {
+    const key=id(q);
+    notesByStamp.set(key,[...(notesByStamp.get(key)??[]),q]);
+  }
+  const excerpts=Array.from(notesByStamp.values(),notes=>({...notes[0],notes}));
   const [query,search]=useState('');
   const [filter,choose]=useState(full.length?'Guztiak':'Irudiekin');
   const [all,across]=useState(false);

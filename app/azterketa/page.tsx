@@ -1,6 +1,6 @@
 import { ExamPlan } from '@/components/shell/ExamPlan';
 
-export const metadata = { title: 'Azterketa · EnbrioAtlas' };
+export const metadata = { title: 'Beste batzuk · EnbrioAtlas' };
 
 export default async function ExamPage({ searchParams }: {
   searchParams: Promise<{ atala?: string; multzoa?: string }>;

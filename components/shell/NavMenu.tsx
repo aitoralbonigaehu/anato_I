@@ -14,12 +14,6 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'ikasgela', href: '/ikasgela', label: 'Ikasgelak', note: 'gai bakoitzaren mapa, taulak eta fitxak' },
   { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: '22 gai, urratsez urrats ikasteko eta irudiekin praktikatzeko' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
-  { id: 'analisia', href: '/azterketa', label: 'Azterketa', note: 'zer ikasi lehenik · testak, irudiak eta zuhaitzak' },
-  { id: 'azterketa-pistak', href: '/azterketa?atala=azterketa-pistak', label: 'Azterketako pistak + irudiak', note: 'irakaslearen hitzak eta dagokien irudia batera', sub: true },
-  { id: 'transkripzioak', href: '/azterketa?atala=transkripzioak', label: 'Transkripzioak', note: '26 klase · azalpenak eta irudiak minutuz minutu', sub: true },
-  { id: 'pistak', href: '/azterketa?atala=pistak', label: 'Lehentasunezko geziak', note: 'gai bakoitzeko egitura nagusiak praktikatu', sub: true },
-  { id: 'hamabost', href: '/azterketa?atala=15min', label: 'Apunteak · 15 min', note: 'gaia zortzi urratsetan errepasatu', sub: true },
-  { id: 'irudigakoak', href: '/azterketa?atala=irudiak', label: 'Irudi nagusiak', note: 'azterketarako irudi eta gezi hautatuak', sub: true },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
   { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'PDFetako irudiak, izenak estalita: markatu eta errepasatu', pick: true },
@@ -70,7 +64,8 @@ export function StudyMenu({ current, examTopic }: { current?: string; examTopic?
       view?.removeEventListener('resize', fit);
     };
   }, [open]);
-  const at = ITEMS.find((i) => i.id === current);
+  const inExam = ['analisia', 'azterketa-pistak', 'transkripzioak', 'pistak', 'hamabost', 'irudigakoak'].includes(current ?? '');
+  const at = inExam ? { id: 'analisia', label: 'Beste batzuk' } : ITEMS.find((i) => i.id === current);
   const here = !!at;
   useEffect(() => {
     if (!open) return;
@@ -120,8 +115,8 @@ export function StudyMenu({ current, examTopic }: { current?: string; examTopic?
             <Link
               key={i.id}
               role="menuitem"
-              href={examTopic&&i.id!=='azterketa-pistak'&&i.href.startsWith('/azterketa')?i.href+(i.href.includes('?')?'&':'?')+'multzoa=gaia-'+examTopic:i.href}
-              className={[i.id === 'analisia' && 'nav-menu-course', i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
+              href={i.href}
+              className={[i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
               title={i.small ? i.note : undefined}
               aria-current={i.id === current ? 'page' : undefined}
               onClick={() => setOpen(false)}
@@ -149,6 +144,17 @@ export function StudyMenu({ current, examTopic }: { current?: string; examTopic?
             <b>Galdetu Kimuri</b>
             <small>galdetu edozer; azalpenera eramango zaitu · K</small>
           </button>
+          <hr />
+          <Link
+            role="menuitem"
+            href={examTopic ? '/azterketa?multzoa=gaia-' + examTopic : '/azterketa'}
+            prefetch={false}
+            className="nav-menu-course"
+            aria-current={inExam ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            <b>Beste batzuk</b>
+          </Link>
         </div>
       )}
     </div>

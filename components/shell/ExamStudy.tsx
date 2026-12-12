@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { stepMinutes, stepNames, studyTopics } from '@/lib/exam-study';
 import { photoSelections } from '@/lib/exam-priorities';
-import { classSelections, classClues } from '@/lib/exam-class-study';
+import { classSelections } from '@/lib/exam-class-study';
 import type { LocalPassage } from '@/lib/local-class-transcript';
 import { ClassTranscript } from './ExamClassTranscript';
 import { Findings } from './ExamClassEvidence';
 import { ExamHintPhotos } from './ExamHintPhotos';
-import { topicHintCount } from '@/lib/exam-hint-photos';
+import { useClassMaterial, useHintCount } from '@/lib/exam-class-context';
 import css from './exam-class.module.css';
 import { Wordmark } from './LandNav';
 import { StudyMenu } from './NavMenu';
@@ -93,7 +93,7 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
     return ()=>window.removeEventListener('keydown',navigate);
   },[step]);
   const back=()=>p.change(0,'gaia-'+p.topic);
-  const target=p.topic===22?'Azterketara':'Hurrengo gaia';
+  const target=p.topic===22?'Beste batzuk':'Hurrengo gaia';
   return <div className={s.deck}>
     <header className={s.deckHead}>
       <Link href="/" aria-label="Hasiera"><Wordmark size={19}/></Link>
@@ -101,7 +101,7 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
       <Picker actions={p}/>
       <div className={s.meter}>{step+1} / {stepNames.length}</div>
       <Countdown/>
-      <button className={s.closeDeck} onClick={back}>Azterketa ↗</button>
+      <button className={s.closeDeck} onClick={back}>Beste batzuk ↗</button>
       <i style={{width:(step+1)*100/stepNames.length+'%'}}/>
     </header>
     <div className={s.layout}>
@@ -151,6 +151,7 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
 }
 
 function Index({actions:p}:{actions:Actions}){
+  const topicHintCount=useHintCount();
   if(p.classMode===12)return <aside className={s.sidebar}>
     <p>Azterketako pistak</p>
     <button aria-current={p.allHints?'step':undefined} onClick={()=>p.change(12)}><span>✦</span><span>Gai guztiak</span><small>{topicHintCount(0)}</small></button>
@@ -159,7 +160,7 @@ function Index({actions:p}:{actions:Actions}){
     </button>)}
   </aside>;
   return <aside className={s.sidebar}>
-    <p>{p.classMode?'Klaseko pistak · 1–22':p.photosOnly?'Irudi nagusiak · 1–22':'Azterketa · '+known(p)+'/22'}</p>
+    <p>{p.classMode?'Klaseko pistak · 1–22':p.photosOnly?'Irudi nagusiak · 1–22':'Beste batzuk · '+known(p)+'/22'}</p>
     {rows.map(r=><button key={r.topic} aria-current={p.topic===r.topic?'step':undefined} onClick={()=>p.select(r.topic)}>
       <span>{num(r.topic)}</span><span>{r.title}</span><small>{p.photosOnly?(p.classMode?classSelections:photoSelections)[r.topic-1].plates.length:p.marks[r.topic]==='ok'?'✓':p.marks[r.topic]==='again'?'↻':''}</small>
     </button>)}
@@ -172,7 +173,7 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
   const row=rows[t-1];
   return <main className={s.page}>
     <div className={s.bar}>
-      <div className={s.eyebrow}>Azterketa · {num(t)}. gaia</div>
+      <div className={s.eyebrow}>Beste batzuk · {num(t)}. gaia</div>
       <div className={s.mobilePicker}><Picker actions={p}/></div>
       <div className={s.actions}>
         <details className={s.toolMenu}>
@@ -235,6 +236,8 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
 }
 
 function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
+  const topicHintCount=useHintCount();
+  const {clues:classClues}=useClassMaterial();
   const u=c.unit;
   const t=u.topic;
   const pick=(p.classMode?classSelections:photoSelections)[t-1];
@@ -247,7 +250,7 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
       <div className={s.deckMenu}><StudyMenu current={hints?'azterketa-pistak':p.classMode===10?'transkripzioak':p.classMode?'pistak':'irudigakoak'} examTopic={p.topic}/></div>
       <Picker actions={p}/>
       <span className={s.meter}>{hints?topicHintCount(scope)+' pista':pick.plates.length+' irudi · '+pick.points.length+' gezi'}</span>
-      <button className={s.closeDeck} onClick={()=>p.change(0,'gaia-'+t)}>Azterketa ↗</button>
+      <button className={s.closeDeck} onClick={()=>p.change(0,'gaia-'+t)}>Beste batzuk ↗</button>
     </header>
     <div className={s.layout}>
       <Index actions={p}/>
