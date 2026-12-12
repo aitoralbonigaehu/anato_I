@@ -33,7 +33,12 @@ pins removed in that stage. Next on the SAME model: `mesodermoa-hedatzen` (crani
 no mesoderm, prechordal plate — needs a sagittal cut field), `notokorda` (process → plate → notochord),
 `alantoidea-eta-hazkundea` (pear shape, connecting stalk, allantois). The villi stages stay 2D (they read well).
 
-**Topics 4–6:** the 2026-11-30 subagents had 15 minutes (deadline 20:00) and left plans only, no code:
+**Topic 4 (2026-12-07):** folding, neurulation and brain vesicles are in 3D on one model; see `topic-4-todo.md`.
+
+**Topics 5–6 (2026-12-07):** topic 5 has the 28–32 and 42–56 day embryos and the fetus of weeks 9–38 in 3D; topic 6 has
+the term placenta. See the top of `topic-5-todo.md` and `topic-6-todo.md`. `tests/anchors3d.test.ts` skips no topic now.
+
+**Topics 4–6, old plans:** the 2026-11-30 subagents had 15 minutes (deadline 20:00) and left plans only, no code:
 `docs/handover/topic-4-todo.md` (3D folding + neurulation first), `topic-5-todo.md` (3D on lib/three-d/embryo5 for
 `enbrioia-28-32`, fix Embryo56 close-up, FetusFigure limbs as opt-in), `topic-6-todo.md` (3D placenta faces, then
 membranes/decidua cutaway).

@@ -62,6 +62,7 @@ const ss = (a: number, b: number, x: number) => {
   const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return u * u * (3 - 2 * u);
 };
+export const smallBranchThin = (thin: number) => ss(0, 0.6, thin);
 const mix3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 /** The larger of two, its corner rounded over `w`. */
 const smax = (a: number, b: number, w: number) => {
@@ -271,6 +272,8 @@ function walk(W: Womb): Walk {
  * between the chorionic plate (0) and the shell (1), and which branch it grows on. A pose only places them.
  */
 interface Trees {
+  /** Vertex at the tip of a small free branch facing the cut. */
+  sectionTip?: number;
   n: number;
   idx: Uint32Array;
   uv: Float32Array;
@@ -332,6 +335,7 @@ function grove(rows: readonly number[], gen: Gen, keep: (th: number) => boolean)
     const e = base + (segs + 2) * sides;
     for (let j = 1; j < sides - 1; j++) I.push(e, e + j, e + j + 1);
   };
+  let sectionTip: number | undefined, nearest = Infinity;
   roots.forEach((R, t) => {
     const r = (i: number) => rand(R.seed * 3.7 + i * 1.31) - 0.5;
     const top: V3 = [0.05 * r(1), 0.05 * r(2), REACH * 1.02];
@@ -349,10 +353,16 @@ function grove(rows: readonly number[], gen: Gen, keep: (th: number) => boolean)
           const c = mix3(p, q, f), a2 = az + (k ? -0.9 : 1.1), l2 = 0.055 + 0.02 * r(i * 3 + k + 40);
           const e: V3 = [c[0] + Math.cos(a2) * l2, c[1] + Math.sin(a2) * l2, Math.max(0.03, Math.min(REACH * 0.97, c[2] + l2 * (k ? 0.7 : -0.5)))];
           twig(t, p, c, e, 0.012, 0.0195, 5, 1, [0, 0, 0]);
+          // Choose once in the cached grove. Prefer a tip towards the viewer on a first-row tree.
+          const distance = Math.abs(R.th - 0.5) + Math.abs(R.ps) + Math.abs(e[2] / REACH - 0.65) * 0.3 - e[1];
+          if (!R.extra && distance < nearest) {
+            nearest = distance;
+            sectionTip = T.length - 1;
+          }
         }
     }
   });
-  return { n: T.length, idx: new Uint32Array(I), uv: new Float32Array(U), tree: new Uint16Array(T), a: new Float32Array(A), b: new Float32Array(Bb), x: new Float32Array(X), roots };
+  return { n: T.length, idx: new Uint32Array(I), uv: new Float32Array(U), tree: new Uint16Array(T), a: new Float32Array(A), b: new Float32Array(Bb), x: new Float32Array(X), roots, sectionTip };
 }
 /** Rows of trees by how far behind the cut they stand: those behind the third are out of sight. */
 const BACK = [0.045, 0.235, 0.43], FRONT = [-0.17, -0.385, -0.6, -0.815, -1.03, -1.245, -1.46];
@@ -527,7 +537,7 @@ export function wombModel(pose0: WombPose, opts: WombOpts = {}) {
     for (const gen of [0, 1, 2] as const) {
       const id = opts.chorion ? (part === 'b' ? 'korion-hostotsua' : 'biloxka-sekundarioa') : gen ? 'biloxka-askea' : 'biloxka-enborra';
       // The small branches thin first; the trunks never do.
-      const thin = gen === 0 ? 0 : gen === 2 ? ss(0, 0.6, pose.thin) : ss(0.4, 1, pose.thin);
+      const thin = gen === 0 ? 0 : gen === 2 ? smallBranchThin(pose.thin) : ss(0.4, 1, pose.thin);
       const color = mixHex(gen ? mixHex(WC.villus, '#8ff0b4', gen === 2 ? 0.35 : 0.12) : WC.stem, WC.thin, thin);
       add(`villi-${part}${gen}`, id, villi(`villi-${part}${gen}`, pose, S, w, part, gen), color, 'epithelium', { deep: mixHex(color, '#05301f', 0.5), groups: [...(opts.chorion ? ['biloxka-sekundarioa', ...(part === 'b' ? [...placenta, 'mutur-enbrionarioa'] : ['mutur-anenbrionarioa'])] : ['biloxka-tertziarioa', ...(gen && pose.thin > 0.02 ? ['karena-mugaren-meheketa'] : [])])] });
     }
@@ -630,7 +640,11 @@ export function wombModel(pose0: WombPose, opts: WombOpts = {}) {
   // One that is in the picture from close by, at its foot (its branches hide it higher up).
   pts['enborra-gertu'] = tree('b', 0.75, PI, 0.16);
   pts['biloxka-tertziarioa'] = tree('b', 0.8, PI, 0.4);
-  pts['biloxka-askea'] = tree('b', 0.5, 0, 0.75);
+  const tips = !opts.chorion && items.find((item) => item.key === 'w-villi-b2')?.mesh.pos;
+  const tip = tips ? groveOf('b', 2).sectionTip : undefined;
+  pts['biloxka-askea'] = tips && tip !== undefined
+    ? [tips[3 * tip], tips[3 * tip + 1], tips[3 * tip + 2]]
+    : tree('b', 0.5, 0, 0.75);
   pts['biloxka-sekundarioa'] = tree('c', 2.2, PI, 0.5);
   pts['korion-hostotsua'] = tree('b', 0.62, 0, 0.5);
   pts.karena = tree('b', 0.3, PI, 0.6);

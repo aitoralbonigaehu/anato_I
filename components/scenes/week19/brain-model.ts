@@ -1,8 +1,8 @@
 import type { V3 } from '@/lib/three-d/math';
-import { curve3, type Mesh } from '@/lib/three-d/mesh';
-import { cachedBlob } from '@/lib/three-d/mesh-cache';
+import { curve3, grid, merge, type Mesh } from '@/lib/three-d/mesh';
+import { cachedBlob, cachedMesh } from '@/lib/three-d/mesh-cache';
 import { geoOf, geoSlot } from '@/lib/three-d/offthread';
-import { mergeParts, vessel, type Parts } from '@/lib/three-d/organic';
+import { grow, mergeParts, vessel, type Parts } from '@/lib/three-d/organic';
 import { capsule, ellipsoid, mirrorX, smin, surfaceAlong, surfaceMesh, type SDF } from '@/lib/three-d/sdf';
 import { cutSolid, onLattice, type Cut } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
@@ -64,6 +64,7 @@ export const BR0: BrainPose = { men: 0, csf: 0, origin: 0, vent: 0, glass: 0, pl
 
 export interface BrainOpts {
   dim?: { ids: readonly string[]; k: number } | null;
+  csfExitAt?: number;
 }
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -309,9 +310,16 @@ export const NUCLEI20_GEO = geoSlot('nuclei20', buildNuclei);
  * hemisphere; the corpus callosum an arch of them from the genu (front) to the splenium (back).
  */
 const CAPSULE_FIBRES: V3[][] = [0.42, 0.22, 0.02, -0.18].map((z, i) => L([[-0.5, 0.82, z + 0.05], [-0.5, 0.42, z * 0.8], [-0.48, 0.08, z * 0.55 - 0.02], [-0.3, -0.3, -0.18 - 0.03 * i], [-0.16, -0.52, -0.32 - 0.03 * i]], 24));
+// Two distinct tracks through the same opening. The ascending trace
+// begins at the thalamic level, the descending one reaches the peduncle.
+export const CAPSULE_UP = CAPSULE_FIBRES[3].slice(0, 15).reverse();
+export const CAPSULE_DOWN = CAPSULE_FIBRES[0];
 const CC_ARC: [number, number][] = [[0.4, 0.5], [0.52, 0.62], [0.64, 0.42], [0.69, 0.15], [0.7, -0.12], [0.66, -0.36], [0.56, -0.52], [0.46, -0.58]];
-const ccFibre = (y: number, z: number, side = 1): V3[] => L([[0.02, y, z], [-0.2, y + 0.02, z], [-0.38, y + 0.1, z * 1.02], [-0.5, y + 0.3 * side, z * 1.05]], 12);
+const ccFibre = (y: number, z: number, side = 1): V3[] => L([[0, y, z], [-0.2, y + 0.02, z], [-0.38, y + 0.1, z * 1.02], [-0.5, y + 0.3 * side, z * 1.05]], 12);
 const CC_FIBRES: V3[][] = CC_ARC.flatMap(([y, z]) => [ccFibre(y, z), ccFibre(y - 0.04, z - 0.02, -0.4)]);
+// The upper fibre at the centre of the arch, continued across the sagittal cut.
+const ccHalf = CC_FIBRES[8];
+export const CALLOSAL_PATH: V3[] = [...ccHalf.slice().reverse(), ...ccHalf.slice(1).map(([x, y, z]): V3 => [-x, y, z])];
 const AC_FIBRES: V3[][] = [[-0.1, 0.5], [-0.13, 0.49], [-0.07, 0.49]].map(([y, z]) => L([[0.02, y, z], [-0.2, y, z + 0.02], [-0.42, y - 0.1, z - 0.05], [-0.55, y - 0.3, z - 0.2]], 12));
 const PC_FIBRES: V3[][] = [[-0.12, -0.44], [-0.15, -0.43]].map(([y, z]) => L([[0.02, y, z], [-0.14, y + 0.02, z], [-0.26, y + 0.06, z + 0.02]], 8));
 
@@ -333,6 +341,15 @@ const FLOW_IN: V3[] = [LAT[4], LAT[3], LAT[2], LAT[1], [-0.28, 0.46, 0.4], MONRO
 const FLOW_OUT: V3[] = [[-0.02, -1.24, -1.08], [-0.1, -1.18, -1.48], [-0.12, -0.6, -1.56], [-0.12, 0.2, -1.42], [-0.12, 0.9, -0.95], [-0.08, 1.24, -0.2], [-0.06, 1.24, 0.4]];
 const FLOW_CANAL: V3[] = [[0, -0.92, -0.72], [0, -1.2, -0.68], [0, -2.0, -0.73], [0, -2.9, -0.77]];
 const FLOW_LUSCHKA: V3[] = [[0, -0.86, -0.7], [-0.32, -0.9, -0.66], [-0.5, -0.98, -0.5], [-0.62, -0.62, -0.32]];
+// Break at III and IV so each explanation begins where the last one ended.
+export const CSF_PATH = {
+  monro: L(FLOW_IN.slice(0, 9), 36),
+  aqueduct: L(FLOW_IN.slice(8, 14), 24),
+  median: L([...FLOW_IN.slice(13), FLOW_OUT[1]], 18),
+  lateral: L(FLOW_LUSCHKA, 18),
+  canal: L(FLOW_CANAL, 24),
+  outside: L(FLOW_OUT.slice(1), 42),
+};
 const FLOWS = ([
   ['in', FLOW_IN, 1.6], ['out', FLOW_OUT, 1.6], ['canal', FLOW_CANAL, 1], ['luschka', FLOW_LUSCHKA, 1.2],
 ] as const).map(([key, line, speed]) => {
@@ -379,6 +396,7 @@ const CRANIAL: { n: number; id: string; line: V3[]; r: number }[] = [
   { n: 11, id: 'nerbio-osagarria', line: L([[-0.17, -2.15, -0.76], [-0.2, -1.75, -0.74], [-0.22, -1.46, -0.66], [-0.44, -1.47, -0.6], [-0.62, -1.6, -0.5]], 28), r: 0.016 },
   { n: 12, id: 'nerbio-hipoglosoa', line: L([[-0.09, -1.3, -0.44], [-0.25, -1.33, -0.25], [-0.4, -1.37, 0.0]], 14), r: 0.02 },
 ];
+export const TROCHLEAR_PATH = CRANIAL.find(({ n }) => n === 4)!.line;
 /** The trigeminal ganglion and its three branches (ophthalmic, maxillary, mandibular). */
 const TRIG_GANGLION: V3 = [-0.57, -0.78, -0.13];
 const TRIG_BRANCHES: V3[][] = [
@@ -394,6 +412,7 @@ const CN_BELOW: Record<string, V3> = {
   'nerbio-troklearra': [-0.304, -0.569, -0.177],
   'nerbio-aldentzailea': [-0.112, -1.012, -0.096],
   'nerbio-glosofaringeoa': [-0.36, -1.196, -0.505],
+  'nerbio-bagoa': [-0.31, -1.294, -0.566],
 };
 /** Where each pair's name points: a little out from where it leaves the brain (the bulb for the first). */
 const CN_PT: Record<string, V3> = {
@@ -414,10 +433,63 @@ const CN_PT: Record<string, V3> = {
 // ———————————————————————— the hypophysis (10.4.1) ————————————————————————
 
 const INFUND: V3[] = L([[0, -0.42, 0.3], [0, -0.52, 0.29], [0, -0.63, 0.26]], 14);
-const ORAL: V3 = [0, -1.0, 0.42];
 const POUCH: V3[] = L([[0, -0.98, 0.4], [0, -0.84, 0.39], [0, -0.68, 0.36]], 14);
-const NEURO: V3 = [0, -0.67, 0.25];
-const ADENO: V3 = [0, -0.68, 0.36];
+export function pituitaryGrowth(hyp: number) {
+  const inf = ss(0, 0.45, hyp), pouch = ss(0.05, 0.5, hyp);
+  const detach = ss(0.5, 0.75, hyp);
+  const neck = ss(0, 0.5, detach);
+  return {
+    inf, pouch, detach,
+    mouth: 0.041 * ss(0, 0.22, pouch) * (1 - neck),
+    lift: ss(0.5, 1, detach),
+    descending: grow(INFUND, inf, 8) ?? [],
+    ascending: grow(POUCH, pouch, 8) ?? [],
+  };
+}
+
+/** Sagittal half-section, viewed from +x. The oral epithelium folds upward
+ * around a recess; the neck closes before the sac separates from the roof. */
+export function pituitarySection(hyp: number) {
+  const growth = pituitaryGrowth(hyp);
+  const { pouch, ascending, mouth, lift, detach } = growth;
+  const tip = ascending.at(-1) ?? POUCH[0];
+  const mature = ss(0.72, 1, hyp);
+  const head = ss(0.25, 0.96, pouch);
+  const base = lerpN(-1, tip[1] - 0.08, lift);
+  const summit = tip[1] + head * (0.068 + 0.013 * mature);
+  const profile = (u: number) => {
+    const y = lerpN(base, summit, u);
+    const z = lerpN(0.4 - 0.028 * lift, tip[2] + mature * 0.012, u);
+    const neck = (0.034 + 0.022 * (1 - ss(0, 0.24, u))) * (1 - ss(0, 0.5, detach));
+    const a = (y - tip[1]) / (summit - tip[1] || 1);
+    const bulb = head * (0.078 + 0.014 * mature) * Math.sqrt(Math.max(0, 1 - a * a));
+    const radius = Math.max(0.001, Math.hypot(neck * (1 - ss(0.6, 1, u)), bulb));
+    const lumen = Math.max(0.0005, radius * (0.69 - 0.57 * mature) * (1 - ss(0.78, 0.96, u)));
+    return { y, z, radius, lumen };
+  };
+  const parts = (kind: 'roof' | 'wall' | 'lining') => {
+    const build = (n: number) => cachedMesh('pituitary-' + kind, [n, kind === 'roof' ? mouth : hyp], () => {
+      if (kind === 'roof') return merge([-1, 1].map((s) => grid(n, 10, (u, v) => {
+        const distance = lerpN(mouth, 0.39, u);
+        const a = 2 * Math.PI * v;
+        return [-0.12 + 0.125 * Math.cos(a), -1 - 0.45 * distance ** 2 + 0.021 * Math.sin(a), 0.4 + s * distance];
+      }, [-0.4, -1, 0.4])));
+      const shell = grid(n, 12, (u, v) => {
+        const { y, z, radius, lumen } = profile(u);
+        const r = kind === 'lining' ? lumen : radius;
+        return [-r * Math.sin(Math.PI * v), y, z + r * Math.cos(Math.PI * v)];
+      }, [kind === 'lining' ? 1 : -1, -0.8, 0.4]);
+      if (kind === 'lining') return shell;
+      const rim = [-1, 1].map((s) => grid(n, 2, (u, v) => {
+        const { y, z, radius, lumen } = profile(u);
+        return [0, y, z + s * lerpN(lumen, radius, v)];
+      }, [1, -0.8, 0.4]));
+      return merge([shell, ...rim]);
+    });
+    return { mesh: build(24), hit: build(10) };
+  };
+  return { parts, base, growth, tip };
+}
 const HORM_DOWN = (() => {
   const route = vesselRouteOf(L([[0, -0.3, 0.3], [0, -0.45, 0.3], [0, -0.6, 0.27], [0, -0.7, 0.25], [0, -0.86, 0.24]], 30));
   return { route, rate: 0.6 / routeLength(route) };
@@ -444,7 +516,9 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
   const P = (g: { m: Mesh; h: Mesh }): Parts => ({ mesh: g.m, hit: g.h });
   const origin = clamp01(pose.origin), glass = clamp01(pose.glass);
   const tone = (adult: string, vesicle: string) => mixHex(adult, vesicle, origin);
-  const brainOp = 1 - 0.6 * glass;
+  // Fade the mantle just before the nuclei come into view. Otherwise
+  // several translucent surfaces veil the caudate until the final frame.
+  const brainOp = (1 - 0.6 * glass) * (1 - 0.58 * ss(0, 0.52, pose.nuclei ?? 0));
   const B = C19.brain, BD = C19.brainDeep;
   const ENC = ['entzefaloa', 'nerbio-sistema-zentrala'];
   const whole = clamp01(pose.whole), stemK = clamp01(pose.stem);
@@ -489,7 +563,7 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
   if (matter > 0.01) {
     const cores = geoOf(CORES20_GEO);
     // The cerebrum's rim reads as the grey cortex, its core as the white matter; the cord the other way round.
-    half('core-cerebrum', 'gai-zuria', cores.cerebrum, mixHex(B, C19.white, matter), C19.whiteDeep, { groups: ['telentzefaloa', 'garun-hemisferioak'], opacity: fadeOp, calm: true });
+    half('core-cerebrum', 'gai-zuria', cores.cerebrum, mixHex(B, C19.white, matter), C19.whiteDeep, { groups: ['telentzefaloa', 'garun-hemisferioak'], opacity: fadeOp * matter, calm: true });
     half('core-cord', 'gai-grisa', cores.cord, mixHex(B, C19.grey, matter), C19.greyDeep, { groups: ['ornomuina'], opacity: brainOp });
     pts['gai-zuria'] = [0, 0.6, 0.05];
     pts['gai-grisa'] = [0, -2.3, -0.7];
@@ -499,8 +573,8 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
   if (nuclei > 0.01) {
     const n = geoOf(NUCLEI20_GEO);
     const NB = ['oinaldeko-nukleoak', 'telentzefaloa'];
-    half('caudate', 'nukleo-kaudatua', n.caudate, '#b48fd6', '#4e2f6c', { groups: NB, opacity: nuclei });
-    half('lentiform', 'nukleo-lentikularra', n.lentiform, '#c99ee0', '#5a3478', { groups: NB, opacity: nuclei });
+    half('caudate', 'nukleo-kaudatua', n.caudate, '#bc99ea', '#5d4278', { groups: NB, opacity: ss(0, 0.73, nuclei) });
+    half('lentiform', 'nukleo-lentikularra', n.lentiform, '#eab0d4', '#86446e', { groups: NB, opacity: ss(0.13, 0.92, nuclei) });
     const fan = mergeParts(CAPSULE_FIBRES.map((l) => vessel(l, { r0: 0.022, r1: 0.022, sides: 8, n: l.length }, nuclei)));
     put('capsule', 'barneko-kapsula', fan, '#fbf6ea', '#9a8c70', { groups: ['telentzefaloa', 'gai-zuria'], tissue: 'nerve' });
     pts['nukleo-kaudatua'] = [-0.42, 0.44, 0.22];
@@ -514,15 +588,18 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
     const small = clamp01(comm / 0.3), cc = clamp01((comm - 0.3) / 0.7);
     const fib = (lines: V3[][], g: number, r: number) => mergeParts(lines.map((l) => vessel(l, { r0: r, r1: r * 0.8, sides: 8, n: l.length }, g)));
     const W = '#fbf6ea', WD = '#9a8c70';
-    put('ac', 'aurreko-komisura', fib(AC_FIBRES, small, 0.024), W, WD, { groups: ['komisurak', 'gai-zuria'], tissue: 'nerve' });
-    put('pc', 'atzeko-komisura', fib(PC_FIBRES, small, 0.022), W, WD, { groups: ['komisurak', 'gai-zuria'], tissue: 'nerve' });
+    const commissure = (key: string, id: string, bundle: Parts | null) => {
+      if (bundle) half(key, id, { m: bundle.mesh, h: bundle.hit }, W, WD, { groups: ['komisurak', 'gai-zuria'], tissue: 'nerve' });
+    };
+    commissure('ac', 'aurreko-komisura', fib(AC_FIBRES, small, 0.024));
+    commissure('pc', 'atzeko-komisura', fib(PC_FIBRES, small, 0.022));
     pts['aurreko-komisura'] = [0, -0.1, 0.5];
     pts['atzeko-komisura'] = [0, -0.13, -0.44];
     pts['komisurak'] = [0, -0.1, 0.5];
     // The corpus callosum grows from the front (genu) backwards (splenium): its fibres appear in that order.
     const shown = CC_FIBRES.map((l, i) => vessel(l, { r0: 0.04, r1: 0.03, sides: 8, n: l.length }, clamp01(cc * CC_FIBRES.length - i)));
     if (cc > 0.01) {
-      put('cc', 'gorputz-kailukara', mergeParts(shown), W, WD, { groups: ['komisurak', 'gai-zuria'], tissue: 'nerve' });
+      commissure('cc', 'gorputz-kailukara', mergeParts(shown));
       const at = CC_ARC[Math.min(CC_ARC.length - 1, Math.floor(cc * (CC_ARC.length - 1) * 0.5))];
       pts['gorputz-kailukara'] = [0, at[0], at[1]];
     }
@@ -584,8 +661,11 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
   const fs = clamp01(pose.flowShow);
   if (fs > 0.01) {
     const drop = cachedBlob({ center: [0, 0, 0], radii: [0.035, 0.035, 0.035], rings: 6, sides: 8 });
-    for (const { key, route, rate } of FLOWS)
-      items.push({ key: `flow-${key}`, id: 'likido-zefalorrakideoa', mesh: drop, color: '#bfe8ff', deep: C19.csfDeep, tissue: 'skin', stream: { route, phase: pose.flow * rate, grow: fs, ...DROPS } });
+    const exits = o.csfExitAt === undefined ? fs : ss(o.csfExitAt, o.csfExitAt + 2, pose.flow);
+    for (const { key, route, rate } of FLOWS) {
+      const amount = key === 'in' ? fs : exits;
+      if (amount > 0) items.push({ key: `flow-${key}`, id: 'likido-zefalorrakideoa', mesh: drop, color: '#bfe8ff', deep: C19.csfDeep, tissue: 'skin', stream: { route, phase: pose.flow * rate, grow: amount, ...DROPS } });
+    }
   }
 
   // ———— the cranial pairs, the right side and (whole brain) the left ————
@@ -618,29 +698,33 @@ export function brainModel(pose: BrainPose, o: BrainOpts = {}) {
   // ———— the hypophysis: the infundibulum down from the hypothalamus, the pouch up from the stomodeum's roof ————
   const hyp = clamp01(pose.hyp);
   if (hyp > 0.001) {
-    const inf = ss(0, 0.45, hyp), pouch = ss(0.05, 0.5, hyp), detach = ss(0.5, 0.75, hyp), mature = ss(0.72, 1, hyp);
-    const lobes = clamp01(pose.lobes);
-    const neuroC = mixHex(mixHex(B, '#d6a092', 0.4), C19.dien, 0.6 * lobes), adenoC = mixHex('#eab08e', '#e07a4e', 0.6 * lobes);
+    const section = pituitarySection(hyp);
+    const { inf, pouch, detach, descending, ascending } = section.growth;
+    const mature = ss(0.72, 1, hyp);
+    const neuroC = C19.dien, adenoC = '#e07a4e';
     // The stomodeum's roof stays while the pouch is said to come away from it (step 3), and goes as the lobes mature.
     const oral = 1 - ss(0.78, 0.97, hyp);
     if (oral > 0.01) {
-      put('oral', 'estomodeoa', blobParts({ center: ORAL, radii: [0.24, 0.025, 0.42], rings: 10, sides: 16 }), C19.ecto, '#2a4a8a', { opacity: oral, tissue: 'skin' });
-      pts['estomodeoa'] = [0, -1.0, 0.62];
+      put('oral', 'estomodeoa', section.parts('roof'), C19.ecto, '#2a4a8a', { opacity: oral, tissue: 'skin', calm: true });
+      pts['estomodeoa'] = [0, -1.022, 0.62];
     }
-    const neuroR = 0.015 + 0.05 * ss(0.3, 1, hyp);
-    put('infund', 'hipofisi-infundibulua', vessel(INFUND, { r0: 0.035, r1: 0.03, sides: 10, n: INFUND.length }, inf), neuroC, BD, { groups: ['hipofisia', 'neurohipofisia'] });
-    if (inf > 0.6) put('neuro', 'neurohipofisia', blobParts({ center: NEURO, radii: [neuroR, neuroR * 1.1, neuroR], rings: 10, sides: 12 }), neuroC, BD, { groups: ['hipofisia'] });
-    const adenoR = 0.02 + 0.06 * ss(0.3, 1, hyp);
+    // Buds follow the growing tips. Only the oral stalk loses its connection.
+    const neuroR = 0.03 + 0.035 * ss(0.3, 1, hyp);
+    const neuroTip = descending.at(-1) ?? INFUND[0];
+    const neuroCenter: V3 = [0, neuroTip[1] - 0.04 * mature, neuroTip[2] - 0.01 * mature];
+    const adenoCenter = section.tip;
+    put('infund', 'hipofisi-infundibulua', vessel(INFUND, { r0: 0.036, r1: 0.029, flare: 0.85, flareLen: 0.086, bulb: 0.28, bulbLen: 0.04, sides: 14, n: INFUND.length }, inf), neuroC, BD, { groups: ['hipofisia', 'neurohipofisia'], calm: true });
+    if (inf > 0.6) put('neuro', 'neurohipofisia', blobParts({ center: neuroCenter, radii: [neuroR, neuroR * 1.35, neuroR], shape: ([, y]) => 1 - 0.19 * y, rings: 12, sides: 16 }, 'neurohypophysis-pear'), neuroC, BD, { groups: ['hipofisia'], calm: true });
     if (pouch > 0.01) {
-      // The pouch: a tube up from the oral roof, its top a cup that becomes the adenohypophysis; its stalk thins and goes.
-      const stalk = vessel(POUCH, { r0: lerpN(0.04, 0.004, detach), r1: lerpN(0.045, 0.006, detach), sides: 10, n: POUCH.length }, pouch);
-      if (detach < 0.98) put('pouch', 'rathke-poltsa', stalk, adenoC, '#7a3a1e', { opacity: 1 - detach, groups: ['adenohipofisia'] });
-      if (pouch > 0.6) put('adeno', mature > 0.3 ? 'adenohipofisia' : 'rathke-poltsa', blobParts({ center: ADENO, radii: [adenoR * 1.1, adenoR, adenoR * 1.05], rings: 10, sides: 12 }), adenoC, '#7a3a1e', { groups: ['hipofisia', 'adenohipofisia', 'rathke-poltsa'] });
-      pts['rathke-poltsa'] = detach < 0.5 ? [0, -0.84, 0.39] : ADENO;
+      const id = mature > 0.3 ? 'adenohipofisia' : 'rathke-poltsa';
+      const groups = ['hipofisia', 'adenohipofisia', 'rathke-poltsa'];
+      put('adeno', id, section.parts('wall'), adenoC, '#7a3a1e', { groups, tissue: 'epithelium', calm: true });
+      put('pouch', id, section.parts('lining'), '#a04124', '#501e16', { groups, tissue: 'epithelium', outline: false, calm: true });
+      pts['rathke-poltsa'] = detach < 0.5 ? ascending[4] ?? adenoCenter : adenoCenter;
     }
-    pts['hipofisi-infundibulua'] = [0, -0.53, 0.29];
-    if (inf > 0.6) pts['neurohipofisia'] = NEURO;
-    if (pouch > 0.6) pts['adenohipofisia'] = ADENO;
+    pts['hipofisi-infundibulua'] = descending[4] ?? neuroTip;
+    if (inf > 0.6) pts['neurohipofisia'] = neuroCenter;
+    if (pouch > 0.6) pts['adenohipofisia'] = adenoCenter;
     pts['hipofisia'] = [0, -0.68, 0.31];
     const horm = clamp01(pose.horm);
     if (horm > 0.01) {

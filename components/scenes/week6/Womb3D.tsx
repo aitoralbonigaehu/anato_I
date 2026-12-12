@@ -8,7 +8,8 @@ import type { V3 } from '@/lib/three-d/math';
 import { useGeoReady } from '@/lib/three-d/offthread';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
-import { WC, WP0, wombModel, type WombOpts, type WombPose } from './womb-model';
+import { WC, WP0, smallBranchThin, wombModel, type WombOpts, type WombPose } from './womb-model';
+import { VillusWall } from './VillusWall';
 
 /**
  * Topic 6, the chorionic sac in the womb in 3D, two stages on one model. First the sac, with villi all round it (the
@@ -43,6 +44,11 @@ const THIN = { open: 1, b1: 1, b2: 1, e: 1, thin: 1 };
 
 const SAC: Spec = {
   S: S_SAC,
+  over: (t, at, p, points) => {
+    if (t < S_SAC[2] || t >= S_SAC[3]) return null;
+    const tip = at(points['biloxka-askea']);
+    return <VillusWall thin={smallBranchThin(p.thin)} tip={tip} />;
+  },
   pose: { ...WP0, open: 0, b1: 0.3, b2: 0, e: 0, ves: 0 },
   opts: {},
   caption: 'Korion-zakua 3Dn, umetokiaren paretan sartuta',
@@ -84,12 +90,12 @@ const SAC: Spec = {
       glide: 0.05,
       key: [KEY.thin, KEY.stem, KEY.blood],
       names: [
-        { id: 'karena-mugaren-meheketa', sub: 'lehenik adar txikienetan', from: 0.2 },
-        { id: 'biloxka-askea' },
+        { id: 'karena-mugaren-meheketa', from: 0.2, small: true },
+        { id: 'biloxka-askea', sub: 'adar txikia · ebakia' },
         { id: 'biloxka-enborra', p: 'enborra-gertu', text: 'Enborrezko biloxka', small: true },
         { id: 'biloxka-arteko-espazioa', text: 'Biloxka arteko gunea', small: true },
       ],
-      note: '4. hilabetetik aurrera: biloxka askeen pareta mehetzen da',
+      note: '4. hilabetetik aurrera · Lehenik adar txikienak mehetzen dira',
     },
     {
       to: THIN,

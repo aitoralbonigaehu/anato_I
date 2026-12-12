@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { BEL_ITEMS, BEL_SYSTEMS, normalizeName, type BelItem, type BelPlate, type BelSystem } from '@/content/belortzioak';
-import { buildStructures, neighbours, structKey, type BelLinks, type BelStructure } from '@/lib/belortzioak-structures';
+import { buildStructures, figureLinks, figureRelations, neighbours, structKey, type BelLinks, type BelStructure } from '@/lib/belortzioak-structures';
 import { studyKey } from '@/lib/study/storage-scope';
 import { noteRecall } from '@/lib/study/activity';
 import { evaluateBelLocation } from './Belortzioak';
@@ -30,7 +30,6 @@ const BY_KEY = new Map(STRUCTURES.map((s) => [s.key, s]));
 const REPEATED = STRUCTURES.filter((s) => s.copies.length > 1);
 const SCORE_KEY = 'enbrioatlas:belortzioak:egiturak';
 const SYS = new Map(BEL_SYSTEMS.map((x) => [x.id, x]));
-const imgOf = (id: string) => `/belortzioak-irudiak/${id}.webp`;
 const clock = () => Date.now();
 
 let linksCache: Record<string, BelLinks> | null = null;
@@ -96,6 +95,35 @@ interface Ask {
   n: number;
 }
 
+interface Visit {
+  key: string;
+  filter: Filter;
+  system: BelSystem | 'denak';
+  query: string;
+  ask: Ask | null;
+}
+
+function RelationRow({ title, items, follow, setNear }: {
+  title: string;
+  items: ReadonlyMap<string, string>;
+  follow: (target: string) => void;
+  setNear: (target: string | null) => void;
+}) {
+  return (
+    <div className={c.relationRow}>
+      <strong>{title}</strong>
+      <ul className={c.chips}>
+        {[...items].map(([target, name]) => (
+          <li key={target}>
+            <button onClick={() => follow(target)} onMouseEnter={() => setNear(target)} onMouseLeave={() => setNear(null)}
+              onFocus={() => setNear(target)} onBlur={() => setNear(null)}>{name} <span aria-hidden="true">→</span></button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function BelStructures({ onOpen, start }: Props) {
   const links = useLinks();
   const [filter, setFilter] = useState<Filter>(() => (start && BY_KEY.get(start)?.copies.length === 1 ? 'denak' : 'errepikatuak'));
@@ -106,6 +134,9 @@ export function BelStructures({ onOpen, start }: Props) {
   const [near, setNear] = useState<string | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [scores, setScores] = useState<Scores>({});
+  const [trail, setTrail] = useState<Visit[]>([]);
+  const previous = trail.at(-1);
+  const heading = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -122,7 +153,8 @@ export function BelStructures({ onOpen, start }: Props) {
 
   const asking = ask && !ask.done ? ask.queue[0] : null;
   const st = BY_KEY.get(asking ?? key) ?? STRUCTURES[0];
-  const info = links?.[st.key];
+  const info = useMemo(() => figureLinks(st, links?.[st.key]), [links, st]);
+  const relations = useMemo(() => figureRelations(st, BY_KEY, info), [st, info]);
   const nb = useMemo(() => neighbours(st), [st]);
   const hidden = !!ask && !ask.done;
   const allTapped = hidden && ask.taps.every(Boolean);
@@ -134,13 +166,37 @@ export function BelStructures({ onOpen, start }: Props) {
     listRef.current?.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [st.key]);
 
-  const choose = (k: string) => {
+  const choose = (k: string, restore?: Visit) => {
     setKey(k);
     setNear(null);
-    setAsk(null);
+    setAsk(restore?.ask ?? null);
     const url = new URL(window.location.href);
     url.hash = `egiturak/${encodeURIComponent(k)}`;
     window.history.replaceState(null, '', url);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
+  const follow = (k: string) => {
+    if (locked || k === st.key || !BY_KEY.has(k)) return;
+    setTrail((visits) => [...visits, { key: st.key, filter, system, query, ask }]);
+    if (!list.some((item) => item.key === k)) {
+      setFilter('denak');
+      setSystem('denak');
+      setQuery('');
+    }
+    choose(k);
+  };
+
+  const back = () => {
+    if (!previous || hidden) return;
+    setTrail((visits) => visits.slice(0, -1));
+    setFilter(previous.filter);
+    setSystem(previous.system);
+    setQuery(previous.query);
+    choose(previous.key, previous);
   };
 
   // ---- practice: find it in every figure ----
@@ -152,6 +208,7 @@ export function BelStructures({ onOpen, start }: Props) {
     };
     const queue = [...from].sort((a, b) => weight(a) - weight(b)).map((s) => s.key);
     if (!queue.length) return;
+    setTrail([]);
     setNear(null);
     setAsk({ queue, copy: 0, taps: BY_KEY.get(queue[0])!.copies.map(() => null), done: false, ok: 0, n: 0 });
   };
@@ -197,7 +254,7 @@ export function BelStructures({ onOpen, start }: Props) {
             Denak <span className={c.n}>{STRUCTURES.length}</span>
           </button>
         </div>
-        <select className={c.select} value={system} onChange={(e) => setSystem(e.target.value as BelSystem | 'denak')} aria-label="Sistema">
+        <select className="study-select" value={system} onChange={(e) => setSystem(e.target.value as BelSystem | 'denak')} aria-label="Sistema">
           <option value="denak">Sistema guztiak</option>
           {BEL_SYSTEMS.map((x) => (
             <option key={x.id} value={x.id}>
@@ -216,7 +273,7 @@ export function BelStructures({ onOpen, start }: Props) {
             const r = scores[s.key];
             return (
               <li key={s.key}>
-                <button className={s.key === st.key ? c.isOn : undefined} aria-current={s.key === st.key} onClick={() => choose(s.key)} disabled={hidden}>
+                <button className={s.key === st.key ? c.isOn : undefined} aria-current={s.key === st.key} onClick={() => { setTrail([]); choose(s.key); }} disabled={hidden}>
                   <span className={c.name}>{s.name}</span>
                   {s.copies.length > 1 && <span className={c.times} title={`${s.copies.length} irudi`}>×{s.copies.length}</span>}
                   {r && <span className={r.ok >= r.n ? c.dotOk : c.dotBad} title={`${r.ok}/${r.n} aldiz irudi guztietan aurkitua`} />}
@@ -228,13 +285,18 @@ export function BelStructures({ onOpen, start }: Props) {
         </ol>
 
         <div className={c.main}>
+          {previous && !hidden && (
+            <button className={c.back} onClick={back}>
+              ← {previous.ask && !previous.ask.done ? 'Itzuli probara' : 'Atzera'} · {BY_KEY.get(previous.key)?.name}
+            </button>
+          )}
           <header className={c.head}>
             <div>
               <p className="kicker">
                 {st.systems.map((x) => SYS.get(x)?.short).join(' · ')}
                 {st.group && !BEL_SYSTEMS.some((x) => x.title === st.group || x.short === st.group) && <> · {st.group}</>}
               </p>
-              <h2 className={c.title}>{hidden ? <>Non dago <b>{st.name}</b>?</> : st.name}</h2>
+              <h2 ref={heading} tabIndex={-1} className={c.title}>{hidden ? <>Non dago <b>{st.name}</b>?</> : st.name}</h2>
               <p className={c.sub}>
                 {hidden
                   ? `Sakatu irudi bakoitzean, ordenan (${Math.min(ask!.copy + 1, st.copies.length)}/${st.copies.length}).`
@@ -289,11 +351,11 @@ export function BelStructures({ onOpen, start }: Props) {
                   </div>
                   <Spot plate={cp.plate} item={cp.item} other={show ? nearItem(cp) : null} show={show} close={close && show} tap={tap} onTap={current ? (p) => tapAt(i, p) : undefined} />
                   {tap && <p className={tap.right ? c.ok : c.bad}>{tap.right ? 'Bai, hor dago.' : 'Ez: argituta dagoena da.'}</p>}
-                  {show && cp.near.length > 0 && (
+                  {!locked && cp.near.length > 0 && (
                     <p className={c.nearLine}>
                       <span>Ondoan:</span>
                       {cp.near.slice(0, 3).map((o) => (
-                        <button key={o.key} className={near === structKey(o.name) ? c.isNear : undefined} onMouseEnter={() => setNear(structKey(o.name))} onMouseLeave={() => setNear(null)} onFocus={() => setNear(structKey(o.name))} onBlur={() => setNear(null)} onClick={() => !locked && choose(structKey(o.name))} disabled={locked}>
+                        <button key={o.key} className={near === structKey(o.name) ? c.isNear : undefined} onMouseEnter={() => setNear(structKey(o.name))} onMouseLeave={() => setNear(null)} onFocus={() => setNear(structKey(o.name))} onBlur={() => setNear(null)} onClick={() => follow(structKey(o.name))}>
                           {o.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}
                         </button>
                       ))}
@@ -313,16 +375,23 @@ export function BelStructures({ onOpen, start }: Props) {
             </div>
           )}
 
-          {(!hidden || allTapped) && (
+          {!locked && (relations.atlas.size > 0 || relations.groups.size > 0) && (
+            <section className={c.relations} aria-label="Lotutako egiturak">
+              {relations.atlas.size > 0 && <RelationRow title="Atlaseko loturak" items={relations.atlas} follow={follow} setNear={setNear} />}
+              {[...relations.groups].map(([group, items]) => <RelationRow key={group} title={`Legendan · ${group}`} items={items} follow={follow} setNear={setNear} />)}
+            </section>
+          )}
+
+          {!locked && (
             <div className={c.cards}>
               {nb.length > 0 && (
                 <section className={c.card}>
-                  <h3>Beti ondoan</h3>
-                  <p className={c.hint}>Irudietan haren ondoan dagoena; zenbakia: zenbat iruditan.</p>
+                  <h3>Irudian gertu</h3>
+                  <p className={c.hint}>Zenbakiak adierazten du zenbat iruditan ageri diren elkarren ondoan.</p>
                   <ul className={c.chips}>
                     {nb.map((x) => (
                       <li key={x.key}>
-                        <button onMouseEnter={() => setNear(x.key)} onMouseLeave={() => setNear(null)} onClick={() => !locked && choose(x.key)} disabled={locked} className={near === x.key ? c.isNear : undefined}>
+                        <button onMouseEnter={() => setNear(x.key)} onMouseLeave={() => setNear(null)} onFocus={() => setNear(x.key)} onBlur={() => setNear(null)} onClick={() => follow(x.key)} className={near === x.key ? c.isNear : undefined}>
                           {x.name}
                           {x.times > 1 && <span className={c.times}>×{x.times}</span>}
                         </button>
@@ -339,7 +408,7 @@ export function BelStructures({ onOpen, start }: Props) {
                 ) : info?.notes.length ? (
                   <>
                     <p className={c.hint}>
-                      {info.loose ? 'Izen osoa ez dago apunteetan; haren hitzak dituzten esaldiak:' : `${info.mentions} aldiz aipatua`} · {info.topics.map((t) => `${t}.`).join(', ')} gaia
+                      {info !== links[st.key] ? 'Hautatutako pasarteak' : info.loose ? 'Izen osoa ez dago apunteetan. Haren hitzak dituzten esaldiak' : `${info.mentions} aldiz aipatua`} · {info.topics.map((t) => `${t}.`).join(', ')} gaia
                     </p>
                     <ul className={c.notes}>
                       {info.notes.map((n, i) => (

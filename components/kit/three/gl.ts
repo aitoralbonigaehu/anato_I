@@ -421,6 +421,59 @@ const TARGET: Record<GLState, { sat: number; bright: number; glow: [number, numb
   ctx: { sat: 0.72, bright: 0.78, glow: [1, 1, 1], amt: 0 },
 };
 
+/** Per layer: multiple cells can draw the same immutable mesh with different matrices and materials.
+ * Streams own their instance attributes. A slot that starts deforming keeps a private geometry. */
+export function createPoseGeometries() {
+  const shared = new Map<Mesh, { geo: BufferGeometry; users: number }>();
+
+  function acquire(mesh: Mesh, stream?: Stream3) {
+    const entry = !stream && shared.get(mesh);
+    if (entry) {
+      entry.users++;
+      return entry.geo;
+    }
+    perfCount('glUpload');
+    const geo = geometryOf(mesh, stream);
+    if (!stream) shared.set(mesh, { geo, users: 1 });
+    return geo;
+  }
+
+  function release(mesh: Mesh, geo: BufferGeometry) {
+    const entry = shared.get(mesh);
+    if (entry?.geo === geo) {
+      if (--entry.users) return;
+      shared.delete(mesh);
+    }
+    geo.dispose();
+  }
+
+  function change(old: Mesh, geo: BufferGeometry, mesh: Mesh, stream?: Stream3) {
+    // Three keeps the original GPU buffer sizes. Rebuild only the geometry when
+    // an attribute appears, disappears or changes size, retaining the slot's materials.
+    if (old.pos.length !== mesh.pos.length || old.nrm.length !== mesh.nrm.length ||
+        old.idx.length !== mesh.idx.length || old.uv.length !== mesh.uv.length ||
+        old.tint?.length !== mesh.tint?.length || old.rest?.length !== mesh.rest?.length) {
+      release(old, geo);
+      return acquire(mesh, stream);
+    }
+    perfCount('glUpload');
+    const entry = shared.get(old);
+    if (entry?.geo === geo) {
+      if (entry.users > 1) {
+        entry.users--;
+        const detached = geometryOf(mesh, stream);
+        // Preserve the same depth-sort centre as an in-place update.
+        detached.boundingSphere = geo.boundingSphere?.clone() ?? null;
+        return detached;
+      }
+      shared.delete(old);
+    }
+    updateGeometry(geo, mesh);
+    return geo;
+  }
+  return { acquire, release, change };
+}
+
 interface Slot {
   mesh: Mesh;
   /** A stream's constant per-copy data (its geometry is built with it) and the route last copied in. */
@@ -605,6 +658,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
   camera.matrixAutoUpdate = false;
   camera.matrixWorldAutoUpdate = false;
   const slots = new Map<string, Slot>();
+  const geometries = createPoseGeometries();
   let frame: GLFrame | null = null;
   let applied: GLFrame | null = null;
   let pending = false;
@@ -770,27 +824,18 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
     for (const it of f.items) {
       let s = slots.get(it.key);
       // A stream's geometry carries its copies: another set of copies (or none) needs a new slot.
-      if (s && (s.cells !== it.stream?.cells || s.gates !== it.stream?.gates || s.mesh.uv.length !== it.mesh.uv.length)) {
+      if (s && (s.cells !== it.stream?.cells || s.gates !== it.stream?.gates)) {
         drop(it.key, s);
         s = undefined;
       }
       if (s && s.mesh !== it.mesh) {
-        perfCount('glUpload');
-        if (s.mesh.pos.length === it.mesh.pos.length && s.mesh.idx.length === it.mesh.idx.length) {
-          // Geometry owns references, not copies into the old mesh-cache entry. Also update UVs
-          // and indices: equal counts do not imply identical topology. Frustum bounds are unused.
-          updateGeometry(s.geo, it.mesh);
-        } else {
-          s.geo.dispose();
-          s.geo = geometryOf(it.mesh, it.stream);
-          s.body.geometry = s.geo;
-          s.edge.geometry = s.geo;
-        }
+        s.geo = geometries.change(s.mesh, s.geo, it.mesh, it.stream);
+        s.body.geometry = s.geo;
+        s.edge.geometry = s.geo;
         s.mesh = it.mesh;
       }
       if (!s) {
-        perfCount('glUpload');
-        const geo = geometryOf(it.mesh, it.stream);
+        const geo = geometries.acquire(it.mesh, it.stream);
         const su = it.stream && streamUniforms();
         const mat = bodyMaterial(sharedU, su);
         const edgeMat = edgeMaterial(su);
@@ -839,7 +884,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
 
   function drop(key: string, s: Slot) {
     scene.remove(s.body, s.edge);
-    s.geo.dispose();
+    geometries.release(s.mesh, s.geo);
     s.mat.dispose();
     s.edgeMat.dispose();
     slots.delete(key);
@@ -1147,7 +1192,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
       CSS_EVENTS.forEach((e) => watched.removeEventListener(e, onCss, true));
       window.removeEventListener('resize', kick);
       for (const s of slots.values()) {
-        s.geo.dispose();
+        geometries.release(s.mesh, s.geo);
         s.mat.dispose();
         s.edgeMat.dispose();
       }

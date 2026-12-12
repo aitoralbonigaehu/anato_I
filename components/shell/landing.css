@@ -786,6 +786,23 @@ a.pl-in:focus-visible .pl-go {
 }
 
 @media (max-width: 560px) {
+  .hm-top { padding-block: 24px; gap: 16px; }
+  .landing .hm-side .hero-more { display: grid; gap: 5px; }
+  .landing .hm-side .hero-more > span { display: none; }
+  .landing .hm-side .hero-more a { width: fit-content; padding-block: 4px; }
+  .scr-glass { height: clamp(300px, 78vw, 355px); border-radius: 20px; }
+  .scr-glass .lp-reel-media {
+    inset: 0 auto auto 50%;
+    translate: -50% 0;
+    height: calc(100% - 78px);
+  }
+  .scr-cap { left: 16px; bottom: 14px; max-width: calc(100% - 92px); gap: 4px; }
+  .scr-cap b { font-size: 19px; }
+  .scr-open { top: 12px; bottom: auto; right: 12px; height: 40px; padding-inline: 13px; font-size: 12.5px; }
+  .scr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; }
+  .scr-strip button { min-height: 42px; gap: 5px; }
+  .scr-strip button span { gap: 4px; white-space: normal; }
+  .scr-strip button em { font-size: 14px; }
   .pls {
     grid-template-columns: minmax(0, 1fr);
   }

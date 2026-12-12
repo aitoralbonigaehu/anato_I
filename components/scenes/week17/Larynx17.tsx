@@ -176,11 +176,11 @@ const specM: StageSpec<LarynxPose, LarynxOpts> = {
       glide: 0.08,
       dim: ['bagoa', 'goiko-laringe-nerbioa', 'laringe-atzerakaria', 'tarteko-ertzatzailea', 'beheko-ertzatzailea', 'laringe-barneko-muskuluak', 'tiroide-kartilagoa', 'krikoide-kartilagoa'],
       names: [
-        { id: 'bagoa', sub: 'X. bikotea', from: 0.1 },
+        { id: 'bagoa', sub: 'X. bikotea', from: 0.2 },
         { id: 'goiko-laringe-nerbioa', text: 'Goiko nerbio laringeoa', sub: 'IV. arkura', from: 0.35 },
         { id: 'laringe-atzerakaria', text: 'Laringe nerbio atzerakaria', sub: 'VI. arkura', from: 0.6 },
       ],
-      note: 'Bagoaren lepoko adar nagusiak: goiko laringeoa IV.era, atzerakaria VI.era',
+      note: 'Jarraitu bagoaren adarrei: goiko laringeoa IV.era, atzerakaria VI.era',
     },
     {
       cam: VIEW(96, 20, [0.4, 0.2, -1]),

@@ -53,8 +53,8 @@ const alignOf = (e: LabelEntry): Pos['align'] => e.align ?? (e.ax !== undefined 
 /**
  * In every column of names (one side of their points, one half of the frame), the names may trade the
  * column's slots so fewer leaders cross. The slots are the scene's own (spacing and the free corners
- * stay as designed); only who sits where changes. A new seating is taken only if strictly fewer
- * leaders cross and no name breaks a layout rule (tests/labels.test: frame, toolbar, pills, names on
+ * stay as designed); only who sits where changes. A new seating needs fewer crossings, or the same
+ * number with a covered name restored. No new layout rule may break (frame, toolbar, pills, names on
  * names, leaders through names) at the drawn and the grown size; otherwise the scene's layout stands.
  * A name with `noArrange` keeps its place (it still counts as an obstacle), and so does every name of a
  * scene marked `noArrange` (see SceneView). Returns the new place of each moved entry.
@@ -98,40 +98,57 @@ export function arrangeLabels(entries: LabelEntry[], shape: Shape, o: { pillL?: 
     });
     return { bits, crossings };
   };
-  const homeSolo = live.map((_, i) => solo(i, home[i]));
-  const homeDuo: number[][] = live.map(() => new Array<number>(n).fill(0));
+  const issues = live.map((_, i) => solo(i, home[i]));
+  const pairIssues: number[][] = live.map(() => new Array<number>(n).fill(0));
   const nowCross: number[][] = live.map(() => new Array<number>(n).fill(0));
+  let clear = !issues.some(Boolean);
   for (let i = 0; i < n; i++)
     for (let j = i + 1; j < n; j++) {
       const d = duo(i, home[i], j, home[j]);
-      homeDuo[i][j] = d.bits;
+      pairIssues[i][j] = d.bits;
       nowCross[i][j] = d.crossings;
+      if (d.bits || d.crossings) clear = false;
     }
+  // Most frames already have an unobstructed layout. There is no better
+  // seating to find, even during a camera move with many labelled tissues.
+  if (clear) return moved;
 
   /**
    * New places for some names (the rest stay where they are now), taken only if every name keeps the
-   * rules it kept at home and fewer leaders cross. Returns whether they were taken.
+   * rules it already met and the picture becomes clearer.
    */
   const attempt = (change: Map<number, Pos>) => {
     const at = (i: number) => change.get(i) ?? pos[i];
     let delta = 0;
-    const next = new Map<number, number>();
+    let restored = false;
+    const next = new Map<number, { bits: number; crossings: number }>();
     // A moved name must fit its new slot outright; a name that stays may lose nothing it had.
-    for (const i of change.keys()) if (solo(i, at(i))) return false;
+    for (const i of change.keys()) {
+      if (solo(i, at(i))) return false;
+      if (issues[i]) restored = true;
+    }
     for (const i of change.keys())
       for (let j = 0; j < n; j++) {
         if (j === i || (change.has(j) && j < i)) continue;
         const [a, b] = i < j ? [i, j] : [j, i];
         const d = duo(a, at(a), b, at(b));
-        if (d.bits & ~homeDuo[a][b]) return false;
+        if (d.bits & ~pairIssues[a][b]) return false;
         // Two names sharing a slot (one after the other) may keep sharing it; nothing else may touch a moved name.
         if (d.bits && !(change.has(a) && change.has(b) && at(a) === at(b))) return false;
         delta += d.crossings - nowCross[a][b];
-        next.set(a * n + b, d.crossings);
+        if (d.bits !== pairIssues[a][b]) restored = true;
+        next.set(a * n + b, d);
       }
-    if (delta >= 0) return false;
-    for (const [i, p] of change) pos[i] = p;
-    for (const [k, c] of next) nowCross[Math.floor(k / n)][k % n] = c;
+    if (delta > 0 || (delta === 0 && !restored)) return false;
+    for (const [i, p] of change) {
+      pos[i] = p;
+      issues[i] = 0;
+    }
+    for (const [k, d] of next) {
+      const a = Math.floor(k / n), b = k % n;
+      nowCross[a][b] = d.crossings;
+      pairIssues[a][b] = d.bits;
+    }
     return true;
   };
 
@@ -237,8 +254,7 @@ function LabelLayer({ col, fixed }: { col: LabelCollector; fixed?: boolean }) {
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   // A name that unmounts (or mounts) between frames redraws the layer before the paint.
   useLayoutEffect(() => col.listen(redraw), [col]);
-  const list = [...col.entries.entries()];
-  col.drawn = col.version;
+  const list = col.readForLayout();
   // Judged as each label draws itself (its state's size and its growth) at the drawn and the grown size,
   // with the character estimate, so the server and the client seat the names alike.
   const shape: Shape = (e, p) => {

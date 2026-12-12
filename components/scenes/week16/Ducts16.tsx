@@ -222,6 +222,7 @@ const spec10: StageSpec<DuctPose, DuctOpts> = {
     { cam: CAM(12.5, [0, -0.2, 0]) },
     {
       to: { female: 1 },
+      opts: { section: 1 },
       run: [0.08, 0.9],
       cam: CAM(12.5, [0, -0.2, 0]),
       glide: 0.06,
@@ -236,14 +237,16 @@ const spec10: StageSpec<DuctPose, DuctOpts> = {
     },
     {
       to: { fuse: 1 },
-      run: [0.08, 0.85],
-      cam: CAM(8.5, [0, -1.0, 0], 10, 30),
+      steady: true,
+      run: [0.2, 0.9],
+      cam: CAM(5.2, [0, -1.0, 0], 4, 8),
       glide: 0.05,
       dim: ['utero-hodia', 'uteroa'],
       names: [{ id: 'utero-hodia', sub: 'trenkada galdu: hodi bakarra', from: 0.25 }],
       note: 'Beherantz eta erdialderantz luzatzen dira eta erraboil sinubaginalean amaitzen. Hasieran trenkadatuta; trenkada galdu: utero hodia',
     },
     {
+      opts: { section: 0 },
       cam: CAM(10.5, [0, -0.15, 0], -30, 12),
       glide: 0.06,
       dim: ['uteroa', 'falopioren-tronpak'],
@@ -506,7 +509,7 @@ const spec16: StageSpec<DuctPose, DuctOpts> = {
         { id: 'obarioa', sub: 'abdomenetik pelbisera (bide motzagoa)' },
         { id: 'gubernakulua', sub: 'pelbis hezurraren aurretik → ezpain handien larruazala', from: 0.5 },
       ],
-      note: 'Obulutegiek ere abdomenetik pelbisera; iztai hodia hasi eta ia desagertu. Gubernakulua pelbis hezurraren aurretik ezpain handien larruazaleraino; ez da horrenbeste txikitzen',
+      note: 'Obulutegiak abdomenetik pelbisera jaisten dira, iztai hodia zeharkatu gabe. Gubernakulua ezpain handien larruazaleraino iristen da.',
     },
     {
       to: { gub: 0, ligaments: 1 },
@@ -524,8 +527,8 @@ const spec16: StageSpec<DuctPose, DuctOpts> = {
       cam: CAM(9, [1.2, -1.8, 0.4], 44, -4),
       glide: 0.06,
       dim: ['uteroaren-lotailu-biribila'],
-      names: [{ id: 'uteroaren-lotailu-biribila', sub: 'iztai hodia: hau bakarrik pasatzen da' }],
-      note: 'Emeetan iztai hodia guztiz itxita eta txikiagoa: ez dira muskulu eta fasziak arrastatzen, lotailu biribila bakarrik pasatzen da',
+      names: [{ id: 'uteroaren-lotailu-biribila', sub: 'iztai hoditik igarotzen da' }],
+      note: 'Uteroaren lotailu biribilak iztai hodia zeharkatzen du ezpain handietara bidean. Obulutegia pelbisean geratzen da.',
     },
   ],
 };

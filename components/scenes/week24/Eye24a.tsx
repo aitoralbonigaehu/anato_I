@@ -2,7 +2,9 @@
 
 import type { V3 } from '@/lib/three-d/math';
 import { RIGHT24, poseStage24, type StageSpec } from './common';
-import { GLOBE0, globeModel, type GlobeOpts, type GlobePose } from './globe-model';
+import { GLOBE0, globeModel, aqueousPath, chamberPath, drainageLoss, pupilRadius, type GlobeOpts, type GlobePose } from './globe-model';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import type { At3 } from '@/components/kit/three/Stage3D';
 import { SITE24 } from './sites';
 import { C24 } from './tones';
 
@@ -39,6 +41,36 @@ const KEY_CHAMBERS = [
 const WHOLE = (k = 0) => SIDE(7.2 - k, [0, 0.05, -0.35]);
 const FRONT = SIDE(3.6, [0, 0.5, 0.78], -76, 10);
 const CILIARY_CAM = SIDE(2.9, [0, 0.78, 0.66], -80, 10);
+const CHAMBER_CAM = SIDE(2.45, [0, 0.49, 0.82], -90, 0);
+const drainage = (at: At3, p: GlobePose) =>
+  <MotionPath at={at} points={travelled(aqueousPath, p.flow / 16)} color="#86faff" />;
+function chamberFlow(at: At3, p: GlobePose) {
+  if (p.flow < 16) return drainage(at, p);
+  const loss = drainageLoss(p);
+  return <>
+    <MotionPath at={at} points={aqueousPath} color="#86faff" opacity={1 - 0.7 * loss} />
+    <MotionPath at={at} points={chamberPath} color="#86faff" opacity={loss} />
+    <MotionPath at={at} points={aqueousPath.slice(-1)} color="#ffbd63" opacity={loss} track />
+  </>;
+}
+
+// The sagittal section cannot show the circular aperture. Project the same
+// pupil radius in a face-on view, keeping the outer iris fixed.
+function IrisFace({ pupil }: { pupil: number }) {
+  const radius = 80 * pupilRadius(pupil) / 0.8;
+  return <g transform="translate(833 470)" textAnchor="middle" pointerEvents="none">
+    <rect x="-108" y="-112" width="216" height="222" rx="14" fill="#121722" stroke="#424c5e"/>
+    <circle cy="-11" r="82" fill="#17344c" stroke="#8ab6db" strokeWidth="2"/>
+    <g transform="translate(0 -11)">
+      {Array.from({ length: 84 }, (_, i) =>
+        <path key={i} transform={`rotate(${i * 360 / 84})`} d={`M${radius} 0 Q52 ${3 * Math.sin(i)} ${72 + 6 * Math.cos(5 * i)} 0`}
+          fill="none" stroke={['#76c5cc','#4984ab','#356b8b','#92baca'][i % 4]} strokeWidth={2 + Math.sin(i)} />)}
+      <circle r={radius} fill="#090d18" stroke="#101f2a" strokeWidth="4"/>
+      <ellipse cx="-21" cy="-23" rx="10" ry="6" fill="white" opacity=".58"/>
+    </g>
+    <text y="95" fontSize="16" fontWeight="600" fill="#d9ebff">Aurreko ikuspegia</text>
+  </g>;
+}
 const BACK = SIDE(3.6, [0, 0.55, -0.7], -92, 8);
 
 // ———————————————————————— 1. Sarrera ————————————————————————
@@ -163,9 +195,9 @@ const specUvea: StageSpec<GlobePose, GlobeOpts> = {
       dim: ['koroidea', 'erretina'],
       names: [
         { id: 'koroidea', text: 'Koroidea', sub: 'odol hodiz eratutako geruza' },
-        { id: 'erretina', text: 'Erretina', sub: 'koroideak odoleztatzen du' },
+        { id: 'erretina', text: 'Erretina', sub: 'koroideak kanpoko geruzak elikatzen ditu' },
       ],
-      note: 'Ubea batez ere odol hodiz eratutako geruza da (baskularra, mesodermoaren eratorria): erretina inguratzen du, erretina odoleztatzeko',
+      note: 'Ubea batez ere odol hodiz eratutako geruza da (baskularra, mesodermoaren eratorria). Koroideko odol hodietatik iristen zaizkie oxigenoa eta mantenugaiak erretinako foto-hartzaileei',
     },
     {
       to: { focus: 0.95 },
@@ -188,6 +220,7 @@ export const Uvea24 = poseStage24(specUvea, globe);
 export const S_IRIS = [0, 0.2, 0.4, 0.6, 0.8] as const;
 const specIris: StageSpec<GlobePose, GlobeOpts> = {
   S: S_IRIS,
+  over: (t, _at, p) => t >= S_IRIS[3] ? <IrisFace pupil={p.pupil} /> : null,
   pose: { ...GLOBE0 },
   opts: {},
   site: SITE24.globe,
@@ -265,7 +298,8 @@ export const Iris24 = poseStage24(specIris, globe);
 export const S_CIL = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88] as const;
 const specCil: StageSpec<GlobePose, GlobeOpts> = {
   S: S_CIL,
-  pose: { ...GLOBE0 },
+  over: (t, at, p) => t >= S_CIL[3] && t < S_CIL[5] ? drainage(at, p) : null,
+  pose: { ...GLOBE0, focus: 0 },
   opts: {},
   site: SITE24.globe,
   arrive: 'Irisaren eta koroidearen mugara: gorputz eta muskulu ziliarrak',
@@ -298,21 +332,23 @@ const specCil: StageSpec<GlobePose, GlobeOpts> = {
     },
     {
       to: { focus: 1 },
-      run: [0.05, 0.45],
-      cam: CILIARY_CAM,
+      run: [0.17, 0.78],
+      cam: SIDE(3.35, [0, 0.23, 0.62], -90, 0),
+      fit: false,
       glide: 0.06,
       dim: ['muskulu-ziliarra', 'euspen-lotailua', 'kristalinoa'],
       names: [
-        { id: 'muskulu-ziliarra', text: 'Muskulu ziliarrak tiratzen', sub: 'lotailuetatik' },
+        { id: 'muskulu-ziliarra', text: 'Muskulu ziliarra', sub: 'erlaxatzen' },
         { id: 'euspen-lotailua', text: 'Euspen lotailua', from: 0.2 },
         { id: 'kristalinoa', text: 'Kristalinoa argaltzen', sub: 'gutxiago tiratzean, kurbadura handiago', from: 0.4 },
       ],
-      note: 'Muskulu ziliarrek lotailuetatik tiratzean kristalinoa argaldu egiten da; gutxiago tiratzean kristalinoaren kurbadura handitzen da',
+      note: 'Urrunera begiratzeko, muskulu ziliarra erlaxatu, lotailuak tenkatu eta kristalinoa lautu egiten da.',
     },
     {
       to: { focus: 0.5, aqueous: 1, flow: 8 },
       run: [0.05, 0.95],
-      cam: SIDE(3.1, [0, 0.62, 0.8], -78, 10),
+      cam: CHAMBER_CAM,
+      fit: false,
       glide: 0.08,
       dim: ['humore-urtsua', 'gorputz-ziliarra', 'atzeko-ganbara', 'aurreko-ganbara', 'begi-ninia'],
       names: [
@@ -326,7 +362,8 @@ const specCil: StageSpec<GlobePose, GlobeOpts> = {
     {
       to: { flow: 16 },
       run: [0, 1],
-      cam: SIDE(3.1, [0, 0.72, 0.84], -78, 10),
+      cam: CHAMBER_CAM,
+      fit: false,
       glide: 0.06,
       dim: ['schlemm-hodia', 'humore-urtsua', 'muskulu-ziliarra'],
       names: [
@@ -355,10 +392,10 @@ const specCil: StageSpec<GlobePose, GlobeOpts> = {
       glide: 0.1,
       dim: ['erretina-itsua', 'ikusmen-erretina'],
       names: [
-        { id: 'erretina-itsua', text: 'Erretina itsua', sub: 'aurreko 1/5: zelula ganglionarrik ez' },
+        { id: 'erretina-itsua', text: 'Erretina itsua', sub: 'aurreko 1/5 · foto-hartzailerik gabe' },
         { id: 'ikusmen-erretina', text: 'Ikusmen erretina', sub: 'atzeko 4/5: funtzionala', from: 0.4 },
       ],
-      note: 'Erretinak bi atal ditu: aurreko bostena, erretina itsua (ez funtzionala, zelula ganglionarrik ez); atzeko lau bostenak, ikusmen erretina (funtzionala, zelula ganglionarrekin)',
+      note: 'Aurreko bostenean ez dago foto-hartzailerik. Ikusmen erretina atzeko lau bostenetan dago, kono, bastoi eta zelula ganglionarrekin',
     },
   ],
 };
@@ -399,8 +436,8 @@ const specScl: StageSpec<GlobePose, GlobeOpts> = {
       cam: SIDE(3.4, [0, 0.4, 0.95], -74, 8),
       glide: 0.08,
       dim: ['kornea'],
-      names: [{ id: 'kornea', text: 'Kornea', sub: 'ez dago odoleztatuta → transplanteetan errefusik ez' }],
-      note: 'Kornea ez dago odoleztatuta: oso garrantzitsua transplanteetan, errefusik ez delako gertatzen',
+      names: [{ id: 'kornea', text: 'Kornea', sub: 'odol hodirik gabe' }],
+      note: 'Kornea osasuntsuak ez du odol hodirik. Transplanteetan errefusa gerta daiteke',
     },
   ],
 };
@@ -419,7 +456,8 @@ const specHyal: StageSpec<GlobePose, GlobeOpts> = {
   key: [
     { color: C24.artery, text: 'arteria hialoidea' },
     { color: C24.vitreous, text: 'gorputz beirakara' },
-    { color: C24.retina, text: 'erretina' },
+    { color: C24.retina, text: 'erretina neurosentsoriala' },
+    { color: C24.pigment, text: 'pigmentu epitelioa' },
     { color: C24.choroid, text: 'koroidea' },
   ],
   steps: [
@@ -461,9 +499,9 @@ const specHyal: StageSpec<GlobePose, GlobeOpts> = {
       dim: ['gorputz-beirakara', 'erretina', 'koroidea'],
       names: [
         { id: 'gorputz-beirakara', text: 'Humore beirakara', sub: 'gai gelatinotsua' },
-        { id: 'erretina', text: 'Erretina', sub: 'koroidearen kontra mantentzen du', from: 0.4 },
+        { id: 'erretina', text: 'Erretina neurosentsoriala', sub: 'pigmentu epitelioaren ondoan', from: 0.4 },
       ],
-      note: 'Begiaren barnean humore beirakara sortzen da, gai gelatinotsua: erretina koroidearen kontra mantentzen du, koroideak ondo odoleztatzeko',
+      note: 'Humore beirakarak erretinari eusten laguntzen du. Pigmentu epitelioa erretina neurosentsorialaren eta koroidearen artean dago',
     },
     {
       to: { detach: 1 },
@@ -471,8 +509,8 @@ const specHyal: StageSpec<GlobePose, GlobeOpts> = {
       cam: BACK,
       glide: 0.06,
       dim: ['erretinaren-desprendimendua', 'koroidea', 'erretina'],
-      names: [{ id: 'erretinaren-desprendimendua', text: 'Erretinaren desprendimendua', sub: 'odoleztatu gabe, hil egingo da', from: 0.45 }],
-      note: 'Istripu baten ondorioz erretina koroidetik askatzen bada, erretinaren desprendimendua: konpondu behar da, bestela zati hori odoleztatu gabe gelditu eta hil egingo da',
+      names: [{ id: 'erretinaren-desprendimendua', text: 'Erretinaren desprendimendua', sub: 'pigmentu epiteliotik askatuta', from: 0.45 }],
+      note: 'Erretina neurosentsoriala pigmentu epiteliotik askatzen da. Pigmentu epitelioa koroidearen ondoan geratzen da. Foto-hartzaileei oxigeno eta mantenugai gutxiago irits dakizkieke',
     },
   ],
 };
@@ -514,7 +552,7 @@ const specCornea: StageSpec<GlobePose, GlobeOpts> = {
       glide: 0.06,
       dim: ['aurreko-ganbara', 'kornea', 'kristalinoa'],
       names: [{ id: 'aurreko-ganbara', text: 'Aurreko ganbara', sub: 'kornearen eta kristalinoaren artean' }],
-      note: 'Barrunbea handituz doa, eta azkenean aurreko ganbara osatzen da kornearen eta kristalinoaren artean. Kornea ez dago odoleztatuta: transplanteetan ez du errefusik ematen',
+      note: 'Barrunbea handituz doa, eta azkenean aurreko ganbara osatzen da kornearen eta kristalinoaren artean. Kornea osasuntsuak ez du odol hodirik',
     },
     {
       cam: SIDE(2.6, [0, 0.2, 0.84], -76, 8),
@@ -528,9 +566,9 @@ const specCornea: StageSpec<GlobePose, GlobeOpts> = {
       run: [0.1, 0.8],
       cam: SIDE(3.8, [0, 0.3, 0.72], -78, 8),
       glide: 0.08,
-      dim: ['kornea', 'aurreko-ganbara', 'kristalinoa', 'argi-izpiak'],
+      dim: ['kornea', 'aurreko-ganbara', 'kristalinoa', 'begi-niniaren-mintza', 'begi-ninia', 'argi-izpiak'],
       names: [
-        { id: 'begi-ninia', text: 'Mintza endekatu: zuloa', from: 0.2 },
+        { id: 'begi-ninia', text: 'Mintza endekatu: zuloa', from: 0.3 },
         { id: 'argi-izpiak', text: 'Argiaren bidea libre', sub: 'kornea, aurreko ganbara, kristalinoa: gardenak', from: 0.55 },
       ],
       note: 'Mintza denborarekin endekatzen da: kornea eta kristalinoaren artean zulo bat geratzen da. Kristalinoa gardena bihurtzen da eta, egitura guztiak gardenak direnez, argiaren bidea libre geratzen da',
@@ -544,8 +582,9 @@ export const Cornea24 = poseStage24(specCornea, globe);
 export const S_CHAMB = [0, 0.2, 0.4, 0.6, 0.8] as const;
 const specChamb: StageSpec<GlobePose, GlobeOpts> = {
   S: S_CHAMB,
+  over: (t, at, p) => t >= S_CHAMB[1] ? chamberFlow(at, p) : null,
   pose: { ...GLOBE0, central: 1 },
-  opts: {},
+  opts: { drainage: true },
   site: SITE24.globe,
   arrive: 'Begiaren ganbarak: aurrekoa, atzekoa eta gorputz beirakara',
   caption: CAP,
@@ -565,7 +604,8 @@ const specChamb: StageSpec<GlobePose, GlobeOpts> = {
     {
       to: { aqueous: 1, flow: 8 },
       run: [0.05, 0.95],
-      cam: SIDE(3.1, [0, 0.6, 0.8], -78, 10),
+      cam: CHAMBER_CAM,
+      fit: false,
       glide: 0.08,
       dim: ['humore-urtsua', 'gorputz-ziliarra', 'atzeko-ganbara', 'aurreko-ganbara', 'begi-ninia'],
       names: [
@@ -577,7 +617,8 @@ const specChamb: StageSpec<GlobePose, GlobeOpts> = {
     {
       to: { flow: 16 },
       run: [0, 1],
-      cam: SIDE(2.4, [0, 0.8, 0.86], -78, 10),
+      cam: CHAMBER_CAM,
+      fit: false,
       glide: 0.08,
       dim: ['schlemm-hodia', 'humore-urtsua', 'kornea'],
       names: [{ id: 'schlemm-hodia', text: 'Schlemm hodia', sub: 'kornearen oinaldean: zain sistemara' }],
@@ -588,22 +629,25 @@ const specChamb: StageSpec<GlobePose, GlobeOpts> = {
       run: [0.1, 0.9],
       cam: SIDE(4.8, [0, 0.55, -0.15], -86, 8),
       glide: 0.1,
-      dim: ['zelula-ganglionarrak', 'erretina', 'gorputz-beirakara', 'humore-urtsua'],
+      dim: ['zelula-ganglionarrak', 'erretina', 'gorputz-beirakara', 'humore-urtsua', 'schlemm-hodia'],
       names: [
-        { id: 'gorputz-beirakara', text: 'Presioa igo', sub: 'erretinaren aurka' },
-        { id: 'zelula-ganglionarrak', text: 'Zelula ganglionarrak hiltzen', sub: 'ez dira erregeneratzen: itsumen eremua', from: 0.45 },
+        { id: 'schlemm-hodia', text: 'Xurgapen txikiagoa', from: 0.18 },
+        { id: 'gorputz-beirakara', text: 'Begi barneko presioa igo', from: 0.3 },
+        { id: 'zelula-ganglionarrak', text: 'Zelula ganglionarrak', sub: 'eremu kaltetua', from: 0.45 },
       ],
-      note: 'Glaukoma: ekoizpen eta xurgapenaren oreka hausten denean begi barneko presioa igotzen da; gorputz beirakarak erretinaren aurka egiten du eta zelula ganglionarrak hiltzen dira. Ez dira erregeneratzen: itsumen eremua, ikusmen galera errekuperaezina',
+      note: 'Eredu honetan, humore urtsu gutxiago irteten da eta presioa igotzen da. Erretinako zelula ganglionarrak kaltetu daitezke.',
     },
     {
+      to: { relief: 1, flow: 32 },
+      run: [0.08, 0.88],
       cam: SIDE(4.8, [0, 0.55, -0.15], -86, 8),
       glide: 0.04,
-      dim: ['zelula-ganglionarrak', 'schlemm-hodia'],
+      dim: ['zelula-ganglionarrak', 'schlemm-hodia', 'humore-urtsua'],
       names: [
-        { id: 'schlemm-hodia', text: 'Ebakuntza: hodiak ireki', sub: 'xurgapena konpondu' },
-        { id: 'zelula-ganglionarrak', text: 'Kaltetutakoa ez da errekuperatzen', sub: 'presioa garaiz neurtu', from: 0.4 },
+        { id: 'schlemm-hodia', text: 'Xurgapena hobetu', sub: 'presioa jaitsi daiteke', from: 0.35 },
+        { id: 'zelula-ganglionarrak', text: 'Kalteak bere horretan dirau' },
       ],
-      note: 'Kaltetutakoa ezin da errekuperatu, baina ebakuntzak egiten dira (hodiak irekiz, xurgapena konponduz). Hereditarioa denez, familian aurrekariak daudenean presioa aldizka neurtu: garaiz detektatuz gero, tratamendu prebentiboa',
+      note: 'Drainatzea hobetzean, presioa jaitsi daiteke. Galdutako ikusmena ez da itzultzen.',
     },
   ],
 };
@@ -660,10 +704,10 @@ const specLids: StageSpec<GlobePose, GlobeOpts> = {
       glide: 0.1,
       dim: ['pigmentu-geruza', 'argi-izpiak', 'erretina'],
       names: [
-        { id: 'pigmentu-geruza', text: 'Pigmentodun epitelioa', sub: 'gehiegizko argia hartzen du' },
+        { id: 'pigmentu-geruza', text: 'Pigmentodun epitelioa', sub: 'soberako argia xurgatzen du' },
         { id: 'erretina', text: 'Erretina', from: 0.3 },
       ],
-      note: 'Pigmentodun epitelioak gehiegizko argia hartzen du, hobeto enfokatzeko. Albinoek, pigmenturik ez dutenez, ezin dute gehiegizko argia erregulatu: betaurreko ilunak behar dituzte',
+      note: 'Pigmentodun epitelioaren melaninak soberako argia xurgatzen du. Albinismoa duten pertsonek melanina gutxi dute edo ez dute batere. Argia gogaikarria izan dakieke (fotofobia)',
     },
   ],
 };

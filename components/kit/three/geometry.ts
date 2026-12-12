@@ -2,15 +2,18 @@ import { BufferAttribute, BufferGeometry, InstancedBufferAttribute, InstancedBuf
 import type { Mesh } from '@/lib/three-d/mesh';
 import type { Stream3 } from '@/lib/three-d/scene';
 
+const vertexAttributes = [
+  ['position', 'pos', 3], ['normal', 'nrm', 3], ['uv', 'uv', 2],
+  ['aTint', 'tint', 3], ['aRest', 'rest', 3],
+] as const;
+
 export function geometryOf(m: Mesh, stream?: Stream3) {
   const g = stream ? new InstancedBufferGeometry() : new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(m.pos, 3));
-  g.setAttribute('normal', new BufferAttribute(m.nrm, 3));
-  g.setAttribute('uv', new BufferAttribute(m.uv, 2));
+  for (const [name, field, size] of vertexAttributes) {
+    const data = m[field];
+    if (data) g.setAttribute(name, new BufferAttribute(data, size));
+  }
   g.setIndex(new BufferAttribute(m.idx, 1));
-  // Opt-in (field-surface.ts): static per-vertex colour melt and material point.
-  if (m.tint) g.setAttribute('aTint', new BufferAttribute(m.tint, 3));
-  if (m.rest) g.setAttribute('aRest', new BufferAttribute(m.rest, 3));
   if (stream && g instanceof InstancedBufferGeometry) {
     g.setAttribute('aCell', new InstancedBufferAttribute(stream.cells, 4));
     g.setAttribute('aGate', new InstancedBufferAttribute(stream.gates, 1));
@@ -19,10 +22,12 @@ export function geometryOf(m: Mesh, stream?: Stream3) {
   return g;
 }
 
-/** Same-sized buffers: point at the new immutable mesh, never copy INTO a cached older pose. */
+/** Same layout and buffer sizes: point at the new immutable mesh, never copy INTO a cached older pose. */
 export function updateGeometry(g: BufferGeometry, mesh: Mesh) {
   let changed = false;
-  for (const [name, data] of [['position', mesh.pos], ['normal', mesh.nrm], ['uv', mesh.uv]] as const) {
+  for (const [name, field] of vertexAttributes) {
+    const data = mesh[field];
+    if (!data) continue;
     const attr = g.getAttribute(name) as BufferAttribute;
     if (attr.array === data) continue;
     attr.array = data;

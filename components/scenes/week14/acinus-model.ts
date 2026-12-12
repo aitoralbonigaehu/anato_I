@@ -365,15 +365,18 @@ export function acinusModel(pose: AcinusPose, _o: AcinusOpts = {}) {
       }
 
       // ———— birth: the fluid, then its way out through the wall into the capillaries; the mucus goes up the airway ————
-      if (s.fluid > 0.01) {
-        const top = c - 0.012, low = -0.8 * w.inner, h = s.fluid < 0.4 ? lerp(low, top, ss(0, 0.3, s.fluid)) : lerp(top, low, ss(0.45, 1, s.fluid));
+      const go = cl((s.fluid - 0.42) / 0.5);
+      if (s.fluid > 0.01 && go < 1) {
+        const top = c - 0.012, low = -0.8 * w.inner;
+        const h = go === 0 ? lerp(low, top, ss(0, 0.3, s.fluid)) : lerp(top, low, ss(0, 1, go));
+        // The last pool contracts as the droplets leave. Keep the meniscus and its anchor on it.
+        const pool = 1 - ss(0.42, 1, go);
         put('fluid', 'albeoloetako-likidoa', cachedMesh('ac-fluid', [...key, s.fluid], () => {
-          const f = (k: number, up: number) => ring((a) => onPlane(h + up, (rimAt(w, h, a) - 0.003) * k, a));
+          const f = (k: number, up: number) => ring((a) => onPlane(h + up * pool, (rimAt(w, h, a) - 0.003) * k * pool, a));
           return skin([f(1, 0), f(0.9, 0.003), f(0.5, 0.005), f(0, 0.006)], 'front');
         }), AC.fluid, 'membrane', { outline: false });
-        pts['albeoloetako-likidoa'] = onPlane(h + 0.006, 0.05, 3.6);
-        const go = cl((s.fluid - 0.42) / 0.5);
-        if (go > 0 && go < 1) {
+        pts['albeoloetako-likidoa'] = onPlane(h + 0.006 * pool, 0.05 * pool, 3.6);
+        if (go > 0) {
           put('leaving', 'albeoloetako-likidoa', cachedMesh('ac-leave', [...key, s.fluid], () => merge(CUTS(w).flatMap((x, i) => [0, 1, 2].flatMap((j) => {
             const u = (go * 2.4 + i * 0.37 + j / 3) % 1, size = 0.013 * Math.sin(Math.PI * u) * ss(0, 0.1, go) * ss(1, 0.9, go);
             return size < 0.001 ? [] : [blob({ center: onPlane(c + 0.004, lerp(rim(x.a < 0 ? x.a + 2 * Math.PI : x.a) - 0.02, x.r, u), x.a), radii: [size, size, size], rings: 6, sides: 8 })];

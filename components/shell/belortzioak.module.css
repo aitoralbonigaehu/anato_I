@@ -45,7 +45,7 @@
 .stage {
   position: relative;
   /* as wide as the column allows, but never taller than the screen below the bar */
-  width: min(100%, calc(max(440px, 100svh - 84px) * var(--ar)));
+  width: min(100%, calc(var(--plate-height) * var(--ar)));
   margin-inline: auto;
   align-self: start;
   container-type: inline-size;
@@ -61,7 +61,7 @@
 }
 
 .paper {
-  fill: #f4f1e8;
+  fill: #fff;
 }
 
 .img {
@@ -70,8 +70,8 @@
 
 /* The rest of the figure while one structure is lit: still there, only fainter. */
 .dimmed {
-  opacity: 0.4;
-  filter: grayscale(0.5);
+  opacity: 0.34;
+  filter: grayscale(0.75);
 }
 
 .isPointing .svg {
@@ -320,36 +320,15 @@
 
 .legend {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  max-height: min(52vh, 460px);
+  min-height: 120px;
+  max-height: 48svh;
+  overscroll-behavior: contain;
   overflow-y: auto;
   scrollbar-width: thin;
-}
-
-/* A list longer than its box says so: its lower edge fades while names wait below (scroll-driven, so
-   the last name is crisp once reached; browsers without it simply show the list). */
-@supports (animation-timeline: scroll()) {
-  .legend {
-    animation: legendMore linear both;
-    animation-timeline: scroll(self);
-  }
-}
-@keyframes legendMore {
-  from {
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
-    mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
-  }
-  99% {
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
-    mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
-  }
-  to {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
 }
 
 .legend button {
@@ -366,14 +345,14 @@
 }
 
 .legend li.isOn button {
-  background: var(--surface-3);
+  background: var(--warm-soft);
   color: var(--text);
 }
 
 .legend li.isOn :global(.num-chip) {
-  background: var(--signal);
-  border-color: #fff;
-  color: #0b0c0f;
+  background: #ad471a;
+  border-color: #ad471a;
+  color: #fff;
 }
 
 .legend li :global(.num-chip).chipMarkRed {
@@ -531,7 +510,7 @@
   }
   .legend {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    max-height: none;
+    max-height: 42svh;
   }
 }
 
@@ -625,9 +604,7 @@
   cursor: default;
 }
 
-.fusioBtn {
-  font-weight: 650;
-}
+.layerTint { fill-opacity: .12; pointer-events: none; }
 
 /* every kind at once on a crowded merged figure: dots (the name pointed at shows in its column) */
 .leader.isDot .tip {
@@ -636,9 +613,10 @@
 
 /* A fine edge keeps the isolated shape legible against the stage. */
 .extent {
-  fill: none;
-  stroke: var(--signal);
-  stroke-width: 1.6;
+  fill: rgb(244 129 31 / 14%);
+  stroke: #c0490c;
+  stroke-width: 2.8;
+  vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
   opacity: 0.9;
   pointer-events: none;
@@ -669,44 +647,6 @@
 .markHint i:nth-child(2) {
   margin-right: 2px;
   background: #f59e0b;
-}
-
-@media (min-width: 1101px) {
-  .hero.hero.hero.hero {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: center;
-    padding-top: 14px;
-    padding-bottom: 0;
-  }
-  .hero.hero.hero.hero > :global(.eyebrow) {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .hero.hero.hero.hero > h1 {
-    margin: 2px 0;
-  }
-  .hero.hero.hero.hero > :global(.hero-lead) {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-  .side {
-    display: flex;
-    flex-direction: column;
-    max-height: max(560px, 100svh - 232px);
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-  .side > * {
-    flex: none;
-  }
-  .side > .legend {
-    flex: 0 1 auto;
-    min-height: 96px;
-    max-height: none;
-  }
 }
 
 /* tablets: the list is the comfortable way in; names on the figure get a taller hit area */
@@ -746,10 +686,18 @@
 
 /* ——— by figure | by structure ——— */
 
+.viewBar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+}
+
 .viewSwitch {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
   gap: 4px;
-  margin-top: 18px;
   padding: 4px;
   border: 1px solid var(--line-2);
   border-radius: 14px;
@@ -779,18 +727,24 @@
   font-size: 12px;
 }
 
+.viewLinks {
+  display: flex;
+  gap: 6px;
+}
+
 .viewLink {
   display: grid;
+  align-content: center;
   gap: 1px;
-  padding: 8px 16px;
-  border-left: 1px solid var(--line-2);
+  padding: 8px 12px;
+  border-radius: var(--r-lg);
   color: var(--text-3);
   text-decoration: none;
 }
 
 .viewLink b {
-  color: var(--text-2);
-  font-size: 15px;
+  color: var(--ink-warm);
+  font-size: var(--t-md);
   font-weight: 600;
 }
 
@@ -798,8 +752,9 @@
   font-size: 12px;
 }
 
-.viewLink:hover b {
-  color: var(--text);
+.viewLink:hover,
+.viewLink:focus-visible {
+  background: var(--warm-soft);
 }
 
 .viewSwitch button:hover b {
@@ -813,4 +768,226 @@
 
 .viewSwitch button:global(.is-on) b {
   color: var(--text);
+}
+
+
+/* Keep the drawing and its legend on screen together. */
+.hero.hero.hero.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: center;
+  padding-block: 12px 0;
+}
+.hero.hero.hero.hero > h1 { margin: 0; letter-spacing: -.035em; }
+.hero.hero.hero.hero > :global(.hero-lead) {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.viewBar { margin-left: auto; }
+.viewSwitch button { padding: 6px 14px; }
+.viewSwitch button b { font-size: 14px; }
+.viewLink { padding: 8px; }
+.viewLink b { font-size: 13px; }
+.lab.lab.lab { padding-top: 12px; }
+.lab .controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0 0 8px;
+  gap: 8px;
+}
+.lab .controls :global(.qz-kinds),
+.lab .strip.strip {
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+  white-space: nowrap;
+}
+.lab .controls :global(.qz-kinds) button {
+  min-height: 36px;
+  padding-inline: 10px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+}
+.lab .strip.strip { position: relative; gap: 2px; }
+.lab .strip.strip button {
+  height: 34px;
+  min-width: 32px;
+  padding-inline: 5px;
+}
+.lab .main {
+  --plate-height: clamp(395px, 100svh - 324px, 880px);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(315px, 27vw, 370px);
+  gap: 14px;
+}
+.viewer {
+  position: sticky;
+  top: 68px;
+  min-width: 0;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: clip;
+}
+.stage.clean {
+  width: 100%;
+  height: var(--plate-height);
+  aspect-ratio: auto !important;
+}
+.clean .svg { overflow: hidden; }
+.zoomed .svg { cursor: grab; touch-action: none; }
+.zoomed .svg:active { cursor: grabbing !important; }
+.tools, .listTitle, .readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tools {
+  padding: 7px 10px;
+  border-bottom: 1px solid #eae8e3;
+  color: #474039;
+}
+.tools > div { display: flex; align-items: center; gap: 2px; }
+.tools button, .listTitle button, .readout button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition: background .15s, color .15s;
+}
+.tools > div + div button { min-width: 34px; padding: 0 6px; }
+.tools > div + div button:not(:nth-child(2)), .readout button { font-size: 20px; }
+.tools button:disabled { opacity: .35; cursor: default; }
+.tools button:hover:not(:disabled), .readout button:hover { background: #f4f2ee; }
+.tools button[aria-pressed=true], .tools button[aria-pressed=true]:hover { color: #fff; background: #302c27; }
+.listTitle { font-size: 13px; }
+.listTitle button { color: var(--ink-warm); background: var(--warm-soft); }
+.readout {
+  min-height: 52px;
+  padding: 6px 15px;
+  background: #faf9f6;
+  border-top: 1px solid #eae8e3;
+  color: #665f57;
+  font-size: 14px;
+}
+.readout > div { display: flex; align-items: center; gap: 10px; }
+.readout > div:has(b) { color: #28221d; font-weight: 600; }
+.readout b { color: #ad471a; font-family: var(--font-mono); }
+.lab .side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(var(--plate-height) + 102px);
+  padding: 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.lab .side > * { flex: none; }
+.lab .side .legend { flex: 1 1 auto; max-height: none; }
+.legend .row { display: flex; gap: 2px; align-items: center; }
+.legend .row > button { min-height: 36px; }
+.legend .row > button:first-child { flex: 1; min-width: 0; }
+.legend .row > button[aria-pressed=true] { box-shadow: inset 3px 0 var(--signal); }
+.legend .row .flag { width: 32px; justify-content: center; color: var(--text-3); }
+.legend .row .flag:hover { background: var(--surface-3); color: var(--text); }
+.legendName { overflow-wrap: anywhere; }
+.main button:focus-visible { outline: 2px solid #bf521e; outline-offset: -2px; }
+.unlocated { font-size: 12px; line-height: 1.35; }
+.unlocated ul { margin-block: 0; }
+.fusionNav, .lab .kinds {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-block: 2px 6px;
+}
+.fusionNav button, .lab .kinds button {
+  flex: none;
+  padding: 7px 10px;
+  min-height: 34px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  color: var(--text-2);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.fusionNav button:hover, .lab .kinds button:hover { border-color: var(--kc, var(--ink-warm)); }
+.fusionNav button[aria-pressed=true], .lab .kinds button[aria-pressed=true] {
+  color: #fff;
+  background: #302c27;
+  border-color: #302c27;
+}
+.fusionNav small, .lab .kinds small { font-variant-numeric: tabular-nums; opacity: .8; }
+.lab .kinds button[aria-pressed=true] i { background: var(--kc); box-shadow: 0 0 0 1px #fff; }
+.lab .kinds { margin: 0 0 6px; }
+.listTitle input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font: inherit;
+}
+.source, .noResults { color: var(--text-3); font-size: 12px; }
+.source { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tools .practiceLink { color: #90451b; }
+.sources { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; }
+.sources section { flex: 1 1 340px; border-top: 1px solid var(--line-2); padding-block: 12px; }
+.sources h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.sources button {
+  display: flex;
+  gap: 10px;
+  padding: 7px 5px;
+  width: 100%;
+  color: var(--text-2);
+  text-align: left;
+  font-size: 14px;
+}
+.sources button:is(:hover, :focus-visible) { background: var(--warm-soft); }
+.sources small { color: var(--ink-warm); min-width: 44px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) {
+  .viewBar { width: 100%; }
+  .lab .main { grid-template-columns: minmax(0, 1fr); --plate-height: min(53svh, 620px); }
+  .lab .side, .viewer { position: static; max-height: none; }
+  .lab .side .legend { max-height: 45svh; }
+  .legend .row > button { min-height: 42px; }
+}
+@media (max-width: 680px) {
+  .hero.hero.hero.hero, .lab.lab.lab { --gutter: 12px; }
+  .viewBar { gap: 4px; flex-wrap: wrap; }
+  .viewSwitch { width: 100%; }
+  .viewSwitch button { text-align: center; padding-inline: 5px; }
+  .viewSwitch button b { font-size: 12px; }
+  .sources button { min-height: 40px; }
+  .tools .practiceLink { display: none; }
+  .viewLinks { width: 100%; justify-content: space-between; }
+  .viewLink { padding: 6px 4px; }
+  .viewLink b { font-size: 12px; }
+  .lab.lab.lab { padding-top: 4px; }
+  .lab .controls .reviewBtn { font-size: 12px; padding-inline: 8px; min-height: 36px; }
+  .lab .main { --plate-height: min(46svh, 115vw); gap: 10px; }
+  .tools { padding: 5px; gap: 2px; flex-wrap: wrap; }
+  .tools button { padding-inline: 7px; font-size: 12px; }
+  .tools > div + div button { min-width: 28px; padding-inline: 3px; }
+  .readout { font-size: 13px; min-height: 48px; padding-inline: 10px; }
+  .legend .row .flag { width: 42px; }
+  .lab .side { padding: 12px; }
+  .tools + .stage:not(.clean) { min-width: 660px; }
+  .viewer:has(.tools + .stage:not(.clean)) { overflow-x: auto; }
+  .viewer:has(.tools + .stage:not(.clean)) :is(.tools, .readout) { position: sticky; left: 0; }
 }

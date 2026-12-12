@@ -1,6 +1,7 @@
 import type { V3 } from '@/lib/three-d/math';
 import { curve3 } from '@/lib/three-d/mesh';
 import { cachedBlob } from '@/lib/three-d/mesh-cache';
+import { deformBy } from '@/lib/three-d/sdf';
 import type { F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
@@ -41,8 +42,9 @@ export interface OticPose {
   plug: number;
   open: number;
   memb: number;
+  chain: number;
 }
-export const OTIC0: OticPose = { pit: 0, gang: 0, flow: 0, lab: 0, oss: 0, cav: 0, meat: 0, plug: 0, open: 0, memb: 0 };
+export const OTIC0: OticPose = { pit: 0, gang: 0, flow: 0, lab: 0, oss: 0, cav: 0, meat: 0, plug: 0, open: 0, memb: 0, chain: 0 };
 /** The fetal ear's section, ready for the middle ear (3): vesicle in, the labyrinth's chambers, the ganglion. */
 export const OTIC_FETAL: OticPose = { ...OTIC0, pit: 3, gang: 1, lab: 1 };
 export interface OticOpts {
@@ -90,6 +92,18 @@ const STAPES: [number, number][] = [[-1.76, 0.02], [-1.82, 0.28], [-1.88, 0.47]]
 /** The membrane's place: between the meatus's end (lateral) and the pouch's end (medial). */
 const MEMB_X = [-2.42, -2.18] as const;
 const MEMB_Y = [-1.2, -0.72] as const;
+const layerX = [MEMB_X[0] + 0.035, (MEMB_X[0] + MEMB_X[1]) / 2, MEMB_X[1] - 0.035];
+const at = (x: number, y: number): V3 => [x, y, FACE];
+
+/** Follow the ventral rims of the cleft and pouch into the two epithelia.
+ * The middle trace stays in the intervening mesenchyme. All three are read together. */
+export const tympanicLayers = [
+  { color: C23.ecto, rim: [at(-2.72, -1.18), at(-2.58, -1.175), at(-2.5, -1.16), at(-2.42, -1.13)] },
+  { color: C23.meso, rim: [at(-2.3, -1.37), at(-2.3, MEMB_Y[0])] },
+  { color: C23.endo, rim: [at(-1.78, -1.2), at(-1.9, -1.24), at(-2.0, -1.24), at(-2.12, -1.22), at(-2.21, -1.19)] },
+].map(({ color, rim }, i) => ({
+  color, rim: [...rim, at(layerX[i], -1.1)], end: at(layerX[i], -0.81),
+}));
 
 const L = (kps: readonly V3[], n = 20) => curve3(kps as V3[], n);
 const CELLS = cellsOf(10, 0.05);
@@ -106,7 +120,6 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   const items: Item3[] = [];
   const pts: Record<string, V3> = {};
   const put = putter(items, o.dim, 'mesenchyme');
-  const at = (x: number, y: number): V3 => [x, y, FACE];
 
   const pit = clamp01(pose.pit / 3) * 3;
   const pq = q(pit, 36);
@@ -125,6 +138,8 @@ export function oticModel(pose: OticPose, o: OticOpts) {
   const MOUTH: [number, number] = [SURF[0] + OUT[0] * 0.5, SURF[1] + OUT[1] * 0.5];
   // The neck's half width: as wide as the ball at first, narrowing to the mouth, then shut.
   const neck = lerp(lerp(ballR * 0.9, 0.12, ss(1.3, 2, pq)), -0.03, close);
+  pts['pit-surface'] = at(...SURF);
+  pts['pit-floor'] = at(vesC[0] - OUT[0] * ballR, vesC[1] - OUT[1] * ballR);
   const stalk = neck + w * (1 - ss(2.35, 2.7, pq));
   const BALL = circ(vesC[0], vesC[1], ballR);
   const HOLLOW = neck > -0.02 ? sunion(0.1, BALL, cap2(vesC[0], vesC[1], MOUTH[0], MOUTH[1], neck)) : BALL;
@@ -291,9 +306,12 @@ export function oticModel(pose: OticPose, o: OticOpts) {
     const cI = mixHex(G23.mes, C23.archI, 0.35 + 0.65 * grow), cII = mixHex(G23.mes, C23.archII, 0.35 + 0.65 * grow);
     const ids = shape > 0.4;
     const kO = [q(oss, 16)];
-    put('malleus', ids ? 'mailua' : 'hezurtxoen-metaketak', prism2('ot23-mal', kO, both(uni(MAL, MAL_HEAD)), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'mailua'] });
-    put('incus', ids ? 'ingudea' : 'hezurtxoen-metaketak', prism2('ot23-inc', kO, both(INC), LO, HI, Z0 * 0.6, Z1, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ingudea'] });
-    put('stapes', ids ? 'ointokia' : 'hezurtxoen-metaketak', prism2('ot23-sta', kO, both(STA), LO, HI, Z0 * 0.6, Z1, 0.012), cII, C23.archIIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ointokia'] });
+    // Keep the chain just proud of the opened cavity's cut face. Otherwise its lining
+    // hides the footplate and the coplanar joints flicker under the moving trace.
+    const relief = cq === 2 ? 0.004 : 0;
+    put('malleus', ids ? 'mailua' : 'hezurtxoen-metaketak', prism2('ot23-mal', kO, both(uni(MAL, MAL_HEAD)), LO, HI, Z0 * 0.6, Z1 + relief, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'mailua'] });
+    put('incus', ids ? 'ingudea' : 'hezurtxoen-metaketak', prism2('ot23-inc', kO, both(INC), LO, HI, Z0 * 0.6, Z1 + 2 * relief, 0.012), cI, C23.archIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ingudea'] });
+    put('stapes', ids ? 'ointokia' : 'hezurtxoen-metaketak', prism2('ot23-sta', kO, both(STA), LO, HI, Z0 * 0.6, Z1 + 3 * relief, 0.012), cII, C23.archIIDeep, { tissue: 'cartilage', groups: ['hezurtxoak', 'hezurtxoen-metaketak', 'ointokia'] });
     pts['mailua'] = at(-2.06, -0.28);
     pts['ingudea'] = at(-1.82, -0.24);
     pts['ointokia'] = at(-1.8, 0.2);
@@ -317,11 +335,43 @@ export function oticModel(pose: OticPose, o: OticOpts) {
     put('memb-out', 'tinpano-kanpoko-epitelioa', prism2('ot23-memb-o', [], both(MEMB_OUT), LO, HI, Z0, Z1, 0.01), g(C23.ecto), C23.ectoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
     put('memb-mid', 'tinpano-tarteko-geruza', prism2('ot23-memb-m', [], both(MEMB_MID), LO, HI, Z0, Z1, 0.01), g(C23.meso), C23.mesoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
     put('memb-in', 'tinpano-barneko-epitelioa', prism2('ot23-memb-i', [], both(MEMB_IN), LO, HI, Z0, Z1, 0.01), g(C23.endo), C23.endoDeep, { tissue: 'membrane', groups: ['tinpano-mintza'] });
-    // Stepped up from outside in (the names sit in the right column), so no leader crosses a neighbour's name.
-    pts['tinpano-kanpoko-epitelioa'] = at(MEMB_X[0] + 0.035, -1.1);
-    pts['tinpano-tarteko-geruza'] = at((MEMB_X[0] + MEMB_X[1]) / 2, -0.96);
-    pts['tinpano-barneko-epitelioa'] = at(MEMB_X[1] - 0.035, -0.82);
-    pts['tinpano-mintza'] = pts['tinpano-tarteko-geruza'];
+    // Stagger the layer anchors and reserve a separate point for the membrane as a whole.
+    pts['tinpano-kanpoko-epitelioa'] = at(layerX[0], -1.1);
+    pts['tinpano-tarteko-geruza'] = at(layerX[1], -0.96);
+    pts['tinpano-barneko-epitelioa'] = at(layerX[2], -0.82);
+    pts['tinpano-mintza'] = at(layerX[0], -0.78);
+  }
+  if (cq === 2 && oss === 2 && memb === 1) {
+    // At the stapes footplate. Keep its callout clear of the arrow's point of contact.
+    const oval = cap2(-2, 0.48, -1.82, 0.6, 0.034);
+    put('oval', 'leiho-obala', prism2('ot23-oval', [], both(oval), LO, HI, Z1 - 0.08, Z1 + 0.018, 0.01), C23.perilymph, C23.perilymphDeep, { tissue: 'membrane' });
+    pts['oval-rim'] = at(-1.995, 0.483);
+    pts['leiho-obala'] = at(-1.91, 0.54);
+    pts['drum-centre'] = pts['tinpano-tarteko-geruza'];
+    pts['malleus-handle'] = at(...MALLEUS[0]);
+    // The automatic group label can appear alongside the three individual names.
+    pts['hezurtxoak'] = at(...MALLEUS[1]);
+    pts['chain-joint'] = at(...INCUS[1]);
+
+    // Two slow oscillations on the side under study. The arrow shows transmission,
+    // while the linked parts rock together and return to rest at the reading stop.
+    if (pose.chain > 0 && pose.chain < 1) {
+      const angle = 0.04 * Math.sin(4 * Math.PI * pose.chain);
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const rock = (p: V3): V3 => {
+        if (p[0] > 0) return p;
+        const x = p[0] + 2.3, y = p[1] + 0.1;
+        return [c * x - s * y - 2.3, s * x + c * y - 0.1, p[2]];
+      };
+      const anchors = new Set(['drum-centre', 'malleus-handle', 'chain-joint', 'oval-rim']);
+      for (const item of items) {
+        if (item.key !== 'oval' && !item.groups?.some(id => id === 'hezurtxoak' || id === 'tinpano-mintza')) continue;
+        item.mesh = item.hit = deformBy(item.mesh, [angle], rock, 'otic-chain');
+        if (item.id) anchors.add(item.id);
+        item.groups?.forEach(id => anchors.add(id));
+      }
+      for (const id of anchors) pts[id] = rock(pts[id]);
+    }
   }
   pts['mesenkima'] = at(-1.0, -0.42);
   return { items, pts };

@@ -1,8 +1,8 @@
-import type { V3 } from '@/lib/three-d/math';
-import { curve3 } from '@/lib/three-d/mesh';
+import { len, mix3, norm, sub, type V3 } from '@/lib/three-d/math';
+import { curve3, type Mesh } from '@/lib/three-d/mesh';
 import { geoOf, geoSlot } from '@/lib/three-d/offthread';
 import { mergeParts, plate, vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
-import { capsule, ellipsoid, partition, polygon2, prismZ, smin, surfaceMesh, type SDF } from '@/lib/three-d/sdf';
+import { blend, capsule, ellipsoid, partition, polygon2, prismZ, smin, surfaceMesh, type SDF } from '@/lib/three-d/sdf';
 import { cutSolid, onLattice } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex } from '@/components/scenes/week10/model3d';
@@ -35,6 +35,8 @@ export interface BodyPose {
   /** The cerebrum turned to glass (0..1): the signal's synapses inside it show. */
   glass?: number;
   motor: number;
+  /** Topic 21's last beat includes both the motor impulse and the subsequent withdrawal. */
+  withdrawal?: number;
   /** The hand's skin, the forearm's muscle and the cortex areas shown (the voluntary path's two ends). */
   hand?: number;
   /** The cranial parasympathetic outflow to the face (2/p18–p20): ganglia, glands and the eye's pupil (0..1). */
@@ -44,7 +46,7 @@ export interface BodyPose {
   /** Automatic movements (3.3): the loop through the cerebellum, grown (0..1). */
   cbl?: number;
 }
-export const BP0: BodyPose = { pns: 1, auto: 0, cor: 0, hor: 0, sag: 0, axes: 0, sens: 0, motor: 0, hand: 0, face: 0, plex: 0, cbl: 0, glass: 0 };
+export const BP0: BodyPose = { pns: 1, auto: 0, cor: 0, hor: 0, sag: 0, axes: 0, sens: 0, motor: 0, withdrawal: 0, hand: 0, face: 0, plex: 0, cbl: 0, glass: 0 };
 
 export interface BodyOpts {
   dim?: { ids: readonly string[]; k: number } | null;
@@ -349,6 +351,23 @@ const PELVIC: V3[] = [[0.18, -0.25, NZ], [0.12, -0.36, -0.1], [0.06, -0.4, -0.02
 // ———————————————————————— the voluntary path (left side) ————————————————————————
 
 const HAND: V3 = [1.12, -0.44, NZ + 0.02];
+// The palm and digits form a single surface over the cut wrist. Build it only
+// for the close view at the end of the voluntary movement.
+let handSurface: Parts | undefined;
+function openHand() {
+  if (handSurface) return handSurface;
+  const palm = blend(0.035,
+    capsule([1.11, 0.08, CUT_Z], [1.14, -0.14, NZ], 0.11, 0.145),
+    ellipsoid([1.145, -0.21, NZ + 0.015], [0.197, 0.222, 0.102]),
+    capsule([1.27, -0.14, NZ], [1.415, -0.36, NZ + 0.04], 0.077, 0.048),
+    capsule([1.28, -0.3, NZ], [1.33, -0.62, NZ + 0.03], 0.055, 0.041),
+    capsule([1.185, -0.32, NZ], [1.2, -0.69, NZ + 0.03], 0.055, 0.043),
+    capsule([1.095, -0.32, NZ], [1.075, -0.65, NZ + 0.03], 0.053, 0.04),
+    capsule([1.005, -0.3, NZ], [0.95, -0.54, NZ + 0.03], 0.045, 0.035),
+  );
+  handSurface = sculpt(palm, [0.86, -0.78, -0.47], [1.51, 0.24, -0.06], 0.018, 0.032);
+  return handSurface;
+}
 const C7 = seg('C7');
 /** Sensory: from the hand's skin up the arm, in at C7's posterior root, up the cord and the brainstem to the thalamus, then to the sensory cortex. */
 export const SENS_PATH: V3[] = L(
@@ -360,7 +379,36 @@ export const MOTOR_PATH: V3[] = L(
   [[0.22, 4.25, 0.04], [0.12, 4.08, 0.0], [0.05, 3.8, -0.06], [0.025, ROOT19.magnum[1], -0.12], [0.025, 3.1, CORD_Z + 0.08], [0.05, C7.origin - 0.02, CORD_Z + 0.07], [FOR_X - 0.02, C7.exit - 0.02, NZ + 0.03], [0.3, C7.exit - 0.01, NZ + 0.03], ARM[0], ARM[1], ARM[2], [1.02, 1.5, NZ + 0.03], [1.06, 1.0, NZ + 0.03]],
   120,
 );
-const MUSCLE_C: V3 = [1.08, 0.82, NZ + 0.04];
+// The coronal teaching cut shows the flexion in its own plane. Only the tissue
+// around the elbow blends the two rigid segments. The trunk ends at x = 0.72.
+const [ex, ey] = ARM[3];
+const origin: V3 = [1.08, 1.62, NZ + 0.05];
+const insertion: V3 = [1.12, 0.46, NZ + 0.05];
+const smooth = (x: number) => x * x * (3 - 2 * x);
+function flexPoint([x, y, z]: V3, angle: number): V3 {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [ex + (x - ex) * c - (y - ey) * s, ey + (x - ex) * s + (y - ey) * c, z];
+}
+
+function flexArm(parts: Parts, angle: number): Parts {
+  if (!angle) return parts;
+  const bend = (m: Mesh): Mesh => {
+    const pos = m.pos.slice(), nrm = m.nrm.slice();
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i], y = pos[i + 1];
+      if (x < 0.82 || y >= ey + 0.2) continue;
+      const a = angle * smooth(clamp01((ey + 0.2 - y) / 0.4));
+      const c = Math.cos(a), s = Math.sin(a);
+      pos[i] = ex + (x - ex) * c - (y - ey) * s;
+      pos[i + 1] = ey + (x - ex) * s + (y - ey) * c;
+      nrm[i] = m.nrm[i] * c - m.nrm[i + 1] * s;
+      nrm[i + 1] = m.nrm[i] * s + m.nrm[i + 1] * c;
+    }
+    return { ...m, pos, nrm };
+  };
+  const mesh = bend(parts.mesh);
+  return { mesh, hit: parts.hit === parts.mesh ? mesh : bend(parts.hit) };
+}
 
 // ———————————————————————— the cranial parasympathetic outflow (2/p14, p18–p20) ————————————————————————
 
@@ -403,11 +451,16 @@ export function bodyModel(pose: BodyPose, o: BodyOpts = {}) {
   };
   const pns = clamp01(pose.pns);
   const auto = clamp01(pose.auto);
+  // The first two thirds complete the remaining 55% of the motor path.
+  const withdrawal = clamp01(pose.withdrawal ?? 0);
+  const motor = clamp01(pose.motor + 0.275 * withdrawal);
+  const contraction = smooth(clamp01(3 * withdrawal - 2));
+  const angle = contraction * Math.PI / 4;
 
   // ———— the ground: the body's back half, cut through the cord ————
   const g = G().ground;
-  put('ground-cut', undefined, g.cut, G19.cut, G19.cutDeep, { ground: true, quiet: true, tissue: 'mesenchyme', calm: true });
-  put('ground-back', undefined, g.back, G19.body, G19.bodyDeep, { ground: true, quiet: true, tissue: 'skin', calm: true });
+  put('ground-cut', undefined, flexArm(g.cut, angle), G19.cut, G19.cutDeep, { ground: true, quiet: true, tissue: 'mesenchyme', calm: true });
+  put('ground-back', undefined, flexArm(g.back, angle), G19.body, G19.bodyDeep, { ground: true, quiet: true, tissue: 'skin', calm: true });
 
   // ———— bone: the skull's back half, the vertebral arches ————
   const CNS = ['nerbio-sistema-zentrala'];
@@ -453,7 +506,8 @@ export function bodyModel(pose: BodyPose, o: BodyOpts = {}) {
     put('roots-l', 'nerbio-espinalak', spinal('lumb', 'root'), somatic(yel), yelD, { groups: PNS, opacity: op });
     put('cauda', 'zaldi-buztana', spinal('sacr', 'root'), somatic(yel), yelD, { groups: SP, opacity: op });
     put('n-cerv', 'nerbio-sareak', spinal('cerv', 'nerve'), somatic(yel), yelD, { groups: [...SP, 'gongoil-errakideoak'], opacity: op });
-    put('n-brach', 'nerbio-sareak', spinal('brach', 'nerve'), somatic(yel), yelD, { groups: [...SP, 'gongoil-errakideoak'], opacity: op });
+    const brachial = spinal('brach', 'nerve');
+    put('n-brach', 'nerbio-sareak', flexArm(brachial, angle), somatic(yel), yelD, { groups: [...SP, 'gongoil-errakideoak'], opacity: op });
     put('n-thor', 'saihets-arteko-nerbioak', spinal('thor', 'nerve'), somatic(yel), yelD, { groups: [...SP, 'gongoil-errakideoak'], opacity: op });
     put('n-lumb', 'nerbio-sareak', spinal('lumb', 'nerve'), somatic(yel), yelD, { groups: [...SP, 'gongoil-errakideoak'], opacity: op });
     put('n-sacr', 'nerbio-sareak', spinal('sacr', 'nerve'), somatic(yel), yelD, { groups: SP, opacity: op });
@@ -583,24 +637,60 @@ export function bodyModel(pose: BodyPose, o: BodyOpts = {}) {
   pts['ax-c-vent'] = [0, 1.8, 0.28];
 
   // ———— the voluntary path: a signal that travels ————
-  const sens = clamp01(pose.sens), motor = clamp01(pose.motor);
+  const sens = clamp01(pose.sens);
   if (sens > 0.001 || motor > 0.001 || (pose.hand ?? 0) > 0.01) {
-    put('skin-pt', 'larruazala', blobParts({ center: HAND, radii: [0.05, 0.05, 0.03], rings: 8, sides: 10 }), '#f1c7a8', '#8a5a40', { tissue: 'skin' });
+    const hand = flexPoint(HAND, angle);
+    const skin = blobParts({ center: HAND, radii: [0.05, 0.05, 0.03], rings: 8, sides: 10 });
+    put('skin-pt', 'larruazala', flexArm(skin, angle), '#f1c7a8', '#8a5a40', { tissue: 'skin' });
+    if (withdrawal > 0) {
+      put('palm', 'larruazala', flexArm(openHand(), angle), '#f3be91', '#a76546', {
+        tissue: 'skin', opacity: smooth(clamp01(withdrawal / 0.14)),
+      });
+    }
+    if (angle > 0) {
+      const arc = Array.from({ length: 17 }, (_, i) => flexPoint(HAND, angle * i / 16));
+      const trail = vessel(arc, { r0: 0.021, r1: 0.014, sides: 8 });
+      const trace = { quiet: true, outline: false };
+      put('hand-ghost', undefined, openHand(), '#ffd1a5', '#d9996d', { ...trace, opacity: 0.36 * contraction, tissue: 'skin' });
+      put('hand-start', undefined, skin, '#ffe2ac', '#e7aa65', { ...trace, opacity: contraction });
+      put('hand-trace', undefined, trail, '#ffdc9c', '#ec9b4e', { ...trace, opacity: 0.94 * contraction });
+    }
     put('thal', 'talamoa', blobParts({ center: [0.07, ROOT19.thalamus[1], ROOT19.thalamus[2]], radii: [0.06, 0.05, 0.08], rings: 10, sides: 12 }), C19.dien, mixHex(C19.dien, '#000000', 0.5), { tissue: 'neural' });
     put('cx-s', 'kortex-sentsitiboa', blobParts({ center: [0.25, 4.22, -0.09], radii: [0.09, 0.06, 0.08], rings: 10, sides: 12 }), C19.sens, C19.sensDeep, { tissue: 'neural' });
     put('cx-m', 'kortex-motorra', blobParts({ center: [0.23, 4.24, 0.05], radii: [0.09, 0.06, 0.08], rings: 10, sides: 12 }), C19.motor, C19.motorDeep, { tissue: 'neural' });
-    put('muscle', 'muskulu-ildaskatuak', blobParts({ center: MUSCLE_C, radii: [0.085, 0.3, 0.07], rings: 12, sides: 14 }), lerp(0, 1, motor) > 0.98 ? '#e0605c' : '#c8807a', C19.muscleDeep, { tissue: 'muscle' });
-    pts['larruazala'] = HAND;
+    // Reveal the attachments during the camera's return from the cortex.
+    // The other lessons retain their original resting forearm and landmarks.
+    const reveal = smooth(clamp01(withdrawal / 0.14));
+    const proximal = mix3([1.08, 1.12, NZ + 0.04], origin, reveal);
+    const restingTip = mix3([1.08, 0.52, NZ + 0.04], insertion, reveal);
+    const distal = flexPoint(restingTip, angle);
+    const center = mix3(proximal, distal, 0.5);
+    const axis = norm(sub(proximal, distal));
+    const length = len(sub(proximal, distal));
+    // The muscle belly thickens as its attachments approach, preserving volume.
+    const width = Math.sqrt(len(sub(proximal, restingTip)) / length);
+    const muscle = blobParts({
+      center, axes: [[axis[1], -axis[0], 0], axis, [0, 0, 1]],
+      radii: [lerp(0.085, 0.09, reveal) * width, length / 2, 0.07 * width], rings: 16, sides: 16,
+    });
+    put('muscle', 'muskulu-ildaskatuak', muscle, mixHex('#c8807a', '#e0605c', clamp01((motor - 0.98) / 0.02)), C19.muscleDeep, { tissue: 'muscle' });
+    pts['larruazala'] = hand;
     pts['talamoa'] = [0.08, ROOT19.thalamus[1], ROOT19.thalamus[2]];
     pts['kortex-sentsitiboa'] = [0.27, 4.26, -0.1];
     pts['kortex-motorra'] = [0.25, 4.27, 0.07];
-    pts['muskulu-ildaskatuak'] = MUSCLE_C;
+    pts['muskulu-ildaskatuak'] = center;
     if (sens > 0.001) {
-      put('sens', 'neurona-sentsitiboa', vessel(SENS_PATH, { r0: 0.022, r1: 0.022, bulb: 0.9, bulbLen: 0.08, sides: 10, n: 140 }, sens), C19.sens, C19.sensDeep, { tissue: 'nerve' });
+      const sensory = vessel(SENS_PATH, { r0: 0.022, r1: 0.022, bulb: 0.9, bulbLen: 0.08, sides: 10, n: 140 }, sens);
+      put('sens', 'neurona-sentsitiboa', sensory && flexArm(sensory, angle), C19.sens, C19.sensDeep, { tissue: 'nerve' });
       pts['neurona-sentsitiboa'] = SENS_PATH[Math.max(1, Math.round(sens * 0.7 * (SENS_PATH.length - 1)))];
     }
     if (motor > 0.001) {
-      put('motor', 'motoneurona', vessel(MOTOR_PATH, { r0: 0.022, r1: 0.022, bulb: 0.9, bulbLen: 0.08, sides: 10, n: 120 }, motor), C19.motor, C19.motorDeep, { tissue: 'nerve' });
+      const shift = sub(center, mix3(origin, insertion, 0.5));
+      const path = angle ? MOTOR_PATH.map(([x, y, z]): V3 => {
+        const k = smooth(clamp01((1.55 - y) / 0.55));
+        return [x + shift[0] * k, y + shift[1] * k, z];
+      }) : MOTOR_PATH;
+      put('motor', 'motoneurona', vessel(path, { r0: 0.022, r1: 0.022, bulb: 0.9, bulbLen: 0.08, sides: 10, n: 120 }, motor), C19.motor, C19.motorDeep, { tissue: 'nerve' });
       pts['motoneurona'] = MOTOR_PATH[Math.max(1, Math.round(motor * 0.6 * (MOTOR_PATH.length - 1)))];
     }
   }

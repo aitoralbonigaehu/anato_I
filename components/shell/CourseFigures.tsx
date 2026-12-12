@@ -16,6 +16,7 @@ import {
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from 'react';
 import legacyPanels from '@/content/course-figure-panels-legacy.json';
 import recentPanels from '@/content/course-figure-panels-recent.json';
+import { IconBook, IconNext, IconPrev, IconRestart, IconSearch, IconSliders, IconTag } from './icons';
 import styles from './CourseFigures.module.css';
 
 /**
@@ -574,40 +575,46 @@ export function CourseFigures() {
 
   return (
     <div className={styles.root}>
-      <div className={styles.modePicker} role="group" aria-label="Irudiak erabiltzeko modua">
-        <button type="button" className={`${styles.control} ${styles.markingToggle}`} aria-pressed={studyMode} onClick={() => changeStudyMode(true)}>Ikasi</button>
-        <button type="button" className={`${styles.control} ${styles.markingToggle}`} aria-pressed={!studyMode} onClick={() => changeStudyMode(false)}>Arakatu</button>
-        <p>{studyMode ? 'Izenak estalita. Sakatu kaxak gogoratzen duzuna egiaztatzeko.' : 'Ikusi irudiak jatorrizko izenekin eta geziekin.'}</p>
+      <div className={styles.toolbar}>
+        <div className={styles.modePicker} role="group" aria-label="Irudiak erabiltzeko modua">
+          <button type="button" className={styles.control} aria-pressed={studyMode} onClick={() => changeStudyMode(true)}>
+            <IconBook size={17} /> Ikasi
+          </button>
+          <button type="button" className={styles.control} aria-pressed={!studyMode} onClick={() => changeStudyMode(false)}>
+            <IconSearch size={16} /> Arakatu
+          </button>
+        </div>
+        <div className={styles.filters}>
+          <label>
+            <span>Dokumentua</span>
+            <select className="study-select" title={document.title} disabled={focus} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
+              {documents.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
+            </select>
+            <b className={styles.documentName} aria-hidden="true">{document.title}</b>
+          </label>
+          <label>
+            <span>PDFko orria</span>
+            <select className="study-select" disabled={focus} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
+              {Array.from({ length: document.pages }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
+            </select>
+          </label>
+        </div>
+        <nav className={styles.paging} aria-label="PDFetako irudien nabigazioa">
+          <button type="button" className={styles.control} title={focus ? 'Aurreko hutsa' : 'Aurrekoa'} disabled={focus ? !prevTarget : first} onClick={() => step(-1)}>
+            <IconPrev size={18} /><span>{focus ? 'Aurreko hutsa' : 'Aurrekoa'}</span>
+          </button>
+          <span className={styles.position} aria-live="polite" aria-atomic="true">
+            <b>{page}. orria</b> · {panel + 1}/{panels.length} irudia
+            {focus && targets && targets.length > 0 && (
+              <span className={styles.focusPos}>Hutsak dituzten irudiak · {targetAt >= 0 ? `${targetAt + 1}/` : ''}{targets.length}</span>
+            )}
+          </span>
+          <button type="button" className={styles.control} title={focus ? 'Hurrengo hutsa' : 'Hurrengoa'} disabled={focus ? !nextTarget : last} onClick={() => step(1)}>
+            <span>{focus ? 'Hurrengo hutsa' : 'Hurrengoa'}</span><IconNext size={18} />
+          </button>
+        </nav>
       </div>
-      <div className={styles.filters}>
-        <label>
-          Dokumentua
-          <select className={styles.control} disabled={focus} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
-            {documents.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
-          </select>
-        </label>
-        <label>
-          PDFko orria
-          <select className={styles.control} disabled={focus} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
-            {Array.from({ length: document.pages }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
-          </select>
-        </label>
-      </div>
-      <nav className={styles.paging} aria-label="PDFetako irudien nabigazioa">
-        <button type="button" className={styles.control} disabled={focus ? !prevTarget : first} onClick={() => step(-1)}>
-          <span aria-hidden="true">←</span> {focus ? 'Aurreko hutsa' : 'Aurrekoa'}
-        </button>
-        <span className={styles.position} aria-live="polite" aria-atomic="true">
-          {page}. orria · {panel + 1}/{panels.length} irudia
-          {focus && targets && targets.length > 0 && (
-            <span className={styles.focusPos}> · hutsak dituen irudia {targetAt >= 0 ? `${targetAt + 1}/` : ''}{targets.length}</span>
-          )}
-        </span>
-        <button type="button" className={styles.control} disabled={focus ? !nextTarget : last} onClick={() => step(1)}>
-          {focus ? 'Hurrengo hutsa' : 'Hurrengoa'} <span aria-hidden="true">→</span>
-        </button>
-      </nav>
-      <div className={styles.markingBar}>
+      <div className={styles.markingBar} data-review={focus}>
         <button
           type="button"
           className={`${styles.control} ${styles.markingToggle} ${styles.focusToggle}`}
@@ -615,7 +622,7 @@ export function CourseFigures() {
           onClick={toggleFocus}
           title="Berrikusi markatutako izenak, irudiz irudi"
         >
-          <span aria-hidden="true" />
+          <IconSliders size={16} />
           Hutsak bakarrik{focus && targets ? ` (${gaps})` : ''}
         </button>
         {focus && (
@@ -623,7 +630,7 @@ export function CourseFigures() {
             <label className={styles.reviewFilter}>
               Berrikusteko markak
               <select
-                className={styles.control}
+                className="study-select"
                 value={reviewFilter}
                 onChange={event => changeReviewFilter(event.target.value === 'red' ? 'red' : 'red-orange')}
               >
@@ -633,7 +640,7 @@ export function CourseFigures() {
             </label>
             {targets?.[0] && (
               <button type="button" className={styles.control} onClick={() => selectFigure(targets[0])}>
-                Hasi berriro
+                <IconRestart size={16} /> Hasi berriro
               </button>
             )}
           </div>
@@ -656,10 +663,13 @@ export function CourseFigures() {
               )}
               {counts.total > 0 && !needsMigration && (
                 <span className={styles.tally} aria-label="Irudi honetako izenak">
-                  {!focus && <span className={styles.legendStep}><i className={styles.green} aria-hidden="true" /> {counts.known}</span>}
-                  <span className={styles.legendStep}><i className={styles.red} aria-hidden="true" /> {counts.red}</span>
-                  {(!focus || reviewFilter === 'red-orange') && <span className={styles.legendStep}><i className={styles.orange} aria-hidden="true" /> {counts.orange}</span>}
-                  {!focus && <span className={styles.studyCount}>{counts.known}/{counts.total} badakizu</span>}
+                  {!focus && <span className={styles.legendStep} title="Badakit"><i className={styles.green} aria-hidden="true" /><span className="sr-only">Badakit </span>{counts.known}</span>}
+                  <span className={styles.legendStep} title="Ez dakit"><i className={styles.red} aria-hidden="true" /><span className="sr-only">Ez dakit </span>{counts.red}</span>
+                  {(!focus || reviewFilter === 'red-orange') && <span className={styles.legendStep} title="Erdizka"><i className={styles.orange} aria-hidden="true" /><span className="sr-only">Erdizka </span>{counts.orange}</span>}
+                  {!focus && <span className={styles.studyCount}>
+                    {counts.known}/{counts.total} badakizu
+                    <span aria-hidden="true"><i style={{ width: percent(counts.known / counts.total) }} /></span>
+                  </span>}
                 </span>
               )}
             </p>
@@ -669,7 +679,7 @@ export function CourseFigures() {
               disabled={revealed.size === 0 && (focus || coverKnown || counts.known === 0)}
               onClick={() => { clearStudySession(); setCoverKnown(!focus); }}
             >
-              Ezkutatu denak
+              <IconRestart size={16} /> Ezkutatu denak
             </button>
           </>
         ) : (
@@ -680,7 +690,7 @@ export function CourseFigures() {
               aria-pressed={markingEnabled}
               onClick={() => setMarkingEnabled(enabled => !enabled)}
             >
-              <span aria-hidden="true" />
+              <IconTag size={16} />
               Markatu izenak
             </button>
             {markingEnabled && <p className={styles.legend}>
@@ -693,6 +703,7 @@ export function CourseFigures() {
                 <span>Kendu</span>
               </span>
             </p>}
+            {!markingEnabled && <p className={styles.legend}>Irudiak jatorrizko izenekin eta geziekin.</p>}
           </>
         )}
       </div>

@@ -13,16 +13,18 @@
   gap: 10px;
 }
 
-.select {
-  height: 34px;
-  max-width: 300px;
-  padding: 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
+.bar .select {
+  width: min(100%, 300px);
+}
+
+@media (max-width: 640px) {
+  .bar :global(.qz-kinds) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bar .select { width: 100%; }
+  .bar .count { margin-right: auto; }
 }
 
 .count {

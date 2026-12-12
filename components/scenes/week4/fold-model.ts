@@ -65,8 +65,8 @@ export interface FoldOpts {
 export const FC = {
   ecto: '#7da5f6',
   neural: '#6288f5',
-  fold: '#86a6fb',
-  groove: '#4a6be0',
+  fold: '#a2c6ff',
+  groove: '#294dbf',
   nface: '#89a8ff',
   par: '#ffb9ae',
   vis: '#f78f88',
@@ -119,7 +119,7 @@ const T_N = 0.036;
 type Out = [number, number, number];
 
 /** Everything measured from one pose: the caps, the neural arcs, the bend. */
-export function shapeOf(p: FoldPose) {
+export function shapeOf(p: FoldPose, tabulate = true) {
   const long = (p.head + p.tail) / 2;
   const f = (long + p.lat) / 2;
   const TX = lerp(0.24, 2.74, p.lat);
@@ -149,28 +149,34 @@ export function shapeOf(p: FoldPose) {
     }
     return t;
   };
-  const tE = table(E.n, true), tN = table(N.n, false);
+  const tE = tabulate && table(E.n, true), tN = tabulate && table(N.n, false);
   const along = (zn: number, body: boolean) => {
-    if (zn > 0.975 || zn < -0.975) return ratio(zn, body ? E.n : N.n) * (body ? girth(zn) : 1);
+    if (!tE || !tN || zn > 0.975 || zn < -0.975) return ratio(zn, body ? E.n : N.n) * (body ? girth(zn) : 1);
     const g = (zn + 1) * 0.5 * TN, i = g | 0, t = body ? tE : tN;
     return t[i] + (t[i + 1] - t[i]) * (g - i);
   };
-  const cap = (S: typeof E, x: number, z: number, body: boolean, o: Out) => {
+  const cap = (S: typeof E, x: number, z: number, body: boolean, o: Out, gut?: Out) => {
     const r = hyp(x, z);
     const c = r > 1e-6 ? x / r : 1, s = r > 1e-6 ? z / r : 0;
     const al = r * theta(c * c, s);
-    const sa = Math.sin(al), zn = sa * s;
+    const sa = Math.sin(al), ca = Math.cos(al), zn = sa * s;
     const k = along(zn, body);
     o[0] = S.x * sa * c * k;
-    o[1] = S.top - S.y + S.y * Math.cos(al) * k;
+    o[1] = S.top - S.y + S.y * ca * k;
     o[2] = S.z * zn;
+    // Both layers use the same disc angle. Reuse its direction at every vertex.
+    if (gut) {
+      const inner = along(zn, false);
+      gut[0] = N.x * sa * c * inner;
+      gut[1] = N.top - N.y + N.y * ca * inner;
+      gut[2] = N.z * zn;
+    }
   };
   const e0: Out = [0, 0, 0], n0: Out = [0, 0, 0];
   const pitK = 0.16 + 0.2 * p.pits;
   /** The body wall (outer face) and the gut (lumen face) at a disc point; `E` and `N` meet at the two membranes. */
   const pair = (x: number, z: number, e: Out, n: Out) => {
-    cap(E, x, z, true, e0);
-    cap(N, x, z, false, n0);
+    cap(E, x, z, true, e0, n0);
     const wm = Math.max(gauss(hyp(x, z + R_MOUTH), 0.085), gauss(hyp(x, z - R_CLOACA), 0.075));
     // The heart's swelling pushes the wall out.
     const hb = 0.2 * f * gauss(hyp(x * 0.8, z + R_HEART), 0.13);
@@ -216,7 +222,12 @@ export function shapeOf(p: FoldPose) {
   const closed = (z: number) => {
     const base = 0.56 * ss(0.06, 0.42, p.neu) * (1 - 0.35 * ss(0.15, 0.6, z));
     const d = z < Z_NECK ? (Z_NECK - z) / (Z_NECK - Z_CR) : 1.12 * (z - Z_NECK) / (Z_CA - Z_NECK);
-    const front = clamp01((p.neu - 0.4) / 0.6) * 1.6;
+    // At the last two dorsal stops the rostral lips meet while a gap
+    // remains at the tail. Only the caudal end then has further to travel.
+    const advance = z <= Z_NECK || p.neu <= 0.86 ? p.neu
+      : p.neu <= 0.95 ? lerp(0.86, 0.88, (p.neu - 0.86) / 0.09)
+      : lerp(0.88, 1, (p.neu - 0.95) / 0.05);
+    const front = clamp01((advance - 0.4) / 0.6) * 1.6;
     return lerp(base, 1, ss(0, 0.46, front - d));
   };
   const arcOf = (z: number) => {
@@ -228,12 +239,17 @@ export function shapeOf(p: FoldPose) {
     const c = closed(z);
     const om = Math.max(0.02, c * PI);
     const T = tubeArc(z);
-    const l = lerp(w * sx, T.l, ss(0.1, 0.95, c));
+    // At closure the *outside* of the neural wall must fit below the skin.
+    // The shallow trunk also needs space for the notochord ventrally. Blend
+    // back to the full calibre as the body folds, leaving the brain alone.
+    const trunk = ss(-0.2, -0.06, z) * (1 - ss(0.48, 0.64, z));
+    const shallow = trunk * ss(0.82, 1, c) * (1 - ss(0.36, 0.78, p.lat));
+    const l = lerp(w * sx, T.l, ss(0.1, 0.95, c)) * (1 - 0.42 * shallow);
     const rad = l / om;
     const lipX = rad * Math.sin(om);
-    const lift = 0.1 * Math.sin(PI * Math.min(1, c * 1.02)) * Math.min(1, w / 0.1) - ss(0.82, 1, c) * (T_E + 0.012);
+    const lift = 0.1 * Math.sin(PI * Math.min(1, c * 1.02)) * Math.min(1, w / 0.1) - ss(0.82, 1, c) * (T_E + 0.012) - 0.047 * shallow;
     const lipY = rad * (1 - Math.cos(om));
-    const wall = lerp(0.055, 0.05, c) * Math.min(1, l / 0.1);
+    const wall = lerp(0.055, 0.05, c) * Math.min(1, l / 0.1) * (1 - 0.48 * shallow);
     // A closed end rounds off about the tube's axis, not along the skin.
     const sink = ((T.full - T.l) / PI) * ss(0.7, 1, c);
     return { w, sx, c, om, rad, lipX, lift, base: lift - lipY - sink, wall, l };
@@ -251,6 +267,18 @@ export function shapeOf(p: FoldPose) {
   return { p, f, long, TX, TH, TT, E, N, kap, theta, girth, ratio, cap, pair, bend, bent, plateW, closed, arcAt, tubeArc };
 }
 type Shape = ReturnType<typeof shapeOf>;
+
+/** Track the same piece of tissue in successive sagittal sections. This only
+ * samples the analytic surfaces, without tessellating a second embryo. */
+export function foldLandmark(p: FoldPose, head: boolean): V3 {
+  // A single landmark needs two evaluations, not the 804 samples of a whole mesh.
+  const shape = shapeOf(p, false);
+  const e: Out = [0, 0, 0], n: Out = [0, 0, 0];
+  // Midpoint of the heart tube (heartAt(0.5)), or the cloacal membrane.
+  shape.pair(0, head ? lerp(-0.71, -0.925, 0.5) : R_CLOACA, e, n);
+  const share = head ? 0.44 : 0.5;
+  return shape.bent(-0.008, lerp(e[1], n[1], share), lerp(e[2], n[2], share));
+}
 
 // ———————————————————————————— the mesher: half a sheet, mirrored, cut at each half's station ————————————————————————————
 
@@ -574,20 +602,28 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   const swell = opts.plate ? ss(0.5, 0.84, pose.neu) : 0;
   const HEART = { x: 0.43, z: -0.44, r: 0.2 }, OTIC = { x: 0.205, z: -0.22, r: 0.058 };
   const swellAt = (x: number, z: number) => (swell > 0 ? 0.15 * swell * gauss(hyp(x - HEART.x, (z - HEART.z) * 0.85), HEART.r * 0.62) : 0);
-  const wallAt = (off: number): At => (u, v, o) => {
-    const z = rowZ(u);
+  const wallX = (z: number, v: number, a: ReturnType<Shape['arcAt']>) => {
     const xe = Math.sqrt(Math.max(0, 1 - z * z));
-    const a = S.arcAt(z);
     const w = a ? Math.min(a.w, xe) : 0;
     const x0 = lerp(w, xe, v ** 1.35);
-    let x = x0, up = 0;
+    if (!a) return x0;
+    const pull = 1 - ss(0, 1, (x0 - a.w) / Math.max(0.02, Math.min(xe - a.w, 2.6 * a.w)));
+    return x0 - (a.w - a.lipX / a.sx) * pull;
+  };
+  const somiteRelief = (z: number, d: number, c: number) => {
+    const sm = somiteAt(z);
+    if (!sm) return 0;
+    const dx = d - lerp(0.2, 0.15, c);
+    return sm * gauss(dx * dx, 0.007);
+  };
+  const wallAt = (off: number): At => (u, v, o) => {
+    const z = rowZ(u);
+    const a = S.arcAt(z);
+    const x = wallX(z, v, a);
+    let up = 0;
     if (a) {
-      const pull = 1 - ss(0, 1, (x0 - a.w) / Math.max(0.02, Math.min(xe - a.w, 2.6 * a.w)));
-      x = x0 - (a.w - a.lipX / a.sx) * pull;
       up = a.lift > 0 ? a.lift * gauss((x - a.lipX / a.sx) * a.sx, 0.13) : 0;
-      // The somites show through as a row of swellings on each side.
-      const sm = somiteAt(z);
-      if (sm > 0) up += 0.038 * sm * gauss(x * a.sx - a.lipX - lerp(0.2, 0.15, a.c), 0.07);
+      up += 0.06 * somiteRelief(z, x * a.sx - a.lipX, a.c);
     }
     up += swellAt(x, z);
     S.pair(x, z, e, n);
@@ -603,9 +639,31 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
     const g = ((z - Z_S0) / (Z_S1 - Z_S0)) * N_SOM;
     if (g < 0 || g > N_SOM * pose.som) return 0;
     const i = Math.floor(g);
-    return Math.sqrt(Math.sin(PI * (g - i))) * clamp01(N_SOM * pose.som - i);
+    return ss(0.03, 0.75, Math.sin(PI * (g - i))) * clamp01(N_SOM * pose.som - i);
   };
-  add('wall', wallId, mesh('wall', deps, () => sheet(S, 124, 18, wallAt(0), cut)), mixHex(FC.ecto, '#f3ddd2', ss(0.5, 1, pose.glass)), 'epithelium', { outline: false, calm: true, opacity: veil, groups: ['tolestura-kraneokaudala', 'tolestura-laterala'] });
+  const wall = mesh('wall', [...deps, +!!opts.plate], () => {
+    const m = sheet(S, opts.plate ? 148 : 124, 18, wallAt(0), cut);
+    if (!opts.plate || m.tint) return m;
+    // Keep the light on the actual free edge. As each pair of lips meets,
+    // the highlight dies away locally, leaving no stripe across fused skin.
+    const tint = new Float32Array(m.pos.length).fill(1);
+    for (let i = 0, j = 0; i < m.pos.length; i += 3, j += 2) {
+      if (Math.abs(m.pos[i]) > 0.65) continue;
+      const z = rowZ(m.uv[j]);
+      const a = S.arcAt(z);
+      if (!a) continue;
+      const d = wallX(z, m.uv[j + 1], a) * a.sx - a.lipX;
+      if (d > 0.34) continue;
+      const lip = ss(0.16, 0.4, a.c) * ss(0, 0.025, a.lipX) * gauss(d, 0.034);
+      const relief = somiteRelief(z, d, a.c);
+      tint[i] += 1.65 * lip + 0.72 * relief;
+      tint[i + 1] += 1.18 * lip + 0.58 * relief;
+      tint[i + 2] += 0.34 * lip + 0.27 * relief;
+    }
+    m.tint = tint;
+    return m;
+  });
+  add('wall', wallId, wall, mixHex(FC.ecto, '#f3ddd2', ss(0.5, 1, pose.glass)), 'epithelium', { outline: false, calm: true, opacity: veil, groups: ['tolestura-kraneokaudala', 'tolestura-laterala'] });
 
   if (swell > 0.02) {
     /** A round piece of the skin, `dome` higher in its middle than at its edge. */
@@ -707,7 +765,25 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
     const B = [0, zTo(-0.385), zTo(-0.25), zTo(-0.08), 1];
     PARTS.forEach(([id, , , color], i) => {
       const at = neuralAt(0, 1, true);
-      add(`tube-${i}`, pose.ves > 0.4 ? id : tubeId, mesh(`tube-${i}`, [...deps, tube.near], () => sheet(S, i === 3 ? 48 : 22, 16, (u, v, o) => at(lerp(B[i], B[i + 1], u), v, o), tube, { flip: true })), mixHex(FC.neural, color, pose.ves), 'neural', { calm: true, groups: ['hodi-neurala'], outline: i === 3 });
+      const surface = mesh(`tube-${i}`, [...deps, tube.near, +!!opts.plate], () => {
+        const m = sheet(S, i === 3 ? 48 : 22, 16, (u, v, o) => at(lerp(B[i], B[i + 1], u), v, o), tube, { flip: true });
+        if (!opts.plate || m.tint || (S.closed(plateZ(B[i])) === 1 && S.closed(plateZ(B[i + 1])) === 1)) return m;
+        // The dorsal view sees the outer wall through translucent ectoderm.
+        // Bring out its turning edge while the lumen stays in shadow.
+        const tint = new Float32Array(m.pos.length).fill(1);
+        for (let k = 0, j = 0; k < m.pos.length; k += 3, j += 2) {
+          if (m.uv[j + 1] < 0.72) continue;
+          const a = S.arcAt(plateZ(lerp(B[i], B[i + 1], m.uv[j])));
+          if (!a) continue;
+          const lip = ss(0, 0.025, a.lipX) * ss(0.72, 1, m.uv[j + 1]);
+          tint[k] += 1.75 * lip;
+          tint[k + 1] += 1.22 * lip;
+          tint[k + 2] += 0.26 * lip;
+        }
+        m.tint = tint;
+        return m;
+      });
+      add(`tube-${i}`, pose.ves > 0.4 ? id : tubeId, surface, opts.plate ? '#83baff' : mixHex(FC.neural, color, pose.ves), 'neural', { calm: true, groups: ['hodi-neurala'], outline: i === 3 });
     });
     ([['prosentzefaloa', -0.46], ['mesentzefaloa', -0.32], ['erronbentzefaloa', -0.18], ['ornomuina', 0.2]] as const).forEach(([id, z]) => {
       const A = S.arcAt(z);
@@ -1045,18 +1121,21 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
           o[1] = cy + ry * k * Math.cos(an);
         })), color, tissue, { outline: false, calm: true, opacity: glass });
       disc('noto', 'notokorda', 0, bot - 0.028, 0.024, 0.022, FC.noto, 'cartilage', 0, 0.006, true);
-      const sx = A.lipX + lerp(0.2, 0.17, A.c), sm = ss(0.05, 0.4, pose.som);
+      const sx = A.lipX + lerp(0.2, 0.17, A.c);
       const gy = SN.cy + SN.ry + T_N;
       const wallY = (x: number) => SE.cy + SE.ry * Math.cos(Math.asin(clamp01(x / SE.rx))) - T_E;
       const room = wallY(sx) - Math.min(gy, wallY(sx) - 0.06);
-      const ry = Math.min(0.085, room * 0.42);
-      disc('som', 'somitak', sx, wallY(sx) - room * 0.46, lerp(0.1, 0.082, A.c), ry, FC.somite, 'mesenchyme', 0.0, 0.003);
-      void sm;
+      // Leave a corridor along the inner face of the ectoderm as the tube
+      // closes. A dorsolateral cell must pass over the somite, not through it.
+      const corridor = Math.min(0.038, room * 0.25) * ss(0.82, 1, A.c);
+      const ry = Math.min(0.085, (room - corridor) * 0.42);
+      const somiteY = wallY(sx) - corridor - (room - corridor) * 0.46;
+      disc('som', 'somitak', sx, somiteY, lerp(0.1, 0.082, A.c), ry, FC.somite, 'mesenchyme', 0.0, 0.003);
       const ar = Math.min(0.026, 0.16 * room);
       disc('aorta', 'aorta-dortsalak', lerp(0.11, 0.065, f), gy + ar * 1.5, ar, ar, FC.aorta, 'vessel', 0.5, 0.006);
       if (side < 0) {
         const put = (id: string, x: number, y: number) => (pts[id] = S.bent(-x, y, zc + 0.007));
-        put('somitak', sx, wallY(sx) - room * 0.46);
+        put('somitak', sx, somiteY);
         put('notokorda', 0.008, bot - 0.028);
         put('aorta-dortsalak', lerp(0.11, 0.065, f) + ar * 0.75, gy + ar * 1.5);
         const an = A.om * 0.55, r = A.rad + A.wall / 2;
@@ -1112,32 +1191,54 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
 
   // ———— crest cells ————
   if (pose.crest > 0.01) {
-    const ball = cachedMesh('w4f-cell', [], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 8, sides: 10 }));
-    const onFace = cut.near < 99 && cut.near > -99;
+    // The local +x axis follows the migration front. Keep a broader leading
+    // edge and a tapered tail, even when the colour key is hidden.
+    const cell = cachedMesh('w4f-crest-cell', [], () => blob({
+      center: [0, 0, 0], radii: [1.32, 0.84, 0.92], rings: 8, sides: 10,
+      shape: ([x, y]) => 1 + 0.18 * x + 0.09 * Math.sin(5 * y + x),
+    }));
+    // One section per cut plane, shared by every migrating cell.
+    const nearSection = inside(cut.near) ? section(S, E, cut.near, true) : null;
+    const farSection = cut.near === cut.far ? nearSection : inside(cut.far) ? section(S, E, cut.far, true) : null;
     for (let i = 0; i < 26; i++) {
       const h1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, h2 = Math.abs(Math.sin(i * 78.233) * 12543.123) % 1;
       const side = i % 2 ? 1 : -1;
       const g = clamp01(pose.crest * 1.5 - h1 * 0.5);
       if (g <= 0.02) continue;
-      const zc = onFace ? (side < 0 ? cut.near : cut.far) : 0;
-      const SE = onFace ? section(S, E, zc, true) : null;
-      if (!SE) break;
+      const zc = side < 0 ? cut.near : cut.far;
+      const SE = side < 0 ? nearSection : farSection;
+      if (!SE) continue;
       const A = S.arcAt(SE.z1);
       if (!A) break;
       const top = SE.cy + SE.ry;
       const dors = i % 4 < 2;
-      const run = ss(0.3, 1, g) * (0.35 + 0.65 * h2);
+      // Distribute followers down each branch, instead of piling several
+      // cells on the same point. The first pair on each side leads.
+      const rank = Math.floor(i / 4);
+      const run = ss(0.3, 1, g) * (1 - rank / (dors ? 7 : 6));
       // From the roof of the tube: under the ectoderm (dorsolateral) or down between tube and somite (ventral).
       const R = A.rad + A.wall + 0.018;
-      const an = PI * (0.97 - 0.1 * h2) - (dors ? 0 : run * 1.75);
-      let x = R * Math.sin(an), y = top + A.base + A.rad - R * Math.cos(an);
-      if (dors) {
-        x += run * 0.36;
-        y = lerp(y, SE.cy + SE.ry * Math.cos(Math.asin(clamp01(x / SE.rx))) - T_E - 0.014, ss(0, 0.25, run));
-      }
+      const roof = top + A.base + A.rad;
+      const point = (u: number) => {
+        const an = PI * (0.97 - 0.1 * h2) - (dors ? 0 : u * 1.75);
+        const x = R * Math.sin(an) + (dors ? u * 0.36 : 0);
+        let y = roof - R * Math.cos(an);
+        if (dors) {
+          const skin = SE.cy + SE.ry * Math.sqrt(1 - clamp01(x / SE.rx) ** 2);
+          y = lerp(y, skin - T_E - 0.014, ss(0, 0.25, u));
+        }
+        return S.bent(side * x, y, zc + 0.008);
+      };
       const s = 0.0155 * ss(0, 0.2, g);
-      const c = S.bent(side * x, y, zc + 0.008);
-      items.push({ key: `crest-${i}`, id: 'gandor-neurala', mesh: ball, matrix: new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, c[0], c[1], c[2], 1]), color: FC.crest, deep: darker(FC.crest), tissue: 'epithelium', outline: false });
+      const c = point(run);
+      const next = point(run + 0.002);
+      const angle = Math.atan2(next[1] - c[1], next[0] - c[0]);
+      const a = s * Math.cos(angle), b = s * Math.sin(angle);
+      items.push({ key: `crest-${i}`, id: 'gandor-neurala', mesh: cell, matrix: new Float32Array([a, b, 0, 0, -b, a, 0, 0, 0, 0, s, 0, c[0], c[1], c[2], 1]), color: FC.crest, deep: darker(FC.crest), tissue: 'mesenchyme', outline: false });
+      if (rank === 0 && side > 0) {
+        const branch = dors ? 'dorsal' : 'ventral';
+        for (let j = 0; j <= 10; j++) pts[`crest-${branch}-${j}`] = point(run * j / 10);
+      }
       if (side < 0 && (!pts['gandor-neurala'] || i === 10)) pts['gandor-neurala'] = [c[0], c[1], c[2] + s];
     }
   }
@@ -1194,6 +1295,17 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   bagPt('hodi-onfalomesenterikoa', YK as typeof AM, false, 0.5, 0.16);
   bagPt('enbrioi-kanpoko-mesodermoa', YK as typeof AM, false, 0.4, 0.8, 0.024);
   if (opts.plate && !pts['plaka-neurala'] && !shut) outside('plaka-neurala', 0.12, -0.4);
+  if (opts.plate && cut.near === 99 && cut.far === 99) {
+    // The full dorsal view has no cut face to supply the groove and fold anchors.
+    const surface = (id: string, fraction: number, row: number) => {
+      neuralAt(0, 1, false)(row, fraction, tmp);
+      pts[id] = S.bent(tmp[0], tmp[1], tmp[2]);
+    };
+    if (!shut) {
+      surface('tolesdura-neuralak', 0.9, 0.42);
+      surface('ildo-neurala', 0.08, 0.53);
+    } else if (pose.neu <= 0.76) surface('hodi-neurala', 0.92, 0.7);
+  }
   const pore = (id: string, z: number) => {
     const A = S.arcAt(z);
     if (!A) return;
@@ -1208,6 +1320,45 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   }
   pore('neuroporo-kraneala', -0.46);
   pore('neuroporo-kaudala', 0.5);
+  if (opts.plate && pose.neu >= 0.84 && pose.glass > 0) {
+    // The pair of magnified sections samples the very same luminal wall
+    // as pore0 and pore1, near their tips and well clear of the rounded caps.
+    const inner = neuralAt(0, 1, false);
+    for (const [end, u] of [['cranial', 0.075], ['caudal', 0.94]] as const) {
+      for (let i = 0; i <= 20; i++) {
+        inner(u, i / 20, tmp);
+        pts[`pore-${end}-${i}`] = S.bent(tmp[0], tmp[1], tmp[2]);
+      }
+    }
+  }
+  if (opts.plate && pose.neu >= 0.12 && pose.neu <= 0.76 && pose.crest === 0) {
+    // Sample the plate's inner surface at the neck for the live transverse
+    // section. Invert the central, linear part of plateZ to use the exact row.
+    const row = 0.12 + ((Z_NECK - Z_CR - 1e-5) / (Z_CA - Z_CR - 2e-5) - 0.07) * 0.78 / 0.85;
+    const inner = neuralAt(0, 1, false);
+    for (let i = 0; i <= 20; i++) {
+      inner(row, i / 20, tmp);
+      pts[`neck-section-${i}`] = S.bent(tmp[0], tmp[1], tmp[2]);
+    }
+  }
+  if (opts.plate && pose.neu >= 0.4 && pose.neu <= 0.76 && pose.crest === 0) {
+    // Trace the advancing fusion fronts on the dorsal surface. The two sides
+    // use the same closure function as the neural folds, including the caudal lag.
+    const dorsal = (z: number) => {
+      under(z, -0.015, tmp);
+      return S.bent(0, tmp[1], tmp[2]);
+    };
+    pts['fusion-neck'] = dorsal(Z_NECK);
+    for (const end of [Z_CR, Z_CA]) {
+      let a = Z_NECK, b = end;
+      for (let i = 0; i < 12; i++) {
+        const z = (a + b) / 2;
+        if (S.closed(z) > 0.9) a = z;
+        else b = z;
+      }
+      pts[end === Z_CR ? 'fusion-head' : 'fusion-tail'] = dorsal(a);
+    }
+  }
   return { items, pts };
 }
 

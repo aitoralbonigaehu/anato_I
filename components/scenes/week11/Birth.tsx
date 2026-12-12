@@ -16,16 +16,18 @@ type Pane = 'L' | 'R';
 
 /** Beat starts of the stage (content/weeks/week11.ts uses the same values). */
 export const P3 = [0, 0.13, 0.27, 0.41, 0.55, 0.71, 0.85] as const;
+// Step 6 first holds the ordinary result, then replays contact in a different case.
+export const VARIANT_START = P3[5] + 0.025;
+export const caseBlend = (t: number) => seg(t, P3[5] + 0.005, VARIANT_START);
 
 export function birthStage(t: number) {
   const born = t >= P3[0] + 0.05;
   const laFill = lerp(0.15, 0.5, seg(t, P3[1], P3[2] - 0.02)) + lerp(0, 0.5, seg(t, P3[2], P3[3] - 0.02));
   const press = lerp(0, 0.3, seg(t, P3[2] + 0.03, P3[3] - 0.02)) + lerp(0, 0.7, seg(t, P3[3], P3[4] - 0.03));
-  const fuse = seg(t, P3[4], P3[5] - 0.03);
-  // From the 20 % step on: the same heart with the fusion left incomplete (a slit under septum secundum).
-  const patent = t >= P3[5];
+  const patent = t >= VARIANT_START;
+  const fuse = patent ? 0.55 * seg(t, VARIANT_START + 0.01, P3[6] - 0.055) : seg(t, P3[4], P3[5] - 0.03);
   const mixLA = seg(t, P3[6], 0.97);
-  return { born, laFill, press: patent ? lerp(1, 0.8, seg(t, P3[5], P3[5] + 0.06)) : press, fuse: patent ? 0.55 : fuse, patent, mixLA };
+  return { born, laFill, press: patent ? 0.8 : press, fuse, patent, mixLA };
 }
 
 const heart = (t: number): HeartState => {
@@ -64,17 +66,24 @@ export const STEPS3: [number, string][] = [
   [P3[1], 'Odol oxigenatua birika zainetatik ezkerreko aurikulara'],
   [P3[2], 'Odol gehiago → ezkerreko aurikulako presioa handitzen da'],
   [P3[3], 'Septum primuma septum secundumaren aurka presionatzen da'],
-  [P3[4], 'Fusionatzen hasten dira: jaio ondoren eta 1. urtean zehar'],
-  [P3[5], '%20 kasuetan fusioa ez da osoa: arraildura txiki bat'],
+  [P3[4], 'Ohiko itxiera · Bi trenkadak lehen urtean zehar fusionatzen dira'],
+  [P3[5], 'Beste kasu bat · Bi trenkadak ukitzen diren unetik abiatuko gara'],
+  [VARIANT_START + 0.025, 'Kasuen %20an fusioa ez da osoa eta arraildura txiki bat geratzen da'],
   [P3[6], 'Odola ezkerreko aurikulan nahasten da: jaioberria zianotikoa'],
 ];
 
 export function BirthFrontal({ t, pane }: SceneProps & { pane?: Pane }) {
   const s = heart(t);
+  const blend = caseBlend(t);
   return (
     <g>
       <Defs11 />
-      <HeartArt s={s} t={t} />
+      {blend > 0 && blend < 1 ? (
+        <>
+          <g opacity={1 - blend}><HeartArt s={s} t={t} /></g>
+          <g opacity={blend}><HeartArt s={heart(VARIANT_START)} t={t} /></g>
+        </>
+      ) : <HeartArt s={s} t={t} />}
       {BirthLabels({ s, pane })}
       {!pane && (
         <Note x={500} y={18} size={12.5} tone="dim">
@@ -89,10 +98,16 @@ export function BirthFrontal({ t, pane }: SceneProps & { pane?: Pane }) {
 
 export function BirthFace({ t, pane }: SceneProps & { pane?: Pane }) {
   const s = face(t);
+  const blend = caseBlend(t);
   return (
     <g>
       <Defs11 />
-      <FaceArt s={s} t={t} />
+      {blend > 0 && blend < 1 ? (
+        <>
+          <g opacity={1 - blend}><FaceArt s={s} t={t} /></g>
+          <g opacity={blend}><FaceArt s={face(VARIANT_START)} t={t} /></g>
+        </>
+      ) : <FaceArt s={s} t={t} />}
       {BirthFaceLabels({ s, pane })}
       {!pane && (
         <Note x={500} y={18} size={12.5} tone="dim">
@@ -129,7 +144,7 @@ function BirthLabels({ s, pane }: { s: HeartState; pane?: Pane }) {
   );
 }
 
-function BirthFaceLabels({ pane }: { s: FaceState; pane?: Pane }) {
+function BirthFaceLabels({ s, pane }: { s: FaceState; pane?: Pane }) {
   const L = 232;
   const R = 768;
   return (
@@ -138,7 +153,7 @@ function BirthFaceLabels({ pane }: { s: FaceState; pane?: Pane }) {
       <Label id="eskuineko-aurikula" x={L} y={430} ax={FACE.X0 - 50} ay={430} />
       {!pane && <Label id="beheko-kaba-zaina" x={L} y={600} ax={240} ay={600} />}
       <Label id="septum-secundum" x={R} y={92} ax={640} ay={FACE.ROOF + 90} />
-      <Label id="zulo-obala" x={R} y={362} ax={FO_CENTER[0]} ay={FO_CENTER[1]} />
+      <Label id="zulo-obala" x={R} y={362} ax={FO_CENTER[0]} ay={s.patent && s.fuse > 0.05 ? 303 : FO_CENTER[1]} />
       <Label id="zulo-obalaren-balbula" x={R} y={430} ax={600} ay={420} />
     </>
   );

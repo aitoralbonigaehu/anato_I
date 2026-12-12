@@ -3,6 +3,8 @@
 import { orbit, poseStage as poseStage14, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { LOOK_V2 } from '@/lib/three-d/scene';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
 import { CUT_Z, DC, DP0, Z_NODE, discModel, type DiscOpts, type DiscPose } from './disc-model';
 
 /**
@@ -35,6 +37,54 @@ const GAST: Spec = {
   caption: 'Ernetze diskoa 3Dn, lerro primitiboaren mailan zeharka moztuta (amniosa ertzean moztuta)',
   key: KEY_LAYERS,
   keyTitle: 'Geruzak',
+  over: (t, at, pose, pts) => {
+    if (t >= S_GAST[8] && t < S_GAST[9]) {
+      const show = seg(t, S_GAST[8], S_GAST[8] + 0.008) * (1 - seg(t, S_GAST[9] - 0.012, S_GAST[9]));
+      return [-1, 1].map(side => (
+        <MotionPath key={side} at={at} track color="#e1f6ff" opacity={show}
+          points={[pts[`ecto-start-${side}`], pts[`ecto-cursor-${side}`]]} />
+      ));
+    }
+    const entry = pts['streak-entry'];
+    if (!entry || t < S_GAST[4] || t >= S_GAST[8]) return null;
+    const meso = t >= S_GAST[7];
+    const wave = meso ? 'meso' : 'endo';
+    const strength = seg(meso ? pose.meso : pose.flow, 0, 0.05);
+    const entered = meso ? pose.meso >= 0.22 : pose.flow >= 0.45;
+    const colour = meso ? '#ffaea6' : '#ffe485';
+    return [-1, 1].map(side => {
+      const tip = pts[`${wave}-front-${side}`];
+      const start = pts[`${wave}-origin-${side}`];
+      if (!tip || !start) return null;
+      const marker = at(tip);
+      const originMark = at(start);
+      // Keep the shaft clear of the cells and the white tracking dot.
+      const lane = side * 0.024;
+      const rise = entered ? 1 : seg(start[0] * side - tip[0] * side, 0, 0.16);
+      const height = start[1] + (entry[1] + 0.076 - start[1]) * rise;
+      const path: V3[] = [start, [entered ? lane : tip[0], height, start[2]]];
+      if (entered) {
+        const y = tip[1] + 0.035;
+        path.push([lane, y, tip[2]], [tip[0], y, tip[2]]);
+      }
+      const displaced = pts[`hypo-front-${side}`];
+      const origin = pts[`hypo-start-${side}`];
+      // Draw the displacement just below the row, leaving the colour change
+      // and the cells at either side of the boundary visible in a still.
+      const below = ([x, y, z]: V3): V3 => [x, y - 0.065, z];
+      return (
+        <g key={side} pointerEvents="none" opacity={strength}>
+          <MotionPath at={at} points={path} opacity={0.85}
+            color={entered && t >= S_GAST[5] ? colour : '#c6deff'} />
+          <circle cx={originMark.x} cy={originMark.y} r={4} fill="#c6deff" />
+          <circle cx={marker.x} cy={marker.y} r={4.5} fill="white" stroke="#262235" strokeWidth={1.5} />
+          {!meso && origin && displaced && t >= S_GAST[6] &&
+            <MotionPath at={at} points={[below(origin), below(displaced)]} color={DC.hypo}
+              opacity={seg(t, 0.5, 0.52)} />}
+        </g>
+      );
+    });
+  },
   steps: [
     {
       cam: cam(14, 26, 2.3, [0, 0.0, CUT_Z - 0.05]),
@@ -83,31 +133,32 @@ const GAST: Spec = {
     },
     {
       to: { flow: 0.45, bottle: 1, cut: 1 },
-      run: [0.08, 0.9],
+      cutFirst: 'cut',
+      run: [0.27, 0.9],
       cam: cam(16, 34, 2.4, [0, 0.05, CUT_Z - 0.2]),
       fit: false,
       glide: 0.06,
       dim: ['epiblastoa', 'ildo-primitiboa'],
       names: [
         { id: 'epiblastoa', sub: 'zelulak erdirantz' },
-        { id: 'ildo-primitiboa', sub: 'botila-zelulak', from: 0.5 },
+        { id: 'ildo-primitiboa', p: 'streak-entry', sub: 'botila-zelulak', from: 0.5 },
       ],
       note: 'Epiblastoko zelulak erdiko lerrorantz lerratzen dira; ildoan botila-itxura hartzen dute',
     },
     {
       to: { flow: 0.6, endo: 0.2 },
       run: [0.06, 0.9],
-      cam: cam(10, 18, 1.15, SEC),
+      cam: cam(4, 12, 1.65, SEC),
       fit: false,
       glide: 0.06,
       dim: ['gastrulazioa', 'ildo-primitiboa'],
-      names: [{ id: 'gastrulazioa', text: 'Inbaginazioa', sub: 'zelulak azpira', from: 0.4 }, { id: 'ildo-primitiboa', small: true }],
+      names: [{ id: 'gastrulazioa', p: 'endo-front-1', text: 'Inbaginazioa', sub: 'zelulak azpira', from: 0.4 }, { id: 'ildo-primitiboa', small: true }],
       note: 'Ildoaren hondoan zelulak epiblastotik askatu eta azpira jaisten dira: inbaginazioa',
     },
     {
       to: { flow: 0.75, endo: 1 },
       run: [0.06, 0.92],
-      cam: cam(8, 16, 1.4, [0, -0.02, CUT_Z]),
+      cam: cam(4, 12, 2.15, SEC),
       fit: false,
       glide: 0.06,
       dim: ['endodermoa', 'hipoblastoa'],
@@ -115,39 +166,39 @@ const GAST: Spec = {
         { id: 'endodermoa', sub: 'lehen taldea', from: 0.35 },
         { id: 'hipoblastoa', sub: 'alboetara bultzatua', from: 0.6 },
       ],
-      note: 'Lehen taldea hipoblastoaren mailaraino jaisten da eta erdian txertatzen da: endodermoa',
+      note: 'Lehen taldea txertatzean, hipoblastoko zelulak alboetara mugitzen dira',
     },
     {
       to: { flow: 1, meso: 1 },
       run: [0.06, 0.92],
-      cam: cam(10, 16, 1.6, [0, 0.03, CUT_Z]),
+      cam: cam(4, 12, 2.15, SEC),
       fit: false,
       glide: 0.06,
-      dim: ['mesodermo-intraenbrionarioa'],
+      dim: ['mesodermo-intraenbrionarioa', 'endodermoa'],
       names: [{ id: 'mesodermo-intraenbrionarioa', sub: 'bigarren taldea, zelula izartsuak', from: 0.45 }],
-      note: 'Bigarren taldea geruzen artean geratzen da eta alboetara zabaltzen da: enbrioi barruko mesodermoa',
+      note: 'Bigarren taldea epiblastoaren eta endodermoaren artean zabaltzen da',
     },
     {
       to: { ecto: 1 },
-      run: [0.1, 0.7],
-      cam: cam(14, 20, 1.6, [0, 0.05, CUT_Z]),
+      run: [0, 0.73],
+      cam: cam(4, 12, 2.15, SEC),
       fit: false,
       glide: 0.06,
       dim: ['ektodermoa'],
-      names: [{ id: 'ektodermoa', sub: 'goian geratzen direnak', from: 0.3 }],
-      note: 'Inbaginatzen ez diren zelulak goian geratzen dira: ektodermoa',
+      names: [{ id: 'ektodermoa', sub: 'goian geratzen direnak', from: 0.18 }],
+      note: 'Begiratu goiko geruzari. Inbaginatu ez diren epiblastoko zelulek ektodermoa osatzen dute.',
     },
     {
-      cam: cam(16, 30, 2.6, [0, -0.05, CUT_Z - 0.25]),
+      cam: cam(10, 26, 3.15, [0, -0.05, CUT_Z - 0.19]),
       fit: false,
       glide: 0.06,
       dim: ['hiru-orriko-diskoa', 'ektodermoa', 'endodermoa', 'mesodermo-intraenbrionarioa', 'gastrulazioa'],
       names: [
         { id: 'ektodermoa' },
-        { id: 'mesodermo-intraenbrionarioa', small: true },
+        { id: 'mesodermo-intraenbrionarioa', text: 'Mesodermoa' },
         { id: 'endodermoa' },
         { id: 'hiru-orriko-diskoa', from: 0.3 },
-        { id: 'gastrulazioa', sub: 'kaudalean 4. astearen bukaerara arte', from: 0.5 },
+        { id: 'gastrulazioa', sub: 'alde kaudalean', from: 0.5 },
       ],
       note: 'Hiru orriko diskoa: ektodermoa, mesodermoa eta endodermoa',
     },
@@ -155,7 +206,7 @@ const GAST: Spec = {
 };
 
 export const Gastrulation3D = poseStage14<DiscPose, DiscOpts>(
-  { right: [236, 468], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, ...GAST },
+  { left: [100, 222], right: [402, 546], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, ...GAST },
   (p, o) => discModel(p, o),
   false,
   CONT3,

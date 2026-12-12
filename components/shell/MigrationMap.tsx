@@ -435,7 +435,7 @@ export function MigrationMap({ layers }: { layers: ReactNode }) {
   const eyebrow = mode.arch ? '8., 9. eta 12. gaiak' : src ? 'Iturri bat gai guztietan' : layersTab ? '1.–6. gaiak' : `${topicNo(mode.week)}. gaia`;
   const follow = (
     <select
-      className={`mg-follow${src ? ' is-on' : ''}`}
+      className={`study-select mg-follow${src ? ' is-on' : ''}`}
       aria-label="Iturri bat jarraitu gai guztietan"
       value={mode.source ?? ''}
       onChange={(e) => pick(e.target.value ? { source: e.target.value } : { week: MIGRATIONS[0].week, part: 'eskemak' })}

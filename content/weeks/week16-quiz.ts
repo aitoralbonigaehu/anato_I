@@ -100,10 +100,10 @@ export const quiz16: QuizQuestion[] = [
   },
   {
     id: 'w16-q-iztai-hodia',
-    question: 'Zertatik eratzen da iztai hodia?',
-    options: ['Luzapen baginalaren hormak estututa', 'Gubernakulutik', 'Hodi deferentetik', 'Peritoneoaren endekapenetik'],
+    question: 'Zer itxi ohi da barrabila iztai hoditik eskrotora jaitsi ondoren?',
+    options: ['Luzapen baginalaren goiko zatia', 'Iztai hodi osoa', 'Hodi deferentearen barrunbea', 'Luzapen baginalaren beheko zatia'],
     answer: 0,
-    explanation: 'Jaiotzean luzapen baginalaren bi hormak estutzen dira: iztai hodia, ez guztiz itxia (nerbioak, hodiak, hodi deferentea) → herniak arretan.',
+    explanation: 'Goiko zatia ixtean abdomenarekiko komunikazioa eteten da. Beheko zatitik geruza baginala sortzen da. Iztai hoditik hodi deferentea, odol-hodiak eta nerbioak igarotzen dira.',
     stageId: 'jaisketa-arrak',
   },
   {

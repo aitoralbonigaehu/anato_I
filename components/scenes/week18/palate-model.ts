@@ -55,7 +55,7 @@ function cr(k: readonly P2[], n: number): P2[] {
  * A solid lofted across stations `w`: each ring is a two-sided ribbon (its i-th point faces its (M−1−i)-th), so the
  * end caps are strips and need no star shape. Side walls shaded smooth, caps flat. `skip(r, i)` opens a quad.
  */
-function loft(rings0: readonly (readonly P2[])[], ws: readonly number[], frame: Frame, o: { capStart?: boolean; capEnd?: boolean; skip?: (r: number, i: number) => boolean } = {}): Mesh {
+function loft(rings0: readonly (readonly P2[])[], ws: readonly number[], frame: Frame, o: { capStart?: boolean; capEnd?: boolean; rim?: number; skip?: (r: number, i: number) => boolean } = {}): Mesh {
   // Rings counter-clockwise, so the quads below face outwards whatever way a piece was described.
   let area = 0;
   const first = rings0[Math.floor(rings0.length / 2)];
@@ -112,12 +112,32 @@ function loft(rings0: readonly (readonly P2[])[], ws: readonly number[], frame: 
     const n = frame(0, 0, sign);
     const z = frame(0, 0, 0);
     const nn: V3 = [n[0] - z[0], n[1] - z[1], n[2] - z[2]];
+    // Narrow, lit transition between the flat cut and the exposed wall.
+    // It follows the existing ribbon, including both free rims of an open palate.
+    const rim = sign > 0 ? o.rim ?? 0 : 0;
+    const edge = pos.length / 3;
+    if (rim > 0) {
+      for (let i = 0; i < M; i++) {
+        const p = at(r, i);
+        const j = (r * M + i) * 3;
+        const scale = 0.85 / (Math.hypot(nrm[j], nrm[j + 1], nrm[j + 2]) || 1);
+        pos.push(...frame(p[0], p[1], ws[r]));
+        normals.push(nn[0] + scale * nrm[j], nn[1] + scale * nrm[j + 1], nn[2] + scale * nrm[j + 2]);
+        uv.push(1, i / M);
+      }
+    }
     const base = pos.length / 3;
     for (let i = 0; i < M; i++) {
       const p = at(r, i);
-      pos.push(...frame(p[0], p[1], ws[r]));
+      const q = at(r, M - 1 - i);
+      const f = Math.min(0.33, rim / (Math.hypot(q[0] - p[0], q[1] - p[1]) || 1));
+      pos.push(...frame(lerp(p[0], q[0], f), lerp(p[1], q[1], f), ws[r]));
       normals.push(...nn);
       uv.push(r / (R - 1), i / M);
+      if (rim && !unskip(R - 2, i)) {
+        const next = (i + 1) % M;
+        idx.push(edge + i, edge + next, base + next, edge + i, base + next, base + i);
+      }
     }
     for (let i = 0; i < M / 2 - 1; i++) {
       if (unskip(r === 0 ? 0 : R - 2, i)) continue;
@@ -212,13 +232,58 @@ const tri = (z: number) => (z <= Z_F ? 0 : Math.min(hw(z), (z - Z_F) * ((hw(Z_J)
 /** The palate's plan for the 2D view from below drawn beside the 3D (Palate18): the same outline and stations. */
 export const PALATE_PLAN = { hw: (z: number) => hw(z), tri: (z: number) => tri(z), Z_BACK, Z_SOFT, Z_CUT, Z_F, Z_J, Z_END, X_ROOT } as const;
 
-const OUTER: P2[] = [[-1.5, -0.82], [-2.0, -0.55], [-2.2, 0.6], [-1.9, 2.1], [-0.9, 3.0], [0, 3.2], [0.9, 3.0], [1.9, 2.1], [2.2, 0.6], [2.0, -0.55], [1.5, -0.82]];
-const INNER: P2[] = [[-1.24, -0.62], [-1.3, -0.05], [-1.0, 0.45], [-0.85, 1.1], [-0.62, 1.95], [-0.3, 2.35], [0, 2.42], [0.3, 2.35], [0.62, 1.95], [0.85, 1.1], [1.0, 0.45], [1.3, -0.05], [1.24, -0.62]];
-const OUT40 = cr(OUTER, 40);
-const IN40 = cr(INNER, 40);
-const JAW_IN = cr([[-1.28, -0.95], [-1.25, -1.5], [-0.7, -1.95], [0, -2.05], [0.7, -1.95], [1.25, -1.5], [1.28, -0.95]], 24);
-const JAW_OUT = cr([[-1.8, -1.0], [-2.05, -1.9], [-1.3, -2.95], [0, -3.25], [1.3, -2.95], [2.05, -1.9], [1.8, -1.0]], 24);
-const NASAL_TOP = IN40.filter((p) => p[1] > 0.08);
+const SHELF_SAMPLES = 19;
+export const fusionFront = (fuse: number) => lerp(Z_END + 0.2, Z_BACK - 0.2, fuse);
+const fusionAt = (fuse: number, z: number) => ss(fusionFront(fuse) - 0.12, fusionFront(fuse) + 0.04, z);
+export const shelvesJoined = (fuse: number, z: number) => fusionAt(fuse, z) >= 0.97;
+export const shelfTurn = (swing: number) => ss(0.24, 1, swing);
+
+// In the coronal section the tongue lowers first. The moving edge then
+// passes over its dorsum before extending to the midline (notes 4.1).
+function shelfAxis(swing: number, z: number, f: number, grow: number, cleft: number, a: number): P2 {
+  const root = hw(z) + 0.18;
+  const length = Math.max(0.001, root - tri(z) - 0.2 * (1 - f) - 0.34 * cleft) * grow;
+  const turn = shelfTurn(swing);
+  const reach = 1 - (1 - turn) ** 2;
+  const dx = lerp(0.43 * a - 0.12 * a * a, a, turn);
+  const dy = (0.76 + 0.15 * a) * (1 - reach) * a;
+  // Broad attachment to the maxillary process, shallow oral vault medially.
+  return [root - length * dx, -length * dy - 0.115 * turn * (1 - a) ** 2];
+}
+
+/** The inset and the motion trace sample the very same edge as the mesh. */
+export function shelfTip(swing: number, z = Z_CUT, fuse = 0): V3 {
+  const [x, y] = shelfAxis(swing, z, fusionAt(fuse, z), 1, 0, 1);
+  return [x, y, z];
+}
+
+function symmetric(half: P2[], n: number): P2[] {
+  return cr([...half, ...half.slice(0, -1).reverse().map(([x, y]): P2 => [-x, y])], n);
+}
+
+// The two halves of the cut share the same inner and outer cheek landmarks.
+// This keeps a single face until the jaw is taken away for the inferior view.
+const UPPER_OUT = symmetric([[-2.25, -0.85], [-2.4, -0.25], [-2.36, 0.5], [-2.24, 1.04], [-2.21, 1.63],
+  [-2.02, 2.11], [-1.52, 2.61], [-0.74, 2.93], [0, 3.02]], 65);
+const UPPER_IN = symmetric([[-1.42, -0.85], [-1.47, -0.46], [-1.29, -0.15], [-1.05, 0.29], [-0.89, 0.87],
+  [-0.78, 1.43], [-0.61, 2.04], [-0.34, 2.31], [0, 2.39]], 65);
+const JAW_IN = symmetric([[-1.42, -0.85], [-1.33, -1.32], [-1.04, -1.76], [-0.58, -1.95], [0, -1.99]], 33);
+const JAW_OUT = symmetric([[-2.25, -0.85], [-2.03, -1.53], [-1.59, -2.22], [-0.91, -2.63], [0, -2.78]], 33);
+const NASAL_TOP = UPPER_IN.filter((p) => p[1] > 0.08);
+
+// A broad anchored root, two dorsal shoulders and a shallow median groove.
+// The upper surface descends before the lateral margins spread on the floor.
+function tongueRing(drop: number, out: number, depth: number) {
+  const wide = ss(0.55, 1, drop);
+  const rx = lerp(0.705, 1.12, wide) * (1 - 0.11 * depth ** 2);
+  const top = lerp(0.31, -0.705, ss(0, 0.59, drop)) - 0.09 * depth;
+  const side = lerp(-0.74, -1.32, ss(0, 0.68, drop));
+  const dorsum = symmetric([[-rx, side], [-0.97 * rx, lerp(side, top, 0.47)], [-0.75 * rx, lerp(side, top, 0.85)],
+    [-0.42 * rx, top], [-0.14 * rx, top - 0.016], [0, top - 0.068]], 41);
+  const base = symmetric([[-rx, side], [-0.91 * rx, lerp(side, -2.1, 0.29)], [-0.71 * rx, -1.73],
+    [-0.64 * rx, -1.97], [0, -2.14]], 41);
+  return [...dorsum, ...base.reverse()].map(([x, y]): P2 => [x, y - out]);
+}
 
 /** A lens-shaped ribbon on a spine in the (u, v) plane: `half(a)` is its half thickness. */
 function ribbonRing(spine: readonly P2[], half: (a: number) => number): P2[] {
@@ -281,76 +346,69 @@ export function palateModel(pose: PalatePose, o: PalateOpts = {}) {
     const zs = stations(Z_BACK, zFront, whole > 0.01 ? 26 : 2);
     const rings = zs.map((z) => {
       const k = Math.max(0.0, hw(z) / X_ROOT);
-      return [...OUT40.map(([x, y]): P2 => [x * k, y]), ...[...IN40].reverse().map(([x, y]): P2 => [x * k, y])];
+      return [...UPPER_OUT.map(([x, y]): P2 => [x * k, y]), ...[...UPPER_IN].reverse().map(([x, y]): P2 => [x * k, y])];
     });
-    add('upper', undefined, cachedMesh('palate-upper', [r3(whole)], () => loft(rings, zs, XY, { capStart: true, capEnd: true })), CUT, { deep: CUT_DEEP, quiet: true, ground: true });
+    add('upper', undefined, cachedMesh('palate-upper', [r3(whole)], () => loft(rings, zs, XY, { capStart: true, capEnd: true, rim: 0.11 })), CUT, { deep: CUT_DEEP, quiet: true, ground: true, outline: false });
     add('nose-back', 'sudur-barrunbea', cachedMesh('palate-noseback', [], () => loft([[...NASAL_TOP, ...[...NASAL_TOP].reverse().map(([x]): P2 => [x, 0.08])], [...NASAL_TOP, ...[...NASAL_TOP].reverse().map(([x]): P2 => [x, 0.08])]], [Z_BACK - 0.1, Z_BACK + 0.01], XY, { capEnd: true })), HOLE, { quiet: true, opacity: 1 });
     pts['sudur-barrunbea'] = [0.42, 2.0, Z_BACK + 0.05];
+    // The lateral eyes are cut across the cup, with its opening facing
+    // outwards. Keep the profile low contrast to leave the nasal space clear.
     const eyes = 1 - ss(0, 0.2, whole);
-    for (const s of [-1, 1]) ball(`eye${s}`, 'begia', [s * 1.62, 1.55, Z_CUT], [0.26, 0.26, 0.05], '#3a3a46', { opacity: eyes, quiet: true });
-    pts['begia'] = [1.62, 1.55, Z_CUT + 0.05];
+    for (const s of [-1, 1]) {
+      const cup = stations(-2.33, 2.33, 27).map((u): P2 =>
+        [s * (1.61 - 0.34 * Math.cos(u)), 1.48 + 0.305 * Math.sin(u)]);
+      const section = ribbonRing(cup, (a) => 0.064 * round(Math.abs(2 * a - 1), 6));
+      add('eye' + s, 'begia', cachedMesh('palate-eye', [s], () =>
+        loft([section, section], [Z_CUT - 0.16, Z_CUT + LIFT], XY, { capEnd: true })),
+        '#957b80', { opacity: eyes, quiet: true, ground: true, outline: false });
+      ball('lens' + s, 'begia', [s * 1.82, 1.48, Z_CUT], [0.105, 0.16, 0.045], '#ddbdac',
+        { opacity: eyes, quiet: true, ground: true, outline: false });
+    }
+    pts['begia'] = [1.27, 1.48, Z_CUT + LIFT];
   }
 
   // ———— the lower jaw and the tongue (they go, out of the way, for the view from below) ————
   {
     const out = jaw * 2.4;
     const zs = [Z_BACK, Z_CUT];
-    const zsT = [Z_BACK, Z_CUT + LIFT];
+    const zsT = stations(Z_BACK, Z_CUT + LIFT, 8);
     const ringJaw: P2[] = [...JAW_IN, ...[...JAW_OUT].reverse()].map(([x, y]): P2 => [x, y - out]);
-    add('jaw', undefined, cachedMesh('palate-jaw', [r3(out)], () => loft([ringJaw, ringJaw], zs, XY, { capEnd: true })), CUT, { deep: CUT_DEEP, quiet: true, ground: true, opacity: 1 - ss(0.3, 1, jaw) });
-    const oral: P2[] = [[-1.24, 0.08], [-1.24, -0.95], ...JAW_IN.slice(2, -2), [1.24, -0.95], [1.24, 0.08]];
+    add('jaw', undefined, cachedMesh('palate-jaw', [r3(out)], () => loft([ringJaw, ringJaw], zs, XY, { capEnd: true, rim: 0.11 })), CUT, { deep: CUT_DEEP, quiet: true, ground: true, outline: false, opacity: 1 - ss(0.3, 1, jaw) });
+    const oral: P2[] = [[-1.48, 0.08], ...JAW_IN, [1.48, 0.08]];
     const ringOral: P2[] = [...oral.map(([x, y]): P2 => [x, y === 0.08 ? y : y - out]), ...[...oral].reverse().map(([x]): P2 => [x, 0.08])];
     add('oral-back', 'aho-barrunbea', cachedMesh('palate-oralback', [r3(out)], () => loft([ringOral, ringOral], [Z_BACK - 0.1, Z_BACK + 0.01], XY, { capEnd: true })), HOLE_ORAL, { quiet: true, opacity: 1 - ss(0, 0.5, jaw) });
     pts['aho-barrunbea'] = [1.0, -0.42, Z_BACK + 0.05];
-    const cy = lerp(-0.48, -1.22, drop) - out;
-    const rx = lerp(0.66, 1.08, drop);
-    const ry = lerp(0.86, 0.46, drop);
-    const n = 22;
-    const ringT: P2[] = [];
-    for (let i = 0; i < n; i++) {
-      const u = Math.PI * (1 - i / (n - 1));
-      ringT.push([rx * Math.cos(u), cy + ry * Math.sin(u)]);
-    }
-    for (let i = 0; i < n; i++) {
-      const u = Math.PI * (i / (n - 1));
-      ringT.push([rx * Math.cos(u), cy - (cy + 2.15 + out) * 0.98 * Math.sin(u)]);
-    }
-    add('tongue', 'mihia', cachedMesh('palate-tongue', [r3(cy), r3(rx), r3(ry)], () => loft([ringT, ringT], zsT, XY, { capEnd: true })), TONGUE, { tissue: 'muscle', opacity: 1 - ss(0.3, 1, jaw) });
-    pts['mihia'] = [0.2, cy - 0.05, Z_CUT + 0.02];
+    add('tongue', 'mihia', cachedMesh('palate-tongue', [drop, out], () =>
+      loft(zsT.map(z => tongueRing(drop, out, (Z_CUT - z) / (Z_CUT - Z_BACK))), zsT, XY,
+        { capStart: true, capEnd: true, rim: 0.13 })), TONGUE, { tissue: 'muscle', opacity: 1 - ss(0.3, 1, jaw) });
+    pts['mihia'] = [0.2, lerp(-0.53, -1.27, ss(0, 0.59, drop)) - out, Z_CUT + 0.02];
   }
 
   // ———— the two shelves: one mesh, opened at the midline ahead of the zipper ————
   {
-    const front = lerp(Z_END + 0.2, Z_BACK - 0.2, fuse);
-    const fAt = (z: number) => 1 - ss(front - 0.04, front + 0.12, z) * 0 - (1 - ss(front - 0.12, front + 0.04, z));
-    const N = 14;
+    const fAt = (z: number) => fusionAt(fuse, z);
+    const N = SHELF_SAMPLES;
     const ringAt = (z: number): P2[] => {
       const f = fAt(z);
-      const xr = hw(z) + 0.18;
-      const xT = tri(z) + 0.2 * (1 - f) * (1 - clamp01(pose.cleft * 0)) + 0.34 * clamp01(pose.cleft);
-      const xTip = lerp(xr, xT, grow);
-      const L = Math.max(0.001, xr - xTip);
-      const halves: P2[] = [];
-      const lower: P2[] = [];
-      let x = xr;
-      let y = 0;
-      const da = 1 / (N - 1);
-      for (let c = 0; c < N; c++) {
-        const a = c * da;
-        const th = (1 - swing) * (1.33 + 0.4 * (a - 0.5));
-        const tx = -Math.cos(th);
-        const ty = -Math.sin(th);
-        const sw = 1 + (1 - swing) * 0.9;
-        const t = T * sw * (0.82 + 0.18 * (1 - a)) * lerp(round(a, 4), 1, f >= 0.97 ? 1 : f * 0.5);
-        // Top: the nasal face (the medial face while the shelf hangs).
-        halves.push([x + ty * t * -1 * -1, y - tx * t * -1]);
-        lower.push([x - ty * t * -1 * -1, y + tx * t * -1]);
-        x += tx * L * da;
-        y += ty * L * da;
+      // Sample more densely at the free margin to resolve its rounded lip.
+      const sample = (u: number) => Math.sin(Math.PI * 0.5 * u);
+      const axis = stations(0, 1, N).map(u => shelfAxis(swing, z, f, grow, clamp01(pose.cleft), sample(u)));
+      const ring = ribbonRing(axis, (u) => {
+        const a = sample(u);
+        const thickness = T * (1 + 0.65 * (1 - swing) + 0.74 * (1 - a) ** 3 + 0.13 * Math.sin(Math.PI * a));
+        return thickness * lerp(round(a, 12), 1, f);
+      });
+      // The centreline runs medially (-x): its left normal faces the mouth.
+      const botL = ring.slice(0, N);
+      const topL = ring.slice(N).reverse();
+      // At fusion the two medial normals must meet exactly on the same
+      // line. A one-sided finite difference here otherwise folds the seam.
+      if (f === 1) {
+        const [x, y] = axis[N - 1];
+        topL[N - 1] = [x, y + T];
+        botL[N - 1] = [x, y - T];
       }
       // Whole cross-section, right half (x < 0) then left half.
-      const topL = halves;
-      const botL = lower;
       const top: P2[] = [...topL.map(([u, v]): P2 => [-u, v]), ...[...topL].reverse()];
       const bot: P2[] = [...botL.map(([u, v]): P2 => [-u, v]), ...[...botL].reverse()];
       return [...top, ...[...bot].reverse()];
@@ -358,13 +416,13 @@ export function palateModel(pose: PalatePose, o: PalateOpts = {}) {
     const col = 2 * N;
     const build = (zs: number[], capS: boolean, capE: boolean) => {
       const rings = zs.map(ringAt);
-      const closed = zs.map((z) => fAt(z) >= 0.97);
+      const closed = zs.map((z) => shelvesJoined(fuse, z));
       const M = col * 2;
       const skip = (r: number, i: number) => {
         const open = !(closed[r] && closed[Math.min(r + 1, zs.length - 1)]);
         return open && (i === N - 1 || i === M - N - 1);
       };
-      return loft(rings, zs, XY, { capStart: capS, capEnd: capE, skip });
+      return loft(rings, zs, XY, { capStart: capS, capEnd: capE, rim: 0.085, skip });
     };
     const softC = clamp01(pose.soft);
     const deps = [r3(swing), r3(fuse), r3(grow), r3(zShelf), r3(pose.cleft)];
@@ -375,11 +433,7 @@ export function palateModel(pose: PalatePose, o: PalateOpts = {}) {
     add('shelves-hard', 'aho-sabai-gandorrak', cachedMesh('palate-hard', [...deps, key], () => build(zsHard, false, true)), mixHex(SHELF, BONE, 0.62 * softC), { groups: ['aho-sabai-gogorra'], tissue: 'mesenchyme' });
     add('shelves-soft', 'aho-sabai-gandorrak', cachedMesh('palate-soft', [...deps, key], () => build(zsSoft, true, false)), mixHex(SHELF, SOFT, softC), { groups: ['aho-sabai-biguna'], tissue: 'mesenchyme' });
     // Anchors: inside each shelf at its middle, on the cut when cut, on its underside from below.
-    const midA = 0.55;
-    const th = (1 - swing) * 1.33;
-    const L0 = X_ROOT + 0.18;
-    const ax = X_ROOT + 0.18 - L0 * midA * Math.cos(th);
-    const ay = -L0 * midA * Math.sin(th);
+    const [ax, ay] = shelfAxis(swing, Z_CUT, fAt(Z_CUT), grow, pose.cleft, 0.55);
     pts['aho-sabai-gandorrak'] = whole > 0.5 ? [0.62, -T, -0.4] : [ax, ay, Z_CUT + 0.01];
     pts['aho-sabai-gogorra'] = [-0.55, -T, 0.1];
     pts['aho-sabai-biguna'] = [0.5, -T, -1.5];
@@ -387,18 +441,20 @@ export function palateModel(pose: PalatePose, o: PalateOpts = {}) {
 
   // ———— the septum, coming down from the roof to the palate ————
   {
-    const yTip = lerp(1.7, T * 0.5, sept);
+    const yTip = lerp(1.7, T * 0.85, sept);
     const n = 18;
     const closes = ss(0.92, 1, sept);
     const ring: P2[] = [];
     for (let i = 0; i < n; i++) {
       const a = i / (n - 1);
       const y = lerp(2.55, yTip, a);
-      ring.push([-(0.1 + 0.04 * a + closes * 0.16 * ss(0.78, 1, a) ** 2) * lerp(round(a, 5), 1, closes), y]);
+      const width = 0.126 + 0.195 * (1 - a) ** 4 + 0.059 * a ** 2;
+      const foot = 0.145 * closes * ss(0.8, 1, a) ** 2;
+      ring.push([-(width + foot) * lerp(round(a, 7), 1, closes), y]);
     }
     const ringAll: P2[] = [...ring, ...[...ring].reverse().map(([x, y]): P2 => [-x, y])];
-    const zs = [Z_BACK, zCap(Math.min(zFront, Z_J))];
-    add('septum', 'sudur-trenkada', cachedMesh('palate-septum', [r3(yTip), r3(closes), r3(zs[1])], () => loft([ringAll, ringAll], zs, XY, { capEnd: true })), BONE, { deep: TISSUE.boneDeep, tissue: 'cartilage' });
+    const zs = [Z_BACK, zCap(Math.min(zFront, Z_J)) + LIFT];
+    add('septum', 'sudur-trenkada', cachedMesh('palate-septum', [r3(yTip), r3(closes), r3(zs[1])], () => loft([ringAll, ringAll], zs, XY, { capEnd: true, rim: 0.083 })), BONE, { deep: TISSUE.boneDeep, tissue: 'cartilage' });
     pts['sudur-trenkada'] = [0, lerp(2.2, 0.95, sept), zs[1] + 0.01];
   }
 

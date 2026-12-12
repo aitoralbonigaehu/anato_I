@@ -1,7 +1,8 @@
 'use client';
 
 import { FRONT, KEY15, endPose, poseStage, type StageSpec, type Where } from './common';
-import { UP0, uroModel, type UroOpts, type UroPose } from './uro-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { UP0, gonadAt, kidneyAt, uroModel, type UroOpts, type UroPose } from './uro-model';
 import { SITE15 } from './sites';
 
 /**
@@ -321,6 +322,16 @@ const spec10: StageSpec<UroPose, UroOpts> = {
   opts: { glom: 0, gut: 1, iliac: 1 },
   caption: CAP,
   key: KEY15.ascent,
+  over: (t, at, pose) => {
+    if (t < S10[2]) return null;
+    const rising = t < S10[3];
+    const center = rising ? kidneyAt : gonadAt;
+    const fraction = rising ? pose.ascend : pose.gonadDown;
+    return [-1, 1].map(s => (
+      <MotionPath key={s} at={at} points={[center(s, 0), center(s, fraction)]}
+        color={rising ? '#ffeb9c' : '#9af5ed'} />
+    ));
+  },
   steps: [
     {
       cam: FRONT(11, [0, -3.55, -0.4], 10, 22, [-75, 0]),
@@ -394,7 +405,7 @@ export const spec11wall: StageSpec<UroPose, UroOpts> = {
   steps: [
     {
       to: { adrenal: 1 },
-      run: [0.08, 0.19],
+      run: [0.08, 0.16],
       cam: FRONT(10.5, [0, -0.35, -0.6], 24, 24, [-45, 0]),
       glide: 0.06,
       dim: ['giltzurrun-gaineko-guruinak', 'giltzurruna'],

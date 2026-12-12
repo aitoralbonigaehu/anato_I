@@ -956,6 +956,7 @@ export const week7: WeekDef = {
         },
         {
           at: 0.3956,
+          age: '5. astearen bukaera',
           idea: 'Enbrioia atzetik gehiago hazten da, septuma jaisten da eta nerbio frenikoa luzatzen da.',
           key: 'Nerbioak jaitsiera "marrazten" du: lepotik diafragmara.',
           ask: {
@@ -975,6 +976,7 @@ export const week7: WeekDef = {
         },
         {
           at: 0.5332,
+          age: '4. astea',
           recall: ['erreten-perikardioperitonealak'],
           idea: 'Goiko eta beheko barrunbeak oraindik komunikatuta daude, atzeko erretenen bidez.',
           key: 'Erretenak irekita daude diafragma osatu arte.',
@@ -986,6 +988,7 @@ export const week7: WeekDef = {
         },
         {
           at: 0.6364,
+          age: '5.–7. asteak',
           idea: 'Mintz pleuroperitonealek erretenak ixten dituzte: pleura eta peritoneo barrunbeak bereizten dira.',
           key: 'Mintz pleuroperitonealak itxi arte, atzean komunikazioa dago.',
           more: 'Mintz pleuroperitonealak behar bezala ixten ez badira, diafragmak atzeko-alboko zulo bat izaten du (diafragma-hernia kongenitoa, Bochdalek-ena) eta abdomeneko organoak toraxera igo daitezke. Ezkerreko erretena eskuinekoa baino handiagoa da: herniak ezkerreko horretatik gertatzen dira (apunteetako irudian: "Mintz pleuroperitonealaren eza").',

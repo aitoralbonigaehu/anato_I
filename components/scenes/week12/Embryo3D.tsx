@@ -1,6 +1,7 @@
 'use client';
 
-import { Note, type SceneProps } from '@/components/kit';
+import { Note, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { Loading3D } from '@/components/kit/three/Stage3D';
 import { ModelView } from '@/components/scenes/week10/Heart3D';
 import { seg } from '@/lib/sim/anim';
@@ -27,7 +28,11 @@ export function IntroView({ t }: SceneProps) {
   const bars = seg(t, S1[4] + 0.02, S1[4] + 0.08);
   const pose: EmbryoPose = { ...EP0, arches: [0.15, 0.4, 1, 1, 0, 0.7] };
   const flow = vis(t, S1[3] + 0.01, S1[4] + 0.02) + 0.35 * vis(t, 0, S1[1]);
-  const camera = cameraAt(t, [
+  const { studyInterval } = useScene();
+  // The narration pulls back before the end of this step. Hold its close-up
+  // instead, so the two colours remain visible inside the loop.
+  const mixing = studyInterval && studyInterval[0] >= S1[3] && studyInterval[0] < S1[4];
+  const camera = cameraAt(mixing ? S1[3] + 0.11 : studyInterval?.[1] ?? t, [
     [0, orbit(84, 6, 17.5, [0, 0.1, 0.1], [30, 0])],
     [S1[1], orbit(60, 4, 8.5, [0, 1.4, -0.1], [30, 0])],
     [S1[2], orbit(78, -4, 9, [0, 0.9, -0.2], [30, 0])],
@@ -43,7 +48,7 @@ export function IntroView({ t }: SceneProps) {
     { id: 'aorta-arkuak', p: 'aorta-arkuakL', show: vis(t, 0, S1[1]) + vis(t, S1[5]) },
     { id: 'aorta-dortsalak', p: 'aorta-dortsalakL', show: vis(t, 0, S1[1]) + vis(t, S1[3], S1[4]) },
     // Out of the frame while the camera is in at the loop (step 4's close-up on the mixing).
-    { id: 'zilbor-arteriak', p: 'zilbor-arteriak', show: vis(t, 0, S1[1]) + vis(t, S1[3], S1[3] + 0.06) + vis(t, S1[3] + 0.13, S1[4]) },
+    { id: 'zilbor-arteriak', p: 'zilbor-arteriak', show: mixing ? 0 : vis(t, 0, S1[1]) + vis(t, S1[3], S1[3] + 0.06) + vis(t, S1[3] + 0.13, S1[4]) },
     { id: 'bitelo-arteriak', p: 'bitelo-arteriak', show: vis(t, 0, S1[1]), small: true },
     { id: 'atal-bulbarra', p: 'atal-bulbarra', show: vis(t, S1[1], S1[2]), text: 'Alde bulbarra' },
     { id: 'enbor-arteriosoa', p: 'enbor-arteriosoa', show: vis(t, S1[1], S1[2]), text: 'Arteria enborra', sub: '(arteria bulboa)' },
@@ -101,7 +106,8 @@ Intro3D.geo = ['embryo5'];
 export function VentralView({ t }: SceneProps) {
   const reduce = seg(t, S11[2] + 0.03, S11[2] + 0.11);
   const pose: EmbryoPose = { ...EP0, arches: [0, 0, 1, 1, 0, 1], reduce, veins: 0.35, cardinal: 0.25 };
-  const camera = cameraAt(t, [
+  const { studyInterval, numberOf, quiz } = useScene();
+  const camera = cameraAt(studyInterval?.[1] ?? t, [
     [0, orbit(84, 6, 17, [0, 0.0, 0.1], [30, 0])],
     [0.04, orbit(70, -6, 11, [0, -1.0, 0.6], [30, 0]), 0.08],
     [S11[1], orbit(80, 2, 10, [0, -0.2, -0.6], [30, 0])],
@@ -119,15 +125,20 @@ export function VentralView({ t }: SceneProps) {
     { id: 'erdiko-hestea', p: 'erdiko-hestea', show: vis(t, S11[2] + 0.08), small: true },
     { id: 'atzeko-hestea', p: 'atzeko-hestea', show: vis(t, S11[2] + 0.08), small: true },
   ];
+  const model = embryoModel(pose, { flow: { phase: t * 30, show: vis(t, 0.04, S11[1]) } });
+  const trail = studyInterval && !numberOf && !quiz && t < S11[1]
+    ? travelled(model.lines.umbAL, (t - studyInterval[0]) / (studyInterval[1] - studyInterval[0])).slice(-8)
+    : null;
   return (
     <ModelView
-      model={embryoModel(pose, { flow: { phase: t * 30, show: vis(t, 0.04, S11[1]) } })}
+      model={model}
       continuity={CONT_E}
       camera={camera}
       names={names}
       caption={t < S11[2] + 0.05 ? '5. astea · enbrioia ezkerretik: aortaren aurreko adarrak' : 'Bitelo arteriak → enbor zeliakoa eta bi arteria mesenterikoak'}
-      over={() => (
+      over={(at) => (
         <>
+          {trail && <MotionPath at={at} points={trail} color="#ffdf89" track />}
           <Note x={500} y={612} tone="accent" show={vis(t, 0, S11[1])}>
             Aorta dortsalak fusionatuta · abdomen mailan, aortaren aurreko paretatik zilborreko bi arteria: oxigeno gutxiko odola karenara
           </Note>

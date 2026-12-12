@@ -242,7 +242,7 @@ const spec26: StageSpec<AcinusPose, AcinusOpts> = {
       key: [KA.fluid, KA.mucus, KA.surf, KA.cap],
       caption: 'Albeolo bat jaiotzean, aurretik moztuta',
       names: [
-        { id: 'albeoloetako-likidoa', text: 'Likidoa jaiotzean', sub: 'kloruroa, proteinak, mukia, surfaktantea', from: 0.12 },
+        { id: 'albeoloetako-likidoa', text: 'Likidoa jaiotzean', sub: 'kloruroa, proteinak, mukia, surfaktantea', from: 0.16, until: 0.6 },
         { id: 'kapilarrak', sub: 'likidoa zirkulaziora', small: true, from: 0.42 },
         { id: 'arnas-bronkioloak', text: 'Arnasbidea', sub: 'mukia kanpora', small: true, from: 0.5 },
         { id: 'surfaktantea', sub: 'bera bakarrik geratzen da', from: 0.7 },

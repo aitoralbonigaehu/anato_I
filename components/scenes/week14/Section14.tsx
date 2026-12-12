@@ -310,7 +310,7 @@ export function ForeSection({ pose, level, lit, show, early }: { pose: ForePose;
     const pv = clamp01(pose.pancV);
     if (pv > 0.01) {
       // Round the embryo's right side (the viewer's left), from in front of the duodenum to behind it.
-      const psi = 180 * (1 - clamp01(pose.pancRot));
+      const psi = -180 * (1 - clamp01(pose.pancRot));
       const toRoot = rot([0, -1], phi);
       const vc = add(D, mul(rot(toRoot, psi), 0.19 + 0.02 * (1 - clamp01(pose.pancRot))));
       shapes.push(<ellipse key="pancV" cx={X(vc)} cy={Y(vc)} rx={0.075 * pv * K} ry={0.058 * pv * K} fill={FC.pancV} opacity={op('area', 'arearen-aurreko-hastapena', 'apofisi-untziformea')} />);
@@ -322,7 +322,7 @@ export function ForeSection({ pose, level, lit, show, early }: { pose: ForePose;
         <circle cx={X(D)} cy={Y(D)} r={0.055 * K} fill={C.cavity} opacity={0.75} />
       </g>,
     );
-    labels.push({ id: 'duodenoa', text: fuse > 0.5 ? 'Duodenoa (peritoneo atzekoa)' : 'Duodenoa', at: D, dy: 52, edge: 'left' });
+    labels.push({ id: 'duodenoa', text: fuse > 0.5 ? 'Duodenoa (peritoneo atzekoa)' : 'Duodenoa', at: D, dy: 52, edge: 'right' });
   }
 
   // Names: the lit ones, or all when the step lights nothing.
@@ -348,7 +348,8 @@ export function ForeSection({ pose, level, lit, show, early }: { pose: ForePose;
           const px = X(l.at);
           const py = Y(l.at);
           const ex = l.edge === 'left' ? SECTION_BOX.x + 10 : l.edge === 'right' ? SECTION_BOX.x + SECTION_BOX.w - 10 : px + (l.dx ?? 0);
-          const ey = py + (l.dy ?? 0);
+          const ey = level === 'duodenum' && l.id === 'duodenoa' && pose.pancV > 0.01
+            ? SECTION_BOX.y + SECTION_BOX.h - 40 : py + (l.dy ?? 0);
           return (
             <g key={l.id}>
               {l.edge && (

@@ -410,3 +410,4 @@ export function LimbDevelopment({ t }: SceneProps) {
     </g>
   );
 }
+LimbDevelopment.modelDay = (t: number) => Math.round(dayAt(t));

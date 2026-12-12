@@ -1,11 +1,12 @@
 'use client';
 
-import { Callouts, Note, rand, type SceneProps } from '@/components/kit';
+import { Callouts, Note, rand, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { Loading3D, Stage3D } from '@/components/kit/three/Stage3D';
 import { C } from '@/lib/sim/palette';
 import { seg } from '@/lib/sim/anim';
-import { add, deg, mix3, type M4, type V3 } from '@/lib/three-d/math';
-import { blob, type Mesh } from '@/lib/three-d/mesh';
+import { add, deg, type M4, type V3 } from '@/lib/three-d/math';
+import { blob, curve3, type Mesh } from '@/lib/three-d/mesh';
 import type { Item3, Scene3 } from '@/lib/three-d/scene';
 import { flyIn, reveal } from '@/lib/three-d/flyin';
 import { EMBRYO5 } from '@/lib/three-d/embryo5';
@@ -243,28 +244,51 @@ const IDENTITY = at3([0, 0, 0]);
 /** The block's two cut faces, for the fly-in. */
 const PLANES = [Z0, Z1].map((z) => ({ center: [0, -0.18, z] as V3, a: [1.9, 0, 0] as V3, b: [0, 1.75, 0] as V3 }));
 
-/** Where each migrating cell starts (a somite's ventrolateral lip) and where it settles (in the parietal layer). */
-const CELLS = SOMITES.flatMap((zs, si) =>
-  Array.from({ length: 7 }, (_, i) => {
-    const seed = si * 31 + i * 7.3;
-    const from: V3 = [0.68 + rand(seed) * 0.04, 0.5 + rand(seed + 1) * 0.06, zs + (rand(seed + 2) - 0.5) * 0.3];
-    const gate: V3 = [0.74, 0.22 + rand(seed + 3) * 0.08, from[2] + (rand(seed + 4) - 0.5) * 0.1];
-    // Settled on the outer face of the parietal layer, so they stay in sight.
-    const u = 0.04 + rand(seed + 5) * 0.5;
-    const [px, py] = along(PARIETAL, u);
-    const [qx, qy] = along(PARIETAL, u + 0.01);
-    const tl = Math.hypot(qx - px, qy - py) || 1;
-    const to: V3 = [px - ((qy - py) / tl) * 0.05, py + ((qx - px) / tl) * 0.05, gate[2] + (rand(seed + 6) - 0.5) * 0.16];
-    return { from, gate, to, delay: rand(seed + 7) * 0.45, sclero: i === 6 };
-  }),
-).filter((c) => c.to[2] < Z1 - 0.03 && c.to[2] > Z0 + 0.03);
-
-function cellAt(c: (typeof CELLS)[number], k: number): V3 {
-  const u = Math.max(0, Math.min(1, (k - c.delay) / (1 - c.delay)));
-  return u < 0.5 ? mix3(c.from, c.gate, u * 2) : mix3(c.gate, c.to, (u - 0.5) * 2);
+/** The two sources share a destination, not an origin (notes 2.2.1).
+ * Use the same lateral normal as the sheet, including after its bend. */
+function parietalAt(u: number, z: number): V3 {
+  const [x, y] = along(PARIETAL, u);
+  const [qx, qy] = along(PARIETAL, u + 0.01);
+  const scale = 0.05 / Math.hypot(qx - x, qy - y);
+  return [x - (qy - y) * scale, y + (qx - x) * scale, z];
 }
 
-export function buildDomains(t: number, reduced: boolean) {
+export const migrants = SOMITES.flatMap((zs, si) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const seed = si * 31 + i * 7.3;
+    const sclero = i === 6;
+    const z = Math.min(Z1 - 0.04, zs + (rand(seed + 2) - 0.5) * 0.3);
+    const from: V3 = sclero
+      ? [0.2 + 0.2 * Math.sqrt(1 - ((z - zs) / 0.25) ** 2), 0.22, z]
+      : [0.64 + rand(seed) * 0.035, 0.52 + rand(seed + 1) * 0.04, z];
+    const gy = 0.22 + rand(seed + 3) * 0.08;
+    const [xa, ya] = FRONTIER[1], [xb, yb] = FRONTIER[2];
+    const gate: V3 = [xa + (xb - xa) * (gy - ya) / (yb - ya), gy, Math.min(Z1 - 0.04, z + (rand(seed + 4) - 0.5) * 0.1)];
+    const u = 0.04 + rand(seed + 5) * 0.5;
+    // Keep the entire cell inside the slice, including the guides on the cranial face.
+    const to = parietalAt(u, Math.min(Z1 - 0.04, gate[2] + (rand(seed + 6) - 0.5) * 0.16));
+    const keys: V3[] = [from, gate];
+    for (let v = 0.07; v < u - 0.04; v += 0.08)
+      keys.push(parietalAt(v, gate[2] + (to[2] - gate[2]) * v / u));
+    const path = curve3([...keys, to], 1 + 6 * keys.length);
+    return { from, gate, to, path, delay: rand(seed + 7) * 0.45, sclero };
+  }),
+);
+
+// Choose once per side. The nearest cell can change as the cohort moves.
+const guideCell = (z: number, sclero = false) => migrants.reduce((best, c, k) =>
+  c.sclero === sclero && (sclero || c.delay < 0.15) && (best < 0 || Math.abs(c.from[2] - z) < Math.abs(migrants[best].from[2] - z))
+    ? k : best, -1);
+const nearCell = guideCell(Z1);
+const farCell = guideCell(Z0);
+const nearSclero = guideCell(Z1, true);
+const farSclero = guideCell(Z0, true);
+
+export function migrationTrail(c: (typeof migrants)[number], k: number) {
+  return travelled(c.path, seg(k, c.delay, 1));
+}
+
+export function buildDomains(t: number, reduced: boolean, studying = false) {
   const G = geoOf(GEO);
   const k1 = reduced ? 1 : seg(t, DOM3_T.migrate[0], DOM3_T.migrate[1], (q) => q);
   const k2 = seg(t, DOM3_T.recall[0], DOM3_T.recall[1], (q) => q);
@@ -295,9 +319,9 @@ export function buildDomains(t: number, reduced: boolean) {
   if (prim > 0.01) items.push({ key: 'prim', id: 'domeinu-primaxiala', mesh: G.prim.m, hit: G.prim.h, color: '#6f9bff', deep: '#2a4ab0', tissue: 'membrane', opacity: 0.34 * prim + 0.02, outline: false });
   if (abax > 0.01) items.push({ key: 'abax', id: 'domeinu-abaxiala', mesh: G.abax.m, hit: G.abax.h, color: HUE.abaxial, deep: '#8a4a10', tissue: 'membrane', opacity: 0.26 * abax + 0.02, outline: false });
   const cellPts: V3[] = [];
-  CELLS.forEach((c, i) => {
+  migrants.forEach((c, i) => {
+    const p = kCells <= c.delay ? c.from : kCells >= 1 ? c.to : migrationTrail(c, kCells).at(-1)!;
     for (const s of [1, -1]) {
-      const p = cellAt(c, kCells);
       const q: V3 = [p[0] * s, p[1], p[2]];
       if (s > 0) cellPts.push(q);
       items.push({
@@ -317,21 +341,26 @@ export function buildDomains(t: number, reduced: boolean) {
   // The viewer can still turn it explicitly with the orbit controls.
   const yaw = deg(32);
   const elev = deg(20);
-  const dist = 4.7;
-  const target: V3 = [0.3, 0.02, 0.2];
+  const dist = 5.56;
+  const target: V3 = [0.21, -0.18, 0.15];
   const eye = add(target, [Math.sin(yaw) * Math.cos(elev) * dist, Math.sin(elev) * dist, Math.cos(yaw) * Math.cos(elev) * dist]);
   const camera = { eye, target, fov: 30, shift: [-20, 10] as [number, number] };
   // The first second: from the whole embryo, cut at this level, into the block.
-  const F = flyIn(reduced ? 1 : seg(t, DOM3_T.fly[0], DOM3_T.fly[1], (q) => q), IDENTITY, camera, PLANES);
+  const F = flyIn(reduced || studying ? 1 : seg(t, DOM3_T.fly[0], DOM3_T.fly[1], (q) => q), IDENTITY, camera, PLANES);
   reveal(items, F, (it) => it.key.startsWith('cell'));
   const scene: Scene3 = { camera: F.camera, items: [...F.items, ...items] };
-  return { scene, cellPts, front, prim, abax, F };
+  return { scene, cellPts, kCells, front, prim, abax, F };
 }
 
 function Domains3DView({ t, reduced }: SceneProps) {
-  const { scene, cellPts, front, prim, abax, F } = buildDomains(t, reduced);
+  const { studyMotion: studying, numberOf } = useScene();
+  const { scene, cellPts, kCells, front, prim, abax, F } = buildDomains(t, reduced && !studying, studying);
   const L = F.labels;
   const recall = vis(t, DOM3_T.recall[0], 2);
+  // Keep the surroundings available for identification. During the crossing
+  // only the two source tissues, the landmark and the destination need names.
+  const context = numberOf ? L : L * vis(t, 0.1, 0.95, 0.015);
+  const sources = numberOf ? L : L * (1 - seg(t, 0.935, 0.95));
   return (
     <g>
       <rect x={0} y={0} width={1000} height={640} fill="none" />
@@ -351,11 +380,20 @@ function Domains3DView({ t, reduced }: SceneProps) {
           const fr = at([0.76 * side, 0.42 - 0.3 * (1 - front), faceZ]);
           const par = face(...along(PARIETAL, 0.36));
           const inter = face(0.69, 0.07);
-          const cellsLabel = cellPts.length ? at(cellPts.reduce((b, p) => (p[2] > b[2] && p[1] < 0 ? p : b), cellPts[0])) : par;
           const primAt = face(0.45, 0.3);
           const abaxAt = face(...along(PARIETAL, 0.16));
+          // Follow one cell on the near face. Stop the trace at the moving
+          // cell, including the bend where it crosses the somite boundary.
+          const index = faceZ > Z1 ? nearCell : farCell;
+          const route = (i: number) => migrationTrail(migrants[i], kCells).map(([x, y, z]): V3 => [side * x, y, z]);
+          const [x, y, z] = cellPts[index];
+          const cellsLabel = at([side * x, y, z]);
           return (
             <>
+              {t < DOM3_T.frontier[0] && L > 0 &&
+                <MotionPath at={at} color="#ffae91" opacity={0.9 * L} points={route(faceZ > Z1 ? nearSclero : farSclero)} />}
+              {(t < DOM3_T.frontier[0] || t >= DOM3_T.recall[0]) && L > 0 &&
+                <MotionPath at={at} color="#ffec96" track opacity={L} points={route(index)} />}
               <Note x={head.x} y={head.y - 14} size={13} show={F.where}>
                 Burua
               </Note>
@@ -370,21 +408,21 @@ function Domains3DView({ t, reduced }: SceneProps) {
               </Note>
               <Callouts
                 items={[
-                  { id: 'hodi-neurala', at: neural, show: L },
+                  { id: 'hodi-neurala', at: neural, show: context },
                   { id: 'domeinu-primaxiala', at: primAt, show: prim * L },
-                  { id: 'notokorda', at: noto, show: L, small: true },
-                  { id: 'esklerotoma', at: sclero, show: L, small: true },
+                  { id: 'notokorda', at: noto, show: context, small: true },
+                  { id: 'esklerotoma', at: sclero, show: sources, small: true },
                   { id: 'somitak', at: dermato, show: L },
-                  { id: 'miotoma', at: myo, show: L, small: true },
+                  { id: 'miotoma', at: myo, show: sources, small: true },
                   { id: 'somitaren-alboko-muga', at: fr, show: front * L },
                   { id: 'aurre-alboko-muskulu-zelulak', at: cellsLabel, show: L, small: true },
                   { id: 'paretako-orria', at: par, show: L },
                   { id: 'domeinu-abaxiala', at: abaxAt, show: abax * L },
-                  { id: 'bitarteko-mesodermoa', at: inter, show: L, small: true },
+                  { id: 'bitarteko-mesodermoa', at: inter, show: context, small: true },
                 ]}
               />
               <Note x={500} y={612} tone="accent" show={vis(t, 0, DOM3_T.frontier[0]) * L}>
-                Somita bakoitzetik zelulak paretako orrira migratzen dute
+                Horia muskulu-aitzindaria da, eta arrosa esklerotomako zelula.
               </Note>
               <Note x={500} y={612} tone="accent" show={vis(t, DOM3_T.frontier[0], DOM3_T.prim[0])}>
                 Muga berdea: domeinuak bereizteko eskema, ez benetako mintza
@@ -395,7 +433,7 @@ function Domains3DView({ t, reduced }: SceneProps) {
               <Note x={500} y={612} tone="accent" show={vis(t, DOM3_T.abax[0], DOM3_T.recall[0])}>
                 Kanpoaldean domeinu abaxiala (laranja): paretako orria eta bertara iritsitako zelulak
               </Note>
-              <Note x={500} y={612} tone="accent" show={recall}>
+              <Note x={500} y={612} tone="accent" show={studying ? 0 : recall}>
                 Muga gurutzatzen dutenak → paretetako eta gorputz-adarretako muskulu gehienak
               </Note>
             </>

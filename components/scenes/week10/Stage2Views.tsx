@@ -1,6 +1,6 @@
 'use client';
 
-import { Label, Note, Part, lerp, seg, zoom, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, zoom, useScene, type SceneProps } from '@/components/kit';
 import { FoldBody, LH, D_ROOF, computeFold, type P2 } from '@/components/scenes/week4/FoldSagittal';
 import type { V3 } from '@/lib/three-d/math';
 import { T, f1, vis } from './common';
@@ -86,10 +86,14 @@ export function HeadFoldSagittal({ t }: SceneProps) {
   const aoShow = late ? 1 : 0;
 
   // Camera: the whole embryo first, then in on the head and heart, following the heart as it moves.
-  const zs = late ? lerp(1, 2.3, seg(t, 0.95, 0.972)) : lerp(1, 1.85, seg(t, 0.115, 0.145));
+  const { studyInterval } = useScene();
+  const zs = studyInterval ? 1.65 : late ? lerp(1, 2.3, seg(t, 0.95, 0.972)) : lerp(1, 1.85, seg(t, 0.115, 0.145));
   const archMid = bez(0.5);
   const fp: P2 = late ? [lerp(heartC[0], archMid[0], 0.5), lerp(heartC[1], archMid[1], 0.5)] : [lerp(heartC[0], bmMid[0], 0.35), lerp(heartC[1], bmMid[1], 0.35)];
-  const z = zoom(fp[0], fp[1], zs, lerp(500, 470, (zs - 1) / 0.85), lerp(318, 300, (zs - 1) / 0.85));
+  // Keep the entire path in view rather than following the moving heart during comparison.
+  const z = studyInterval
+    ? zoom(350, 280, zs, 470, 300)
+    : zoom(fp[0], fp[1], zs, lerp(500, 470, (zs - 1) / 0.85), lerp(318, 300, (zs - 1) / 0.85));
   const Z = (q: P2) => z.at(q[0], q[1]);
   return (
     <g>
@@ -181,7 +185,7 @@ export function ZipperFront({ t }: SceneProps) {
   const front = lerp(-0.05, 1.05, fuse);
   const below = Math.max(0, Math.min(1, (k - front) / 0.25));
   const leftTube: V3 = [p[0] + 0.36 * (below * below * (3 - 2 * below)), p[1], p[2] - 0.05 * below];
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(0, 4, 12.5, [0, -0.3, -0.5], [40, 4])],
     [a + 0.07, orbit(-28, 12, 12.5, [0, -0.3, -0.6], [40, 4])],
   ]);

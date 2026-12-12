@@ -4,8 +4,12 @@ import type { ComponentType } from 'react';
 import type { SceneProps } from '@/components/kit';
 import { Loading3D } from '@/components/kit/three/Stage3D';
 import type { V3 } from '@/lib/three-d/math';
+import { lin, seg } from '@/lib/sim/anim';
+import { hemisphereCut } from './HemisphereGrowth';
+import { CAPSULE_DOWN, CAPSULE_UP } from './brain-model';
 import { useGeoReady } from '@/lib/three-d/offthread';
-import { BR0, BRAIN19_GEO, MENINGES19_GEO, VENTRICLES19_GEO, brainModel, type BrainOpts, type BrainPose } from './brain-model';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import { BR0, BRAIN19_GEO, MENINGES19_GEO, VENTRICLES19_GEO, CALLOSAL_PATH, CSF_PATH, TROCHLEAR_PATH, brainModel, pituitaryGrowth, type BrainOpts, type BrainPose } from './brain-model';
 import { KEY19, LEFT19, endPose, poseStage19, type StageSpec } from './common';
 import { SITE19 } from './sites';
 import { C19 } from './tones';
@@ -151,10 +155,29 @@ export const Ventricles19 = stage(specVent, VENTRICLES19_GEO);
 // ———————————————————————— 8. Likido zefalorrakideoa ————————————————————————
 
 export const S_CSF = [0, 0.16, 0.33, 0.5, 0.67, 0.83] as const;
+// Follow the narration's landmarks, independently of the looping background droplets.
+function csfSignal(monro: number, fourth: number, exits: number): NonNullable<StageSpec<BrainPose, BrainOpts>['over']> {
+  return function drawCsfSignal(_, at, { flow }) {
+    const arrow = (line: V3[], u: number) => (
+      <MotionPath at={at} points={travelled(line, u).slice(-20)} color="#a6eeff" />
+    );
+    if (flow <= 0) return null;
+    if (flow <= monro) return arrow(CSF_PATH.monro, flow / monro);
+    if (flow <= fourth) return arrow(CSF_PATH.aqueduct, (flow - monro) / (fourth - monro));
+    if (flow > exits) return arrow(CSF_PATH.outside, (flow - exits) / (20 - exits));
+    const u = (flow - fourth) / (exits - fourth);
+    return <>
+      {arrow(CSF_PATH.lateral, u * 2)}
+      {arrow(CSF_PATH.median, (u - 0.15) * 2)}
+      {arrow(CSF_PATH.canal, (u - 0.4) / 0.6)}
+    </>;
+  };
+}
 const specCsf: StageSpec<BrainPose, BrainOpts> = {
   S: S_CSF,
   pose: endPose(specVent).pose,
-  opts: {},
+  opts: { csfExitAt: 9 },
+  over: csfSignal(4, 9, 16),
   site: SITE19.head,
   arrive: 'Bentrikulu berak: orain barnean dabilen likidoa',
   caption: CAP,
@@ -443,6 +466,15 @@ export const Thalamus19 = stage(specThal, VENTRICLES19_GEO);
 
 export const S_HYP = [0, 0.16, 0.34, 0.5, 0.66, 0.83] as const;
 const specHyp: StageSpec<BrainPose, BrainOpts> = {
+  over: (_, at, { hyp }) => {
+    if (hyp <= 0 || hyp >= 0.75) return null;
+    const { descending, ascending, detach } = pituitaryGrowth(hyp);
+    return <>
+      <MotionPath at={at} points={descending} color={C19.dien} opacity={1 - detach} />
+      <MotionPath at={at} points={ascending} color="#e07a4e" opacity={1 - detach} />
+      {detach > 0 && <MotionPath at={at} points={[ascending[4]]} color="#ffd79f" track opacity={4 * detach * (1 - detach)} />}
+    </>;
+  },
   S: S_HYP,
   pose: endPose(specThal).pose,
   opts: {},
@@ -542,10 +574,24 @@ export const Hypophysis19 = stage(specHyp);
 // ———————————————————————— 11. Bikote kranealak ————————————————————————
 
 export const S_CN = [0, 0.16, 0.24, 0.32, 0.41, 0.49, 0.57, 0.65, 0.74, 0.82, 0.9] as const;
+const TROCHLEAR_STUDY = [0.935, 0.99] as const;
+
+/** Leave the origin in place as the camera turns, then follow the existing fibre by distance. */
+function followFibre(line: V3[], reveal: number, start: number, end: number, color: string): NonNullable<StageSpec<BrainPose, BrainOpts>['over']> {
+  return function drawFibreSignal(t, at) {
+    if (t <= reveal) return null;
+    const origin = at(line[0]);
+    return <g pointerEvents="none" opacity={seg(t, reveal, reveal + 0.01)}>
+      <MotionPath at={at} points={travelled(line, seg(t, start, end))} color={color} />
+      <circle cx={origin.x} cy={origin.y} r={5} fill={color} stroke="#181522" strokeWidth={2} />
+    </g>;
+  };
+}
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const CN_IDS = ['usaimen-nerbioa', 'nerbio-optikoa', 'nerbio-begi-eragilea', 'nerbio-troklearra', 'nerbio-trigeminoa', 'nerbio-aldentzailea', 'aurpegi-nerbioa', 'nerbio-estatoakustikoa', 'nerbio-glosofaringeoa', 'nerbio-bagoa', 'nerbio-osagarria', 'nerbio-hipoglosoa'];
 const specCn: StageSpec<BrainPose, BrainOpts> = {
   S: S_CN,
+  over: followFibre(TROCHLEAR_PATH, S_CN[10], ...TROCHLEAR_STUDY, C19.nerve),
   pose: endPose(specHyp).pose,
   opts: {},
   site: SITE19.head,
@@ -647,14 +693,15 @@ const specCn: StageSpec<BrainPose, BrainOpts> = {
       note: 'Hipoglosoa: mihiko muskuluak inerbatzen ditu, mihiaren mugimenduaren arduraduna',
     },
     {
-      to: { stem: 1 },
-      run: [0.05, 0.6],
-      cam: LEFT19(5.6, [0, -0.6, -0.4], 200, 50, [0, 0]),
+      to: { stem: 1, glass: 0.65 },
+      study: TROCHLEAR_STUDY,
+      run: [0, 0.35],
+      cam: LEFT19(4.4, [-0.12, -0.6, -0.22], 231, 26, [0, 0]),
       fit: false,
-      glide: 0.09,
+      glide: 0.035,
       dim: ['nerbio-troklearra'],
-      names: [{ id: 'nerbio-troklearra', p: [-0.12, -0.62, -0.7], text: 'IV.: alde dortsaletik', sub: 'bakarra; istmoa inguratu, bentralera' }],
-      note: 'IV. bikotea alde dortsalean agertzen den bakarra da, eta istmoa inguratuz alde bentralerantz pasatzen da; beste guztiak alde bentralean',
+      names: [{ id: 'nerbio-troklearra', p: TROCHLEAR_PATH[0], text: 'IV.: alde dortsaletik', sub: 'bakarra; istmoa inguratu, bentralera', from: 0.35 }],
+      note: 'IV.a bakarrik irteten da dortsaletik. Istmoa inguratu eta bentralera doa.',
     },
   ],
 };
@@ -950,7 +997,8 @@ export const S_CSF31 = [0, 0.18, 0.36, 0.56, 0.78] as const;
 const specCsf31: StageSpec<BrainPose, BrainOpts> = {
   S: S_CSF31,
   pose: endPose(specVent31).pose,
-  opts: {},
+  opts: { csfExitAt: 6 },
+  over: csfSignal(3, 6, 13),
   site: SITE19.head,
   arrive: 'Bentrikulu berak: orain likidoa nondik datorren eta nora doan',
   caption: CAP,
@@ -962,7 +1010,8 @@ const specCsf31: StageSpec<BrainPose, BrainOpts> = {
   steps: [
     {
       to: { origin: 0, men: 1, csf: 1 },
-      run: [0.05, 0.7],
+      // The translucent fluid reaches its full opacity before its label appears.
+      run: [0.05, 0.5],
       cam: SAG(8.4, -0.4),
       fit: false,
       glide: 0.06,
@@ -1130,7 +1179,7 @@ const specStem: StageSpec<BrainPose, BrainOpts> = {
       note: 'Hiru egitura anatomikoen baturari entzefalo-enborra (enbor entzefalikoa) deitzen zaio',
     },
     {
-      to: { nerves: 1 },
+      to: { nerves: 12 },
       run: [0.05, 0.7],
       cam: SAG(5.0, -0.9, -0.1, 70, 4),
       fit: false,
@@ -1150,6 +1199,18 @@ export const Stem20 = stage(specStem);
 export const S_TEL = [0, 0.17, 0.34, 0.52, 0.7, 0.86] as const;
 const specTel: StageSpec<BrainPose, BrainOpts> = {
   S: S_TEL,
+  section: hemisphereCut,
+  over: (t, at) => {
+    if (t <= 0.706 || t >= S_TEL[5]) return null;
+    const pass = lin(t, 0.706, 0.818);
+    const opacity = 1 - seg(t, 0.831, S_TEL[5]);
+    return <>
+      <MotionPath at={at} points={travelled(CAPSULE_UP, Math.min(1, pass * 1.52))}
+        color="#77d3ff" opacity={opacity} />
+      <MotionPath at={at} points={travelled(CAPSULE_DOWN, Math.max(0, (pass - 0.34) / 0.66))}
+        color="#ff8389" opacity={opacity} />
+    </>;
+  },
   pose: { ...BR0 },
   opts: {},
   site: SITE19.head,
@@ -1157,7 +1218,8 @@ const specTel: StageSpec<BrainPose, BrainOpts> = {
   caption: CAP,
   key: [
     { color: C19.tel, text: 'telentzefaloa' },
-    { color: '#b48fd6', text: 'oinaldeko nukleoak' },
+    { color: '#bc99ea', text: 'nukleo kaudatua' },
+    { color: '#eab0d4', text: 'nukleo lentikularra' },
     { color: C19.white, text: 'gai zuria (axoiak)' },
   ],
   steps: [
@@ -1201,7 +1263,7 @@ const specTel: StageSpec<BrainPose, BrainOpts> = {
       note: '5. astean kortexa lamina fina da; loditzean, kraneoak eremua mugatzen duenez, bihurguneak eratzen dira. Barnean gai zuria, kanpoan grisa',
     },
     {
-      to: { matter: 0, nuclei: 1, glass: 0.85 },
+      to: { matter: 0, nuclei: 1, glass: 1 },
       run: [0.05, 0.6],
       cam: SAG(4.6, 0.2, 0.05, 58, 16),
       fit: false,
@@ -1216,6 +1278,12 @@ const specTel: StageSpec<BrainPose, BrainOpts> = {
     },
     {
       cam: SAG(4.4, 0.0, -0.05, 52, 12),
+      study: [0.706, 0.818],
+      key: [
+        { color: '#77d3ff', text: 'goranzko bidea' },
+        { color: '#ff8389', text: 'beheranzko bidea' },
+        { color: C19.white, text: 'barneko kapsula' },
+      ],
       fit: false,
       glide: 0.05,
       dim: ['barneko-kapsula', 'oinaldeko-nukleoak'],
@@ -1244,8 +1312,10 @@ export const Tel20 = stage(specTel, VENTRICLES19_GEO);
 
 /** 20. gaia, 2.4.1: the commissures, the anterior and posterior first, then the corpus callosum from front to back. */
 export const S_COMM = [0, 0.3, 0.62] as const;
+const CALLOSAL_STUDY = [0.74, 0.96] as const;
 const specComm: StageSpec<BrainPose, BrainOpts> = {
   S: S_COMM,
+  over: followFibre(CALLOSAL_PATH, 0.72, ...CALLOSAL_STUDY, '#9eeaff'),
   pose: { ...BR0 },
   opts: {},
   site: SITE19.head,
@@ -1277,18 +1347,19 @@ const specComm: StageSpec<BrainPose, BrainOpts> = {
       note: 'Komisura nagusia gorputz kailukara da: 10. astean eratzen da, aurrekaldetik atzekaldera luzatuz',
     },
     {
-      to: { glass: 0 },
-      run: [0, 0.4],
-      cam: SAG(6.6, 0.15, 0.0, 70, 12),
+      to: { glass: 1, whole: 1 },
+      study: CALLOSAL_STUDY,
+      run: [0, 0.26],
+      cam: SAG(5.8, 0.3, 0.0, 24, 34),
       fit: false,
-      glide: 0.05,
+      glide: 0.1,
       dim: ['komisurak', 'gorputz-kailukara', 'aurreko-komisura', 'atzeko-komisura'],
       names: [
         { id: 'gorputz-kailukara', text: 'Gorputz kailukara', small: true },
         { id: 'aurreko-komisura', text: 'Aurrekoa', small: true },
         { id: 'atzeko-komisura', text: 'Atzekoa', small: true },
       ],
-      note: 'Hiru komisura: aurrekoa, atzekoa eta gorputz kailukara; informazioa hemisferio batetik bestera',
+      note: 'Gorputz kailukarak informazioa hemisferio batetik bestera eramaten du.',
     },
   ],
 };

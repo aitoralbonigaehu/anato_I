@@ -1,5 +1,6 @@
 import type { Item3 } from '@/lib/three-d/scene';
 import { fragment, vertex } from './optics';
+import { membrane, orbitFragment, orbitVertex } from './membrane';
 import { grainsFragment, grainsVertex, masks, motesFragment, motesVertex } from './grains';
 
 type V2 = [number, number];
@@ -16,6 +17,9 @@ export interface Shot {
   flat: number;
   focus: number;
   motes: number;
+  /** 0 is the wide opening field, 1 the formed envelope. Omit outside the film. */
+  formation?: number;
+  orbit?: { time: number; power: number };
   exhibit?: Exhibit | null;
   clip?: DOMRect;
 }
@@ -118,6 +122,8 @@ export async function openProjector(canvas: HTMLCanvasElement, signal: AbortSign
     volume: link(vertex, fragment),
     finish: link(vertex, finishFragment),
     particles: cloud ? link(grainsVertex, grainsFragment) : null,
+    trails: cloud ? link(orbitVertex, orbitFragment) : null,
+    envelope: cloud ? link(vertex, membrane) : null,
     motes: link(motesVertex, motesFragment),
     palate: link(palateVertex, palateFragment),
   };
@@ -153,6 +159,8 @@ export async function openProjector(canvas: HTMLCanvasElement, signal: AbortSign
   const particles = linked.particles ? pipeline(linked.particles) : null,
     motes = pipeline(linked.motes);
   const palate = pipeline(linked.palate);
+  const trails = linked.trails ? pipeline(linked.trails) : null;
+  const envelope = linked.envelope ? pipeline(linked.envelope) : null;
   function buffer(data: ArrayBufferView<ArrayBuffer>, usage: number = gl!.STATIC_DRAW) {
     const buf = gl!.createBuffer()!;
     buffers.push(buf);
@@ -235,6 +243,14 @@ export async function openProjector(canvas: HTMLCanvasElement, signal: AbortSign
     gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
     gl!.enable(gl!.BLEND);
     gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+    if (envelope && shot.formation !== undefined) {
+      envelope.use();
+      gl!.uniform3f(envelope.u.viewBox, x, y, scale);
+      gl!.uniform1f(envelope.u.time, shot.pulse ?? t);
+      gl!.uniform1f(envelope.u.yaw, angles[0]);
+      gl!.uniform1f(envelope.u.formation, shot.formation);
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+    }
     if (shot.motes > 0.001) {
       motes.use();
       gl!.uniform1f(motes.u.beatTime, t);
@@ -254,6 +270,21 @@ export async function openProjector(canvas: HTMLCanvasElement, signal: AbortSign
       gl!.enable(gl!.SCISSOR_TEST);
       gl!.scissor(r.x * ratio, h - r.bottom * ratio, r.width * ratio, r.height * ratio);
     }
+    function orbit(front: number) {
+      if (!shot.orbit || !trails || shot.orbit.power < .001) return;
+      trails.use();
+      gl!.uniform2f(trails.u.resolution, w, h);
+      gl!.uniform2f(trails.u.angles, ...angles);
+      gl!.uniform3f(trails.u.viewBox, x, y, scale);
+      gl!.uniform1f(trails.u.pixelRatio, ratio);
+      gl!.uniform1f(trails.u.time, shot.orbit.time);
+      gl!.uniform1f(trails.u.energy, shot.orbit.power);
+      gl!.uniform1f(trails.u.front, front);
+      gl!.blendFuncSeparate(gl!.ONE, gl!.ONE, gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+      gl!.drawArrays(gl!.POINTS, 0, 28 * 540);
+      gl!.blendFunc(gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
+    }
+    orbit(0);
     if (skin > 0.001) {
       view(volume);
       gl!.uniform1f(volume.u.beatTime, shot.pulse ?? t);
@@ -274,6 +305,7 @@ export async function openProjector(canvas: HTMLCanvasElement, signal: AbortSign
       gl!.blendFuncSeparate(gl!.ONE, gl!.ONE, gl!.ONE, gl!.ONE_MINUS_SRC_ALPHA);
       gl!.drawArrays(gl!.POINTS, 0, number);
     }
+    orbit(1);
     gl!.disable(gl!.SCISSOR_TEST);
     if (exhibit) {
       const { rect, items } = exhibit;

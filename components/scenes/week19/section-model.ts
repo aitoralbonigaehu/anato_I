@@ -319,7 +319,8 @@ const DRG: V3 = [1.12, 0.12, 0];
 const CHAIN: V3 = [0.78, -1.45, 0];
 const PREAORTIC: V3 = [0, -2.62, 0];
 const ADRENAL: V3 = [1.55, -2.35, 0];
-const MELANO: V3 = [2.2, 0.62, 0];
+// The small pigment cells sit in the exposed ectoderm at the cut, where their route ends.
+const MELANO: V3 = [2.2, 0.62, H];
 const CREST_TOP: V3 = [0.22, R4 + 0.2, 0];
 const ROUTE = (to: V3, via: V3): V3[] => L([[0.42, R4 + 0.12, 0], via, to], 24);
 
@@ -384,7 +385,14 @@ export function sectionModel(pose: SectionPose, o: SectionOpts = {}) {
       put(`${n}-lim`, 'ildo-mugatzailea', bands(key(`${n}-l`), rin, rout, LIMITANS), color, tubeD, { groups: [id, ...groups] });
     };
     const adult = ss(0.55, 1, m);
-    sides('ne', lu, ne, adult > 0.5 ? 'ependimo-geruza' : 'neuroepitelioa', layerC.ne, ['hodi-neurala', 'neuroepitelioa', 'ependimo-geruza', ...(adult > 0.5 ? ['hodi-ependimarioa'] : [])], adult > 0.5 ? 'eremu-sentsitiboa' : 'hegal-plaka', adult > 0.5 ? 'eremu-motorra' : 'oinalde-plaka');
+    // As the lumen narrows, pick its fluid and its lining independently of the surrounding plates.
+    if (mq > 0) {
+      const canal = bandAt(`canal|${mq}`, () => 0, lu, -Math.PI, Math.PI);
+      put('canal', 'hodi-ependimarioa', { mesh: canal, hit: canal }, C19.csf, C19.csfDeep, { groups: ['hodi-neurala'], opacity: ss(0, 0.35, mq), outline: false });
+      put('ne', 'ependimo-geruza', bands(key('ne'), lu, ne, ALL), layerC.ne, tubeD, { groups: ['hodi-neurala', 'neuroepitelioa'] });
+    } else {
+      sides('ne', lu, ne, 'neuroepitelioa', layerC.ne, ['hodi-neurala', 'neuroepitelioa', 'ependimo-geruza'], 'hegal-plaka', 'oinalde-plaka');
+    }
     sides('mantle', ne, greyOut, adult > 0.5 ? 'gai-grisa' : 'manto-geruza', mixHex(layerC.mantle, '#8f6470', adult), ['hodi-neurala', 'manto-geruza', 'gai-grisa', ...(lat > 0.5 ? ['alboko-adarra'] : [])], adult > 0.5 ? 'eremu-sentsitiboa' : 'hegal-plaka', adult > 0.5 ? 'eremu-motorra' : 'oinalde-plaka');
     sides('marg', greyOut, outer, adult > 0.5 ? 'gai-zuria' : 'geruza-marginala', mixHex(layerC.marg, C19.white, adult), ['hodi-neurala', 'geruza-marginala', 'gai-zuria'], adult > 0.5 ? 'eremu-sentsitiboa' : 'hegal-plaka', adult > 0.5 ? 'eremu-motorra' : 'oinalde-plaka');
     // The limiting membranes: inner on the lumen, outer on the surface (where the pia forms).
@@ -465,7 +473,7 @@ export function sectionModel(pose: SectionPose, o: SectionOpts = {}) {
   derivative('chain', 'gongoil-sinpatikoak', CHAIN, [1.1, -0.6, 0], pose.chain, C19.symp, C19.sympDeep, [0.17, 0.17, 0], [CHAIN[0], CHAIN[1], H]);
   derivative('preao', 'aorta-aurreko-gongoilak', [0.2, PREAORTIC[1], 0], [1.0, -1.6, 0], pose.preaortic, C19.symp, C19.sympDeep, [0.14, 0.12, 0], [0.2, PREAORTIC[1], H]);
   derivative('adrenal', 'zelula-kromafinak', ADRENAL, [1.35, -1.2, 0], pose.adrenal, '#e9b44c', '#7a5410', [0.2, 0.18, 0], [ADRENAL[0], ADRENAL[1], H], 1.06); // the medulla cells show through the gland's cut face
-  derivative('melano', 'melanozitoak', MELANO, [1.6, 0.9, 0], pose.melano, '#7a4a2c', '#2a160a', [0.1, 0.07, 0], [MELANO[0], MELANO[1], H]);
+  derivative('melano', 'melanozitoak', MELANO, [1.6, 0.9, 0], pose.melano, '#7a4a2c', '#2a160a', [0.1, 0.07, 0], MELANO, 0.1);
   const adrenalShow = ss(0, 0.5, pose.adrenal);
   if (adrenalShow > 0.01) {
     for (const s of [1, -1]) put(`adr-gland${s}`, 'giltzurrun-gaineko-muina', ctx(`adr${s}`, [s * (ADRENAL[0] + 0.05), ADRENAL[1] - 0.02], 0.42, 0.34), '#e7c79a', '#7a5a30', { tissue: 'mesenchyme', opacity: 0.55 * adrenalShow, quiet: true });

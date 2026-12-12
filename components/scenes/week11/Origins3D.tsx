@@ -1,6 +1,6 @@
 'use client';
 
-import { Note, seg, type SceneProps } from '@/components/kit';
+import { Note, seg, useScene, type SceneProps } from '@/components/kit';
 import type { V3 } from '@/lib/three-d/math';
 import type { Item3 } from '@/lib/three-d/scene';
 import { T } from '@/components/scenes/week10/common';
@@ -174,7 +174,7 @@ export function Origins3D({ t }: SceneProps) {
   // The tube's middle (the camera's target while it is drawn) and the heart's.
   const tubeMid = FIT.place([0, 0.1, 0.1]);
   const loopMid = FIT.place([-0.1, 0.25, 0.1]);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     // From where the stage before ended (the coronaries, from in front and the left) out to the whole heart.
     [0, orbit(-22, 18, 6.6, [0.1, 0.55, 0.15])],
     [0.02, orbit(0, 6, 13.2, tubeMid)],

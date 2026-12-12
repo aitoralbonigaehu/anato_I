@@ -1,8 +1,11 @@
 'use client';
 
 import type { At3 } from '@/components/kit/three/Stage3D';
-import { endPose, orbit, poseStage, type StageSpec } from './common';
-import { MC, MP0, midModel, rotArc, type MidOpts, type MidPose } from './midgut-model';
+import { endPose, orbit, poseAt, poseStage, type StageSpec } from './common';
+import { MC, MP0, midModel, returnPoint, type MidOpts, type MidPose } from './midgut-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
+import { LoopRotation } from './LoopRotation';
 
 /**
  * Topic 14, stages 17–21, 23 and 24 (notes 4–5.1 and the summary): the midgut and the hindgut in the trunk,
@@ -17,15 +20,18 @@ const mid = (spec: StageSpec<MidPose, MidOpts>) => poseStage(spec, (pose, opts) 
 
 const FRONT = (target: [number, number, number], dist = 8.6, yaw = -6, elev = 4) => orbit(yaw, elev, dist, target, SH);
 
-/** The degree readout at the rotation arrow's head (how far the loop has turned, counter-clockwise from the front). */
-const arcOver = (_t: number, at: At3, pose: MidPose) => {
-  const ra = rotArc(pose);
-  if (!ra) return null;
-  const q = at(ra.label);
+/** Fixed frontal reference beside the orbitable model. The first quarter belongs
+ * to herniation, the following half-turn to return. Both use the model's angle. */
+const arcOver = (_t: number, at: At3, pose: MidPose, pts: Record<string, readonly [number, number, number]>) => {
+  if (pose.arc <= 0.001 && pose.cDesc <= 0) return null;
+  const deg = 270 * pose.rot;
+  const descent = pose.cDesc > 0 && pose.cDesc < 1;
   return (
-    <text x={q.x} y={q.y + 7} textAnchor="middle" className="note note-accent" opacity={ra.k} style={{ fontSize: 21, fontWeight: 700 }} pointerEvents="none">
-      {Math.round(ra.deg / 5) * 5}°
-    </text>
+    <g pointerEvents="none">
+      {pose.arc > 0.001 && <LoopRotation deg={deg} opacity={Math.min(1, pose.arc * 4)} />}
+      {descent && <MotionPath at={at} points={[pts['caecum-start'], pts['kolon-itsua']]}
+        color="#ffde88" opacity={1 - seg(pose.cDesc, 0.87, 1)} />}
+    </g>
   );
 };
 
@@ -147,14 +153,15 @@ const SIDE = orbit(-84, 4, 8.6, [0, -1.05, 0.85], SH);
 const spec18: StageSpec<MidPose, MidOpts> = {
   near: 1,
   S: S18,
-  pose: END17.pose,
+  pose: MP0,
   opts: END17.opts,
   over: arcOver,
+  left: [120, 330],
   caption: 'Hasierako heste lakioa: bi adar, ardatza eta biraketa (3D eredua; eskuinetik eta aurretik)',
   steps: [
     {
-      // Back to before the return: the midgut lengthens into the primary loop.
-      to: { ret: 0, rot: 0, cDesc: 0, parts: 0, sma: 0, celiac: 0, vit: 1 },
+      // Start with the short midgut. Unwinding the adult arrangement teaches the opposite rotation.
+      to: { loop: 1 },
       run: [0.04, 0.7],
       cam: SIDE,
       glide: 0.08,
@@ -213,10 +220,10 @@ const spec18: StageSpec<MidPose, MidOpts> = {
     {
       // Out into the cord, turning the first 90° (counter-clockwise from the front).
       to: { hern: 1, rot: 1 / 3, cord: 1, front: 1, arc: 1 },
-      run: [0.08, 0.8],
+      run: [0.25, 0.88],
       // Three-quarter from the front and above: the loop's length and its turn round the SMA both read.
-      cam: orbit(-30, 22, 9.6, [0, -1.0, 0.9], SH),
-      glide: 0.08,
+      cam: orbit(-22, 18, 8.6, [0, -1.0, 0.9], SH),
+      glide: 0.06,
       dim: ['adar-zefalikoa', 'adar-kaudala', 'goiko-arteria-mesenterikoa', 'zilborrestea'],
       names: [
         { id: 'adar-zefalikoa', sub: '→ eskuinera', from: 0.5 },
@@ -241,7 +248,13 @@ const spec19: StageSpec<MidPose, MidOpts> = {
   S: S19,
   pose: END18.pose,
   opts: END18.opts,
-  over: arcOver,
+  over: (t, at, pose, pts) => (
+    <>
+      {arcOver(t, at, pose, pts)}
+      {t >= S19[2] && t < S19[4] && returnTrace(t, at, pts)}
+    </>
+  ),
+  left: [120, 330],
   caption: 'Heste lakioen hernia fisiologikoa eta itzulera (3D eredua, aurretik; enbrioiaren ezkerra zure eskuinean)',
   key: KEY_M.limbs,
   keyTitle: 'Kolorea',
@@ -259,38 +272,42 @@ const spec19: StageSpec<MidPose, MidOpts> = {
     },
     {
       to: { ret: 0.25, rot: 0.55, hern: 0.6 },
-      run: [0.1, 0.9],
-      cam: FRONT([0, -1.0, 0.5], 9.2),
-      glide: 0.08,
+      run: [0.28, 0.9],
+      cam: FRONT([0, -0.65, 0.5], 8.9),
+      glide: 0.048,
       dim: ['adar-zefalikoa', 'adar-kaudala', 'zilborrestea'],
       names: [
+        { id: 'gibela', small: true },
         { id: 'zilborrestea', text: 'Zilbor hestea', small: true },
         { id: 'adar-zefalikoa', sub: '← itzultzen hasten da (biratuz)', from: 0.3 },
       ],
-      note: '12. aste inguruan abdomena handiagoa da (mesonefrosa endekatzen da, gibelaren hazkuntza moteltzen da): lakioak itzultzen hasten dira, biratzen diren bitartean',
+      note: 'Abdomena handitzean, lakioak biratuz itzultzen dira: beste 180° erlojuaren orratzen kontra',
     },
     {
       to: { ret: 0.55, rot: 0.78, hern: 0.3, parts: 1 },
+      key: [],
       run: [0.06, 0.8],
       // Follow the jejunum in: the upper left of the abdomen (on your right).
       cam: FRONT([0.4, -0.85, 0.35], 7.6, -4, 6),
       glide: 0.05,
       dim: ['jejunoa'],
-      names: [{ id: 'jejunoa', sub: 'lehena itzultzen; goi-ezkerrean (L2aren ezkerrean)', from: 0.55 }],
+      names: [{ id: 'jejunoa', sub: 'Lehena · L2ren ezkerrean', from: 0.55 }],
       note: 'Itzultzen den lehen atala jejunoaren hasierakoa: abdomenaren goi-ezkerrean, II. orno lunbarraren ezkerrean (ezkerreko hipokondrioa, gutxi gorabehera)',
     },
     {
       to: { ret: 1, rot: 1, hern: 0, cord: 0.35 },
+      key: [],
       run: [0.06, 0.8],
       // Then the caecal bud, last, under the liver (upper right: on your left).
       cam: FRONT([-0.45, -0.5, 0.2], 7.4, -16, 6),
       glide: 0.05,
       dim: ['kolon-itsua'],
-      names: [{ id: 'kolon-itsua', text: 'Kolon itsuaren hastapena', sub: 'azkena; goi-eskuinean, gibelaren azpian', from: 0.6 }],
+      names: [{ id: 'kolon-itsua', text: 'Kolon itsuaren hastapena', sub: 'Azkena · gibel azpian', from: 0.6 }],
       note: 'Azkena kolon itsuaren hastapena (konikoa): hasieran abdomenaren goi-eskuinean geratzen da, gibelaren beheko aldean (eskuineko hipokondrioan)',
     },
     {
       to: { cDesc: 1, cord: 0, front: 0, arc: 0 },
+      key: [],
       run: [0.06, 0.75],
       cam: FRONT([-0.35, -0.9, 0.0], 8.6, -12),
       glide: 0.05,
@@ -298,7 +315,7 @@ const spec19: StageSpec<MidPose, MidOpts> = {
       names: [
         { id: 'kolon-itsua', sub: '→ eskuineko hobi iliakoa', from: 0.1 },
         { id: 'goranzko-kolona', sub: '(eskuinean)', from: 0.5 },
-        { id: 'zeharkako-kolona', sub: 'gibel angelutik; lehen 2/3 bitarteko hestetik', from: 0.6 },
+        { id: 'zeharkako-kolona', sub: 'Lehen 2/3ak · bitarteko hestea', from: 0.6 },
         { id: 'gibela', small: true, from: 0.4 },
       ],
       note: 'Kolon itsua jaisten da eskuineko hobi iliakoraino; goranzko kolona eskuinean geratzen da eta eskuineko hipokondrioan tolesten da (gibel angelua) zeharkako kolonarekin jarraitzeko',
@@ -322,6 +339,32 @@ const spec19: StageSpec<MidPose, MidOpts> = {
   ],
 };
 export const Hernia3D = mid(spec19);
+// Only the landmark being followed leaves a trace. Sample its actual turn once,
+// then project the elapsed portion plus the live anchor with the current camera.
+function sampleReturn(step: 2 | 3, id: 'jejunoa' | 'kolon-itsua', color: string) {
+  const start = S19[step], end = S19[step + 1];
+  const samples = Array.from({ length: 16 }, (_, i) => {
+    const time = start + (end - start) * i / 16;
+    const { pose } = poseAt(Hernia3D.spec as StageSpec<MidPose, MidOpts>, time);
+    return { time, p: returnPoint(pose, id) };
+  });
+  return { id, color, start, end, samples };
+}
+const jejunalTrace = sampleReturn(2, 'jejunoa', MC.cephalic);
+const caecalTrace = sampleReturn(3, 'kolon-itsua', MC.caudal);
+function returnTrace(t: number, at: At3, pts: Parameters<typeof arcOver>[3]) {
+  const { id, color, start, end, samples } = t < S19[3] ? jejunalTrace : caecalTrace;
+  const tip = pts[id];
+  if (!tip) return null;
+  const origin = at(samples[0].p);
+  const points = samples.filter((s) => s.time < t).map((s) => s.p);
+  return (
+    <g pointerEvents="none" opacity={seg(t, start, start + 0.04) * (1 - seg(t, end - 0.012, end))}>
+      <circle cx={origin.x} cy={origin.y} r={5} fill={color} stroke="#181522" strokeWidth={2} />
+      <MotionPath at={at} points={[...points, tip]} color={color} />
+    </g>
+  );
+}
 const END19 = endPose(spec19);
 
 // ———————————————————————————— stage 20: peritoneal relations of the midgut (notes 4.4) ————————————————————————————

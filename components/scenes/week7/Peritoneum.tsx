@@ -32,19 +32,20 @@ const KIDNEY_L: Pt = [362, 214];
 const KIDNEY_R: Pt = [638, 214];
 
 /** Ascending colon (viewer's left = embryo's right) and descending colon: hanging → fused to the back wall. */
-const colonAt = (side: -1 | 1, k: number): Pt => [500 + side * lerp(170, 152, k), lerp(404, 312, k)];
 const CR = 25;
+const COLON_ROOT = 288;
+const colonAt = (side: -1 | 1, k: number): Pt => [500 + side * lerp(170, 152, k), lerp(404, COLON_ROOT + CR - 2, k)];
 const OUTSIDE = ['peritoneo-kanpoko-egiturak'];
 const INSIDE = ['peritoneo-barruko-egiturak'];
 
 /** The peritoneal cavity: dorsal border (it bulges in front of the colons as they fuse), then the walls. */
 function cavity(k: number): Pt[] {
-  const b = 50 * k;
+  const b = (2 * CR - 1) * k;
   const keys: Pt[] = [
     [508, ROOT_Y],
-    [560, 284], [604, 292 + 0.25 * b], [652, 288 + b], [698, 298 + 0.25 * b], [736, 330],
+    [560, 284], [604, 292 + 0.25 * b], [652, COLON_ROOT + b], [698, 298 + 0.25 * b], [736, 330],
     [750, 400], [726, 476], [664, 530], [580, 556], [500, 562], [420, 556], [336, 530], [274, 476], [250, 400],
-    [264, 330], [302, 298 + 0.25 * b], [348, 288 + b], [396, 292 + 0.25 * b], [440, 284],
+    [264, 330], [302, 298 + 0.25 * b], [348, COLON_ROOT + b], [396, 292 + 0.25 * b], [440, 284],
     [492, ROOT_Y],
   ];
   return spline(keys, 8);
@@ -118,27 +119,36 @@ export function PeritoneumSection({ t }: SceneProps) {
   const traceShow = vis(t, 0.255, 0.335, 0.02);
   const named = seg(t, 0.34, 0.4);
   const colons = seg(t, 0.49, 0.56);
-  const k = seg(t, 0.78, 0.88);
-  const cav = cavity(k);
+  // First reach the wall. Only then does the lining wrap around the ventral surface.
+  const approach = seg(t, 0.78, 0.86);
+  const wrap = seg(t, 0.86, 0.88);
+  const cav = cavity(wrap);
   const gut = gutContour(w, bw);
   const wallL = cav.filter(([x, y]) => x >= 400 && x < 500 && y < ROOT_Y + 20);
   const wallR = cav.filter(([x, y]) => x > 500 && x <= 600 && y < ROOT_Y + 20);
   const layerPath: Pt[] = [...wallL, ...gut, ...wallR];
-  const colonL = colonAt(-1, k);
-  const colonR = colonAt(1, k);
+  const colonL = colonAt(-1, approach);
+  const colonR = colonAt(1, approach);
+  const contact = colonL[1] - (CR - 2) <= COLON_ROOT;
+  const fused = contact && wrap === 1;
 
   // A colon's short mesentery: from the dorsal wall down to the colon, shortening to nothing as it fuses.
   const colonMes = (c: Pt, side: -1 | 1) => {
-    const rootY = 288;
+    const rootY = COLON_ROOT;
     const topY = c[1] - CR + 2;
-    if (topY - rootY < 2) return null;
+    if (contact) return null;
     const x0 = c[0];
     const band: Pt[] = [[x0 - 7, rootY], [x0 + 7, rootY], [x0 + 5, topY], [x0 - 5, topY]];
-    return <path key={side} d={poly(band)} fill="#c98a8a" opacity={0.85} />;
+    return (
+      <g key={side}>
+        <path d={poly(band)} fill="#c98a8a" opacity={0.85} />
+        <path d={`M${x0 - 7},${rootY}L${x0 - 5},${topY}M${x0 + 7},${rootY}L${x0 + 5},${topY}`} stroke="#ffd29a" strokeWidth={3.2} />
+      </g>
+    );
   };
   const extra = vis(t, 0.62);
   // The groups the notes name are their organs: naming one lights them. The colons change group as they fuse.
-  const colonGroup = [k < 0.5 ? 'peritoneo-barruko-egiturak' : 'peritoneo-atzeko-egiturak'];
+  const colonGroup = fused ? ['peritoneo-atzeko-egiturak'] : INSIDE;
 
   return (
     <g>
@@ -239,6 +249,14 @@ export function PeritoneumSection({ t }: SceneProps) {
         <Tube c={GUT} rx={GR.x - 4} ry={GR.y - 4} />
       </Part>
 
+      {/* Keep the moving parietal layer behind the colons so it never crosses their lumina. */}
+      <Part id="paretako-orria" show={1 - named}>
+        <Serosa pts={cav} d={6} color={P.serosa} seed={2} cell={12} />
+      </Part>
+      <Part id="paretako-peritoneoa" show={named}>
+        <Serosa pts={cav} d={6} color={P.serosa} seed={2} cell={12} />
+      </Part>
+
       {/* Colons, each on its own short mesentery, appear as more of the gut's derivatives. */}
       {colons > 0.01 && (
         <>
@@ -257,13 +275,7 @@ export function PeritoneumSection({ t }: SceneProps) {
         </>
       )}
 
-      {/* Serous linings: parietal (the wall of the cavity) and visceral (round the gut and its mesentery). */}
-      <Part id="paretako-orria" show={1 - named}>
-        <Serosa pts={cav} d={6} color={P.serosa} seed={2} cell={12} />
-      </Part>
-      <Part id="paretako-peritoneoa" show={named}>
-        <Serosa pts={cav} d={6} color={P.serosa} seed={2} cell={12} />
-      </Part>
+      {/* Visceral lining around the gut and its mesentery. */}
       <Part id="errai-orria" show={1 - named}>
         <Serosa pts={resample(gut, 70)} d={5} color="#ffd29a" seed={4} cell={10} />
       </Part>
@@ -271,7 +283,7 @@ export function PeritoneumSection({ t }: SceneProps) {
         <Serosa pts={resample(gut, 70)} d={5} color="#ffd29a" seed={4} cell={10} />
         {colons > 0.01 &&
           [colonL, colonR].map((c, i) => (
-            <path key={i} d={poly(arc(c[0], c[1], CR + 2, CR, lerp(-90, 0, k), lerp(270, 180, k), 30), false)} fill="none" stroke="#ffd29a" strokeWidth={3.2} opacity={colons} />
+            <path key={i} d={poly(arc(c[0], c[1], CR + 2, CR, lerp(-78, 0, wrap), lerp(258, 180, wrap), 30), false)} fill="none" stroke="#ffd29a" strokeWidth={3.2} opacity={colons} />
           ))}
       </Part>
 
@@ -306,7 +318,7 @@ export function PeritoneumSection({ t }: SceneProps) {
         Giltzurrunak, aorta eta beheko kaba: peritoneo barrunbearen atzean (peritoneo kanpokoak)
       </Note>
       <Note x={500} y={606} tone="accent" show={vis(t, 0.76, 0.9)}>
-        Mesenterioa atzeko paretako peritoneoarekin fusionatzen da: peritoneo atzekoak
+        Kolonen mesenterioa atzeko paretako peritoneoarekin fusionatzen da
       </Note>
       <Note x={500} y={606} tone="accent" show={vis(t, 0.9)}>
         Peritoneo barrunbeak ez du abdomeneko barrunbe osoa okupatzen
@@ -316,7 +328,7 @@ export function PeritoneumSection({ t }: SceneProps) {
       <CavityKey rows={[KEY7.perito]} quiet />
       <Label id="beheko-kaba-zaina" x={190} y={150} ax={IVC[0] - 10} ay={IVC[1] - 6} small />
       <Label id="giltzurruna" x={190} y={196} ax={KIDNEY_L[0] - 20} ay={KIDNEY_L[1]} />
-      <Label id="peritoneo-atzeko-egiturak" x={190} y={290} ax={colonL[0] - 18} ay={colonL[1] - 8} show={k} small />
+      <Label id="peritoneo-atzeko-egiturak" x={190} y={290} ax={colonL[0] - 18} ay={colonL[1] - 8} show={fused ? 1 : 0} small />
       <Label id="goranzko-kolona" x={190} y={360} ax={colonL[0] - CR + 11} ay={colonL[1] + 7} show={colons} />
       <Label id="paretako-orria" x={190} y={432} ax={252} ay={430} show={1 - named} />
       <Label id="paretako-peritoneoa" x={190} y={432} ax={252} ay={430} show={named} />

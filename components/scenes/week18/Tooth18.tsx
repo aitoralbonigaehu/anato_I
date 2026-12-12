@@ -171,6 +171,8 @@ const specCap: StageSpec<ToothPose, ToothOpts> = {
 export const ToothCap18 = poseStage18(specCap, build);
 
 const P_B: ToothPose = { ...P_A, cap: 1, pap: 1, bell: 1, free: 1 };
+// Keep the enamel-dentine junction registered while the two cell rows move apart.
+const junctionCamera = CAM(6.65, [0, 0.32, 0], 7, 5);
 export const S_LAY = [0, 0.13, 0.27, 0.41, 0.55, 0.71, 0.86] as const;
 const specLay: StageSpec<ToothPose, ToothOpts> = {
   map: 'tooth',
@@ -186,7 +188,7 @@ const specLay: StageSpec<ToothPose, ToothOpts> = {
     {
       to: { cells: 1 },
       run: [0.1, 0.8],
-      cam: CAM(7.5, [0, 0.1, 0], 12, 6),
+      cam: junctionCamera,
       fit: false,
       glide: 0.05,
       dim: ['ameloblastoak', 'odontoblastoak'],
@@ -199,7 +201,7 @@ const specLay: StageSpec<ToothPose, ToothOpts> = {
     {
       to: { dep: 0.72 },
       run: [0.06, 0.92],
-      cam: CAM(7, [0, 0.3, 0], -10, 6),
+      cam: junctionCamera,
       fit: false,
       glide: 0.05,
       dim: ['esmaltea', 'dentina'],

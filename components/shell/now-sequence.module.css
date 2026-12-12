@@ -1,0 +1,56 @@
+.header {
+  align-items: flex-start;
+}
+
+.header button { min-width: 42px; min-height: 42px; }
+
+.sequence {
+  margin: 12px 0 8px;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.sequence li { border-top: 1px solid var(--line); }
+
+.sequence li > :is(div, button) {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  width: 100%;
+  min-height: 46px;
+  gap: 8px;
+  padding: 9px 10px 9px 4px;
+  align-items: center;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.sequence button { cursor: pointer; }
+.sequence button:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.sequence li[aria-current] > :is(button, div),
+.sequence button:hover { color: var(--text); background: color-mix(in srgb, var(--signal) 9%, transparent); }
+
+.sequence strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--signal);
+}
+
+.number {
+  justify-self: center;
+  font: 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sequence li[aria-current] .number {
+  color: var(--signal);
+  font-weight: 700;
+}

@@ -60,3 +60,51 @@
   .mks-panel p { grid-column: 1 / -1; font-size: 13px; }
   .viewport:has(> .mks-open) > :not(.mks-open) { visibility: hidden; }
 }
+
+/* Leave the advancing margin and the tissue explanation in the same
+   field of view, even when the comparison strip takes a row below. */
+@container (min-width: 861px) {
+  .mks-open {
+    width: clamp(278px, 26cqw, 328px);
+    top: 20px;
+    max-height: calc(100% - 78px);
+  }
+  .mks-panel {
+    grid-template-columns: minmax(0, 1fr) 116px;
+    align-items: center;
+    gap: 7px 8px;
+  }
+  .mks-heading, .mks-stations, .mks-panel p { grid-column: 1 / -1; }
+  .mks-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; }
+  .mks-heading h3 { font-size: 15px; }
+  .mks-plot { width: 100%; }
+  .mks-tissues { display: grid; grid-template-columns: 1fr; }
+  .mks-tissues button { font-size: 12px; line-height: 1.15; padding: 5px 6px; min-height: 36px; text-align: left; }
+  .mks-tissues i { flex: none; }
+  .mks-panel p { min-height: 2.7em; line-height: 1.35; }
+}
+@container (min-width: 560px) and (max-width: 860px) {
+  .mks-open { padding: 6px 12px 10px; }
+  .mks-panel {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 12px 24px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    flex: 1;
+    align-items: start;
+  }
+  .mks-plot { width: min(100%, 34dvh, 344px); grid-row: 2 / 4; }
+  .mks-heading h3 { font-size: 19px; }
+  .mks-heading small { font-size: 13px; }
+  .mks-heading { text-align: center; }
+  .mks-stations button, .mks-tissues button { min-height: 44px; font-size: 14px; }
+  .mks-tissues { gap: 8px; }
+  .mks-tissues button { padding: 8px 12px; gap: 9px; }
+  .mks-panel p {
+    grid-column: 2;
+    grid-row: 3;
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 12px 4px 0;
+    border-top: 1px solid #67594b;
+  }
+}

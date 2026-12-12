@@ -20,6 +20,9 @@
 export type NotesRef = string;
 
 export interface DeckStep {
+  /** Explicit classification for steps adapted from a simulator narration. */
+  untaught?: boolean;
+  plainText?: string;
   /** Few words: what this step is about. */
   head: string;
   text: string;
@@ -35,6 +38,7 @@ export interface DeckWarning {
 }
 
 export interface DeckSlide {
+  map?: import('./study-map').StudyMap;
   kind: 'slide';
   id: string;
   /** The notes' section number ("2.1.1"). */
@@ -67,6 +71,8 @@ export interface DeckRecap {
 export type DeckItem = DeckSlide | DeckRecap;
 
 export interface Deck {
+  /** Source sections without a corresponding simulator scene. */
+  extraNotes?: { title: string; sentences: { text: string; blue: boolean }[] }[];
   week: number;
   title: string;
   /** Notes sections, for the index and the cover map. */

@@ -167,6 +167,14 @@
   justify-self: end;
 }
 
+@media (max-width: 600px) {
+  .summary { gap: 12px; padding: 18px; }
+  .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .numbers p { display: block; font-size: 12px; overflow-wrap: anywhere; }
+  .numbers b { display: block; margin-bottom: 5px; font-size: 30px; }
+  .body .topicGo, .body .go { min-height: 42px; border-radius: 22px; }
+}
+
 /* image cards */
 
 .grid {

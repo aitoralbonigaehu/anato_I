@@ -178,6 +178,7 @@ const wolffTo = (s: number, end: V3) => L([X(s, [WOLFF_X, 2.25, -0.42]), X(s, [W
 const RENAL_LEVELS = [0, 0.45, 1];
 /** The kidney's centre during the ascent. */
 export const kidneyAt = (s: number, a: number): V3 => mix3(X(s, [0.95, -3.4, -0.82]), X(s, [1.08, -0.7, -0.95]), a);
+export const gonadAt = (s: number, down: number): V3 => mix3(X(s, [0.5, -0.5, -0.12]), X(s, [0.62, -3.7, -0.05]), down);
 
 export interface UroModel {
   items: Item3[];
@@ -355,7 +356,7 @@ export function uroModel(pose: UroPose, o: UroOpts = {}): UroModel {
   if (gonadal > 0.01) {
     const down = clamp01(pose.gonadDown);
     for (const s of [-1, 1]) {
-      const c = mix3(X(s, [0.5, -0.5, -0.12]), X(s, [0.62, -3.7, -0.05]), down);
+      const c = gonadAt(s, down);
       ball(`gonad${s}`, down > 0.3 ? 'gonadak' : 'gonada-gandorra', c, [0.15 * gonadal, lerp(1.05, 0.42, down) * gonadal, 0.2 * gonadal], UC.gonad, 0.95, { groups: ['gonadak', 'gonada-gandorra', 'gandor-urogenitala'], deep: UC.gonadDeep });
       if (s > 0) {
         pts['gonada-gandorra'] = add(c, [0.02, 0.2, 0.18]);
@@ -472,17 +473,14 @@ export function uroModel(pose: UroPose, o: UroOpts = {}): UroModel {
   const germ = pose.germ ?? 0;
   if (germ > 0.001)
     for (const s of [-1, 1]) {
-      const path = germPath(s);
       for (let k = 0; k < 7; k++) {
         // Each cell starts a little later; they bunch at the ridge as they arrive.
-        const u = clamp01(germ * 1.35 - k * 0.05);
-        const p = path[Math.min(path.length - 1, Math.round(u * (path.length - 1)))];
+        const p = germAt(s, germ, k);
         const j: V3 = [Math.sin(k * 2.3 + s) * 0.06, Math.cos(k * 1.9) * 0.07, Math.sin(k * 3.1) * 0.05];
         ball(`germ${s}${k}`, 'hasierako-hozi-zelulak', add(p, j), [0.075, 0.075, 0.075], UC.germ, 1, { tissue: 'vessel' }, 6, 8);
       }
       if (s > 0) {
-        const u = clamp01(germ * 1.35 - 0.15);
-        pts['hasierako-hozi-zelulak'] = add(path[Math.min(path.length - 1, Math.round(u * (path.length - 1)))], [0.1, 0.1, 0.12]);
+        pts['hasierako-hozi-zelulak'] = add(germAt(s, germ, 3), [0.1, 0.1, 0.12]);
       }
     }
   return { items, pts };
@@ -495,3 +493,18 @@ export const mullerLine = (s: number, join: number) =>
 
 /** The germ cells' way: the yolk sac's wall near the allantois → the hindgut's wall → the dorsal mesentery → the gonadal ridge. */
 const germPath = (s: number) => L([[0, -3.0, 1.85], [0, -3.75, 0.85], [0, -3.85, 0.32], [0, -3.2, 0.05], [0, -2.0, -0.2], [0, -1.2, -0.38], X(s, [0.25, -0.75, -0.3]), X(s, [0.5, -0.55, -0.12])], 40);
+
+const germRoutes = [germPath(-1), germPath(1)];
+function germAt(s: number, progress: number, cell: number): V3 {
+  const path = germRoutes[s > 0 ? 1 : 0];
+  const u = clamp01(progress * 1.35 - cell * 0.05) * (path.length - 1);
+  const i = Math.min(Math.floor(u), path.length - 2);
+  return mix3(path[i], path[i + 1], u - i);
+}
+
+/** Follow the middle of the cohort, just like its label. */
+export function germTrail(s: number, progress: number): V3[] {
+  const path = germRoutes[s > 0 ? 1 : 0];
+  const end = Math.ceil(clamp01(progress * 1.35 - 0.15) * (path.length - 1));
+  return [...path.slice(0, end), germAt(s, progress, 3)];
+}

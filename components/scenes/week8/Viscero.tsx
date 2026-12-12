@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, smoothPath, useScene, zoom, type Pt, type SceneProps } from '@/components/kit';
 import { EAM, MANDIBLE, Orbit, SIDE_BONES, SOUT } from './Calvaria';
 import { Defs8, MesCell, Q, f1, inPoly, mesCells, offset, resample, sm, spline, vis } from './common';
 
@@ -373,12 +373,14 @@ export function FaceSkull({ t }: SceneProps) {
   const ptqShow = vis(t, VK_T.maxD, 2) * (1 - 0.55 * seg(t, VK_T.manD, VK_T.manD + 0.03)) * gone;
   const meckelShow = vis(t, VK_T.maxD, 2) * (1 - 0.55 * seg(t, VK_T.hyoD + 0.01, VK_T.hyoD + 0.05)) * gone;
   const reiShow = hyoB * (1 - 0.55 * seg(t, VK_T.ear, VK_T.ear + 0.03)) * gone;
-  const push = seg(t, VK_T.ear + 0.01, VK_T.ear + 0.035) * (1 - seg(t, VK_T.growth - 0.02, VK_T.growth + 0.005));
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const pullBack = 1 - seg(cameraTime, VK_T.growth - 0.02, VK_T.growth + 0.005);
+  const push = seg(cameraTime, VK_T.ear + 0.01, VK_T.ear + 0.035) * pullBack;
   const grow = seg(t, VK_T.growth + 0.015, VK_T.growth + 0.075);
   const orig = seg(t, VK_T.origin + 0.005, VK_T.origin + 0.04);
   // While the bones form (steps 6–8) the camera moves in on the face and the ear, so the three ossicles are big
   // enough to see; the ear step then closes in on the middle ear with the skull round it still in view.
-  const near = seg(t, VK_T.maxD + 0.003, VK_T.maxD + 0.03) * (1 - seg(t, VK_T.growth - 0.02, VK_T.growth + 0.005));
+  const near = seg(cameraTime, VK_T.maxD + 0.003, VK_T.maxD + 0.03) * pullBack;
   const zs = lerp(1, 1.45, near) * lerp(1, 2.3, push);
   const z = zoom(lerp(lerp(500, 450, near), EAR_C[0], push), lerp(lerp(320, 375, near), EAR_C[1], push), zs, 500, 300);
   const A = (p: Pt) => z.at(p[0], p[1]);

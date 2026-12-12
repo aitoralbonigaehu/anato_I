@@ -5,7 +5,7 @@ import { Loading3D } from '@/components/kit/three/Stage3D';
 import { useGeoReady } from '@/lib/three-d/offthread';
 import type { ComponentType } from 'react';
 import { FRONT, KEY_ARCH, SIDE, TISSUE, endPose, poseStage17, type StageSpec } from './common';
-import { SKULL0, SKULL_GEO, skullModel, type SkullOpts, type SkullPose } from './skull-model';
+import { SKULL0, SKULL_GEO, fontanelleComparison, skullModel, type SkullOpts, type SkullPose } from './skull-model';
 import { SITE17 } from './sites';
 
 /**
@@ -147,6 +147,25 @@ export const TwoParts17 = withGeo(poseStage17(specB, build));
 export const SC = [0, 0.24, 0.46, 0.68, 0.84] as const;
 const specC: StageSpec<SkullPose, SkullOpts> = {
   S: SC,
+  over: (t, at, pose) => {
+    if (t < SC[3]) return null;
+    const { initial, current, matrix } = fontanelleComparison(t < SC[4] ? 'pf' : 'af', pose);
+    const outline = (rim: typeof initial) => rim.map(p => {
+      const { x, y } = at(p, matrix);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    const open = outline(initial);
+    const now = outline(current);
+    return (
+      <g pointerEvents="none" fill="none" strokeLinejoin="round" aria-label="Hasierako ertza etenka eta unekoa marra jarraituan">
+        <polygon points={open} stroke="#332335" strokeWidth={2} strokeDasharray="5 4" opacity={0.8} />
+        {current.length > 0 && <>
+          <polygon points={now} stroke="#281d30" strokeWidth={4} />
+          <polygon points={now} stroke="#ffe494" fill="#ffe494" fillOpacity={0.18} strokeWidth={2} />
+        </>}
+      </g>
+    );
+  },
   site: SITE17.skull,
   arrive: 'Oinaldetik burezur osora: orain goitik, ganga eta haren josturak',
   pose: { ...SKULL0, jaw: 0 },
@@ -198,7 +217,7 @@ const specC: StageSpec<SkullPose, SkullOpts> = {
       fit: false,
       glide: 0.05,
       dim: ['atzeko-fontanela', 'joskurak'],
-      names: [{ id: 'atzeko-fontanela', text: 'Atzeko fontanela', sub: '2. hilabetean itxi' }],
+      names: [{ id: 'atzeko-fontanela', text: 'Atzeko fontanela', sub: '2. hilabetean itxi · etenka, hasierako ertza' }],
       note: 'KONTUZ: testuak «2. hilabetean» dio, irudiak «3. hilabetean». Testua da nagusi: 2. hilabetean',
       warn: true,
     },
@@ -209,7 +228,7 @@ const specC: StageSpec<SkullPose, SkullOpts> = {
       fit: false,
       glide: 0.05,
       dim: ['aurreko-fontanela', 'joskurak'],
-      names: [{ id: 'aurreko-fontanela', text: 'Aurreko fontanela', sub: '2. urtean itxi' }],
+      names: [{ id: 'aurreko-fontanela', text: 'Aurreko fontanela', sub: '2. urtean itxi · etenka, hasierako ertza' }],
       note: 'Aurreko fontanela 2. urtean ixten da: fontanelak falta direnean, hezurrak josturen bidez bakarrik lotuta',
     },
   ],

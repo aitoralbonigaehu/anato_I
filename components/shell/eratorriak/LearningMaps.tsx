@@ -34,14 +34,23 @@ const endOf = (m: MNode, name: (id: string) => string): End => {
 
 /** Where a map starts (its top boxes) and the end products it leads to (its last boxes, gone ones left out). */
 function summary(map: LearningMap, name: (id: string) => string) {
-  const starts = map.roots.filter((r) => !r.group).map((r) => endOf(r, name));
+  // Several branches can share an origin. Show it once in the overview.
+  const starts: End[] = [];
   const ends: End[] = [];
   const seen = new Set<string>();
+  for (const root of map.roots) {
+    if (root.group) continue;
+    const start = endOf(root, name);
+    if (!seen.has(start.key)) {
+      seen.add(start.key);
+      starts.push(start);
+    }
+  }
   const walk = (m: MNode) => {
     if (m.kids?.length) return m.kids.forEach(walk);
     if (m.gone || m.group) return;
     const e = endOf(m, name);
-    if (e.key && !seen.has(e.key) && !starts.some((x) => x.key === e.key)) {
+    if (e.key && !seen.has(e.key)) {
       seen.add(e.key);
       ends.push(e);
     }
@@ -190,8 +199,8 @@ export function LearningMaps({ week, renderScheme, renderDetail, resolveName, ta
       </details>)}
     </> : <div className={styles.practice}>
       <div className={styles.controls}>
-        <label>Noranzkoa<select value={direction} onChange={(event) => { setDirection(event.target.value as typeof direction); reset(); }}><option value="both">Bi noranzkoak</option><option value="forward">Aurrera</option><option value="reverse">Atzera</option></select></label>
-        <label>Errepasoa<select value={filter} onChange={(event) => { setFilter(event.target.value as typeof filter); reset(); }}><option value="due">Gaurkoak eta berriak</option><option value="mistakes">Huts egindakoak</option><option value="all">Guztiak</option></select></label>
+        <label>Noranzkoa<select className="study-select" value={direction} onChange={(event) => { setDirection(event.target.value as typeof direction); reset(); }}><option value="both">Bi noranzkoak</option><option value="forward">Aurrera</option><option value="reverse">Atzera</option></select></label>
+        <label>Errepasoa<select className="study-select" value={filter} onChange={(event) => { setFilter(event.target.value as typeof filter); reset(); }}><option value="due">Gaurkoak eta berriak</option><option value="mistakes">Huts egindakoak</option><option value="all">Guztiak</option></select></label>
       </div>
       {!storageOk && <p role="status">Aurrerapena saio honetan bakarrik gordeko da.</p>}
       {!ready ? <p role="status">Errepasoa prestatzen…</p> : card ? <>

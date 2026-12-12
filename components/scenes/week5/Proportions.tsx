@@ -138,7 +138,7 @@ const PFIGS: Fig[] = [
     mouthY: 379,
     arm: { sh: [497, 408], el: [508, 468], wr: [474, 440], hand: [459, 431], w: [12, 10, 8], hr: 11 },
     armL: { sh: [403, 408], el: [392, 470], wr: [428, 455], hand: [443, 452] },
-    leg: { hip: [478, 524], kn: [522, 544], an: [497, 577], foot: [486, 588], w: [19, 15, 10] },
+    leg: { hip: [478, 524], kn: [522, 544], an: [497, 565], foot: [488, 572], w: [19, 15, 10] },
     cord: [[470, 498], [516, 486]],
     genital: [450, 549],
   },
@@ -158,7 +158,7 @@ const PFIGS: Fig[] = [
     mouthY: 329,
     arm: { sh: [731, 352], el: [738, 402], wr: [706, 366], hand: [694, 355], w: [11, 9, 7], hr: 9 },
     armL: { sh: [639, 352], el: [632, 400], wr: [664, 380], hand: [677, 373] },
-    leg: { hip: [712, 470], kn: [719, 522], an: [713, 576], foot: [716, 596], w: [16, 13, 9] },
+    leg: { hip: [712, 470], kn: [719, 522], an: [713, 566], foot: [716, 572], w: [16, 13, 9] },
     cord: [[697, 430], [737, 419]],
     genital: [685, 481],
   },
@@ -178,7 +178,7 @@ const PFIGS: Fig[] = [
     mouthY: 283,
     arm: { sh: [950, 314], el: [966, 372], wr: [972, 416], hand: [975, 430], w: [13, 11, 9], hr: 10 },
     armL: { sh: [876, 314], el: [860, 372], wr: [854, 416], hand: [851, 430] },
-    leg: { hip: [933, 452], kn: [938, 515], an: [931, 574], foot: [936, 594], w: [18, 13, 9] },
+    leg: { hip: [933, 452], kn: [938, 515], an: [931, 566], foot: [936, 572], w: [18, 13, 9] },
     navel: [913, 413],
     nipples: 16,
     hair: true,
@@ -190,7 +190,7 @@ const PY0 = 92; // vertex
 const PH = 420; // vertex → heel
 const PK = PH / SPAN;
 const BOXW = 200;
-const BOXC = [300, 530, 760];
+const BOXC = [145, 375, 605];
 
 /** Tapered limb through three joints, round at both ends. */
 function chain(p: P2[], w: number[]) {
@@ -282,7 +282,7 @@ function ProportionFigure({ f, bx, uid }: { f: Fig; bx: number; uid: string }) {
       </g>
       <g fill="none" stroke="#9b4d45" strokeWidth={1} strokeLinecap="round" opacity={0.5} pointerEvents="none">
         {[P(l.foot), M(l.foot)].map((q, i) =>
-          [-0.5, 0, 0.5].map((k) => <path key={`${i}${k}`} d={`M${q[0] + k * l.w[2] * s},${q[1] + l.w[2] * s * 0.35} v${l.w[2] * s * 0.5}`} />),
+          [-0.8, -0.3, 0.2, 0.7].map((k) => <path key={`${i}${k}`} d={`M${q[0] + k * l.w[2] * s},${q[1] + l.w[2] * s * 0.35} v${l.w[2] * s * 0.5}`} />),
         )}
       </g>
       {f.cord && (
@@ -298,6 +298,37 @@ function ProportionFigure({ f, bx, uid }: { f: Fig; bx: number; uid: string }) {
 }
 
 const smoothK = (k: number) => k * k * (3 - 2 * k);
+
+/** Use the newborn's traced landmarks for both lengths. The feet extend below the heel. */
+function Lengths({ t }: { t: number }) {
+  const newborn = PFIGS[2];
+  const cx = BOXC[2];
+  const rump = PY0 + (newborn.trunk[newborn.trunk.length - 1][1] - TOP) * PK;
+  const heel = PY0 + PH;
+  const short = seg(t, 0.015, 0.105, smoothK);
+  const long = seg(t, 0.105, 0.205, smoothK);
+  const blue = '#99c6fc';
+  const amber = '#ffb86b';
+  return (
+    <g>
+      <path d={`M${cx} ${PY0} H789`} stroke="#e9e1d6" strokeWidth={1.6} />
+      <text x={799} y={PY0 + 5} fill="#f3ece0" fontSize={19} fontWeight={650}>Vertex</text>
+      <text x={799} y={PY0 + 29} fill="#c6bfb7" fontSize={15}>Burezurraren erpina</text>
+      <Part id="luzera-zefalokaudala" show={0.75 + 0.25 * (1 - long)}>
+        <path d={`M730 ${PY0} V${lerp(PY0, rump, short)}`} stroke={blue} strokeWidth={5} />
+        <path d={`M722 ${PY0} h16 M722 ${rump} h16`} stroke={blue} strokeWidth={3} />
+        <path d={`M${cx + 34} ${rump} H730`} stroke={blue} strokeDasharray="5 4" strokeWidth={2} opacity={short} />
+      </Part>
+      <Part id="vertex-orpo-luzera">
+        <path d={`M768 ${PY0} V${lerp(PY0, heel, long)}`} stroke={amber} strokeWidth={5} />
+        <path d={`M760 ${PY0} h16 M760 ${heel} h16`} stroke={amber} strokeWidth={3} />
+        <path d={`M${cx + 31} ${heel} H768`} stroke={amber} strokeDasharray="5 4" strokeWidth={2} opacity={long} />
+      </Part>
+      <Label id="luzera-zefalokaudala" text="Vertex–kokzix" sub="Luzera zefalokaudala" x={802} y={rump - 12} align="start" ax={730} ay={rump} show={short} />
+      <Label id="vertex-orpo-luzera" text="Vertex–orpo" sub="Gorputz osoa" x={802} y={heel - 12} align="start" ax={768} ay={heel} show={long} />
+    </g>
+  );
+}
 
 export function HeadProportions({ t }: SceneProps) {
   const uid = useId().replace(/[^A-Za-z0-9_-]/g, '');
@@ -343,29 +374,25 @@ export function HeadProportions({ t }: SceneProps) {
                 return k > 0.01 ? <rect key={j} x={x0 - 16} y={PY0 + band * j + 3} width={8} height={(band - 6) * k} rx={4} fill={j === 0 ? '#ffb86b' : 'rgba(255,184,107,0.4)'} /> : null;
               })}
             </Part>
-            {/* Read-out: the fraction, big, over the box. */}
-            <g pointerEvents="none" opacity={0.4 + 0.6 * on}>
-              <text x={bx} y={PY0 - 14} textAnchor="middle" fill="#ffb86b" fontSize={15} fontWeight={650} opacity={seen}>
-                burua =
-                <tspan fontSize={28} fontWeight={700} dx={6}>
+            <g pointerEvents="none" opacity={0.65 + 0.35 * on}>
+              <text x={bx} y={PY0 + PH + 78} textAnchor="middle" fill="#ffb86b" fontSize={18} fontWeight={650} opacity={seen}>
+                {i === 0 ? 'burua ≈' : 'burua ='}
+                <tspan fontSize={32} fontWeight={700} dx={8}>
                   {f.frac}
                 </tspan>
               </text>
-              <text x={bx} y={PY0 + PH + 52} textAnchor="middle" fill="#f1eee8" fontSize={16} fontWeight={650}>
+              <text x={bx} y={PY0 + PH + 41} textAnchor="middle" fill="#f1eee8" fontSize={19} fontWeight={650}>
                 {f.name}
-              </text>
-              <text x={bx} y={PY0 + PH + 72} textAnchor="middle" fill="#8b867d" fontSize={11} letterSpacing="0.1em" style={{ textTransform: 'uppercase' }}>
-                {`vertex–orpo luzeraren ${f.frac}`}
               </text>
             </g>
           </g>
         );
       })}
 
-      <Label id="buruaren-tamaina" x={40} y={46} align="start" ax={BOXC[0] - BOXW / 2 + 10} ay={PY0 + 24} />
-      <Label id="vertex-orpo-luzera" x={40} y={PY0 + PH * 0.72} align="start" ax={BOXC[0] - BOXW / 2 - 12} ay={PY0 + PH * 0.72} show={seg(t, 0.24, 0.28) * (1 - seg(t, 0.52, 0.55))} />
-      <Note x={872} y={46} align="end" tone="accent">
-        Altuera berdinera eskalatuta
+      <Lengths t={t} />
+      <Label id="buruaren-tamaina" x={40} y={54} align="start" ax={BOXC[0] - BOXW / 2 + 10} ay={PY0 + 24} />
+      <Note x={702} y={54} align="end" tone="accent" size={18}>
+        Vertex–orpo luzera bera irudian
       </Note>
     </g>
   );

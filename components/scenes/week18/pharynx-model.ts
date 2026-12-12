@@ -861,6 +861,8 @@ export function pharynxModel(pose: PharynxPose, o: PharynxOpts = {}) {
           const u = ss(j * 0.07, 0.55 + j * 0.06, pose.crest);
           if (u <= 0.001) continue;
           const p = mix3(mix3(start, [end[0] * 0.8, end[1] + 0.7, -0.8], Math.min(1, u * 1.4)), end, ss(0.4, 1, u));
+          // Follow the leading cell all the way to the cut face of arch II.
+          if (s === 1 && lk === 2 && j === 0) pts['gandor-neuraleko-zelulak'] = p;
           parts.push(blobParts({ center: p, radii: [0.042, 0.042, 0.014 + 0.028 * (1 - ss(0.85, 1, u))], rings: 6, sides: 8 }));
         }
         put(`cr${s}${lk}`, 'gandor-neuraleko-zelulak', mergeParts(parts), TISSUE.crest, { deep: TISSUE.crestDeep, tissue: 'mesenchyme', outline: false }, 1);
@@ -874,7 +876,6 @@ export function pharynxModel(pose: PharynxPose, o: PharynxOpts = {}) {
         }
       });
     }
-    pts['gandor-neuraleko-zelulak'] = [cm(2)[0] + 0.02, cm(2)[1] + 0.1, -0.05];
     if (pose.cells > 0.01) pts['zelula-mesodermikoak'] = [cm(3)[0] - 0.05, cm(3)[1] - 0.15, -0.05];
   }
 

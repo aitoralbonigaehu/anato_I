@@ -1,6 +1,7 @@
 import { add, mix3, type V3 } from '@/lib/three-d/math';
 import { G16 } from './tones';
-import { curve3 } from '@/lib/three-d/mesh';
+import { curve3, grid, merge } from '@/lib/three-d/mesh';
+import { cachedMesh } from '@/lib/three-d/mesh-cache';
 import { cupShell, plate, vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
@@ -60,6 +61,8 @@ export interface DuctPose {
 export const DP0: DuctPose = { ducts: 1, male: 0, efferent: 0, epididymis: 0, vesicle: 0, prostate: 0, semen: 0, female: 0, fuse: 0, bulbs: 0, plate: 0, lumen: 0, hymen: 0, ligaments: 0, broad: 0, ovDown: 0, gub: 0 };
 
 export interface DuctOpts {
+  /** Frontal section through the two caudal ducts during union. */
+  section?: number;
   dim?: { ids: readonly string[]; k: number } | null;
   /** Seen from behind: the wall the ducts lie on moves to the far side (it would hide them). */
   back?: boolean;
@@ -106,6 +109,50 @@ const WALL = Array.from({ length: 56 }, (_, i): [number, number] => {
 
 /** The gonad's place (both sexes). */
 const GON = (s: number): V3 => X(s, [1.25, 1.0, 0]);
+
+/** One side of the frontal cut. The medial walls touch before the partition
+ * recedes. The two floors then share an edge at x=0, below the paired horns. */
+export function canalSection(u: number, fuse: number) {
+  const meet = ss(0, 0.41, fuse);
+  const open = ss(0.41, 1, fuse);
+  const horn = 1 - ss(0, lerp(0.21, 0.085, open), u);
+  const gap = lerp(0.27 - 0.24 * u, 0.27 * horn, meet);
+  const width = lerp(0.22, 0.2 + 0.33 * (1 - ss(0.14, 0.85, u)) - 0.31 * horn, meet);
+  const wall = lerp(0.047, 0.073, meet);
+  const common = open * (1 - horn);
+  const inside = gap + wall * (1 - common);
+  const outside = gap + width - wall;
+  const y = -0.25 - 1.6 * u;
+  const z = 0.05 + 0.05 * u;
+  const depth = 0.063 + 0.06 * meet;
+  return { gap, inside, outside, edge: gap + width, common, y, z, depth };
+}
+
+function canalCut(fuse: number, lining: boolean): Parts {
+  const build = (rows: number, cols: number) => cachedMesh('muller-section', [fuse, +lining, rows, cols], () => {
+    const meshes = [-1, 1].flatMap((side) => {
+      const front: V3 = [0, -1, 2];
+      const patch = (n: number, at: (p: ReturnType<typeof canalSection>, t: number) => V3, facing = front) =>
+        grid(rows, n, (u, t) => X(side, at(canalSection(u, fuse), t)), facing);
+      if (lining) return [patch(cols, ({ inside, outside, common, y, z, depth }, t) => [
+        lerp(inside, outside, t), y, z - depth * Math.sin(Math.PI * lerp(t, 0.5 + t * 0.5, common)),
+      ])];
+      return [
+        // Cut edges on either side of the lumen and the uninterrupted outer wall behind it.
+        patch(1, ({ gap, inside, y, z, depth, common }, t) =>
+          [lerp(gap, inside, t), y, z - depth * Math.sin(common * Math.PI / 2)]),
+        patch(1, ({ outside, edge, y, z }, t) => [lerp(outside, edge, t), y, z]),
+        patch(cols, ({ gap, edge, common, y, z, depth }, t) => [
+          lerp(gap, edge, t), y, z - (depth + 0.06) * Math.sin(Math.PI * lerp(t, 0.5 + t * 0.5, common)),
+        ], [0, -1, -2]),
+        patch(1, ({ gap, y, z, depth, common }, t) =>
+          [gap, y, z - (depth + 0.06 * t) * Math.sin(common * Math.PI / 2)], [-side, -1, 0]),
+      ];
+    });
+    return merge(meshes);
+  });
+  return { mesh: build(20, 12), hit: build(10, 6) };
+}
 
 export function ductModel(pose: DuctPose, o: DuctOpts = {}) {
   const items: Item3[] = [];
@@ -164,7 +211,10 @@ export function ductModel(pose: DuctPose, o: DuctOpts = {}) {
   }
 
   // ———— the mesonephric (Wolff) duct and the mesonephric tubules ————
-  const wolffOp = pose.ducts * (1 - female);
+  // Hold a shortened, narrowing remnant while the two ducts are compared.
+  // Finish withdrawing it as the view closes in on the Müllerian septum.
+  const remnant = (o.section ?? 0) * (1 - ss(0, 0.24, pose.fuse));
+  const wolffLength = 1 - ss(0.55, 1, female) * (1 - 0.64 * remnant);
   for (const s of [-1, 1]) {
     const wolff0 = L([X(s, [1.75, 1.75, -0.25]), X(s, [1.72, 0.3, -0.25]), X(s, [1.25, -1.15, -0.15]), X(s, [0.55, -2.0, 0.05]), X(s, [0.15, -2.3, 0.15])], 40);
     // Male: tail of the epididymis down to the prostate — the vas deferens's longer, straighter way.
@@ -172,7 +222,7 @@ export function ductModel(pose: DuctPose, o: DuctOpts = {}) {
     const wolff = morph(wolff0, wolffM, pose.epididymis);
     const wid = pose.epididymis > 0.5 ? 'hodi-deferentea' : 'hodi-mesonefrikoa';
     // In the female it thins away (and is gone at the end) rather than fading to glass.
-    vess(`wolff${s}`, wid, wolff, UC.wolff, { r0: 0.075 * (1 - 0.6 * female), r1: 0.065 * (1 - 0.6 * female), flare: 0.5, flareLen: 0.2 }, 1, pose.ducts * (1 - ss(0.75, 1, female)), { deep: UC.wolffDeep, groups: ['hodi-mesonefrikoa', 'hodi-deferentea'] });
+    vess(`wolff${s}`, wid, wolff, UC.wolff, { r0: 0.075 * (1 - 0.45 * female), r1: 0.065 * (1 - 0.6 * female), flare: 0.5, flareLen: 0.2 }, wolffLength, pose.ducts, { deep: UC.wolffDeep, groups: ['hodi-mesonefrikoa', 'hodi-deferentea'] });
     if (s > 0) {
       pts[wid] = wolff[16];
       pts['hodi-mesonefrikoa'] = wolff[16];
@@ -237,7 +287,8 @@ export function ductModel(pose: DuctPose, o: DuctOpts = {}) {
     // The tube's lateral part goes down with the ovary (ovDown); its uterine end stays.
     const dw = (w: number): V3 => X(s, [-0.2 * ovd * w, -0.65 * ovd * w, 0.1 * ovd * w]);
     const mF = L([add(X(s, [1.55, 1.55, 0.25]), dw(1)), add(X(s, [1.75, 1.0, 0.25]), dw(1)), add(X(s, [1.3, 0.35, 0.18]), dw(0.6)), add(X(s, [0.7, -0.05, 0.1]), dw(0.2)), X(s, [0.38, -0.25, 0.05])], 40);
-    const line = morph(m0, mF, female);
+    // Let the horns take their places before exposing the caudal section.
+    const line = morph(m0, mF, o.section ? ss(0, 0.8, female) : female);
     const id = female > 0.5 ? 'falopioren-tronpak' : 'hodi-paramesonefrikoa';
     // In the male it thins away (its vestiges stay); its cranial end flares open into the coelom.
     const mr = 0.07 * (1 - 0.6 * male);
@@ -278,16 +329,21 @@ export function ductModel(pose: DuctPose, o: DuctOpts = {}) {
     // between them then pushes it back up, away from the sinus (the notes: "uteroa sinutik urruntzen da").
     const d = 0.24 * ss(0, 1, bu) * (1 - ss(0, 0.7, pl));
     const cervixY = -1.85 - d;
-    // Before fusion: two canals side by side; they converge (the septum between them lost) into one.
-    for (const s of [-1, 1]) vess(`uc${s}`, 'utero-hodia', L([X(s, [0.38, -0.25, 0.05]), X(s, [lerp(0.28, 0.05, fu), -1.0 - 0.5 * d, 0.08]), X(s, [lerp(0.12, 0.0, fu), -1.75 - d, 0.1])], 16), UTERUS, { r0: 0.1, r1: lerp(0.09, 0.12, fu), flare: 0.4, flareLen: 0.15 }, 1, female, { deep: UC.mullerDeep, groups: ['uteroa'] });
+    const cut = clamp01(o.section ?? 0) * ss(0.8, 1, female);
+    if (cut > 0.01) {
+      put('canal-cut', 'utero-hodia', canalCut(fu, false), UTERUS, cut, { groups: ['uteroa'], outline: false });
+      put('canal-lining', 'utero-hodia', canalCut(fu, true), '#b55538', cut, { groups: ['uteroa'], deep: '#54201c', outline: false });
+    }
+    // The intact view is restored before following the tract to the sinus.
+    for (const s of [-1, 1]) vess(`uc${s}`, 'utero-hodia', L([X(s, [0.38, -0.25, 0.05]), X(s, [lerp(0.28, 0.05, fu), -1.0 - 0.5 * d, 0.08]), X(s, [lerp(0.12, 0.0, fu), -1.75 - d, 0.1])], 16), UTERUS, { r0: 0.1, r1: lerp(0.09, 0.12, fu), flare: 0.4, flareLen: 0.15 }, 1, female * (1 - cut), { deep: UC.mullerDeep, groups: ['uteroa'] });
     if (fu > 0.01) {
       // The uterus: one pear-shaped body round the joined canals, wide at the fundus, narrowing to the neck. The
       // fusion goes from below upwards: the body grows from the neck towards the fundus as the septum is lost.
-      vess('uterus', 'uteroa', L([[0, cervixY, 0.1], [0, -0.9 - 0.4 * d, 0.07], [0, -0.3, 0.06]], 16), UTERUS, { r0: 0.19 * lerp(0.7, 1, fu), r1: 0.55 * lerp(0.7, 1, fu), bulb: 0, flat: 0.4, ref: [0, 0, 1], sides: 18 }, ss(0, 0.9, fu), female, { deep: UC.mullerDeep, groups: ['utero-hodia'] });
+      vess('uterus', 'uteroa', L([[0, cervixY, 0.1], [0, -0.9 - 0.4 * d, 0.07], [0, -0.3, 0.06]], 16), UTERUS, { r0: 0.19 * lerp(0.7, 1, fu), r1: 0.55 * lerp(0.7, 1, fu), bulb: 0, flat: 0.4, ref: [0, 0, 1], sides: 18 }, ss(0, 0.9, fu), female * (1 - cut), { deep: UC.mullerDeep, groups: ['utero-hodia'] });
       pts['uteroa'] = [0.38, -0.55, 0.35];
       pts['utero-lepoa'] = [0.18, cervixY + 0.2, 0.3];
     }
-    pts['utero-hodia'] = [0.25, -1.15, 0.3];
+    pts['utero-hodia'] = mix3([0.25, -1.15, 0.3], [canalSection(0.5, fu).inside, -1.05, 0.075], cut);
     // The sinovaginal bulbs on the sinus's back wall, the vaginal plate growing from them, then its lumen.
     if (bu > 0.01) {
       for (const s of [-1, 1]) ball(`bulb${s}`, 'bulbo-sinubaginalak', X(s, [0.14, -2.25, 0.05]), [0.14 * bu, 0.14 * bu, 0.12 * bu], VAG_LOW, 1 - ss(0.1, 0.5, pl), { deep: UC.endoDeep, groups: ['plaka-baginala'] });

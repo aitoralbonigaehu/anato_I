@@ -1,13 +1,14 @@
 'use client';
 
-import { Note, lerp, seg, type SceneProps } from '@/components/kit';
+import { Note, lerp, seg, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath } from '@/components/kit/three/MotionPath';
 import type { Camera3 } from '@/lib/three-d/math';
 import { ModelView, Trail, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { blendCamera } from '@/lib/three-d/aim';
-import { Steps, vis } from './common';
+import { K, Steps, vis } from './common';
 import { P1, P2, STEPS1, STEPS2, primumStage, secundumStage } from './Atria';
-import { P3, STEPS3, birthStage } from './Birth';
-import { AT0, YF, atriaModel, chamber, type AtriaFlow, type AtriaState } from './atria3d';
+import { P3, STEPS3, VARIANT_START, birthStage, caseBlend } from './Birth';
+import { AT0, YF, atriaModel, chamber, primumEdge, type AtriaFlow, type AtriaState } from './atria3d';
 
 /**
  * The 3D main views of stages 2–4 of topic 11 (notes 2.1–2.2): both atria in one room opened from the
@@ -63,10 +64,11 @@ const drift = (t: number, a: number, b: number, from: Camera3, to: Camera3) => {
 // ———————————————————————————— 11:septum-primum ————————————————————————————
 
 export function Primum3D({ t }: SceneProps) {
+  const { studyInterval, studyMotion, numberOf } = useScene();
   const k = primumStage(t);
   const s: AtriaState = { ...AT0, ...k, glassRA: glass(t, [[P1[1], P1[3]], [P1[4], 2]]) };
   const flow: AtriaFlow = { phase: t, low: 1 - seg(k.closeOP, 0, 0.7), high: seg(k.os2, 0.6, 0.95), down: 1, born: 0, slit: 0 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(studyInterval?.[1] ?? t, [
     // The common atrium settles from above into the front view: its two side bulges, and no septum yet.
     [0, drift(t, 0.01, P1[1] - 0.015, orbit(18, 28, 11.6, [0, 0.05, -0.05]), CAM.front)],
     [P1[1], CAM.rightFront],
@@ -96,15 +98,24 @@ export function Primum3D({ t }: SceneProps) {
     { id: 'ostium-primuma', p: 'ostium-primuma', show: vis(t, P1[4] + 0.03, P1[6] + 0.08) },
     { id: 'ostium-secunduma', p: 'ostium-secunduma', show: vis(t, P1[5] + 0.03) },
   ];
+  const model = atriaModel(s, flow);
+  const upperOpening = model.pts['ostium-secunduma'];
   return (
     <ModelView
-      model={atriaModel(s, flow)}
+      model={model}
       continuity={CONT}
       right={RIGHT}
       camera={camera}
       names={names}
-      over={(_, asked) => (
+      over={(at, asked) => (
         <>
+          {studyMotion && !numberOf && t >= P1[2] && t < P1[3] && (
+            <MotionPath at={at} points={[primumEdge({ ...s, ...primumStage(P1[2]) }), primumEdge(s)]}
+              color="#ffe298" opacity={vis(t, P1[2], P1[3])} track />
+          )}
+          {studyMotion && !numberOf && upperOpening && (
+            <MotionPath at={at} points={[upperOpening]} color="#ffe298" opacity={seg(s.os2, 0.6, 0.9)} track />
+          )}
           <Note x={500} y={22} size={12.5} tone="dim" show={vis(t, 0, P1[1]) * asked}>
             4. aste bukaera · bi aurikulak aurretik irekita (enbrioiaren eskuina zure ezkerrean)
           </Note>
@@ -128,9 +139,11 @@ export function Primum3D({ t }: SceneProps) {
 
 export function Secundum3D({ t }: SceneProps) {
   const k = secundumStage(t);
+  // Hold the section and atrial walls with the study camera, while the primum changes at t.
+  const viewTime = useScene().studyInterval?.[1] ?? t;
   // The frontal-section steps cut both septa through their two holes (behind the room's front opening):
   // the cut slides back as the camera comes round to the front, and returns as it leaves for the left atrium.
-  const c = seg(t, P2[4], P2[4] + 0.05) * (1 - seg(t, P2[6], P2[6] + 0.04));
+  const c = seg(viewTime, P2[4], P2[4] + 0.05) * (1 - seg(viewTime, P2[6], P2[6] + 0.04));
   const s: AtriaState = {
     ...AT0,
     primum: 0.82,
@@ -141,14 +154,14 @@ export function Secundum3D({ t }: SceneProps) {
     ...k,
     // Step 1: the sinus venosus behind the right atrium, taken into its back wall (stage 5 tells it in full).
     sinus: 1 - seg(t, P2[0] + 0.025, P2[1]),
-    glassRA: glass(t, [[0, P2[4]]]),
-    glassLA: glass(t, [[P2[6], 2]]),
+    glassRA: glass(viewTime, [[0, P2[4]]]),
+    glassLA: glass(viewTime, [[P2[6], 2]]),
     // From the left atrium the foramen lies behind the valve: the valve goes see-through to show it.
     glassValve: seg(t, P2[6] + 0.04, P2[6] + 0.08),
     cut: c > 0.002 ? lerp(0.5, -0.1, c) : 9,
   };
   const flow: AtriaFlow = { phase: t, low: 0, high: 1, down: 1, born: 0, slit: 0 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(viewTime, [
     [0, CAM.right],
     // The spurium and the left venous valve: the right atrium's back wall, beside the septum.
     [P2[3], orbit(-112, 8, 6.2, [-0.2, 0.05, -0.35])],
@@ -261,10 +274,11 @@ export function Walls3D({ t }: SceneProps) {
     glassLA: glass(t, [[P5[4], P5[6]], [P5[7], 2]]),
   };
   const flow: AtriaFlow = { phase: t, low: 0, high: 1, down: 1, born: 0, slit: 0 };
-  const camera = cameraAt(t, [
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const camera = cameraAt(cameraTime, [
     // From behind and the right, a little above: the sinus venosus outside the atria, both horns and the
     // cavae; turning a little to the right as the horn sinks into the wall and the wall bulges.
-    [0, drift(t, 0.01, P5[1] - 0.015, orbit(-156, 22, 8.6, [-0.2, -0.1, -0.55]), orbit(-142, 16, 8.2, [-0.35, -0.1, -0.55]))],
+    [0, drift(cameraTime, 0.01, P5[1] - 0.015, orbit(-156, 22, 8.6, [-0.2, -0.1, -0.55]), orbit(-142, 16, 8.2, [-0.35, -0.1, -0.55]))],
     // The right atrium's back wall: the smooth part and the veins' openings.
     [P5[1], orbit(-24, 8, 6.2, [-0.75, -0.05, -0.45])],
     // Its lateral wall, from the left across the room (through the front opening): the trabeculated part.
@@ -348,8 +362,29 @@ export function Walls3D({ t }: SceneProps) {
 // ———————————————————————————— 11:jaiotza ————————————————————————————
 
 function cutAt(t: number) {
-  const c = seg(t, P3[3], P3[3] + 0.05) * (1 - seg(t, P3[5], P3[5] + 0.04));
+  const c = seg(t, P3[3], P3[3] + 0.05) * (1 - seg(t, VARIANT_START, VARIANT_START + 0.035));
   return c > 0.002 ? lerp(0.5, -0.1, c) : 9;
+}
+
+/** Same frontal section in both cases. The reference stays put while the model turns. */
+function ClosureComparison({ t }: { t: number }) {
+  const ctx = useScene();
+  if (!ctx.showLabels || ctx.numberOf || t < P3[5] || t >= P3[6]) return null;
+  return (
+    <g transform="translate(24 76)" pointerEvents="none" opacity={vis(t, P3[5], P3[6], 0.01)}>
+      <rect width={250} height={118} rx={12} fill="#10111a" fillOpacity={0.94} />
+      {[false, true].map((variant) => (
+        <g key={String(variant)} transform={`translate(${variant ? 186 : 64} 16)`}>
+          <path d="M-17 0 H0 V44 Q-8 54 -17 44 Z" fill={K.secundum} />
+          <path d="M8 16 Q15 12 20 24 L16 66 H5 Z" fill={K.primum} />
+          {!variant && <path d="M-2 17 H12 L10 50 H-3 Z" fill={K.secundum} />}
+          <text y={84} textAnchor="middle" fill={variant === (caseBlend(t) >= 0.5) ? '#ffd27a' : K.ink} fontSize={15} fontWeight={600}>
+            {variant ? 'Arraildura' : 'Ohiko itxiera'}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
 }
 
 export function Birth3D({ t }: SceneProps) {
@@ -365,7 +400,7 @@ export function Birth3D({ t }: SceneProps) {
     spurium: 1,
     stub: 1,
     // A patent foramen: the valve lies a little off septum secundum (2D: 0.8), enough for the slit's cells.
-    press: k.patent ? lerp(0.7, 1, (k.press - 0.8) / 0.2) : k.press,
+    press: k.patent ? 0.7 : k.press,
     fuse: k.fuse,
     patent: k.patent,
     pulmonary: 1,
@@ -381,13 +416,26 @@ export function Birth3D({ t }: SceneProps) {
     high: k.born ? 1 - seg(k.press, 0.2, 0.75) : 1,
     down: 1,
     born: born * Math.min(1, 0.25 + k.laFill),
-    slit: k.patent ? seg(t, P3[5] + 0.04, P3[5] + 0.08) : 0,
+    slit: k.patent ? seg(t, P3[6] - 0.055, P3[6] - 0.03) : 0,
   };
-  const camera = cameraAt(t, [
+  const model = atriaModel(s, flow);
+  const blend = caseBlend(t);
+  if (blend > 0 && blend < 1) {
+    // Dissolve between two independent poses. Never pull a fused valve off the wall.
+    // The atria, septum secundum and blood streams are common to both cases.
+    const contact = atriaModel({ ...s, patent: true, press: 0.7, fuse: 0 }, flow);
+    const changes = ({ key }: { key: string }) => key.startsWith('primum') || key.startsWith('fused') || key === 'slit';
+    model.items = [
+      ...model.items.map(item => changes(item) ? { ...item, show: 1 - blend } : item),
+      ...contact.items.filter(changes).map(item => ({ ...item, key: `contact-${item.key}`, show: blend })),
+    ];
+  }
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const camera = cameraAt(cameraTime, [
     // Both atria, from the front and right: the foramen's right-atrial opening is in sight.
-    [0, drift(t, 0.01, P3[1] - 0.015, orbit(-30, 12, 9.4, [0, -0.15, -0.18]), orbit(-40, 16, 8.6, [-0.08, -0.15, -0.14]))],
+    [0, drift(cameraTime, 0.01, P3[1] - 0.015, orbit(-30, 12, 9.4, [0, -0.15, -0.18]), orbit(-40, 16, 8.6, [-0.08, -0.15, -0.14]))],
     // The pulmonary veins fill the left atrium; as its pressure rises, in towards the septa.
-    [P3[1], drift(t, P3[2] + 0.01, P3[3] - 0.01, CAM.leftBack, orbit(40, 12, 6.2, [0.1, -0.15, -0.16]))],
+    [P3[1], drift(cameraTime, P3[2] + 0.01, P3[3] - 0.01, CAM.leftBack, orbit(40, 12, 6.2, [0.1, -0.15, -0.16]))],
     // Its pressure on the valve, and the fusion: the frontal section through the foramen, face on (the notes'
     // figure): the valve closes on septum secundum, then the gap between them fills from the top down.
     // Face on, as the notes' frontal sections (the right atrium on your left).
@@ -396,7 +444,7 @@ export function Birth3D({ t }: SceneProps) {
     [P3[4], orbit(0, 4, 4.2, [-0.1, -0.02, -0.12]), 0.05],
     // The left face: the fused band round the foramen, then closer to the residual slit along the valve's
     // upper edge. This is the slit itself, rather than the fetal foramen's entrance on the opposite face.
-    [P3[5], drift(t, P3[5] + 0.05, P3[6] - 0.015, orbit(34, 14, 4.8, [-0.08, -0.05, -0.17]), orbit(26, 30, 4.2, [-0.08, 0.05, -0.17])), 0.05],
+    [VARIANT_START, orbit(26, 30, 4.2, [-0.08, 0.05, -0.17]), 0.045],
     [P3[6], CAM.front],
   ]);
   const names: CalloutSpec[] = [
@@ -407,21 +455,23 @@ export function Birth3D({ t }: SceneProps) {
     { id: 'septum-secundum', p: 'septum-secundum', show: vis(t, 0, P3[1]) + vis(t, P3[3]) },
     // During pressure closure/fusion the opening is sealed by the valve: name the two tissues then.
     // Name the opening again when the text introduces the patent slit along the valve's upper edge.
-    { id: 'zulo-obala', p: 'zulo-obala', show: vis(t, 0, P3[1]) + vis(t, P3[5]) },
+    { id: 'zulo-obala', p: 'zulo-obala', show: vis(t, 0, P3[1]) + vis(t, VARIANT_START + 0.035) },
     { id: 'zulo-obalaren-balbula', p: 'zulo-obalaren-balbula', show: vis(t, 0, P3[1]) + vis(t, P3[3]) },
     // Fused, the two are one wall: the interatrial septum (both glow under its name).
-    { id: 'aurikula-arteko-trenkada', p: t < P3[5] ? 'aurikula-arteko-trenkada:mozketa' : t < P3[6] ? 'aurikula-arteko-trenkada:ezker' : 'aurikula-arteko-trenkada', show: vis(t, P3[4] + 0.06) },
+    { id: 'aurikula-arteko-trenkada', p: !k.patent ? 'aurikula-arteko-trenkada:mozketa' : t < P3[6] ? 'aurikula-arteko-trenkada:ezker' : 'aurikula-arteko-trenkada', show: vis(t, P3[4] + 0.06, VARIANT_START) + vis(t, VARIANT_START + 0.035) },
     { id: 'beheko-kaba-zaina', p: 'beheko-kaba-zaina', show: vis(t, P3[6]), small: true },
   ];
   return (
     <ModelView
-      model={atriaModel(s, flow)}
+      model={model}
       continuity={CONT}
       right={RIGHT}
+      left={t >= P3[5] && t < P3[6] ? [220, 580] : undefined}
       camera={camera}
       names={names}
       over={(at, asked) => (
         <>
+          <ClosureComparison t={t} />
           {/* The left atrium's pressure, pushing the valve towards the right atrium. */}
           <Trail pts={[[0.95, -0.25, -0.2], [0.55, -0.3, -0.18], [0.12, -0.38, -0.14]]} at={at} show={vis(t, P3[2] + 0.01, P3[4])} progress={seg(t, P3[2] + 0.01, P3[2] + 0.06)} color="#ffd27a" />
           <Note x={500} y={22} size={12.5} tone="dim" show={vis(t, 0, P3[1]) * asked}>

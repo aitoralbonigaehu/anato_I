@@ -13,227 +13,183 @@ import { Label, Mark, Note, Part, lerp, seg, type SceneProps } from '@/component
 // PregnancyTimeline
 // ---------------------------------------------------------------------------
 
-const DMAX = 296; // days after the LMP shown; room past day 280 for "berantiarra"
-const TX0 = 120;
-const TX1 = 880;
-const X = (d: number) => TX0 + (d / DMAX) * (TX1 - TX0);
-const RA = 182; // row: from the last menstrual period
-const RB = 362; // row: from fertilization
-const RC = 516; // row: birth earlier / later than expected
-const DUE = X(280);
+const X = (day: number) => 80 + day * 2.85;
+const RA = 166; // Last period, day 0
+const RB = 344; // Fertilization, around day 14
 const FERT = X(14);
+const DUE = X(280);
+const EMB = X(14 + 2 * 7); // Start of the third week of development
+const FET = X(14 + 8 * 7); // Start of the ninth
 
 const EMB_C = '#f09a8a';
 const FET_C = '#8fb4f7';
 const LMP_C = '#e6dccb';
 const FERT_C = '#ffb86b';
-const BIRTH_C = '#ff8a7a';
+const BIRTH_C = '#ff9686';
 
-/** Week ticks under a row; week numbers count from that row's own start. */
-function Ticks({ y, from, weeks, show = 1, hot }: { y: number; from: number; weeks: number; show?: number; hot?: number }) {
+function Ticks({ y, from, weeks }: { y: number; from: number; weeks: number }) {
   return (
-    <g pointerEvents="none" opacity={show}>
+    <g pointerEvents="none">
       {Array.from({ length: weeks + 1 }, (_, w) => {
         const x = X(from + w * 7);
         const major = w % 4 === 0 || w === weeks;
-        const isHot = hot !== undefined && Math.abs(from + w * 7 - hot) < 3.5;
         return (
           <g key={w}>
-            <line x1={x} x2={x} y1={y + 13} y2={y + (major ? 22 : 17)} stroke={major ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.2)'} />
+            <line x1={x} x2={x} y1={y + 14} y2={y + (major ? 24 : 19)} stroke="#e6dccb" opacity={major ? 0.65 : 0.35} />
             {major && (
-              <text x={x} y={y + 37} textAnchor="middle" fill={isHot ? '#f1eee8' : '#8b867d'} fontSize={11.5} fontWeight={isHot ? 650 : 500} style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <text x={x} y={y + 43} textAnchor="middle" fill={w === 0 || w === weeks ? '#fff5e7' : '#c1bdba'} fontSize={16} fontWeight={600}>
                 {w}
               </text>
             )}
           </g>
         );
       })}
+      <text x={DUE + 22} y={y + 43} fill="#c1bdba" fontSize={15}>aste</text>
     </g>
   );
 }
 
-function Bar({ y, x0, x1, color, h = 16, opacity = 1 }: { y: number; x0: number; x1: number; color: string; h?: number; opacity?: number }) {
-  if (x1 - x0 < 1) return null;
-  return <rect x={x0} y={y - h / 2} width={x1 - x0} height={h} rx={h / 2} fill={color} opacity={opacity} />;
-}
-
-/** The running count, riding on the bar's leading edge while it grows, parked at the due date after. */
-function Counter({ x, min, y, days, color, show }: { x: number; min: number; y: number; days: number; color: string; show: number }) {
-  if (show < 0.02) return null;
-  const d = Math.round(days);
-  const wk = Math.floor(days / 7);
-  // Just ahead of the growing edge, clear of the row's name on the left, parked against the due date at the end.
-  const xx = Math.min(Math.max(x + 16, min), DUE - 178);
+/** Each count starts at its own zero and ends on the same vertical line. */
+function Count({ from, progress, show, phases }: { from: 0 | 14; progress: number; show: number; phases: number }) {
+  const first = from === 0;
+  const color = first ? LMP_C : FERT_C;
+  const id = first ? 'azken-hilekoa' : 'ernalkuntza';
+  const y = first ? RA : RB;
+  const x = X(from);
+  const days = Math.round((280 - from) * progress);
+  const end = X(from + days);
   return (
-    <g opacity={show} pointerEvents="none">
-      <text x={xx} y={y} textAnchor="start" fill="#f6f2ea" fontSize={26} fontWeight={650} style={{ fontVariantNumeric: 'tabular-nums' }}>
-        {d}
-        <tspan fill="#b4afa6" fontSize={14} fontWeight={500} dx={4}>
-          egun
-        </tspan>
-        <tspan fill={color} fontSize={18} fontWeight={650} dx={12}>
-          {wk}
-        </tspan>
-        <tspan fill="#b4afa6" fontSize={14} fontWeight={500} dx={4}>
-          aste
-        </tspan>
-      </text>
+    <g>
+      <rect x={x} y={y - 10} width={DUE - x} height={20} rx={4} fill="#f3ebda" opacity={0.1} />
+      <Part id={id} show={show}>
+        <rect x={x} y={y - 10} width={end - x} height={20} rx={4} fill={color} opacity={1 - phases * (first ? 0.36 : 0.75)} />
+        <circle cx={x} cy={y} r={8} fill="#171c26" stroke={color} strokeWidth={3} />
+      </Part>
+      <Label id={id} text={first ? 'Azken hilekoaren hasieratik' : 'Ernalkuntzatik'} x={x} y={y - 39} align="start" show={show} />
+      <g opacity={show} pointerEvents="none">
+        <Ticks y={y} from={from} weeks={(280 - from) / 7} />
+        <text x={DUE - 28} y={y - 30} textAnchor="end" fill={color} fontSize={31} fontWeight={700} opacity={seg(progress, 0, 0.02)}>
+          {progress === 1 && <>
+            {days / 7}<tspan fontSize={19} fontWeight={550}> aste</tspan>
+            <tspan fill="#bcb8b4" fontSize={18} fontWeight={500}> edo </tspan>
+          </>}
+          {days}<tspan fontSize={19} fontWeight={550}> egun</tspan>
+        </text>
+        {progress > 0 && progress < 1 && (
+          <g>
+            <circle cx={end} cy={y} r={17} fill={color} opacity={0.23} />
+            <circle cx={end} cy={y} r={7} fill="#fff8ee" />
+          </g>
+        )}
+      </g>
     </g>
   );
 }
-
-/** Soft light at a growing bar's leading edge. */
-const Edge = ({ x, y, color, show }: { x: number; y: number; color: string; show: number }) =>
-  show > 0.02 ? (
-    <g pointerEvents="none" opacity={show}>
-      <circle cx={x} cy={y} r={15} fill={color} opacity={0.18} />
-      <circle cx={x} cy={y} r={6} fill="#fff8ee" />
-    </g>
-  ) : null;
 
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
 export function PregnancyTimeline({ t }: SceneProps) {
   const intro = 1 - seg(t, 0.18, 0.21);
-  const pin = seg(t, 0.02, 0.09);
-  const growA = seg(t, 0.215, 0.335, smooth);
-  const showA = seg(t, 0.2, 0.23);
-  const gap = seg(t, 0.43, 0.47);
-  const growB = seg(t, 0.47, 0.565, smooth);
-  const diff = seg(t, 0.565, 0.585);
-  const phases = seg(t, 0.62, 0.67);
+  const pin = seg(t, 0, 0.10);
+  const growA = seg(t, 0.215, 0.37, smooth);
+  const gap = seg(t, 0.42, 0.46);
+  const growB = seg(t, 0.46, 0.585, smooth);
+  const phases = seg(t, 0.62, 0.65);
   const early = seg(t, 0.8, 0.85);
-  const endA = lerp(X(0), DUE, growA);
-  const endB = lerp(FERT, DUE, growB);
-  const embA = X(14 + 14);
-  const embB = X(14 + 56);
-  const growingA = growA > 0 && growA < 1 ? 1 : 0;
-  const growingB = growB > 0 && growB < 1 ? 1 : 0;
+  const guideX = X(14 + Math.round(266 * growB));
+  const periods = [
+    { start: FERT, end: EMB, color: FERT_C, middle: 168, title: 'Lehenengo bi asteak', span: '1.–2. asteak' },
+    { start: EMB, end: FET, color: EMB_C, middle: 440, title: 'Enbrioi aroa', span: '3. astetik 8. astera', id: 'enbrioi-aroa' },
+    { start: FET, end: DUE, color: FET_C, middle: 756, title: 'Umeki edo fetu aroa', span: '9. astetik jaiotzara arte', id: 'fetu-aroa' },
+  ];
 
   return (
-    <g>
-      {/* Due date: one solid line through every count, its pin at the top. */}
-      <Part id="erditze-data" show={pin}>
-        <line x1={DUE} x2={DUE} y1={lerp(112, 98, pin)} y2={RC - 22} stroke={BIRTH_C} strokeWidth={1.6} opacity={0.75} />
-        <circle cx={DUE} cy={lerp(80, 98, pin)} r={7} fill={BIRTH_C} />
-        <circle cx={DUE} cy={lerp(80, 98, pin)} r={14} fill={BIRTH_C} opacity={0.18} />
+    <g style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <Part id="erditze-data">
+        <path d={`M${DUE} 72 V${lerp(88, RB + 12, pin)}`} stroke={BIRTH_C} strokeWidth={2} />
+        <circle cx={DUE} cy={72} r={8} fill={BIRTH_C} />
+        <circle cx={DUE} cy={72} r={16} fill={BIRTH_C} opacity={0.19} />
       </Part>
-      <Label id="erditze-data" x={DUE - 22} y={98} align="end" show={pin} />
-      <Note x={500} y={458} tone="accent" size={16} show={intro * seg(t, 0.06, 0.1)}>
-        Erditze-data jakin → haurdunaldia eta fetuaren garapena kontrolatu
-      </Note>
-      <Note x={500} y={486} size={14} show={intro * seg(t, 0.08, 0.12)}>
-        batez ere arrisku handiko haurdunaldietan
+      <Label id="erditze-data" x={DUE - 26} y={72} align="end" />
+      <Note x={80} y={73} align="start" size={19} tone="accent">
+        Bi abiapuntu, erditze-data bera
       </Note>
 
-      {/* Row A: from the last menstrual period (week 0 = first day of the period). */}
-      <line x1={X(0)} x2={X(DMAX)} y1={RA} y2={RA} stroke="rgba(255,255,255,0.08)" strokeWidth={16} strokeLinecap="round" />
-      <Part id="azken-hilekoa" show={Math.max(showA, 0.3)}>
-        <Bar y={RA} x0={X(0)} x1={endA} color={LMP_C} opacity={lerp(0.92, 0.55, phases)} />
-        <circle cx={X(0)} cy={RA} r={8} fill="#0c1220" stroke={LMP_C} strokeWidth={2.6} />
-      </Part>
-      {phases > 0.01 && (
-        <g opacity={phases * 0.45} pointerEvents="none">
-          <Bar y={RA} x0={embA} x1={embB} color={EMB_C} h={6} />
-          <Bar y={RA} x0={embB} x1={DUE} color={FET_C} h={6} />
-        </g>
-      )}
-      <Ticks y={RA} from={0} weeks={40} hot={growingA ? lerp(0, 280, growA) : undefined} />
-      <Label id="azken-hilekoa" text="Azken hilekotik" x={X(0) - 6} y={RA - 38} align="start" />
-      <g opacity={showA} pointerEvents="none">
-        <rect x={X(0) + 132} y={RA - 49} width={132} height={22} rx={11} fill="rgba(143,180,247,0.16)" stroke="rgba(143,180,247,0.35)" />
-        <text x={X(0) + 198} y={RA - 38} dy="0.35em" textAnchor="middle" fill={FET_C} fontSize={12} fontWeight={650}>
-          Askoz zehatzagoa
+      <Count from={0} progress={growA} show={0.6 + 0.4 * seg(t, 0.2, 0.23)} phases={phases} />
+      <Count from={14} progress={growB} show={gap} phases={phases} />
+
+      <g pointerEvents="none" opacity={intro}>
+        <text x={500} y={454} textAnchor="middle" fill="#f1eee8" fontSize={24} fontWeight={600}>
+          Haurdunaldia eta fetuaren garapena kontrolatzeko
+        </text>
+        <text x={500} y={489} textAnchor="middle" fill="#c4bcb2" fontSize={19}>
+          Batez ere arrisku handiko haurdunaldietan
         </text>
       </g>
-      <Edge x={endA} y={RA} color={LMP_C} show={showA * growingA} />
-      <Counter x={endA} min={X(0) + 284} y={RA - 30} days={lerp(0, 280, growA)} color={LMP_C} show={showA} />
+      <Note x={500} y={465} tone="accent" size={20} show={seg(t, 0.22, 0.28) * (1 - gap)}>
+        Azken hilekoaren hasieratik kontatzea askoz zehatzagoa da
+      </Note>
 
-      {/* The ~14 days between the period and ovulation/fertilization: the gap between the two counts. */}
+      {/* Carry the two-week offset down to the zero on the development scale. */}
       <g opacity={gap} pointerEvents="none">
-        <line x1={FERT} x2={FERT} y1={RA + 10} y2={RB - 54} stroke="rgba(255,184,107,0.55)" strokeWidth={1.4} />
-        <path d={`M${X(0) + 1},${RA + 58} v-6 H${FERT - 1} v6`} fill="none" stroke={FERT_C} strokeWidth={1.6} />
-        <text x={FERT + 10} y={RA + 62} fill={FERT_C} fontSize={15} fontWeight={700}>
-          ~14 egun
-          <tspan fill="#b4afa6" fontSize={12.5} fontWeight={500} dx={10}>
-            hilekoaren hasieratik obulaziora (ernalkuntza)
-          </tspan>
+        <rect x={X(0)} width={FERT - X(0)} y={RA + 12} height={RB - RA - 24} fill={FERT_C} opacity={0.075} />
+        <path d={`M${X(0)} ${RA + 53} v21 H${FERT} M${FERT} ${RA - 13} V${RB - 12}`} fill="none" stroke={FERT_C} strokeWidth={2} />
+        <circle cx={FERT} cy={RA} r={5} fill="#171c26" stroke={FERT_C} strokeWidth={3} />
+        <text x={FERT + 24} y={RA + 81} fill={FERT_C} fontSize={22} fontWeight={700}>
+          ≈ 14 egun
+          <tspan fill="#e1dcd5" fontSize={18} fontWeight={500} dx={16}>hilekoaren hasieratik ernalkuntzara</tspan>
         </text>
       </g>
-      <Note x={FERT + 10} y={RA + 92} align="start" tone="accent" size={14} show={diff}>
-        280 − 266 = 14 egun: bi kontaketen arteko aldea
+      <g opacity={seg(t, 0.46, 0.48) * (1 - seg(t, 0.56, 0.585))} pointerEvents="none">
+        <path d={`M${guideX} ${RA} v24 M${guideX} ${RB} v-20`} stroke="#fff5e6" strokeWidth={1.6} />
+        <circle cx={guideX} cy={RA} r={6} fill="#33271d" stroke="#fff8ee" strokeWidth={2} />
+      </g>
+      <Note x={500} y={462} size={19} tone="accent" show={gap * (1 - phases)}>
+        Zaila da kalkulatzea noiz eman zen ernalkuntza, obulazioa aldakorra delako.
       </Note>
-
-      {/* Row B: from fertilization, with the embryonic and fetal periods. */}
-      {/* First step: the second count's empty track is already laid out under the first (one axis, two counts). */}
-      <line x1={FERT} x2={X(DMAX)} y1={RB} y2={RB} stroke="rgba(255,255,255,0.08)" strokeWidth={16} strokeLinecap="round" opacity={Math.max(gap, 0.7 * intro * pin)} />
-      <Part id="ernalkuntza" show={Math.max(gap, 0.02)}>
-        <Bar y={RB} x0={FERT} x1={endB} color={FERT_C} opacity={0.9 * (1 - phases)} />
-        <circle cx={FERT} cy={RB} r={8} fill="#0c1220" stroke={FERT_C} strokeWidth={2.6} opacity={gap} />
-      </Part>
-      {phases > 0.01 && (
-        <g opacity={phases}>
-          <Bar y={RB} x0={FERT} x1={embA} color="rgba(255,255,255,0.3)" />
-          <Part id="enbrioi-aroa">
-            <Bar y={RB} x0={embA} x1={embB} color={EMB_C} />
-          </Part>
-          <Part id="fetu-aroa">
-            <Bar y={RB} x0={embB} x1={DUE} color={FET_C} />
-          </Part>
-          {/* Boundaries: end of week 2 and end of week 8. */}
-          {[embA, embB].map((x, i) => (
-            <line key={i} x1={x} x2={x} y1={RB - 9} y2={RB + 9} stroke="#0c1220" strokeWidth={2.4} />
-          ))}
-          <text x={(FERT + embA) / 2} y={RB - 16} textAnchor="middle" fill="#8b867d" fontSize={11}>
-            1.–2.
-          </text>
-        </g>
-      )}
-      <Ticks y={RB} from={14} weeks={38} show={Math.max(gap, 0.45 * intro * pin)} hot={growingB ? lerp(14, 280, growB) : undefined} />
-      <Label id="ernalkuntza" text="Ernalkuntzatik" x={FERT - 6} y={RB - 38} align="start" show={gap} />
-      <Edge x={endB} y={RB} color={FERT_C} show={gap * growingB} />
-      <Counter x={endB} min={FERT + 140} y={RB - 30} days={lerp(0, 266, growB)} color={FERT_C} show={gap * seg(t, 0.47, 0.49)} />
-      <Label id="enbrioi-aroa" text="Enbrioi aroa · 3.–8. asteak" x={(embA + embB) / 2 + 30} y={RB + 70} align="middle" ax={(embA + embB) / 2} ay={RB + 8} show={phases} />
-      <Label id="fetu-aroa" text="Umeki edo fetu aroa · 9. astetik jaio arte" x={lerp(embB, DUE, 0.55)} y={RB + 70} align="middle" ax={lerp(embB, DUE, 0.55)} ay={RB + 8} show={phases} />
-
-      <Note x={FERT} y={RB + 64} align="start" tone="dim" size={13} show={seg(t, 0.5, 0.54) * (1 - phases)}>
-        Ernalkuntza-data zaila: obulazioa aldakorra da; espermatozoideak 6 egunez mantentzen dira
-      </Note>
-
-      {/* Row C: born earlier or later than the expected date. */}
-      <defs>
-        <linearGradient id="w5t-early" x1="1" x2="0" y1="0" y2="0">
-          <stop offset="0" stopColor={BIRTH_C} stopOpacity="0.55" />
-          <stop offset="1" stopColor={BIRTH_C} stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="w5t-late" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor={BIRTH_C} stopOpacity="0.55" />
-          <stop offset="1" stopColor={BIRTH_C} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <text x={TX0} y={RC + 4} fill="#8b867d" fontSize={11} letterSpacing="0.12em" opacity={early} style={{ textTransform: 'uppercase' }} pointerEvents="none">
-        Jaiotza
+      <text x={DUE - 28} y={RA + 81} textAnchor="end" fill="#ffcf96" fontSize={19} fontWeight={650} opacity={seg(t, 0.585, 0.61)}>
+        280 − 266 = 14 egun
       </text>
+
+      {/* Branch from the actual intervals. The short first two weeks retain their true width. */}
+      {periods.map(({ start, end, color, middle, title, span, id }, i) => {
+        const reveal = seg(t, 0.62 + 0.04 * i, 0.68 + 0.04 * i, smooth);
+        const bar = <rect x={start} y={RB - 11} width={(end - start) * reveal} height={22} fill={color} stroke="#161923" strokeWidth={2} />;
+        const anchor = (start + end) / 2;
+        return (
+          <g key={title}>
+            {id ? <Part id={id} show={reveal}>{bar}</Part> : bar}
+            <g opacity={reveal} pointerEvents="none">
+              <path d={`M${anchor} ${RB + 13} V396 C${anchor} 416 ${middle} 404 ${middle} 427`} stroke={color} strokeWidth={1.8} fill="none" />
+              <circle cx={middle} cy={427} r={3.5} fill={color} />
+              <text x={middle} y={488} textAnchor="middle" fill={color} fontSize={19} fontWeight={650}>{span}</text>
+            </g>
+            {id ? (
+              <Label id={id} text={title} x={middle} y={451} align="middle" show={reveal} />
+            ) : (
+              <text x={middle} y={457} textAnchor="middle" fill="#f6eee4" fontSize={18} fontWeight={600} opacity={reveal}>{title}</text>
+            )}
+          </g>
+        );
+      })}
+
+      <Note x={500} y={554} size={19} tone="accent" show={phases * (1 - seg(t, 0.79, 0.81))}>
+        Garapenaren lehenengo astea ernalkuntzarekin hasten da.
+      </Note>
+
+      {/* A separate, qualitative before/after comparison. No numerical cutoffs. */}
+      <g opacity={early}>
+        <path d="M92 516 H908" stroke="#f4e3d2" strokeOpacity={0.22} />
+        <text x={500} y={565} textAnchor="middle" fill={BIRTH_C} fontSize={18} fontWeight={650}>Erditze-data</text>
+      </g>
       <Mark id="goiztiarra" show={early}>
-        <g>
-          <rect x={X(224)} y={RC - 9} width={DUE - X(224) - 6} height={18} rx={9} fill="url(#w5t-early)" />
-          <path d={`M${DUE - 10},${RC} H${X(236)}`} stroke={BIRTH_C} strokeWidth={2} strokeLinecap="round" />
-          <path d={`M${X(236) - 2},${RC} l10,-6 v12z`} fill={BIRTH_C} />
-        </g>
+        <path d={`M426 559 H${426 - 88 * early} m10 -8 -10 8 10 8`} fill="none" stroke={BIRTH_C} strokeWidth={3} />
       </Mark>
       <Mark id="berantiarra" show={early}>
-        <g>
-          <rect x={DUE + 6} y={RC - 9} width={X(DMAX) - DUE - 6} height={18} rx={9} fill="url(#w5t-late)" />
-          <path d={`M${DUE + 10},${RC} H${X(292)}`} stroke={BIRTH_C} strokeWidth={2} strokeLinecap="round" />
-          <path d={`M${X(292) + 2},${RC} l-10,-6 v12z`} fill={BIRTH_C} />
-        </g>
+        <path d={`M574 559 H${574 + 88 * early} m-10 -8 10 8 -10 8`} fill="none" stroke={BIRTH_C} strokeWidth={3} />
       </Mark>
-      <Label id="goiztiarra" text="Goiztiarra: lehenago" x={X(222) - 8} y={RC} align="end" show={early} />
-      <Label id="berantiarra" x={DUE + 20} y={RC + 34} align="start" ax={X(288)} ay={RC + 8} show={early} />
-
-      <text x={TX0} y={588} fill="#7c7870" fontSize={11} letterSpacing="0.12em" style={{ textTransform: 'uppercase' }} pointerEvents="none">
-        Asteak · bi kontaketak denbora-ardatz berean
-      </text>
+      <Label id="goiztiarra" text="Goiztiarra" sub="espero baino lehenago" x={208} y={549} align="middle" show={early} />
+      <Label id="berantiarra" text="Berantiarra" sub="espero baino beranduago" x={792} y={549} align="middle" show={early} />
     </g>
   );
 }

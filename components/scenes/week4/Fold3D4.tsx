@@ -4,7 +4,10 @@ import { orbit, poseStage as poseStage14, type StageSpec } from '@/components/sc
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
-import { FC, FP0, GONE, WHOLE, foldModel, type FoldOpts, type FoldPose } from './fold-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
+import { CAUDAL_SHUT, CRANIAL_SHUT, neuralDay, PORE_OPEN } from './neural-clock';
+import { FC, FP0, GONE, WHOLE, foldLandmark, foldModel, type FoldOpts, type FoldPose } from './fold-model';
 
 /**
  * Topic 4 in 3D, on one embryo (fold-model.ts): the disc of topic 3 folding into the body, its neural plate closing
@@ -44,8 +47,22 @@ const trans = (k: number) => ({ near: k, far: k });
 
 export const S_FOLD = [0, 0.08, 0.3, 0.44, 0.56, 0.66, 0.72, 0.745, 0.8, 0.88] as const;
 
+export function foldTrail(p: FoldPose, cranial: boolean) {
+  const start = { ...FP0, ...FOLD.steps[cranial ? 0 : 1].to };
+  return Array.from({ length: 11 }, (_, i) => {
+    const mix = (key: 'head' | 'tail' | 'lat') => start[key] + (p[key] - start[key]) * i / 10;
+    return foldLandmark({ ...p, head: mix('head'), tail: mix('tail'), lat: mix('lat') }, cranial);
+  });
+}
+
 const FOLD: Spec = {
   S: S_FOLD,
+  over: (t, at, p) => {
+    if (t < S_FOLD[1] || t >= S_FOLD[3]) return null;
+    const head = t < S_FOLD[2];
+    const path = foldTrail(p, head);
+    return <MotionPath at={at} points={path} track color={head ? '#ffb68f' : '#ffe294'} />;
+  },
   pose: { ...FP0, near: 0, neu: 0.16 },
   opts: {},
   caption: 'Hiru orriko diskoa 3Dn tolesten: ebaki sagitala eta zeharkakoa bloke berean',
@@ -64,9 +81,11 @@ const FOLD: Spec = {
     },
     {
       to: { head: 0.66, tail: 0.46, lat: 0.46, neu: 0.6, som: 0.5, ves: 0.2, near: GONE },
-      run: [0.04, 0.85],
+      // Expose the heart before following its trajectory.
+      cutFirst: 'near',
+      run: [0.2, 0.7],
       cam: cam(-84, 6, 5.8, [0, -0.5, -0.45]),
-      glide: 0.05,
+      glide: 0.042,
       dim: ['mintz-bukofaringeoa', 'bihotz-hodia', 'barrunbe-perikardikoa', 'aurreko-hestea'],
       names: [
         { id: 'mintz-bukofaringeoa', from: 0.1 },
@@ -74,13 +93,13 @@ const FOLD: Spec = {
         { id: 'barrunbe-perikardikoa', from: 0.3 },
         { id: 'aurreko-hestea', from: 0.55 },
       ],
-      note: 'Buruaren tolespena: mintz bukofaringeoa eta bihotz-eremua diskoaren ertzetik buruaren azpira biratzen dira',
+      note: 'Jarraitu bihotz-hodiari. Buruaren azpira biratzen da, aurreko hestearen alde bentralera.',
     },
     {
       to: { head: 0.72, tail: 0.74, lat: 0.56, neu: 0.72, som: 0.7, ves: 0.3 },
-      run: [0.06, 0.85],
-      cam: cam(-98, 6, 5.6, [0, -0.6, 0.3]),
-      glide: 0.05,
+      run: [0.2, 0.85],
+      cam: cam(-98, 6, 6.3, [0, -0.65, 0.3]),
+      glide: 0.027,
       dim: ['kloaka-mintza', 'alantoidea', 'finkapen-pedikulua', 'atzeko-hestea'],
       names: [
         { id: 'kloaka-mintza', from: 0.1 },
@@ -88,7 +107,7 @@ const FOLD: Spec = {
         { id: 'finkapen-pedikulua', from: 0.35 },
         { id: 'atzeko-hestea', from: 0.55 },
       ],
-      note: 'Buztanaren tolespena: kloaka-mintza, alantoidea eta finkapen-pedikulua bentralera',
+      note: 'Jarraitu kloaka-mintzari. Buztana tolestu ahala, mintza eta finkapen-pedikulua alde bentralera doaz.',
     },
     {
       to: { ...trans(0.02), head: 0.76, tail: 0.78, lat: 0.74, neu: 0.85, som: 0.8 },
@@ -197,7 +216,90 @@ const KEY_NEURAL = [
   { color: FC.crest, text: 'gandor neurala' },
 ] as const;
 
-export const S_NEUR = [0, 0.12, 0.3, 0.44, 0.62, 0.68, 0.8, 0.9] as const;
+// The last caption contains three poses in one fixed dorsal view. The extra
+// pause at the first closure makes it possible to see the caudal opening.
+const TAIL_START = 0.962;
+export const S_NEUR = [0, 0.12, 0.3, 0.44, 0.62, 0.68, 0.8, 0.9, PORE_OPEN, TAIL_START] as const;
+const pores = {
+  cam: cam(0, 76, 7.55, [0, -0.1, -0.03]),
+  caption: 'Bizkarretik ikusita · bi muturretako zeharkako ebakiak',
+  dim: ['neuroporo-kraneala', 'neuroporo-kaudala'],
+  names: [
+    { id: 'neuroporo-kraneala', text: 'Aurreko neuroporoa', sub: 'kraneala' },
+    { id: 'neuroporo-kaudala', text: 'Atzeko neuroporoa', sub: 'kaudala' },
+    { id: 'bihotz-goragunea', small: true },
+    { id: 'entzumen-plakoda', text: 'Belarri plakoda', small: true },
+  ],
+};
+
+/** Project the two transverse cuts onto their own local axes. Both halves
+ * come from the live mesh, so an arbitrary scrub or rotation preserves the
+ * measured distance between each pair of lips. */
+function PoreSections({ pts, at, t }: {
+  pts: Record<string, V3>;
+  at: Parameters<NonNullable<Spec['over']>>[1];
+  t: number;
+}) {
+  if (!pts['pore-cranial-0']) return null;
+  return <g pointerEvents="none" opacity={seg(t, 0.911, PORE_OPEN)}>
+    <rect x={22} y={376} width={258} height={184} rx={14} fill="#11161b" fillOpacity={0.96} stroke="#ffffff38" />
+    <path d="M151 392V544" stroke="#ffffff25" />
+    {(['cranial', 'caudal'] as const).map((end, k) => {
+      const points = Array.from({ length: 21 }, (_, i) => pts[`pore-${end}-${i}`]);
+      const [base] = points;
+      const tip = points[20];
+      const lip = at(tip), opposite = at([-tip[0], tip[1], tip[2]]);
+      const scale = 358;
+      const y = (p: V3) => 131 - Math.hypot(p[1] - base[1], p[2] - base[2]) * scale;
+      const sealed = t >= (k ? CAUDAL_SHUT : CRANIAL_SHUT);
+      const ink = k ? '#94e8dc' : '#ffda80';
+      const line = points.map(p => `${p[0] * scale},${y(p)}`).join(' ');
+      const gap = Math.max(0, tip[0] * scale);
+      return <g key={end}>
+        <path d={`M${opposite.x - 16},${opposite.y}L${lip.x + 16},${lip.y}`} stroke={ink} strokeWidth={2} strokeDasharray="4 3" />
+        <g transform={`translate(${86 + k * 129} 378)`} textAnchor="middle" fill={ink} fontSize={15} fontWeight={650}>
+          <text y={25}>{k ? 'Kaudala' : 'Kraneala'}</text>
+          {[-1, 1].map(side => <g key={side} transform={`scale(${side} 1)`} fill="none" strokeLinecap="round">
+            <path d={`M52,${y(tip) - 7}L${gap},${y(tip) - 7}`} stroke={FC.ecto} strokeWidth={5} />
+            <polyline points={line} stroke={FC.neural} strokeWidth={8} strokeLinejoin="round" />
+            <circle cx={gap} cy={y(tip)} r={3.5} fill={ink} />
+          </g>)}
+          <text y={162} fill="#fff6e7">{sealed ? (k ? '≈28. eguna' : '≈25. eguna')
+            : t > (k ? TAIL_START : PORE_OPEN) ? 'Ixten' : 'Irekita'}</text>
+        </g>
+      </g>;
+    })}
+  </g>;
+}
+
+/** A transverse view through the same tissue as the dorsal view. The gap
+ * between the tips is read from the mesh, including during reverse scrubbing. */
+function NeckSection({ pts }: { pts: Record<string, V3> }) {
+  const floor = pts['neck-section-0'];
+  const profile = Array.from({ length: 21 }, (_, i) => pts[`neck-section-${i}`]);
+  const y = (p: V3) => 126 - (p[1] - floor[1]) * 380;
+  const tip = profile[20], gap = tip[0] * 380;
+  const fused = gap < 1;
+  return (
+    <g transform="translate(22 374)" pointerEvents="none">
+      <rect width={250} height={180} rx={14} fill="#11161b" fillOpacity={0.95} stroke="#ffffff38" />
+      <g textAnchor="middle" fill="#fff6e7" fontSize={15} fontWeight={600}>
+        <text x={125} y={24}>Lepoko zeharkako ebakia</text>
+        <text x={125} y={165} fill="#ffdf91">{fused ? 'Hodi neurala itxita' : 'Ildo neurala irekita'}</text>
+      </g>
+      <g transform="translate(125 0)" strokeLinecap="round" fill="none">
+        {[-1, 1].map(side => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            <path d={`M109 73 Q${(gap + 109) / 2} 74 ${gap} ${y(tip) - 8}`} stroke={FC.ecto} strokeWidth={8} />
+            <polyline points={profile.map(p => `${p[0] * 380},${y(p)}`).join(' ')}
+              stroke={FC.neural} strokeWidth={12} strokeLinejoin="round" />
+            <circle cx={gap} cy={y(tip)} r={5} fill="#ffdf91" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
 
 const NEUR: Spec = {
   S: S_NEUR,
@@ -207,6 +309,32 @@ const NEUR: Spec = {
   caption: 'Enbrioia bizkarretik eta zeharka moztuta, amniosa ertzean moztuta',
   key: KEY_NEURAL,
   keyTitle: 'Ektodermoa',
+  left: [120, 350],
+  over: (t, at, _pose, pts) => {
+    if (t >= S_NEUR[7]) return <PoreSections pts={pts} at={at} t={t} />;
+    // Trace only one half so the other side remains available for comparison.
+    if (t >= S_NEUR[6] && t < S_NEUR[7]) {
+      return ['dorsal', 'ventral'].map(branch => (
+        <MotionPath key={branch} at={at} color="#9bfff1"
+          points={Array.from({ length: 11 }, (_, i) => pts[`crest-${branch}-${i}`])}
+          opacity={seg(t, 0.8, 0.822)} />
+      ));
+    }
+    if (t < 0.2 || t >= S_NEUR[4] || !pts['neck-section-0']) return null;
+    const opacity = seg(t, 0.2, 0.24) * (1 - seg(t, 0.59, 0.62));
+    const neck = at(pts['neck-section-0']);
+    const axis = at([0.38, pts['neck-section-0'][1], pts['neck-section-0'][2]]);
+    return (
+      <g opacity={opacity} pointerEvents="none">
+        <NeckSection pts={pts} />
+        <path d={`M${2 * neck.x - axis.x} ${2 * neck.y - axis.y} L${axis.x} ${axis.y}`}
+          stroke="#ffdf91" strokeWidth={2} strokeDasharray="5 5" />
+        {pts['fusion-neck'] && ['fusion-head', 'fusion-tail'].map(end =>
+          <MotionPath key={end} at={at} points={[pts['fusion-neck'], pts[end]]} color="#ffdf91" />)}
+        {pts['fusion-neck'] && <circle cx={neck.x} cy={neck.y} r={4.5} fill="#ffdf91" stroke="#291d2c" strokeWidth={2} />}
+      </g>
+    );
+  },
   steps: [
     {
       to: { ind: 0.98 },
@@ -233,9 +361,9 @@ const NEUR: Spec = {
       note: 'Plakaren erdia sakondu egiten da, buruan zabalago: ildo neurala',
     },
     {
-      to: { neu: 0.42, head: 0.2, tail: 0.16, lat: 0.18, som: 0.4 },
+      to: { neu: 0.42, head: 0.2, tail: 0.16, lat: 0.18, som: 0.4, near: WHOLE, far: WHOLE },
       run: [0.08, 0.85],
-      cam: cam(-12, 36, 3.8, [0, 0.12, 0.05]),
+      cam: cam(-10, 52, 5.7, [0, 0.12, 0.05]),
       glide: 0.05,
       dim: ['tolesdura-neuralak', 'ildo-neurala'],
       names: [
@@ -247,7 +375,7 @@ const NEUR: Spec = {
     {
       to: { neu: 0.76, head: 0.3, tail: 0.24, lat: 0.28, som: 0.7 },
       run: [0.08, 0.92],
-      cam: cam(-6, 56, 5.1, [0, 0.05, -0.15]),
+      cam: cam(-4, 74, 8.6, [0, 0.05, 0]),
       glide: 0.05,
       dim: ['hodi-neurala', 'tolesdura-neuralak', 'neuroporo-kraneala', 'neuroporo-kaudala'],
       names: [
@@ -283,7 +411,7 @@ const NEUR: Spec = {
     },
     {
       to: { crest: 1, lat: 0.34 },
-      run: [0.05, 0.95],
+      run: [0.22, 0.87],
       cam: cam(-8, 12, 1.8, [0, -0.02, 0.0]),
       glide: 0.05,
       dim: ['gandor-neurala'],
@@ -292,26 +420,33 @@ const NEUR: Spec = {
         { id: 'somitak', small: true, from: 0.4 },
         { id: 'azaleko-ektodermoa', small: true, from: 0.5 },
       ],
-      note: 'Gandor neuraleko zelulak mesodermoan barrena migratzen hasten dira',
+      note: 'Bi bide: azaleko ektodermoaren azpitik edo hodiaren eta somiten artetik',
     },
     {
+      ...pores,
       to: { near: WHOLE, far: WHOLE, neu: 0.86, som: 1, head: 0.36, tail: 0.3, glass: 0.45 },
-      run: [0.02, 0.6],
-      cam: cam(0, 76, 6.9, [0, -0.1, -0.12]),
-      glide: 0.06,
-      dim: ['neuroporo-kraneala', 'neuroporo-kaudala'],
-      names: [
-        { id: 'neuroporo-kraneala', text: 'Aurreko neuroporoa', sub: 'kraneala, ≈25. egunean itxi', from: 0.3 },
-        { id: 'neuroporo-kaudala', text: 'Atzeko neuroporoa', sub: 'kaudala, ≈28. egunean itxi', from: 0.5 },
-        { id: 'bihotz-goragunea', small: true, from: 0.4 },
-        { id: 'entzumen-plakoda', text: 'Belarri plakoda', small: true, from: 0.46 },
-      ],
+      run: [0, 0.72],
+      study: [PORE_OPEN, CAUDAL_SHUT],
+      glide: 0.01,
+      names: pores.names.map(n => ({ ...n, from: 0.5 })),
       note: 'Bi muturrak amnios barrunbera irekita: neuroporoak',
+    },
+    {
+      ...pores,
+      to: { neu: 0.95 },
+      run: [0, (CRANIAL_SHUT - PORE_OPEN) / (TAIL_START - PORE_OPEN)],
+      note: 'Aurreko neuroporoa ixten da lehenik. Atzekoa irekita dago oraindik.',
+    },
+    {
+      ...pores,
+      to: { neu: 1 },
+      run: [0, (CAUDAL_SHUT - TAIL_START) / (1 - TAIL_START)],
+      note: 'Atzekoa ere ixtean, hodiak ez du amnios barrunbearekin komunikaziorik.',
     },
   ],
 };
 
-export const Neurulation3D = stage4(NEUR);
+export const Neurulation3D = Object.assign(stage4(NEUR), { modelDay: neuralDay });
 
 // ———————————————————————————— the brain vesicles ————————————————————————————
 

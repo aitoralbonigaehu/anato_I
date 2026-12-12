@@ -152,7 +152,12 @@ export const stages17a: StageDef[] = [
           q: 'Apunteen arabera, zein egitura dator mesodermo paraxialetik?',
           options: ['Dura materra eta errai kraneoko muskulu somatikoak', 'Aragnoidea eta pia materra', 'Aritenoide eta krikoide kartilagoak', 'Errai kraneoko hezurrak'],
           answer: 0,
-          why: ['Hori da.', 'Ez: bi meninge horiek gandor neuraletik datoz.', 'Ez: horiek alboko mesodermotik (1.2 atala).', 'Ez: errai kraneoko hezurrak gandor neuraletik datoz.'],
+          why: [
+            'Eskema honetan dura materrak eta muskulu somatikoek jatorri bera dute, mesodermo paraxiala.',
+            'Eskema honetan aragnoidea eta pia materra gandor neuraletik datoz, dura materra ez bezala.',
+            'Laringeko bi kartilago horiek alboko mesodermoaren eratorrien artean ageri dira.',
+            'Errai kraneoko hezurrak gandor neuraletik datoz. Muskulu somatikoak mesodermo paraxialetik datoz.',
+          ],
         },
       },
     ],

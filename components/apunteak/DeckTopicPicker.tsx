@@ -2,12 +2,19 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { DECK_WEEKS, deckOf } from '@/content/apunteak';
-import { topicNo } from '@/content/topic-no';
+import { deckOf } from '@/content/apunteak';
+import { weeks } from '@/content/registry-lite';
+import { LAST_TOPIC_NO, taldeaOf, topicNo } from '@/content/topic-no';
 import { IconChevron } from '@/components/shell/icons';
 import { Ring } from '@/components/shell/Ring';
 import { hueStyle } from '@/components/shell/topicHue';
 import { useGradesOf } from './grades';
+
+const topics = weeks.map(({ week, title, stages }) => {
+  const deck = deckOf(week);
+  return { week, title: deck?.title ?? title, slides: deck?.items.filter(i => i.kind === 'slide') ?? stages };
+}).sort((a, b) => topicNo(a.week) - topicNo(b.week));
+const ids = topics.map(t => t.week);
 
 /**
  * The slides' topic picker: the same key and sheet as the simulator's (number in the topic's colour,
@@ -18,8 +25,8 @@ export function DeckTopicPicker({ week }: { week: number }) {
   const root = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const grades = useGradesOf(DECK_WEEKS);
-  const deck = deckOf(week);
+  const grades = useGradesOf(ids);
+  const deck = topics.find(t => t.week === week);
 
   useEffect(() => {
     if (!open) return;
@@ -66,21 +73,20 @@ export function DeckTopicPicker({ week }: { week: number }) {
           <div className="tsw-head">
             <div>
               <b className="tsw-title">Apunte bisualak</b>
-              <span className="tsw-sub">Diapositibak dituzten gaiak · {DECK_WEEKS.length} gai</span>
+              <span className="tsw-sub">{LAST_TOPIC_NO} gai · 19. eta 20. gaietan, aukeratu zure taldea</span>
             </div>
           </div>
           <nav aria-label="Gaiak" className="tsw-groups">
             <section className="tsw-group">
-              <ol className="tsw-grid" style={{ '--rows': Math.ceil(DECK_WEEKS.length / 2) } as CSSProperties}>
-                {DECK_WEEKS.map((w) => {
-                  const d = deckOf(w);
-                  const slides = d?.items.filter((i) => i.kind === 'slide') ?? [];
+              <ol className="tsw-grid" style={{ '--rows': Math.ceil(topics.length / 2) } as CSSProperties}>
+                {topics.map(({ week: w, title, slides }) => {
                   const known = slides.filter((s) => grades[w]?.[s.id] === 'bai').length;
                   const on = w === week;
                   return (
                     <li key={w}>
                       <Link
                         href={`/apunteak/${w}`}
+                        prefetch={false}
                         style={hueStyle(w)}
                         className={`tsw-item${on ? ' is-on' : ''}${known === slides.length && known > 0 ? ' is-done' : ''}`}
                         aria-current={on ? 'page' : undefined}
@@ -88,8 +94,11 @@ export function DeckTopicPicker({ week }: { week: number }) {
                       >
                         <span className="tsw-item-n">{topicNo(w)}</span>
                         <span className="tsw-item-body">
-                          <b>{d?.title}</b>
-                          <span className="tsw-item-meta">{on ? <em className="is-here">Hemen zaude</em> : `${slides.length} diapositiba`}</span>
+                          <b>{title}</b>
+                          <span className="tsw-item-meta">
+                            {taldeaOf(w) && `${taldeaOf(w)}. taldea · `}
+                            {on ? <em className="is-here">Hemen zaude</em> : `${slides.length} diapositiba`}
+                          </span>
                         </span>
                         <span className="tsw-item-prog" title={`${known}/${slides.length} «Badakit»`}>
                           {known > 0 && known < slides.length && (

@@ -317,8 +317,9 @@ export const stages22: StageDef[] = [
       {
         at: S_MES[6],
         notes: ['w22/2.4/p11/s3'],
-        idea: 'Neurona dopaminergikoak hil: Parkinson eta Huntington.',
-        text: 'Neurona dopaminergikoak hiltzen badira, dopamina ez da behar den kopuruan oinaldeko nukleoetara iristen: hauek ez dabiltza ondo, eta Parkinson eta Huntingtoneko ez-borondatezko mugimenduak agertzen dira.',
+        idea: 'Parkinsonean, gai beltzetik estriatura dopamina gutxiago iristen da.',
+        text: 'Jarraitu gai beltzetik oinaldeko nukleoetara doan seinaleari. Parkinsonean, neurona dopaminergikoak galdu ahala seinalea ahultzen da. Huntingtonen gaixotasunak ere mugimenduari eragiten dio, beste mekanismo baten bidez.',
+        more: 'Bi adibideak bereizteko, bilatu kaltea non gertatzen den. Irudian Parkinsonen gaixotasunari lotutako bidea ageri da. Huntingtonen gaixotasunean estriatuko neuronak kaltetzen dira bereziki, nukleo kaudatuan eta putamenean.',
         focus: ['gai-beltza', 'oinaldeko-nukleoak'],
         ask: {
           q: 'Mesentzefaloan, zer dira axoi aferenteak?',

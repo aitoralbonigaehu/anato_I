@@ -418,6 +418,9 @@ export function stageOf(t: number): { id: string; hud: [string, string] } {
 }
 
 /** Sperm wait in the isthmus until ovulation, then swim to the ampulla. */
+// The first two stations show day 14 of the ovarian cycle, not day 14 of development.
+TractJourney.modelAge = (t: number) => t < 0.24 ? 'Obulazioa' : stageOf(t).hud.join('');
+
 function Sperm({ T, t }: { T: Pt[]; t: number }) {
   const show = Math.min(seg(t, 0.04, 0.08), 1 - seg(t, 0.3, 0.36));
   if (show <= 0.01) return null;

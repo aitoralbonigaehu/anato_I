@@ -1,8 +1,9 @@
 'use client';
 
-import { Arrow, C, Label, Mark, Note, OnTop, Part, clamp, lerp, lin, seg, smoothPath, type SceneProps } from '@/components/kit';
+import { Arrow, C, Label, Mark, Note, OnTop, Part, clamp, lerp, seg, smoothPath, type SceneProps } from '@/components/kit';
 import { useId, type ReactNode } from 'react';
 import { f1, type Pt } from './common';
+import { CAUDAL_SHUT, CRANIAL_SHUT, neuralDay, PORE_OPEN } from './neural-clock';
 import { K, NS, NeuruDrawing, SX, TE, crestCells, neuruGeo, type NeuruParams } from './NeuruSection';
 
 /**
@@ -197,11 +198,14 @@ const poresOn = (t: number) => seg(t, 0.52, 0.58);
 type Zip = { cr: number; ca: number } | null;
 /**
  * The fusion step zips the folds from the neck until only the two ends are open (the neuropores);
- * they stay open until the neuropore step (.9), which closes the cranial one (≈25th day) and then
+ * they stay open until the final dorsal view, which closes the cranial one (≈25th day) and then
  * the caudal one (≈28th).
  */
 const zipOf = (t: number): Zip =>
-  t < 0.44 ? null : { cr: 0.3 * seg(t, 0.44, 0.58) + 0.09 * seg(t, 0.9, 0.95), ca: 0.4 * seg(t, 0.44, 0.58) + 0.11 * seg(t, 0.95, 0.995) };
+  t < 0.44 ? null : {
+    cr: 0.3 * seg(t, 0.44, 0.58) + 0.09 * seg(t, PORE_OPEN, CRANIAL_SHUT),
+    ca: 0.4 * seg(t, 0.44, 0.58) + 0.11 * seg(t, CRANIAL_SHUT, CAUDAL_SHUT),
+  };
 
 function localClosure(frac: number, spread: Zip) {
   if (!spread) return 0;
@@ -398,14 +402,11 @@ function DorsalDrawing({ t }: SceneProps) {
 }
 
 /** Day ruler for the zipper: fusion starts mid-embryo (≈22), cranial pore closes (≈25), caudal (≈28). */
-const T_OPEN = 0.9; // the pores start closing
-const T_CRANIAL = 0.95; // localClosure(0.05) reaches 1
-const T_CAUDAL = 0.995; // localClosure(0.95) reaches 1
 function DayRuler({ t }: { t: number }) {
   const show = seg(t, ZIP_START, ZIP_START + 0.03);
   if (show <= 0.02) return null;
   const x = (d: number) => lerp(56, 352, (d - 21) / 8);
-  const day = t < T_OPEN ? lerp(22, 24.5, lin(t, ZIP_START, T_OPEN)) : t < T_CRANIAL ? lerp(24.5, 25, lin(t, T_OPEN, T_CRANIAL)) : lerp(25, 28, lin(t, T_CRANIAL, T_CAUDAL));
+  const day = neuralDay(t);
   const ticks: [number, string][] = [
     [22, 'fusioa hasi'],
     [25, 'kraneala itxi'],
@@ -454,3 +455,6 @@ export function NeurulationDorsal(props: SceneProps) {
     </g>
   );
 }
+
+NeurulationDorsal.modelDay = neuralDay;
+NeurulationTransverse.modelDay = neuralDay;

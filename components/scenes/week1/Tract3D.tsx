@@ -1,6 +1,6 @@
 'use client';
 
-import { orbit, poseStage as poseStage14, type StageSpec } from '@/components/scenes/week14/common';
+import { orbit, poseAt, poseStage as poseStage14, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
@@ -130,7 +130,7 @@ const TRACT: Spec = {
       glide: 0.06,
       dim: ['ernalkuntza', 'anpulua', 'istmoa', 'kontzeptua-bidean'],
       names: [
-        { id: 'istmoa', sub: 'espermatozoideak zain' },
+        { id: 'istmoa', sub: 'espermatozoideak zain', from: 0.4 },
         { id: 'anpulua', sub: 'ernalkuntza hemen', from: 0.4 },
         { id: 'ernalkuntza', sub: '12–24 ordu', from: 0.7 },
       ],
@@ -209,9 +209,15 @@ const TRACT: Spec = {
   ),
 };
 
-export const Tract3D = poseStage14<TractPose, TractOpts>(
+const Route = poseStage14<TractPose, TractOpts>(
   { right: [236, 468], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, site: SITE_T, ...TRACT },
   (p, o) => tractModel(p, o),
   false,
   CONT1,
 );
+export const Tract3D = Object.assign(Route, {
+  modelAge(t: number) {
+    const { day } = poseAt(Route.spec as Spec, t).pose;
+    return day <= -0.98 ? null : day < 0 ? 'Obulazioa' : dayLabel(day);
+  },
+});

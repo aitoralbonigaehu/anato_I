@@ -1,6 +1,6 @@
 'use client';
 
-import { Note, seg, type SceneProps } from '@/components/kit';
+import { Note, useScene, seg, type SceneProps } from '@/components/kit';
 import type { Camera3 } from '@/lib/three-d/math';
 import { ModelView, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { Steps, vis } from './common';
@@ -69,7 +69,7 @@ export function septumStage(t: number) {
 export function Ventricles3D({ t }: SceneProps) {
   const s: CanalState = { ...CN0, ...VALVES, ...septumStage(t) };
   const model = canalModel(s, { phase: t, show: 1 });
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(-24, 12, 7.8, [0, -0.4, -0.2])],
     [0.03, CAM.front],
     [P8[1], CAM.above],
@@ -78,7 +78,7 @@ export function Ventricles3D({ t }: SceneProps) {
     [P8[3], CAM.septum, 0.05],
     [P8[4], orbit(-70, 16, 6.8, [0, 0.05, -0.2])],
     // From the right and higher, closer to the gap at the back: the membranous part closing it.
-    [P8[4] + 0.08, orbit(-62, 32, 5.2, [0, -0.22, -0.36])],
+    [P8[4] + 0.04, orbit(-62, 32, 5.2, [0, -0.22, -0.36])],
   ]);
   const names: CalloutSpec[] = [
     { id: 'hasierako-eskuineko-bentrikulua', p: 'hasierako-eskuineko-bentrikulua', show: vis(t, 0, P8[3]) },
@@ -158,7 +158,7 @@ export function conusStage(t: number) {
 export function Conus3D({ t }: SceneProps) {
   const s: CanalState = { ...CN0, ...VALVES, trab: 1, turn: 1, septum: 1, align: 1, ...conusStage(t) };
   const model = canalModel(s, { phase: t, show: 1 });
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(-60, 10, 7.4, [0, 0.1, -0.2])],
     [0.03, orbit(-36, 14, 7, [0, 0.25, -0.15])],
     [P9[1], CAM.down],

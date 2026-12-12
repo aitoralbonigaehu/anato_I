@@ -3,28 +3,18 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Item3 } from '@/lib/three-d/scene';
 import type { openProjector, Exhibit } from '../intro-review/renderStudy';
-import v from './show/show.module.css';
+import { BrandMark, IconClose, IconPause, IconPlay, IconRestart } from '../shell/icons';
+import { lines } from '../intro-review/grains';
 import s from './release-film.module.css';
 
 /** The film's own clock (the projector's timeline, components/intro-review): the camera docks at 13.5. */
 const end = 13.5;
-/**
- * The film is played slower than its projector timeline, and not evenly: time to read the words, a calm
- * neural tube, the somites pair by pair, the body, the skin, the title held. Knots (real s → film s) sit on
- * the score's beats (85.2 bpm, a beat 0.704 s, scripts/intro-v3/music.py `score2`); between them a monotone
- * cubic keeps every point's speed continuous (no jolts where the pace changes).
- */
-const BEAT = 60 / 85.2;
+// Playback seconds → projector seconds. Hold the sentence, then give each landmark
+// its own shot before the volume resolves and the camera joins the guide.
 const KNOTS: [number, number][] = [
-  [0, 0],
-  [4 * BEAT, 0.62],
-  [7 * BEAT, 1.3],
-  [12 * BEAT, 3.97],
-  [16 * BEAT, 4.95],
-  [20 * BEAT, 6.75],
-  [25 * BEAT, 8.95],
-  [32 * BEAT, 11.85],
-  [35 * BEAT, end],
+  [0, 0], [1.8, 0.62], [4.1, 1.45], [6.4, 2.95],
+  [8.6, 4.1], [11.4, 5.85], [13.5, 6.45], [15.6, 7.5],
+  [18.1, 9.2], [20.7, 11.85], [22, end],
 ];
 export const FILM_END = KNOTS[KNOTS.length - 1][0];
 const SLOPES = (() => {
@@ -61,18 +51,18 @@ function filmTime(real: number) {
     h11 = u ** 3 - u * u;
   return h00 * y0 + h10 * h * SLOPES[i] + h01 * y1 + h11 * h * SLOPES[i + 1];
 }
-/** What forms now, in film seconds (the projector's births, grains.ts): named as it appears, never pointed at. */
-function reading(t: number): { kicker: string; value: string } | null {
-  if (t < 0.12) return null;
-  if (t < 1.75) return { kicker: 'Apunteak', value: '4. gaia · 3.1' };
-  if (t < 2.75) return null;
-  if (t < 3.95) return { kicker: '1 · Hodi neurala', value: 'Erdialdean, buztanetik burura' };
-  if (t < 5.75) return { kicker: '2 · Somitak', value: 'Bikoteka, hodiaren bi aldeetan' };
-  if (t < 6.3) return { kicker: '3 · Bihotz goragunea', value: 'Bihotza taupaka hasten da' };
-  if (t < 7.3) return { kicker: '4 · Gorputz-adarren hasikinak', value: 'Besoak eta hankak' };
-  if (t < 9.05) return { kicker: '4. gaia', value: '5. asteko enbrioia' };
-  return null;
-}
+const SHOTS = [
+  { at: 0, name: 'Apunteak', detail: '4. gaia · 3.1' },
+  { at: 6.4, name: 'Hodi neurala', detail: 'Buztanetik burura' },
+  { at: 8.6, name: 'Somitak', detail: 'Bikoteka, hodiaren bi aldeetan' },
+  { at: 11.4, name: 'Bihotza', detail: 'Lehen taupadak' },
+  { at: 13.5, name: 'Gorputz-adarrak', detail: 'Besoen eta hanken hasikinak' },
+  { at: 15.6, name: 'Enbrioia', detail: '5. astea' },
+  { at: 18.1, name: 'EnbrioAtlas', detail: '' },
+];
+
+const clock = (seconds: number) => '0:' + String(Math.floor(seconds)).padStart(2, '0');
+
 /** The heart's pulse (optics.ts `pulse`) peaks on the score's beats: 1.42 a second, 85.2 bpm. */
 const pulseAt = (real: number) => 7.5 + real - 0.19 / 1.42;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -86,6 +76,7 @@ type Props = {
   step: number;
   destination: number | null;
   onFinish: () => void;
+  onExit: () => void;
   onLive: (live: boolean) => void;
   focus: number;
   palate: RefObject<PalateState | null>;
@@ -93,18 +84,17 @@ type Props = {
   turn: RefObject<{ yaw: number; pitch: number }>;
 };
 export default function ReleaseFilm(props: Props) {
-  const { opening, step } = props,
+  const { opening } = props,
     latest = useRef(props);
   const canvas = useRef<HTMLCanvasElement>(null),
+    quote = useRef<HTMLDivElement>(null),
     title = useRef<HTMLDivElement>(null),
-    rail = useRef<HTMLSpanElement>(null),
-    instrument = useRef<HTMLDivElement>(null),
-    kicker = useRef<HTMLSpanElement>(null),
-    value = useRef<HTMLSpanElement>(null);
+    timeline = useRef<HTMLInputElement>(null),
+    elapsed = useRef<HTMLSpanElement>(null);
+  const [chapter, setChapter] = useState(0);
   // The clock is in real seconds (the score's); the projector gets film seconds (`filmTime`).
-  const playback = useRef({ started: false, paused: false, t: opening ? 0 : FILM_END, frozen: false });
-  const [started, setStarted] = useState(false),
-    [paused, setPaused] = useState(false);
+  const playback = useRef({ paused: false, t: opening ? 0 : FILM_END, redraw: true });
+  const [paused, setPaused] = useState(false);
   const [fallback, setFallback] = useState(false),
     [ready, setReady] = useState(false);
   useEffect(() => {
@@ -138,9 +128,8 @@ export default function ReleaseFilm(props: Props) {
     const frozen = search.get('intro') === 'v2' ? search.get('t') : null;
     if (latest.current.opening && frozen !== null && Number.isFinite(Number(frozen))) {
       state.t = Math.max(0, Math.min(FILM_END - 0.01, Number(frozen)));
-      state.frozen = true;
-      state.started = true;
-      setStarted(true);
+      state.paused = true;
+      setPaused(true);
     }
     media.addEventListener('change', change);
     el.addEventListener('webglcontextlost', loss);
@@ -171,7 +160,8 @@ export default function ReleaseFilm(props: Props) {
             slow = 0,
             samples = 0,
             ended = false,
-            said = '';
+            lastShot = -1,
+            lastSize = '';
           const tick = (now: number) => {
             if (ac.signal.aborted || !renderer) return;
             const dt = prev ? (now - prev) / 1000 : 0;
@@ -182,39 +172,43 @@ export default function ReleaseFilm(props: Props) {
               id = requestAnimationFrame(tick);
               return;
             }
-            if (opening && !state.started) {
+            const size = el.clientWidth + '/' + el.clientHeight;
+            if (opening && state.paused && !state.redraw && size === lastSize) {
               id = requestAnimationFrame(tick);
               return;
             }
-            if (!state.paused && !state.frozen) state.t += Math.min(0.16, dt);
+            lastSize = size;
+            if (!state.paused) state.t += Math.min(0.25, dt);
             if (!opening) {
+              if (state.t < FILM_END) state.redraw = true;
               state.t = Math.max(FILM_END, state.t);
-              state.frozen = false;
               state.paused = false;
             }
             const real = state.t,
               t = filmTime(real);
             if (opening) {
-              const r = reading(t),
-                key = r ? r.kicker + r.value : '';
-              if (key !== said && instrument.current && kicker.current && value.current) {
-                said = key;
-                instrument.current.dataset.on = String(!!r);
-                if (r) {
-                  kicker.current.textContent = r.kicker;
-                  value.current.textContent = r.value;
-                }
+              const shot = SHOTS.findLastIndex((item) => real >= item.at);
+              if (lastShot !== shot) {
+                lastShot = shot;
+                setChapter(shot);
+              }
+              if (timeline.current) {
+                const bar = timeline.current;
+                bar.value = String(real);
+                bar.style.setProperty('--played', (100 * Math.min(1, real / FILM_END)) + '%');
+                bar.setAttribute('aria-valuetext', clock(real) + ' · ' + SHOTS[shot].name);
+              }
+              if (elapsed.current && elapsed.current.textContent !== clock(real)) elapsed.current.textContent = clock(real);
+              if (quote.current) {
+                quote.current.style.setProperty('--ink', String(ease(0, .68, t)));
+                quote.current.style.opacity = String(1 - ease(1.33, 1.49, t));
+              }
+              if (title.current) {
+                title.current.style.opacity = String(ease(9.25, 10.1, t) * (1 - ease(12, 12.75, t)));
+                title.current.style.setProperty('--write', String(ease(9.15, 10.72, t)));
+                art.current?.closest<HTMLElement>('[data-opening]')?.style.setProperty('--handoff', String(ease(12.72, end, t)));
               }
             }
-            if (title.current) {
-              title.current.style.opacity = String(ease(9.4, 10.25, t) * (1 - ease(12, 12.78, t)));
-              title.current.style.setProperty('--write', String(ease(9.4, 10.75, t) * 100) + '%');
-              if (t >= 12.72) {
-                const shell = art.current?.closest<HTMLElement>('[data-opening]');
-                shell?.style.setProperty('--handoff', String(ease(12.72, end, t)));
-              }
-            }
-            if (rail.current) rail.current.style.transform = 'scaleX(' + Math.min(1, real / FILM_END) + ')';
             const w = el.clientWidth,
               h = el.clientHeight;
             const target = destination ?? step;
@@ -229,7 +223,7 @@ export default function ReleaseFilm(props: Props) {
             const rect = (detail ?? slot)?.getBoundingClientRect();
             const ax = rect ? rect.left + rect.width / 2 : w * 0.7,
               ay = rect ? rect.top + rect.height / 2 : h * 0.5;
-            const unit = rect ? Math.min(rect.height / 8.15, rect.width / 7.8) : h * 0.09;
+            const unit = rect ? Math.min(rect.height / 10.1, rect.width / 10) : h * 0.09;
             let tx = ax,
               ty = ay,
               tr = unit,
@@ -240,17 +234,31 @@ export default function ReleaseFilm(props: Props) {
               tilt = turn.current.pitch;
             let exhibit: Exhibit | null = null;
             if (opening) {
-              const name = ease(9.25, 10.65, t),
-                dock = ease(11.85, end, t),
-                portrait = w < h;
-              tx = lerp(w * (0.518 + (portrait ? 0 : 0.18) * name), ax, dock);
-              // Portrait: the title sits under the embryo, so the embryo rises and shrinks further to leave it room.
-              ty = lerp(h * (0.512 - (portrait ? 0.17 : 0) * name), ay, dock);
-              tr = lerp(Math.min(h / 9.35, w / 8.3) * (1 - 0.13 * (1 - ease(3, 7.3, t)) - (portrait ? 0.3 : 0.13) * name), unit, dock);
-              angle = -0.59 + 0.74 * ease(2.5, 8.75, t) - 0.15 * name;
-              tilt = -0.105;
-              ts = ease(7.45, 8.9, t);
-              tg = 1 - ease(7.5, 8.95, t);
+              const name = ease(9.15, 10.65, t);
+              const dock = ease(11.9, end, t);
+              const portrait = w <= h * 1.05;
+              // Follow the particles off the page, round the paired somites, then
+              // pull back as the translucent surface closes over the heartbeat.
+              const orbit = ease(2.5, 7.6, t);
+              const close = ease(3.2, 5.5, t) * (1 - ease(5.8, 8.2, t));
+              const plunge = ease(1.68, 2.64, t) * (1 - ease(2.64, 3.64, t));
+              const sweep = ease(6.32, 8.44, t);
+              const cx = portrait ? .51 : .52 + .13 * ease(1.55, 3.65, t) + .065 * name;
+              const cy = portrait ? .41 - .07 * name : .5;
+              const framing = Math.min(h / (portrait ? 14 : 11.6), w / (portrait ? 9.7 : 13.5));
+              tx = lerp(w * cx, ax, dock);
+              ty = lerp(h * cy, ay, dock);
+              tr = lerp(framing * (.84 + .16 * orbit + .13 * close + plunge * .72 - (portrait ? .22 : .09) * name), unit, dock);
+              angle = lerp(-1.06 + 1.49 * orbit + .38 * plunge + 2 * Math.PI * sweep - .37 * ease(7.5, 11.7, t), .12 + 2 * Math.PI, dock);
+              tilt = -.1 + .21 * close + .36 * Math.sin(sweep * Math.PI) - .32 * plunge;
+              ts = ease(7.3, 8.95, t);
+              tg = ease(1.4, 1.6, t) * (1 - .5 * plunge) * (1 - ease(7.26, 8.75, t));
+              if (portrait) tg *= .53;
+            } else if (target === 0 && focus) {
+              // Bring the selected side toward the viewer. Keep drag rotation active.
+              angle += focus === 1 ? -.78 : .44;
+              tilt += focus === 1 ? .17 : -.15;
+              tr *= 1.08;
             } else if (target === 1) {
               const dive = ease(0, 0.72, travel);
               tx -= unit * 1.35 * dive;
@@ -278,7 +286,9 @@ export default function ReleaseFilm(props: Props) {
                 tg = (1 - ease(0.5, 1.25, travel)) * 0.8;
               }
             }
-            const k = !scale || state.frozen ? 1 : 1 - Math.exp(-Math.min(dt, 0.15) * (opening ? 30 : 8.4));
+            if (opening) angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+            const k = !scale || state.redraw || opening ? 1 : 1 - Math.exp(-Math.min(dt, 0.15) * 8.4);
+            state.redraw = false;
             x = lerp(x, tx, k);
             y = lerp(y, ty, k);
             scale = lerp(scale, tr, k);
@@ -289,11 +299,11 @@ export default function ReleaseFilm(props: Props) {
             flat = lerp(flat, tf, k);
             // Sample active frames only. A long first shader compilation or tab switch
             // cannot permanently lower quality. CSS coordinates stay independent of resolution.
-            if (dt > 0 && dt < 0.15 && !state.paused && !state.frozen) {
+            if (dt > 0 && dt < 0.5 && !state.paused) {
               samples++;
               if (dt > 0.022) slow++;
-              if (samples === 40) {
-                if (slow > 9) quality = Math.max(0.6, quality * 0.83);
+              if (samples === 24) {
+                if (slow > 6) quality = Math.max(0.6, quality * 0.83);
                 samples = 0;
                 slow = 0;
               }
@@ -310,8 +320,14 @@ export default function ReleaseFilm(props: Props) {
                   skin,
                   grains: power,
                   flat,
-                  focus: target === 3 ? focus : 0,
-                  motes: opening ? ease(0.1, 2, t) : target === 0 || target === 4 ? 0.25 : 0,
+                  focus: target === 0 || target === 3 ? focus : 0,
+                  orbit: opening ? {
+                    time: real,
+                    power: ease(3.75, 4.9, real) * (1 - ease(7.8, 9.5, real))
+                      + ease(13, 14.8, real) * (1 - ease(17.5, 19.2, real)),
+                  } : undefined,
+                  formation: opening ? ease(1.35, 7.6, t) : target === 0 ? 1 : undefined,
+                  motes: opening ? 1 : target === 0 ? .8 : 0,
                   exhibit,
                   clip,
                 },
@@ -337,62 +353,68 @@ export default function ReleaseFilm(props: Props) {
       el.removeEventListener('webglcontextlost', loss);
     };
   }, []);
-  useEffect(() => {
-    if (!opening) return;
-    playback.current.started = true;
-    // The film starts when it opens.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStarted(true);
-  }, [opening]);
+  function seek(time: number) {
+    playback.current.t = Math.max(0, Math.min(time, FILM_END));
+    playback.current.redraw = true;
+  }
   function toggle() {
     const p = playback.current;
-    p.frozen = false;
     p.paused = !p.paused;
     setPaused(p.paused);
   }
+
+  const shot = SHOTS[chapter];
   return (
     <>
       <canvas ref={canvas} className={s.canvas} hidden={fallback} aria-hidden="true" />
       {opening && (
-        <section className={s.film} aria-label="EnbrioAtlas V2: sarrera">
-          {started && !ready && <p className={s.waiting}>Somitek egitura bilaterala dute…</p>}
-          <div ref={instrument} className={v.instrument} data-on="false" aria-hidden="true">
-            <i />
-            <span ref={kicker} className={v.kicker} />
-            <span ref={value} className={v.value} />
+        <section className={s.film} aria-label="EnbrioAtlas · Sarrera" onKeyDown={(e) => {
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) {
+            e.preventDefault();
+            if (!e.repeat) toggle();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            seek(playback.current.t + (e.key === 'ArrowLeft' ? -2 : 2));
+          }
+        }}>
+          <header className={s.head}>
+            <span className={s.brand}><BrandMark size={24} /><span>Enbrio<b>Atlas</b></span></span>
+            <button type="button" className={s.skip} onClick={props.onFinish}>Saltatu sarrera <span aria-hidden>→</span></button>
+            <button type="button" className={s.round} onClick={props.onExit} aria-label="Itxi ongietorria" title="Itxi ongietorria"><IconClose /></button>
+          </header>
+          {!ready && <p role="status" className={s.waiting}>Sarrera prestatzen…</p>}
+          <div className={s.quote} ref={quote}>
+            {lines.map((line, i) => <span key={line} style={{'--row': i} as React.CSSProperties}>{line}</span>)}
           </div>
+          {ready && shot.detail && (
+            <div key={shot.name} className={s.caption} data-first={chapter === 0}>
+              <span>{chapter === 0 ? shot.detail : '0' + chapter + ' / 05'}</span>
+              <strong>{shot.name}</strong>
+              {chapter > 0 && <p>{shot.detail}</p>}
+            </div>
+          )}
           <div ref={title} className={s.wordmark}>
             <p>Ongi etorri</p>
-            <h1 id="release-title">
-              EnbrioAtlas <b>V2</b>
+            <h1 id="release-title" tabIndex={-1} aria-label="EnbrioAtlas">
+              {Array.from('EnbrioAtlas', (char, i) => (
+                <span key={i} aria-hidden="true" style={{'--i': i} as React.CSSProperties}>{char}</span>
+              ))}
             </h1>
             <em>Hitzetatik formara.</em>
           </div>
-          <button type="button" className={v.skip} onClick={props.onFinish}>
-            Saltatu sarrera <span aria-hidden="true">→</span>
-          </button>
-          {started && (
-            <footer className={v.transport}>
-              <button type="button" className={v.round} onClick={toggle} aria-label={paused ? 'Erreproduzitu' : 'Pausatu'}>
-                {paused ? (
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                    <path d="M3 1.5v11l9-5.5z" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                    <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" fill="currentColor" />
-                  </svg>
-                )}
-              </button>
-              <div className={v.rail} aria-hidden="true">
-                <span ref={rail} />
-              </div>
-            </footer>
-          )}
+          <footer className={s.transport}>
+            <button type="button" className={s.round} onClick={toggle} aria-label={paused ? 'Erreproduzitu' : 'Pausatu'}>
+              {paused ? <IconPlay size={16} /> : <IconPause size={16} />}
+            </button>
+            <button type="button" className={s.round} onClick={() => seek(0)} aria-label="Itzuli hasierara" title="Itzuli hasierara">
+              <IconRestart size={17} />
+            </button>
+            <input ref={timeline} type="range" min={0} max={FILM_END} step={0.1} defaultValue={0} aria-label="Sarreraren denbora"
+              onChange={(e) => seek(e.currentTarget.valueAsNumber)} />
+            <span className={s.time}><span ref={elapsed}>0:00</span> / {clock(FILM_END)}</span>
+          </footer>
         </section>
-      )}
-      {fallback && !opening && (step === 0 || step === 4) && (
-        <style>{'[data-specimen-poster]{opacity:1!important}'}</style>
       )}
     </>
   );

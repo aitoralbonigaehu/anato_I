@@ -983,49 +983,18 @@
 
 /* A filter with many values: a compact select ("Gaia: 7. gaia ▾") instead of a row of sixteen chips. */
 .filter-select {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+  flex: 1 1 170px;
+  min-width: 0;
+  max-width: 300px;
 }
 
-.filter-select select {
-  appearance: none;
-  max-width: 260px;
-  text-overflow: ellipsis;
-  height: 32px;
-  padding: 0 32px 0 13px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-  color: var(--text);
-  font: 500 13px / 1 var(--font-ui);
-  cursor: pointer;
-  transition: border-color var(--dur-1);
-}
-
-.filter-select select:hover {
-  border-color: var(--line-3);
-}
-
-.filter-select::after {
-  content: '';
-  position: absolute;
-  right: 13px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -5px;
-  border-right: 1.5px solid var(--text-3);
-  border-bottom: 1.5px solid var(--text-3);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
+.filter-select select { width: 100%; }
 
 /* Tabs: text keys over a hairline, the current one underlined in the signal colour. */
 .lab-tabs {
   display: flex;
   gap: 4px;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 
 .lab-tabs button {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { studyKey } from '@/lib/study/storage-scope';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
+import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
 import { LandFoot, LandNav } from './LandNav';
 import { arrange, H, type Placed } from '@/lib/belortzioakLayout';
 import s from './belortzioak.module.css';
@@ -12,27 +12,26 @@ import { GuideButton, TourHost } from './tour/TourHost';
 import { answerStudy, buildStudyQueue, flipStudy, grade, isFirstTry, KNOWN, readCards, startStudy, STORE, writeCards, type Cards, type StudySession } from '@/lib/belortzioakCards';
 import { noteRecall } from '@/lib/study/activity';
 import { BEL_STRUCTURE_KEYS, BelStructures } from './BelStructures';
+import { BelRelations } from './BelRelations';
 import { structKey } from '@/lib/belortzioak-structures';
 
 /**
  * Belortzioak: the course's figures where an arrow points at a structure and the name is asked.
  *
- * - Esploratu: every name in two tidy columns, a leader to its structure; hovering a name (or the
- *   structure) isolates its traced extent or marks the documented location. Names can be covered and turned one by one,
- *   or shown as the figure's own numbers with the legend beside it.
+ * - Esploratu: zoomable drawing, label columns or the original numbers. Hovering a name
+ *   or a structure isolates its traced extent. The legend also lets students pin and flag names.
  * - Zer da? one arrow, as on paper: pick, recall-and-flip, or type the name.
  * - Non dago? a name: tap where it is.
  * - Errepasoa: a spaced review across every figure (what is due first, then new ones), mixing both
  *   kinds of question. Progress lives in this browser.
  * - Fusionatuak: a drawing used by several figures, with every name of every copy on it; one kind of
- *   structure at a time (each on the copy coloured for it), or all together, coloured by kind.
+ *   structure at a time, or all registered layers together.
  */
 
 export type Mode = 'esploratu' | 'zer' | 'non';
 type Style = 'aukerak' | 'buruz' | 'idatzi';
 type Scope = BelSystem | 'denak' | 'fusio';
-/** Kind picked in the merged figures; null: all of them (or, when crowded, the first kind). */
-type KindPick = BelKind | 'denak' | null;
+type View = 'irudiak' | 'egiturak' | 'loturak';
 type Pt = [number, number];
 
 
@@ -82,13 +81,13 @@ const shuffle = <T,>(xs: readonly T[]): T[] => {
 const plateOf = (id: string) => BEL_PLATES.find((p) => p.id === id) ?? BEL_MERGED_PLATES.find((p) => p.id === id) ?? BEL_PLATES[0];
 const KIND = new Map(BEL_KINDS.map((k) => [k.id, k]));
 const kindColor = (it: BelItem) => (it.kind ? { ['--kc' as string]: KIND.get(it.kind)!.color } : undefined);
-/** More names than this on one merged figure and it opens on one kind instead of all of them. */
+/** Above this density, use dots instead of crossing leaders in the names view. */
 const CROWDED = 24;
 const mergedOf = (p: BelPlate) => (p.merge ? BEL_MERGED.find((g) => g.id === p.merge!.group) : undefined);
-const variant = (g: BelMerged, pick: KindPick): BelPlate => {
-  if (pick === 'denak') return g.all;
-  return g.kinds.find((k) => k.kind === pick)?.plate ?? (g.all.items.length > CROWDED ? g.kinds[0].plate : g.all);
-};
+const fusionFor = (p: BelPlate) => mergedOf(p)
+  ?? BEL_MERGED.find((g) => g.all.imgTransforms?.[p.id])
+  ?? BEL_MERGED.find((g) => g.companionPlates.includes(p))
+  ?? BEL_MERGED[0];
 const itemOf = (plate: BelPlate, key: string) => plate.items.find((i) => i.key === key);
 const findItem = (key: string) => BEL_ITEMS.find((x) => x.item.key === key);
 const SAME = new Map<string, { plate: BelPlate; item: BelItem }[]>();
@@ -110,10 +109,10 @@ interface Stage {
   /** Figure fraction → stage units. */
   at: (p: Pt) => Pt;
 }
-const stageOf = (plate: BelPlate): Stage => {
+const stageOf = (plate: BelPlate, clean = false): Stage => {
   const fw = (H * plate.size[0]) / plate.size[1];
-  const fx = COL + GAP;
-  return { fw, tw: fw + 2 * (COL + GAP), fx, at: ([x, y]) => [fx + x * fw, y * H] };
+  const fx = clean ? 0 : COL + GAP;
+  return { fw, tw: fw + 2 * fx, fx, at: ([x, y]) => [fx + x * fw, y * H] };
 };
 
 // ---- a structure's extent: hit tests and outlines ----------------------------------------------------
@@ -130,9 +129,29 @@ const inShape = (shape: Pt[][], [x, y]: Pt) => {
   return inside;
 };
 const inArea = (it: BelItem, p: Pt) => !!it.area?.some((sh) => inShape(sh, p));
-/** Size of an item's extent (figure fractions²), so the smaller of two nested structures is the one under the pointer. */
-const areaSize = (it: BelItem) =>
-  (it.area ?? []).reduce((a, sh) => a + Math.abs(sh.reduce((b, ring) => b + ring.reduce((c, [x, y], i) => c + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2, 0)), 0);
+/** Only the local occurrence counts when resolving nested outlines. A second drawing of
+ * the same organ elsewhere on the sheet must not change which structure wins here. */
+export function belStructureAt(items: BelItem[], p: Pt): string | null {
+  let key = null;
+  let smallest = Infinity;
+  for (const item of items) {
+    for (const shape of item.area ?? []) {
+      if (!inShape(shape, p)) continue;
+      for (const ring of shape) {
+        if (shape.length > 1 && !inShape([ring], p)) continue;
+        const size = Math.abs(ring.reduce((sum, [x, y], i) => {
+          const [nx, ny] = ring[(i + 1) % ring.length];
+          return sum + x * ny - nx * y;
+        }, 0));
+        if (size < smallest) {
+          smallest = size;
+          key = item.key;
+        }
+      }
+    }
+  }
+  return key;
+}
 /** Distance (stage units) from a point to a shape's outline. */
 const edgeDist = (st: Stage, shape: Pt[][], p: Pt) => {
   const [px, py] = st.at(p);
@@ -159,19 +178,20 @@ const pointOnly = (st: Stage, it: BelItem, t: Pt) =>
   !it.area?.length || (it.targets.length > 1 && it.area.every((shape) =>
     !shape.some((ring) => inShape([ring], t)) && edgeDist(st, shape, t) > POINT_RADIUS));
 
-const structureAt = (items: BelItem[], st: Stage, p: Pt, dots = false): string | null => {
+const quizStructureAt = (items: BelItem[], st: Stage, p: Pt): string | null => {
   const direct = items.map((it) => ({
     key: it.key,
     distance: Math.min(...it.targets.map((t) => distanceTo(st, p, t))),
   })).filter((it) => it.distance <= 1).sort((a, b) => a.distance - b.distance);
   if (direct.length) return direct[1] && direct[1].distance - direct[0].distance < 0.001 ? null : direct[0].key;
-  const inside = dots ? undefined : items.filter((it) => inArea(it, p)).sort((a, b) => areaSize(a) - areaSize(b))[0];
+  const insideKey = belStructureAt(items, p);
+  const inside = items.find((it) => it.key === insideKey);
   let closest = POINT_RADIUS;
   let key: string | null = null;
   for (const it of items) {
     for (const t of it.targets) {
       const distance = distanceTo(st, p, t);
-      if (distance > closest || (!dots && !pointOnly(st, it, t))) continue;
+      if (distance > closest || !pointOnly(st, it, t)) continue;
       // A documented point may lie on a larger structure. A tap across its outline
       // belongs to the tissue under the pointer, even if the point is nearby.
       if (inside && !inArea(inside, t)) continue;
@@ -200,15 +220,49 @@ const containedAt = (st: Stage, whole: BelItem, part: BelItem, p: Pt) => {
     inShape([ring], p) && ring.every(onWhole)));
 };
 
+// Keep full qualifiers. Sharing a shortened study key alone does not mean that
+// two masks answer the same question (e.g. left and right or two subdivisions).
+function sameAnswer(a: BelItem, b: BelItem) {
+  const name = normalizeName(a.name);
+  const other = normalizeName(b.name);
+  return name === other || !!a.accept?.some((x) => normalizeName(x) === other)
+    || !!b.accept?.some((x) => normalizeName(x) === name);
+}
+
+export function optionsFor(plate: BelPlate, item: BelItem): string[] {
+  const chosen = [item];
+  const add = (pool: BelItem[]) => {
+    for (const candidate of pool) {
+      if (chosen.length === 4) break;
+      if (!chosen.some((it) => sameKey(it.name) === sameKey(candidate.name) || sameAnswer(it, candidate))) {
+        chosen.push(candidate);
+      }
+    }
+  };
+  // Prefer siblings, then the rest of the fusion, then the original system.
+  add(shuffle(plate.items).sort((a, b) => Number(b.group === item.group && !!item.group) - Number(a.group === item.group && !!item.group)));
+  if (chosen.length < 4 && plate.merge) add(shuffle(mergedOf(plate)!.all.items));
+  if (chosen.length < 4) {
+    const system = item.from ? plateOf(item.from).system : plate.system;
+    add(shuffle(BEL_ITEMS.filter((x) => x.plate.system === system).map((x) => x.item)));
+  }
+  return shuffle(chosen.map((it) => it.name));
+}
+
 export function evaluateBelLocation(plate: BelPlate, asked: BelItem, p: Pt) {
   const st = stageOf(plate);
-  const key = structureAt(plate.items, st, p);
+  const key = quizStructureAt(plate.items, st, p);
   const hit = key ? itemOf(plate, key) : undefined;
   // Each of two genuinely coincident PDF endpoints is correct for its own question.
   const distance = Math.min(...asked.targets.map((t) => distanceTo(st, t, p)));
   const atTip = distance <= 1 && (!hit || hit.key === asked.key ||
     hit.targets.every((t) => distance <= distanceTo(st, t, p) + 0.001));
-  const right = atTip || key === asked.key || (inArea(asked, p) && (!hit || containedAt(st, asked, hit, p)));
+  // A location question does not specify which PDF copy to use. Accept every
+  // occurrence of that exact structure in the selected layers, including overlaps.
+  const otherCopy = !!plate.merge && plate.items.some((it) =>
+    it.from !== asked.from && sameAnswer(asked, it) && (key === it.key || inArea(it, p)));
+  const right = atTip || key === asked.key || otherCopy ||
+    (inArea(asked, p) && (!hit || hit.from !== asked.from || containedAt(st, asked, hit, p)));
   return { right, other: right ? null : key };
 }
 
@@ -218,12 +272,15 @@ interface FigureProps {
   plate: BelPlate;
   mode: Mode;
   numbers: boolean;
+  clean?: boolean;
+  zoom?: number;
+  focusPoint?: Pt;
+  previewPoint?: Pt;
   covered: (key: string) => boolean;
   active: string | null;
   onHover: (key: string | null) => void;
   onPick: (key: string) => void;
   marks: Marks;
-  onMark: (key: string) => void;
   /** The asked item (quiz). */
   asked: BelItem | null;
   answered: boolean;
@@ -236,21 +293,27 @@ interface FigureProps {
   tour?: string;
 }
 
-export function Figure({ plate, mode, numbers, covered, active, onHover, onPick, marks, onMark, asked, answered, tap, onTap, missing, src, tour }: FigureProps) {
-  const st = stageOf(plate);
+export function Figure({ plate, mode, numbers, clean = false, zoom = 1, focusPoint, previewPoint, covered, active, onHover, onPick, marks, asked, answered, tap, onTap, missing, src, tour }: FigureProps) {
+  const st = stageOf(plate, clean);
   const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ x: number; y: number; origin: Pt; moved: boolean } | null>(null);
+  const [center, setCenter] = useState<Pt>(focusPoint ?? [0.5, 0.5]);
+  const span = 1 / zoom;
+  const clamp = (v: number) => Math.min(1 - span / 2, Math.max(span / 2, v));
+  const [cx, cy] = previewPoint ?? center;
+  const origin: Pt = [clamp(cx), clamp(cy)];
   const figureId = useId();
   const explore = mode === 'esploratu';
   const lit = explore ? (active ? itemOf(plate, active) : undefined) : answered ? (asked ?? undefined) : undefined;
   const imageId = (explore ? lit : asked)?.from ?? plate.img;
   const arrowhead = `url(#${figureId}-head)`;
-  const imageTransform = imageId ? plate.imgTransforms?.[imageId] ?? plate.imgM : undefined;
   // A crowded merged figure with every kind: coloured dots, and only the name pointed at in its column.
-  const dots = explore && !numbers && !!plate.merge && !plate.merge.kind && plate.items.length > CROWDED;
-  const placed = useMemo(() => (dots ? (lit ? arrange([lit]) : []) : arrange(plate.items)), [plate, dots, lit]);
+  const names = explore && !numbers && !clean;
+  const dots = names && !!plate.merge && !plate.merge.kind && plate.items.length > CROWDED;
+  const placed = useMemo(() => !names ? [] : dots ? (lit ? arrange([lit]) : []) : arrange(plate.items), [plate, names, dots, lit]);
   const pct = (u: number, of: number) => `${(u / of) * 100}%`;
 
-  // Figure hover uses the traced boundary or the visible target marker.
+  // Invert the actual SVG transform, including letterboxing and zoom.
   const toFig = (e: { clientX: number; clientY: number }): Pt | null => {
     const matrix = svg.current?.getScreenCTM();
     if (!matrix) return null;
@@ -259,7 +322,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
     const y = point.y / H;
     return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [x, y] : null;
   };
-  const nearest = (p: Pt) => structureAt(plate.items, st, p, dots);
+  const nearest = (p: Pt) => belStructureAt(plate.items, p);
   const arrow = ([x1, y1]: Pt, [x2, y2]: Pt, i: number) => (
     <g key={i}>
       <line className={s.halo} x1={x1} y1={y1} x2={x2} y2={y2} />
@@ -286,11 +349,12 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
     return [Math.min(st.tw - 30, Math.max(30, tx + dx * d)), Math.min(H - 24, Math.max(24, ty + dy * d))];
   };
 
-  const figureImage = () =>
-    missing ? null : imageTransform && imageId ? (
+  const figureImage = (source = imageId) => {
+    const imageTransform = source ? plate.imgTransforms?.[source] ?? plate.imgM : undefined;
+    return missing ? null : imageTransform && source ? (
       <image
-        key={imageId}
-        href={imgOf(imageId)}
+        key={source}
+        href={imgOf(source)}
         width={1}
         height={1}
         preserveAspectRatio="none"
@@ -300,23 +364,77 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
     ) : (
       <image key={plate.id} href={src ?? imgOf(plate.id)} x={st.fx} width={st.fw} height={H} className={s.img} />
     );
+  };
+
+  // Only the traced tissue of another copy belongs on the base, never its
+  // white background. Keep the original holes and separate disjoint regions.
+  const layers = useMemo(() => {
+    if (!plate.merge || !explore) return [];
+    const frame = stageOf(plate, clean);
+    return Object.keys(plate.imgTransforms ?? {}).map((source) => ({
+      source,
+      paths: plate.items.filter((item) => item.from === source).flatMap((item) =>
+        (item.area ?? []).map((shape) => ({ d: pathOf(frame, shape), color: KIND.get(item.kind!)!.color }))),
+    })).filter((layer) => layer.paths.length);
+  }, [plate, clean, explore]);
+  const composite = () => (
+    <>
+      {figureImage(plate.img)}
+      {layers.map(({ source, paths }) => source !== plate.img && (
+        <g key={source} data-layer={source}>
+          <clipPath id={`${figureId}-layer-${source}`}>
+            {paths.map(({ d }, i) => <path key={i} d={d} clipRule="evenodd" />)}
+          </clipPath>
+          <g clipPath={`url(#${figureId}-layer-${source})`} opacity={0.88}>{figureImage(source)}</g>
+        </g>
+      ))}
+      {!lit && layers.map(({ source, paths }) => (
+        <g key={`tint-${source}`} className={s.layerTint}>
+          {paths.map(({ d, color }, i) => <path key={i} d={d} fill={color} fillRule="evenodd" />)}
+        </g>
+      ))}
+    </>
+  );
 
   return (
-    <div data-tour={tour} className={`${s.stage}${missing ? ` ${s.isMissing}` : ''}${mode === 'non' && !answered ? ` ${s.isPointing}` : ''}`} style={{ aspectRatio: `${st.tw} / ${H}`, ['--ar' as string]: st.tw / H }}>
+    <div data-tour={tour} className={`${s.stage}${clean ? ` ${s.clean}` : ''}${zoom > 1 ? ` ${s.zoomed}` : ''}${missing ? ` ${s.isMissing}` : ''}${mode === 'non' && !answered ? ` ${s.isPointing}` : ''}`} style={{ aspectRatio: `${st.tw} / ${H}`, ['--ar' as string]: st.tw / H }}>
       <svg
         ref={svg}
         className={s.svg}
-        viewBox={`0 0 ${st.tw} ${H}`}
+        viewBox={`${(origin[0] - span / 2) * st.tw} ${(origin[1] - span / 2) * H} ${st.tw * span} ${H * span}`}
         role="img"
         aria-label={plate.title}
+        onPointerDown={(e) => {
+          if (zoom === 1 || !e.isPrimary || e.button !== 0) return;
+          drag.current = { x: e.clientX, y: e.clientY, origin, moved: false };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerCancel={() => { drag.current = null; onHover(null); }}
         onPointerMove={(e) => {
+          const start = drag.current;
+          if (start && e.currentTarget.hasPointerCapture(e.pointerId)) {
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            const scale = e.currentTarget.getScreenCTM()?.a;
+            if (scale && (start.moved || Math.hypot(dx, dy) > 3)) {
+              start.moved = true;
+              onHover(null);
+              setCenter([clamp(start.origin[0] - dx / scale / st.tw), clamp(start.origin[1] - dy / scale / H)]);
+            }
+            return;
+          }
           if (!explore || e.pointerType === 'touch') return;
           const p = toFig(e);
           const k = p ? nearest(p) : null;
+          e.currentTarget.style.cursor = k ? 'pointer' : '';
           onHover(k);
         }}
         onPointerLeave={() => explore && onHover(null)}
         onClick={(e) => {
+          if (drag.current?.moved) {
+            drag.current = null;
+            return;
+          }
           const p = toFig(e);
           if (!p) return;
           if (mode === 'non' && !answered) onTap(p);
@@ -343,10 +461,11 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
         <clipPath id={`${figureId}-frame`}>
           <rect x={st.fx} width={st.fw} height={H} />
         </clipPath>
-        {/* With a structure lit, the rest of the figure stays in view, only fainter. */}
+        {/* Keep the background still on merged sheets. Only the isolated tissue
+            uses its source drawing, registered with the same affine map as its mask. */}
         {lit && !missing && (
           <g clipPath={`url(#${figureId}-frame)`} mask={lit.area?.length ? `url(#${figureId}-rest)` : undefined} className={s.dimmed}>
-            {figureImage()}
+            {layers.length ? composite() : figureImage()}
           </g>
         )}
         {(!lit || !!lit.area?.length) && (
@@ -355,7 +474,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
             mask={lit ? `url(#${figureId}-isolation)` : undefined}
             data-belor-isolation={lit?.key}
           >
-            {figureImage()}
+            {!lit && layers.length ? composite() : figureImage()}
           </g>
         )}
         {lit?.area?.map((sh, i) => <path key={`${lit.key}-${i}`} className={s.extent} mask={`url(#${figureId}-isolation)`} d={pathOf(st, sh)} fillRule="evenodd" />)}
@@ -365,7 +484,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
           return <circle key={i} className={s.location} cx={cx} cy={cy} r="1.5" />;
         })}
 
-        {explore && !numbers && (
+        {names && (
           <g className={s.leaders}>
             {placed.map((pl) => {
               const it = itemOf(plate, pl.key)!;
@@ -426,7 +545,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
       </svg>
 
       {/* names (explore) */}
-      {explore && !numbers &&
+      {names &&
         placed.map((pl) => {
           const it = itemOf(plate, pl.key)!;
           const hidden = covered(it.key);
@@ -441,7 +560,7 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
               onPointerLeave={(e) => e.pointerType !== 'touch' && onHover(null)}
               onFocus={() => onHover(it.key)}
               onBlur={() => onHover(null)}
-              onClick={() => onMark(it.key)}
+              onClick={() => onPick(it.key)}
               aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : it.name}
             >
               {hidden ? <span className={s.cover}>?</span> : it.name}
@@ -461,7 +580,9 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
               style={{ left: pct(lx, st.tw), top: pct(ly, H) }}
               onPointerEnter={(e) => e.pointerType !== 'touch' && onHover(it.key)}
               onPointerLeave={(e) => e.pointerType !== 'touch' && onHover(null)}
-              onClick={() => onMark(it.key)}
+              onFocus={() => onHover(it.key)}
+              onBlur={() => onHover(null)}
+              onClick={() => onPick(it.key)}
               aria-label={it.tag}
             >
               {it.tag}
@@ -480,7 +601,9 @@ export function Figure({ plate, mode, numbers, covered, active, onHover, onPick,
                 style={{ left: pct(mx, st.tw), top: pct(my, H) }}
                 onPointerEnter={(e) => e.pointerType !== 'touch' && onHover(it.key)}
                 onPointerLeave={(e) => e.pointerType !== 'touch' && onHover(null)}
-                onClick={() => onMark(it.key)}
+                onFocus={() => onHover(it.key)}
+                onBlur={() => onHover(null)}
+                onClick={() => onPick(it.key)}
                 aria-label={m.tag ?? it.tag}
               >
                 {m.tag ?? it.tag}
@@ -520,11 +643,13 @@ export function Belortzioak() {
   const [plateId, setPlateId] = useState(BEL_PLATES[0].id);
   const [mode, setMode] = useState<Mode>('esploratu');
   const [style, setStyle] = useState<Style>('aukerak');
-  const [numbers, setNumbers] = useState(false);
-  const [kindPick, setKindPick] = useState<KindPick>(null);
+  const [labels, setLabels] = useState<'clean' | 'names' | 'numbers'>('clean');
+  const [zoom, setZoom] = useState(1);
+  const [search, setSearch] = useState('');
   const [cover, setCover] = useState(false);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [hovered, setHovered] = useState<string | null>(null);
+  const [legendFocus, setLegendFocus] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   /** Ikasketa modua: flashcards, one arrow at a time; null when off. */
@@ -533,24 +658,47 @@ export function Belortzioak() {
   const [marks, setMarks] = useState<Marks>({});
   const [now, setNow] = useState(0);
   const [missing, setMissing] = useState(false);
-  const [view, setView] = useState<'irudiak' | 'egiturak'>('irudiak');
+  const [view, setView] = useState<View>('irudiak');
+  const [relationScope, setRelationScope] = useState<'plate' | 'all'>('all');
   const [startKey, setStartKey] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLOListElement>(null);
+  const fusionNav = useRef<HTMLDivElement>(null);
+  const layerNav = useRef<HTMLDivElement>(null);
 
   const q = quiz && !quiz.total ? null : quiz?.queue[0] ?? null;
   const sq = study?.queue[0] ?? null;
   const shown = plateOf(sq?.plate ?? q?.plate ?? plateId);
   const asked = sq ? (itemOf(shown, sq.key) ?? null) : q ? (itemOf(shown, q.key) ?? null) : null;
-  const list = scope === 'fusio' ? BEL_MERGED.map((g) => variant(g, kindPick)) : scope === 'denak' ? BEL_PLATES : BEL_PLATES.filter((p) => p.system === scope);
   const merged = mergedOf(shown);
+  const list = scope === 'fusio' ? BEL_MERGED.map((g) => g === merged ? shown : g.all) : scope === 'denak' ? BEL_PLATES : BEL_PLATES.filter((p) => p.system === scope);
+  const query = search.trim().toLocaleLowerCase('eu');
+  const visibleItems = !merged || !query || cover ? shown.items : shown.items.filter((it) =>
+    [it.name, it.group, it.tag, KIND.get(it.kind!)?.title, ...(it.accept ?? [])].some((v) => v?.toLocaleLowerCase('eu').includes(query)));
   // A merged figure's numbers come from several copies (two "3"s), so it always shows names.
-  const showNumbers = numbers && !merged;
+  const showNumbers = labels === 'numbers' && !merged;
   const at = list.findIndex((p) => p.id === shown.id);
-  const active = hovered ?? pinned;
+  const active = legendFocus ?? hovered ?? pinned;
   const activeItem = active ? itemOf(shown, active) : undefined;
   const quizMode: Mode = sq ? 'zer' : q ? q.kind : mode;
   const studying = !!study && !!sq;
+  const exploring = !quiz && !study && mode === 'esploratu';
+  const clean = exploring && labels === 'clean';
+  const pinnedItem = pinned ? itemOf(shown, pinned) : undefined;
+  const legend = useRef<HTMLOListElement>(null);
+
+  // Keep the corresponding name in view without scrolling the document or
+  // moving a row while the student is pointing at the list itself.
+  useEffect(() => {
+    const list = legend.current;
+    if (!list || list.matches(':hover, :focus-within')) return;
+    const row = list.querySelector<HTMLElement>('[data-active=true]');
+    if (!row) return;
+    const { top, bottom } = row.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    if (top < bounds.top) list.scrollTop += top - bounds.top;
+    else if (bottom > bounds.bottom) list.scrollTop += bottom - bounds.bottom;
+  }, [active, shown.id]);
 
   // Progress and preferences kept in this browser; whether this computer has the figures.
   useEffect(() => {
@@ -565,6 +713,7 @@ export function Belortzioak() {
         // Defaults are fine.
       }
       const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
+      if (window.location.hash === '#loturak') setView('loturak');
       if (hash) {
         const k = hash[1] ? decodeURIComponent(hash[1]) : null;
         setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
@@ -575,7 +724,6 @@ export function Belortzioak() {
       const fused = want ? BEL_MERGED_PLATES.find((p) => p.id === want) : undefined;
       if (fused) {
         setScope('fusio');
-        setKindPick(fused.merge!.kind ?? 'denak');
         setPlateId(fused.id);
       }
     });
@@ -588,8 +736,9 @@ export function Belortzioak() {
   // A link to `#egiturak/<key>` followed on this page (only the hash changes, nothing reloads).
   useEffect(() => {
     const onHash = () => {
+      if (window.location.hash === '#loturak') return setView('loturak');
       const hash = /^#egiturak(?:\/(.+))?$/.exec(window.location.hash);
-      if (!hash) return;
+      if (!hash) return setView('irudiak');
       const k = hash[1] ? decodeURIComponent(hash[1]) : null;
       setStartKey(k && BEL_STRUCTURE_KEYS.has(k) ? k : null);
       setView('egiturak');
@@ -619,30 +768,47 @@ export function Belortzioak() {
   }, [at, list, missing]);
 
   useEffect(() => {
-    const ol = strip.current;
-    const on = ol?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (ol && on) ol.scrollTo({ left: on.offsetLeft - ol.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' });
-  }, [shown.id, scope]);
+    for (const nav of [strip.current, fusionNav.current, layerNav.current]) {
+      const on = nav?.querySelector<HTMLElement>('[aria-current="true"], [aria-pressed="true"]');
+      if (!nav || !on) continue;
+      const centerActive = () => {
+        const row = nav.getBoundingClientRect();
+        const rect = on.getBoundingClientRect();
+        if (rect.left < row.left || rect.right > row.right) {
+          nav.scrollLeft += rect.left - row.left + (rect.width - row.width) / 2;
+        }
+      };
+      centerActive();
+    }
+  }, [shown.id, scope, view]);
 
   const known = (p: BelPlate) => p.items.filter((it) => (cards[it.key]?.b ?? 0) >= KNOWN).length;
   const pctKnown = (p: BelPlate) => Math.round((100 * known(p)) / Math.max(1, p.items.length));
-  const inScope = (sys: BelSystem | 'fusio') => scope === 'denak' || scope === 'fusio' || scope === sys;
-  const due = BEL_ITEMS.filter((x) => inScope(x.plate.system) && cards[x.item.key] && cards[x.item.key].due <= now);
+  const studyPool = scope === 'fusio'
+    ? shown.items.map((item) => ({ plate: shown, item }))
+    : BEL_ITEMS.filter((x) => scope === 'denak' || scope === x.plate.system);
+  const due = studyPool.filter((x) => cards[x.item.key] && cards[x.item.key].due <= now);
 
   /** By figure (the plates) or by structure (one structure in all its figures); `#egiturak/<key>` keeps it. */
-  const showView = (v: 'irudiak' | 'egiturak', key?: string | null) => {
+  const showView = (v: View, key?: string | null) => {
     setView(v);
-    if (v === 'egiturak') {
+    if (v !== 'irudiak') {
       setQuiz(null);
       setStudy(null);
+      setMode('esploratu');
+      setHovered(null);
+      setLegendFocus(null);
       if (key !== undefined) setStartKey(key && BEL_STRUCTURE_KEYS.has(key) ? key : null);
     }
     const url = new URL(window.location.href);
-    url.hash = v === 'egiturak' ? (key ? `egiturak/${encodeURIComponent(key)}` : 'egiturak') : '';
+    url.hash = v === 'egiturak' && key ? `egiturak/${encodeURIComponent(key)}` : v === 'irudiak' ? '' : v;
     window.history.replaceState(null, '', url);
   };
 
   const open = (p: BelPlate, keep?: string) => {
+    setSearch('');
+    setLegendFocus(null);
+    setZoom(1);
     setPlateId(p.id);
     setQuiz(null);
     setStudy(null);
@@ -654,20 +820,18 @@ export function Belortzioak() {
     window.history.replaceState(null, '', url);
   };
 
-  const optionsFor = (plate: BelPlate, item: BelItem): string[] => {
-    const pool = shuffle(plate.items.filter((i) => i.key !== item.key && sameKey(i.name) !== sameKey(item.name)));
-    // Siblings under the same heading first: they are the ones confused with each other.
-    pool.sort((a, b) => Number(b.group === item.group && !!item.group) - Number(a.group === item.group && !!item.group));
-    const names = new Set([item.name]);
-    for (const i of pool) {
-      if (names.size >= 4) break;
-      names.add(i.name);
-    }
-    for (const x of shuffle(BEL_ITEMS.filter((x) => x.plate.system === plate.system))) {
-      if (names.size >= 4) break;
-      if (sameKey(x.item.name) !== sameKey(item.name)) names.add(x.item.name);
-    }
-    return shuffle([...names]);
+  const openOriginal = (plate: BelPlate, key?: string) => {
+    showView('irudiak');
+    setMode('esploratu');
+    setScope('denak');
+    open(plate, key);
+  };
+  const openFusion = (group: BelMerged) => {
+    showView('irudiak');
+    setMode('esploratu');
+    setScope('fusio');
+    setLabels('clean');
+    open(group.all);
   };
 
   const fresh = (queue: Q[], review: boolean): Quiz | null => {
@@ -678,6 +842,7 @@ export function Belortzioak() {
   };
 
   const startPlate = (kind: 'zer' | 'non', only?: Q[]) => {
+    setLegendFocus(null);
     setStudy(null);
     setMode(kind);
     setHovered(null);
@@ -686,9 +851,10 @@ export function Belortzioak() {
   };
 
   const startReview = () => {
+    setLegendFocus(null);
     const t = clock();
     setNow(t);
-    const scoped = BEL_ITEMS.filter((x) => inScope(x.plate.system));
+    const scoped = studyPool;
     const dueNow = scoped.filter((x) => cards[x.item.key] && cards[x.item.key].due <= t).sort((a, b) => cards[a.item.key].due - cards[b.item.key].due);
     const weak = scoped.filter((x) => cards[x.item.key] && cards[x.item.key].due > t && cards[x.item.key].b < 3).sort((a, b) => cards[a.item.key].b - cards[b.item.key].b);
     const unseen = shuffle(scoped.filter((x) => !cards[x.item.key]));
@@ -706,13 +872,15 @@ export function Belortzioak() {
 
   /** Ikasketa modua: what is due, then what is weak, then new cards, in the systems chosen above. */
   const startIkasketa = (only?: { plate: string; key: string }[]) => {
+    setLegendFocus(null);
     const t = clock();
     setNow(t);
-    const items = BEL_ITEMS.filter((x) => inScope(x.plate.system)).map((x) => ({ plate: x.plate.id, key: x.item.key }));
+    const items = studyPool.map((x) => ({ plate: x.plate.id, key: x.item.key }));
+    const retry = only?.map((ref) => merged && itemOf(shown, ref.key) ? { ...ref, plate: shown.id } : ref);
     setQuiz(null);
     setHovered(null);
     setPinned(null);
-    setStudy(startStudy(only ?? buildStudyQueue(items, cards, t)));
+    setStudy(startStudy(retry ?? buildStudyQueue(items, cards, t)));
   };
 
   /** The student's verdict on the turned card: only the first try of a session moves its box. */
@@ -793,6 +961,7 @@ export function Belortzioak() {
   // Keys: ←/→ figures, L names ↔ numbers; in questions 1–4, space to turn, Enter next.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (view !== 'irudiak') return;
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (study) {
@@ -827,7 +996,17 @@ export function Belortzioak() {
       if (typing) return;
       if (e.key === 'ArrowRight' && at < list.length - 1) open(list[at + 1]);
       if (e.key === 'ArrowLeft' && at > 0) open(list[at - 1]);
-      if ((e.key === 'l' || e.key === 'L') && mode === 'esploratu' && !merged) setNumbers((v) => !v);
+      if (e.key === 'Escape') {
+        setLegendFocus(null);
+        setPinned(null);
+        setHovered(null);
+        setZoom(1);
+      }
+      if ((e.key === 'l' || e.key === 'L') && exploring) {
+        setLabels((v) => v === 'clean' ? 'names' : v === 'names' && !merged ? 'numbers' : 'clean');
+        setZoom(1);
+        setHovered(null);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -856,7 +1035,7 @@ export function Belortzioak() {
       // Without storage the marks last until the page closes.
     }
   };
-  const elsewhere = activeItem ? (SAME.get(structKey(activeItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
+  const elsewhere = pinnedItem && !covered(pinnedItem.key) ? (SAME.get(structKey(pinnedItem.name)) ?? []).filter((x) => x.plate.id !== shown.id) : [];
   const finished = quiz && !q;
 
   return (
@@ -864,65 +1043,88 @@ export function Belortzioak() {
       <LandNav current="belortzioak" help={<GuideButton tour="bel" />} />
       <TourHost tour="bel" />
       <section className={`ln-hero lab-hero plate-hero ${s.hero}`}>
-        <p className="eyebrow">Belortzioak · {BEL_PLATES.length} irudi, {BEL_ITEMS.length} egitura</p>
-        <h1>Gezia → izena</h1>
-        <p className="hero-lead">
-          <b>Esploratu</b>: pasatu sagua izen baten gainetik, eta haren egitura argituko da. <b>Zer da?</b> eta <b>Non dago?</b>: galdetu zeure buruari irudi batean. <b>Ikasketa modua</b>: txartelak irudi
-          guztietatik; huts egindakoak berriz agertzen dira, eta zure aurrerapenean gordetzen da. <b>Egituraka</b>: egitura bat, agertzen den irudi guztietan, ondokoekin eta apunteekin.
-        </p>
-        <div className={s.viewSwitch} role="tablist" aria-label="Nola ikasi">
-          <button role="tab" aria-selected={view === 'irudiak'} className={view === 'irudiak' ? 'is-on' : ''} onClick={() => showView('irudiak')}>
-            <b>Irudika</b>
-            <span>irudi bat, haren izen guztiak</span>
-          </button>
-          <button role="tab" aria-selected={view === 'egiturak'} className={view === 'egiturak' ? 'is-on' : ''} onClick={() => showView('egiturak', activeItem ? structKey(activeItem.name) : null)}>
-            <b>Egituraka</b>
-            <span>egitura bat, haren irudi guztiak</span>
-          </button>
-          <Link href="/irudiak/azkar?mota=bel" className={s.viewLink} title="Saio labur bat: egitura bat argituta, izena ezkutuan; hutsak lehenago itzultzen dira">
-            <b>Saio azkarra&nbsp;→</b>
-            <span>izenez izen, teklatuarekin</span>
-          </Link>
-          <Link href="/irudiak/lehentasunak" className={s.viewLink} title="15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, lehentasun handienetik hasita">
-            <b>Lehentasunez →</b>
-            <span>irudi guztiak, goitik behera</span>
-          </Link>
-          <Link href="/irudiak/gaia/15" className={s.viewLink} title="Gaika: apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
-            <b>Gaika →</b>
-            <span>apunteak + irudi guztiak</span>
-          </Link>
+        <h1>Belortzioak</h1>
+        <p className="hero-lead">{BEL_PLATES.length} irudi · {BEL_ITEMS.length} egitura</p>
+        <div className={s.viewBar}>
+          <div className={s.viewSwitch} role="tablist" aria-label="Nola ikasi">
+            <button role="tab" aria-selected={view === 'irudiak' && !merged} className={view === 'irudiak' && !merged ? 'is-on' : ''} onClick={() => merged ? openOriginal(plateOf(pinnedItem?.from ?? merged.base), pinnedItem?.key) : showView('irudiak')}>
+              <b>Irudika</b>
+            </button>
+            <button role="tab" aria-selected={view === 'irudiak' && !!merged} className={view === 'irudiak' && merged ? 'is-on' : ''} onClick={() => openFusion(fusionFor(shown))}>
+              <b>Fusionatuak</b>
+            </button>
+            <button role="tab" aria-selected={view === 'egiturak'} className={view === 'egiturak' ? 'is-on' : ''} onClick={() => showView('egiturak', activeItem ? structKey(activeItem.name) : null)}>
+              <b>Egituraka</b>
+            </button>
+            <button role="tab" aria-selected={view === 'loturak'} className={view === 'loturak' ? 'is-on' : ''} onClick={() => { setRelationScope('all'); showView('loturak'); }}>
+              <b>Loturak</b>
+            </button>
+          </div>
+          <nav className={s.viewLinks} aria-label="Irudiak lantzeko aukerak">
+            <Link href="/irudiak/azkar?mota=bel" className={s.viewLink} title="Saio labur bat: egitura bat argituta, izena ezkutuan; hutsak lehenago itzultzen dira">
+              <b>Saio azkarra&nbsp;→</b>
+            </Link>
+            <Link href="/irudiak/lehentasunak" className={s.viewLink} title="15. gaitik aurrerako irudi guztiak, PDFetakoak eta Belortzioak, lehentasun handienetik hasita">
+              <b>Lehentasunez →</b>
+            </Link>
+            <Link href="/irudiak/gaia/15" className={s.viewLink} title="Gaika: apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+              <b>Gaika →</b>
+            </Link>
+          </nav>
         </div>
       </section>
 
-      {view === 'egiturak' ? (
-        <BelStructures key={startKey ?? ''} start={startKey} onOpen={(p, k) => (showView('irudiak'), open(p, k))} />
+      {view === 'loturak' ? (
+        <BelRelations plate={shown} initialScope={relationScope} marks={marks} onOpen={openOriginal} onStructure={(k) => showView('egiturak', k)} />
+      ) : view === 'egiturak' ? (
+        <BelStructures key={startKey ?? ''} start={startKey} onOpen={openOriginal} />
       ) : (
-      <section className="lab plates">
+      <section className={`lab plates ${s.lab}`}>
         <div className={`lab-controls ${s.controls}`}>
-          <div className="qz-kinds" role="group" aria-label="Sistema" data-tour="bel-sistemak">
-            {(['denak', ...BEL_SYSTEMS.map((x) => x.id), 'fusio'] as Scope[]).map((sc) => (
+          {merged ? (
+            <div ref={fusionNav} className={s.fusionNav} role="group" aria-label="Irudi fusionatuak" data-tour="bel-sistemak">
+              {BEL_MERGED.map((g) => (
+                <button key={g.id} aria-pressed={g === merged} disabled={studying || (!!quiz?.review && !finished)} onClick={() => openFusion(g)}>
+                  {g.title.replace(', fusionatuta', '')} <small>{g.all.items.length}</small>
+                </button>
+              ))}
+            </div>
+          ) : <div className="qz-kinds" role="group" aria-label="Sistema" data-tour="bel-sistemak">
+            {(['denak', ...BEL_SYSTEMS.map((x) => x.id)] as const).map((sc) => (
               <button
                 key={sc}
-                className={`${scope === sc ? 'is-on' : ''}${sc === 'fusio' ? ` ${s.fusioBtn}` : ''}`}
-                title={sc === 'fusio' ? 'Irudi berak, kopia guztietako izenak batera' : undefined}
+                className={scope === sc ? 'is-on' : ''}
                 onClick={() => {
                   setScope(sc);
-                  if (sc === 'fusio') return void (!merged && open(variant(BEL_MERGED[0], kindPick)));
-                  const first = sc === 'denak' ? BEL_PLATES[0] : BEL_PLATES.find((p) => p.system === sc)!;
-                  if ((sc !== 'denak' && shown.system !== sc) || merged) open(first);
+                  if (sc !== 'denak' && shown.system !== sc) open(BEL_PLATES.find((p) => p.system === sc)!);
                 }}
               >
-                {sc === 'denak' ? 'Denak' : sc === 'fusio' ? 'Fusionatuak' : BEL_SYSTEMS.find((x) => x.id === sc)!.short}
+                {sc === 'denak' ? 'Denak' : BEL_SYSTEMS.find((x) => x.id === sc)!.short}
               </button>
             ))}
-          </div>
+          </div>}
           <button className={`btn small primary ${s.reviewBtn}${study ? ' is-on' : ''}`} data-tour="ikasketa" onClick={() => startIkasketa()} title="Txartelak: gezi bat argitzen da, izena pentsatu, buelta eman eta esan asmatu duzun. Huts egindakoak berriz agertzen dira.">
             Ikasketa modua
             {due.length > 0 && <span className={s.due}>{due.length}</span>}
           </button>
         </div>
 
-        <ol className={`plate-strip ${s.strip}`} aria-label="Irudiak" ref={strip} data-tour="bel-irudiak">
+        {merged ? (
+          <div ref={layerNav} className={s.kinds} role="group" aria-label="Egitura mota" data-tour="bel-irudiak">
+            <button className={shown === merged.all ? 'is-on' : ''} aria-pressed={shown === merged.all} onClick={() => open(merged.all)} disabled={studying || (!!quiz?.review && !finished)}>
+              Denak <small>{merged.all.items.length}</small>
+            </button>
+            {merged.kinds.map((k) => {
+              const def = KIND.get(k.kind)!;
+              return (
+                <button key={k.kind} className={shown === k.plate ? 'is-on' : ''} aria-pressed={shown === k.plate} style={{ ['--kc' as string]: def.color }} onClick={() => open(k.plate)} disabled={studying || (!!quiz?.review && !finished)}>
+                  <i aria-hidden="true" />
+                  {def.title} <small>{k.plate.items.length}</small>
+                </button>
+              );
+            })}
+          </div>
+        ) : <ol className={`plate-strip ${s.strip}`} aria-label="Irudiak" ref={strip} data-tour="bel-irudiak">
           {list.map((p, i) => {
             const pc = pctKnown(p);
             return (
@@ -935,30 +1137,62 @@ export function Belortzioak() {
               </li>
             );
           })}
-        </ol>
+        </ol>}
 
         <div className={`lab-main ${s.main}`}>
-          <Figure
-            plate={shown}
-            mode={quizMode}
-            numbers={showNumbers}
-            covered={covered}
-            active={quiz ? null : active}
-            onHover={setHovered}
-            onPick={pick}
-            marks={marks}
-            onMark={mark}
-            asked={asked}
-            answered={!!quiz?.done || !!quiz?.revealed || !!study?.flipped}
-            tap={quiz?.tap ?? null}
-            onTap={tapAt}
-            missing={missing}
-            tour="bel-irudia"
-          />
+          <div className={s.viewer}>
+            {exploring && (
+              <div className={s.tools}>
+                <div role="group" aria-label="Irudiaren etiketak">
+                  <button aria-pressed={clean} onClick={() => setLabels('clean')}>Irudia</button>
+                  <button aria-pressed={!clean && !showNumbers} onClick={() => { setLabels('names'); setZoom(1); }}>Izenak</button>
+                  {!merged && <button aria-pressed={showNumbers} onClick={() => { setLabels('numbers'); setZoom(1); }}>Zenbakiak</button>}
+                    <button onClick={() => { setRelationScope('plate'); showView('loturak'); }} className={s.practiceLink}>Loturak landu →</button>
+                </div>
+                {clean && (
+                  <div role="group" aria-label="Zooma">
+                    <button disabled={zoom === 1} aria-label="Txikitu" onClick={() => setZoom(zoom - 0.5)}>−</button>
+                    <button aria-label="Berrezarri zooma" onClick={() => setZoom(1)}>{zoom * 100}%</button>
+                    <button disabled={zoom === 4} aria-label="Handitu" onClick={() => setZoom(zoom + 0.5)}>+</button>
+                  </div>
+                )}
+              </div>
+            )}
+            <Figure
+              key={`${shown.id}-${clean && zoom > 1 ? pinned ?? 'zoom' : 'fit'}`}
+              plate={shown}
+              mode={quizMode}
+              numbers={showNumbers}
+              clean={clean}
+              zoom={clean ? zoom : 1}
+              focusPoint={pinnedItem?.targets[0]}
+              previewPoint={legendFocus ? activeItem?.targets[0] : undefined}
+              covered={covered}
+              active={quiz ? null : active}
+              onHover={(key) => { setLegendFocus(null); setHovered(key); }}
+              onPick={pick}
+              marks={marks}
+              asked={asked}
+              answered={!!quiz?.done || !!quiz?.revealed || !!study?.flipped}
+              tap={quiz?.tap ?? null}
+              onTap={tapAt}
+              missing={missing}
+              tour="bel-irudia"
+            />
+            {exploring && (
+              <div className={s.readout}>
+                <div role="status">
+                  {activeItem ? <><b>{activeItem.tag}</b> {covered(activeItem.key) ? 'Sakatu izena ikusteko' : activeItem.name}</> :
+                    clean && zoom > 1 ? 'Arrastatu irudia mugitzeko' : 'Pasatu sagua egituraren gainetik edo ukitu irudian'}
+                </div>
+                {pinnedItem && <button onClick={() => setPinned(null)} aria-label="Kendu hautapena">×</button>}
+              </div>
+            )}
+          </div>
 
           <aside className={`lab-side ${s.side}`}>
             <p className="kicker">
-              {merged ? 'Fusionatua' : BEL_SYSTEMS.find((x) => x.id === shown.system)?.short} · {shown.sub}
+              {merged ? `${new Set(shown.items.map((it) => it.from)).size} irudi · ${shown.items.length} kokapen` : `${BEL_SYSTEMS.find((x) => x.id === shown.system)?.short} · ${shown.sub}`}
               {quiz?.review && !finished && <span className={s.reviewTag}>Errepasoa</span>}
               {study && <span className={s.reviewTag}>Ikasketa modua</span>}
             </p>
@@ -976,23 +1210,6 @@ export function Belortzioak() {
               </button>
             </div>
 
-            {merged && (
-              <div className={s.kinds} role="group" aria-label="Egitura mota">
-                {merged.kinds.map((k) => {
-                  const def = KIND.get(k.kind)!;
-                  return (
-                    <button key={k.kind} className={shown.id === k.plate.id ? 'is-on' : ''} style={{ ['--kc' as string]: def.color }} onClick={() => (setKindPick(k.kind), open(k.plate))} disabled={!!quiz?.review && !finished}>
-                      <i aria-hidden="true" />
-                      {def.title} <small>{k.plate.items.length}</small>
-                    </button>
-                  );
-                })}
-                <button className={shown.id === merged.all.id ? 'is-on' : ''} onClick={() => (setKindPick('denak'), open(merged.all))} disabled={!!quiz?.review && !finished}>
-                  Denak <small>{merged.all.items.length}</small>
-                </button>
-              </div>
-            )}
-
             {study && (
               <StudyCard
                 study={study}
@@ -1005,29 +1222,52 @@ export function Belortzioak() {
                 onMixed={startReview}
                 onOpen={(key) => {
                   const x = findItem(key);
-                  if (x) (setMode('esploratu'), open(x.plate, key));
+                  if (x) openOriginal(x.plate, key);
                 }}
               />
             )}
 
             {!quiz && !study && mode === 'esploratu' && (
               <>
-                <ol className={s.legend} onPointerLeave={() => setHovered(null)}>
-                  {shown.items.map((it, i) => {
+                <div className={s.listTitle}>
+                  {merged && !cover ? (
+                    <input type="search" value={search} placeholder="Bilatu egitura…" aria-label="Bilatu egitura" onChange={(e) => setSearch(e.target.value)} />
+                  ) : <strong>Egiturak · {shown.items.length}</strong>}
+                  <button aria-pressed={cover} onClick={() => { setCover(!cover); setRevealed(new Set()); }}>
+                    {cover ? 'Erakutsi izenak' : 'Estali izenak'}
+                  </button>
+                </div>
+                <ol ref={legend} key={shown.id} className={s.legend}>
+                  {!visibleItems.length && <li className={s.noResults}>Ez dago bat datorren egiturarik.</li>}
+                  {visibleItems.map((it, i) => {
                     const hidden = covered(it.key);
                     // On a merged figure with every kind, the kinds head the list; within one kind, the legend's own headings.
                     const headOf = (x: BelItem | undefined) => (merged && !shown.merge!.kind ? (x?.kind ? KIND.get(x.kind)!.title : undefined) : x?.group);
-                    const head = headOf(it) && headOf(it) !== headOf(shown.items[i - 1]) ? headOf(it) : null;
+                    const head = headOf(it) && headOf(it) !== headOf(visibleItems[i - 1]) ? headOf(it) : null;
                     const b = cards[it.key]?.b ?? 0;
                     return (
                       <Fragment key={it.key}>
                         {head && <li className={s.groupHead}>{head}</li>}
-                        <li className={`${active === it.key ? s.isOn : ''}${hidden ? ` ${s.isCovered}` : ''}`} onPointerEnter={() => setHovered(it.key)}>
-                          <button onClick={() => mark(it.key)} aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : `${it.tag}: ${it.name}`}>
+                        <li className={`${s.row} ${active === it.key ? s.isOn : ''}${hidden ? ` ${s.isCovered}` : ''}`}
+                          onPointerEnter={(e) => e.pointerType !== 'touch' && setLegendFocus(it.key)}
+                          onPointerLeave={() => setLegendFocus(null)}>
+                          <button onClick={() => pick(it.key)} aria-pressed={pinned === it.key} data-active={active === it.key}
+                            onFocus={(e) => e.currentTarget.matches(':focus-visible') && setLegendFocus(it.key)} onBlur={() => setLegendFocus(null)}
+                            aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : `${it.tag}: ${it.name}`}>
                             <span className={`num-chip${it.ink ? ` ${s.chipRed}` : ''}${markClass(marks[it.key], s.chipMarkRed, s.chipMarkOrange)}${it.kind ? ` ${s.chipKind}` : ''}`} style={kindColor(it)}>{it.tag}</span>
                             <span className={s.legendName}>{hidden ? 'Sakatu ikusteko' : it.name}</span>
+                            {it.from && !hidden && <small className={s.source} title={plateOf(it.from).title}>{Number(it.from.slice(1))}. or.</small>}
                             {cards[it.key] && <span className={`${s.meter} ${b >= KNOWN ? s.isKnown : s.isWeak}`} title={b >= KNOWN ? 'Badakizu' : 'Errepasatzeko'} />}
                           </button>
+                          {!hidden && (
+                            <button className={s.flag} onClick={() => mark(it.key)}
+                              title="Markatu gorriz, laranjaz edo kendu marka"
+                              aria-label={`${it.name} · ${marks[it.key] === 1 ? 'Gorria' : marks[it.key] === 2 ? 'Laranja' : 'Markatu'}`}>
+                              <svg width="16" height="16" viewBox="0 0 20 20" fill={marks[it.key] === 1 ? '#c83232' : marks[it.key] === 2 ? '#ee9612' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M5 17V3h10v14l-5-3.5Z" />
+                              </svg>
+                            </button>
+                          )}
                         </li>
                       </Fragment>
                     );
@@ -1041,35 +1281,25 @@ export function Belortzioak() {
                     </ul>
                   </div>
                 )}
-                {elsewhere.length > 0 && activeItem && (
+                {elsewhere.length > 0 && pinnedItem && (
                   <div className={s.elsewhere}>
-                    <span>«{activeItem.name}» beste irudietan:</span>
+                    <span>«{pinnedItem.name}» beste irudietan</span>
                     {elsewhere.map((x) => (
-                      <button key={x.item.key} className="btn small ghost" onClick={() => open(x.plate, x.item.key)}>
+                      <button key={x.item.key} className="btn small ghost" onClick={() => openOriginal(x.plate, x.item.key)}>
                         {x.plate.title}
                       </button>
                     ))}
-                    <button className="btn small" onClick={() => showView('egiturak', structKey(activeItem.name))} title="Egitura hau agertzen den irudi guztiak, ondoz ondo, ondokoekin eta apunteekin">
+                    <button className="btn small" onClick={() => showView('egiturak', structKey(pinnedItem.name))} title="Egitura hau agertzen den irudi guztiak, ondoz ondo, ondokoekin eta apunteekin">
                       Guztiak batera →
                     </button>
                   </div>
                 )}
-                <div className="lab-actions">
-                  <button className={`btn small ghost${cover ? ' is-on' : ''}`} aria-pressed={cover} onClick={() => (setCover((v) => !v), setRevealed(new Set()))} title="Izenak estali; sakatu bakoitza ikusteko">
-                    Estali izenak
-                  </button>
-                  {!merged && (
-                    <button className={`btn small ghost${numbers ? ' is-on' : ''}`} aria-pressed={numbers} onClick={() => setNumbers((v) => !v)} title="Izenak irudiaren alboan, ala zenbakiak irudian (L)">
-                      {numbers ? 'Izenak alboan' : 'Zenbakiak irudian'}
-                    </button>
-                  )}
-                </div>
                 <p className={s.markHint}>
                   <i aria-hidden="true" />
                   <i aria-hidden="true" />
-                  Sakatu izen bat: gorria → laranja → kendu
+                  Markak · gorria → laranja → kendu
                 </p>
-                <p className={`lab-keys ${s.keysHint}`}>Teklak: ← → irudiak · L izenak/zenbakiak</p>
+                <p className={`lab-keys ${s.keysHint}`}>← → irudiak · L etiketak · Esc berrezarri</p>
               </>
             )}
 
@@ -1208,7 +1438,7 @@ export function Belortzioak() {
                         if (!x) return null;
                         return (
                           <li key={m.key}>
-                            <button onClick={() => (setMode('esploratu'), open(x.plate, m.key))}>
+                            <button onClick={() => openOriginal(x.plate, m.key)}>
                               <span className={`num-chip${x.item.ink ? ` ${s.chipRed}` : ''}`}>{x.item.tag}</span> {x.item.name} <small>· {x.plate.title}</small>
                             </button>
                           </li>
@@ -1261,6 +1491,26 @@ export function Belortzioak() {
             </div>
           </aside>
         </div>
+        {merged && exploring && (
+          <div className={s.sources}>
+            <section>
+              <h3>Jatorrizko irudiak</h3>
+              {Object.keys(shown.imgTransforms ?? {}).map((id) => (
+                <button key={id} onClick={() => openOriginal(plateOf(id), pinnedItem?.from === id ? pinnedItem.key : undefined)}>
+                  <small>{Number(id.slice(1))}. or.</small> {plateOf(id).title}
+                </button>
+              ))}
+            </section>
+            {!!merged.companionPlates.length && (
+              <section>
+                <h3>Enbrioi bera beste ikuspegi batetik</h3>
+                {merged.companionPlates.map((p) => (
+                  <button key={p.id} onClick={() => openOriginal(p)}><small>{Number(p.id.slice(1))}. or.</small> {p.title}</button>
+                ))}
+              </section>
+            )}
+          </div>
+        )}
       </section>
       )}
       <LandFoot>

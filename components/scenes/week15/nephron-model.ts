@@ -1,4 +1,4 @@
-import { add, mix3, mul, norm, sub, type V3 } from '@/lib/three-d/math';
+import { add, cross, mix3, mul, norm, sub, type V3 } from '@/lib/three-d/math';
 import { curve3 } from '@/lib/three-d/mesh';
 import { cupShell, mergeParts, plate, resample, vessel, vesselPieces, type Parts, type VesselOptions } from '@/lib/three-d/organic';
 import type { Item3 } from '@/lib/three-d/scene';
@@ -221,29 +221,40 @@ export function nephronModel(pose: NephronPose, o: NephronOpts = {}) {
     const end = drawn[drawn.length - 1];
     // The cup's mouth turned partly to the viewer, so the glomerulus shows inside it.
     const axis = norm(add(norm(sub(end, drawn[drawn.length - 4])), [0, 0, 0.9]));
-    const Rc = 0.3 * site.sc;
-    const C = add(end, mul(axis, Rc * 0.62));
+    const Rc = (0.15 + 0.19 * bow) * site.sc;
+    // Keep the urinary pole seated on the tubule while the opposite rim advances.
+    const C = add(end, mul(axis, Rc - 0.042 * site.sc));
+    const side = norm(cross([0, 0, 1], axis));
+    const up = cross(axis, side);
     if (bow > 0.01) {
       const cc = tone(PCT_C);
-      put(`bow${n}`, 'kapsula-glomerularra', cupShell({ center: C, axis, radius: Rc * (0.55 + 0.45 * bow), thick: 0.085 * site.sc, wrap: 0.15 + 0.6 * bow }), cc, 1, { deep: darker(cc), groups: ['korpuskulua', 'nefrona'] });
-      if (main) pts['kapsula-glomerularra'] = add(C, add(mul(axis, -Rc * 0.7), [0.05, -0.2, 0.24]));
+      put(`bow${n}`, 'kapsula-glomerularra', cupShell({ center: C, axis, radius: Rc, thick: 0.052 * site.sc, wrap: 0.15 + 0.5 * bow }), cc, 1, { deep: darker(cc), groups: ['korpuskulua', 'nefrona'] });
+      if (main) pts['kapsula-glomerularra'] = add(C, mul(up, Rc * 0.93));
     }
     // The glomerulus: a tuft of capillary loops from a branch of the renal artery, pushing into the cup.
     if (glom > 0.01) {
-      const g = ss(0.25, 1, glom);
-      const side = norm([-axis[1], axis[0], 0.3]);
-      const up = norm([axis[1] * 0.3, -axis[0] * 0.3, 1]);
-      const lobes = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0.6, 0.6, 0.5], [-0.6, -0.6, 0.5]].map(([a, b, c]) =>
-        blobParts({ center: add(add(C, mul(axis, 0.04 + 0.08 * c)), add(mul(side, a * 0.1 * site.sc * g), mul(up, b * 0.1 * site.sc * g))), radii: [0.13 * site.sc * g, 0.12 * site.sc * g, 0.12 * site.sc * g], rings: 8, sides: 10 }),
-      );
-      put(`glo${n}`, 'glomeruluak', mergeParts(lobes), UC.glom, 1, { deep: UC.aortaDeep, tissue: 'vessel', groups: ['korpuskulua'] });
-      const pole = add(C, mul(axis, Rc * 0.9));
-      const affLine = L([add(pole, add(mul(axis, 0.7 * site.sc), mul(side, 0.3 * site.sc))), add(pole, add(mul(axis, 0.4 * site.sc), mul(side, 0.12 * site.sc))), add(C, mul(side, 0.04))], 10);
-      const effLine = L([add(C, mul(side, -0.04)), add(pole, add(mul(axis, 0.4 * site.sc), mul(side, -0.14 * site.sc))), add(pole, add(mul(axis, 0.65 * site.sc), mul(side, -0.38 * site.sc)))], 10);
-      vess(`aff${n}`, 'arteriola-aferentea', affLine, UC.aorta, { r0: 0.042 * site.sc, r1: 0.036 * site.sc, sides: 8, n: 12 }, glom, 1, { tissue: 'vessel', deep: UC.aortaDeep, groups: ['giltzurrun-arteriak'] });
-      vess(`eff${n}`, 'arteriola-eferentea', effLine, '#3b82f6', { r0: 0.032 * site.sc, r1: 0.036 * site.sc, sides: 8, n: 12 }, ss(0.3, 1, glom), 1, { tissue: 'vessel' });
+      // Approach from the renal branch. All loops share two poles, never the lumen of the tubule.
+      const center = add(end, mul(axis, site.sc * lerp(0.69, 0.32, ss(0.25, 1, glom))));
+      const local = (x: number, y: number, z: number) =>
+        add(center, mul(add(add(mul(side, x), mul(up, y)), mul(axis, z)), site.sc));
+      const inlet = local(0.072, 0, 0.14), outlet = local(-0.072, 0, 0.14);
+      const affLine = L([local(0.32, 0, 0.87), local(0.12, 0, 0.49), inlet], 10);
+      const effLine = L([outlet, local(-0.14, 0, 0.49), local(-0.38, 0, 0.81)], 10);
+      const fill = ss(0.22, 0.78, glom);
+      if (fill > 0.001) {
+        const loops = Array.from({ length: 6 }, (_, i) => {
+          const a = i * Math.PI / 3;
+          const bend = (angle: number, r: number, depth: number) => local(r * Math.cos(angle), r * Math.sin(angle), depth);
+          const line = L([inlet, bend(a - 0.24, 0.19, 0.07), bend(a, 0.15, -0.12),
+            bend(a + 0.36, 0.1, -0.16), bend(a + 0.48, 0.15, 0.04), outlet], 18);
+          return vessel(line, { r0: 0.032 * site.sc, r1: 0.025 * site.sc, sides: 7, n: 16 }, fill);
+        });
+        put(`glo${n}`, 'glomeruluak', mergeParts(loops), UC.glom, 1, { deep: UC.aortaDeep, tissue: 'vessel', groups: ['korpuskulua'], outline: false });
+      }
+      vess(`aff${n}`, 'arteriola-aferentea', affLine, UC.aorta, { r0: 0.048 * site.sc, r1: 0.042 * site.sc, sides: 8, n: 12 }, ss(0, 0.22, glom), 1, { tissue: 'vessel', deep: UC.aortaDeep, groups: ['giltzurrun-arteriak'] });
+      vess(`eff${n}`, 'arteriola-eferentea', effLine, '#3b82f6', { r0: 0.032 * site.sc, r1: 0.036 * site.sc, sides: 8, n: 12 }, ss(0.78, 1, glom), 1, { tissue: 'vessel' });
       if (main) {
-        pts['glomeruluak'] = add(C, add(mul(side, 0.16), [0, 0.12, 0.22]));
+        pts['glomeruluak'] = local(0.09, 0.15, 0.07);
         pts['arteriola-aferentea'] = add(affLine[5], [0.05, 0.05, 0.08]);
         pts['arteriola-eferentea'] = add(effLine[5], [0.05, -0.05, 0.08]);
         pts['giltzurrun-arteriak'] = affLine[0];

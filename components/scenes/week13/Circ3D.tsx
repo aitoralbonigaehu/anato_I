@@ -166,6 +166,7 @@ export const Fetal3D = veinStage({
       names: [{ id: 'birikak', p: 'birikakR', text: 'Birikak', sub: '(erresistentzia handia)' }, { id: 'birika-arteria', small: true }, { id: 'hodi-arteriosoa', from: 0.3 }],
       note: 'Biriketan erresistentzia handia: odol gutxi heltzen da; gehiena hodi arteriosotik aortara pasatzen da',
       flows: [TO_PT, DUCT, ...LUNG_TRICKLE],
+      trace: 1,
     },
     {
       cam: C_HEAD,
@@ -183,6 +184,7 @@ export const Fetal3D = veinStage({
       note: 'Zilborreko arterietako odola (%58 inguru) karenara itzultzen da berriz oxigenatzeko',
       marks: [{ p: 'zilbor-arteriakR', text: '%58', dx: -18, dy: -12 }],
       flows: [DESC, ...TO_PLACENTA],
+      trace: 1,
     },
     {
       cam: orbit(-20, 4, 9, [0, -5.4, -0.2], SH),

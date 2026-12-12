@@ -7,6 +7,7 @@ import { getWeek, nameOf, weeks } from '@/content/registry';
 import { IconCheck, IconClose } from './icons';
 import { competenceLevel, isDue, recordAnswer, useAnswers, type Answers } from './answers';
 import { topicNo } from '@/content/topic-no';
+import { microQuestionOrder } from '@/lib/sim/question-order';
 
 interface QuestionsProps {
   week: number;
@@ -132,6 +133,7 @@ export function Questions({ week: startWeek, onClose, onGoto, onFind, concept, r
   const mastered = keys.filter((k) => competenceLevel(answers, KEY_IDS.get(k) ?? []) === 'menderatuta').length;
   const due = new Set(inScope.filter((q) => isDue(answers[q.id], now)).map((q) => compKey(q.comp, q.concept))).size;
   const q = pool[i];
+  const shown = q?.source === 'urratsa' ? microQuestionOrder(q.options.length, q.question) : q?.options.map((_, k) => k) ?? [];
   const finished = i >= pool.length;
   const exam = mode === 'azterketa';
   const ok = log.filter((l) => l.picked === l.q.answer).length;
@@ -174,9 +176,9 @@ export function Questions({ week: startWeek, onClose, onGoto, onFind, concept, r
     if (!q || finished) return;
     const key = e.key.toLowerCase();
     const n = /^[1-9]$/.test(key) ? Number(key) - 1 : /^[a-i]$/.test(key) ? key.charCodeAt(0) - 97 : -1;
-    if (picked === null && n >= 0 && n < q.options.length) {
+    if (picked === null && n >= 0 && n < shown.length) {
       e.preventDefault();
-      choose(n);
+      choose(shown[n]);
     } else if (picked === null && (key === 's' || e.key === 'ArrowRight')) {
       e.preventDefault();
       skip();
@@ -348,12 +350,12 @@ export function Questions({ week: startWeek, onClose, onGoto, onFind, concept, r
             </div>
             <p className="quiz-question">{q.question}</p>
             <div className="quiz-options">
-              {q.options.map((o, k) => {
+              {shown.map((k, pos) => {
                 const state = picked === null ? '' : exam ? (k === picked ? ' is-picked' : ' is-faded') : k === q.answer ? ' is-right' : k === picked ? ' is-wrong' : ' is-faded';
                 return (
-                  <button key={k} className={`quiz-option${state}`} disabled={picked !== null} onClick={() => choose(k)} aria-keyshortcuts={`${k + 1} ${String.fromCharCode(65 + k)}`}>
-                    <span className="opt-letter">{String.fromCharCode(65 + k)}</span>
-                    {o}
+                  <button key={k} className={`quiz-option${state}`} disabled={picked !== null} onClick={() => choose(k)} aria-keyshortcuts={`${pos + 1} ${String.fromCharCode(65 + pos)}`}>
+                    <span className="opt-letter">{String.fromCharCode(65 + pos)}</span>
+                    {q.options[k]}
                   </button>
                 );
               })}

@@ -420,7 +420,7 @@ const specVol: StageSpec<BodyPose, BodyOpts> = {
       names: [
         { id: 'neurona-sentsitiboa', p: [0.25, 2.75, -0.225], text: 'Gorantz garunera', small: true, from: 0.3 },
         { id: 'talamoa', text: 'Sinapsiak burmuinean', small: true, from: 0.6 },
-        { id: 'kortex-sentsitiboa', text: 'Kortex sentsitiboa', from: 0.8 },
+        { id: 'kortex-sentsitiboa', p: [0.308, 4.22, -0.09], text: 'Kortex sentsitiboa', from: 0.8 },
       ],
       note: 'Axoiek gorantz eramaten dute (batzuetan gongoileko axoia zuzenean); burmuinean sinapsiak egin ondoren, kortex sentsitibora',
     },
@@ -434,7 +434,7 @@ const specVol: StageSpec<BodyPose, BodyOpts> = {
       names: [
         { id: 'kortex-sentsitiboa', text: 'Kortex sentsitiboa', sub: 'konturatzen gara' },
         { id: 'kortex-motorra', text: 'Kortex motorra', sub: 'erantzuna', from: 0.3 },
-        { id: 'motoneurona', text: 'Axoia beherantz', small: true, from: 0.6 },
+        { id: 'motoneurona', p: [0.025, 3.1, -0.19], text: 'Axoia beherantz', small: true, from: 0.6 },
       ],
       note: 'Kortex sentsitiboan konturatzen gara zer sentitzen ari garen; neurona batek kortex motorrera pasatzen du, erantzuna emateko',
     },
@@ -722,7 +722,7 @@ const specCns31: StageSpec<BodyPose, BodyOpts> = {
 export const Cns31 = withGeo(poseStage19(specCns31, build));
 
 export const S_VOL31 = [0, 0.16, 0.36, 0.58, 0.78] as const;
-const specVol31: StageSpec<BodyPose, BodyOpts> = {
+export const specVol31: StageSpec<BodyPose, BodyOpts> = {
   S: S_VOL31,
   pose: { ...BP0, hand: 1 },
   opts: {},
@@ -780,22 +780,23 @@ const specVol31: StageSpec<BodyPose, BodyOpts> = {
       dim: ['kortex-sentsitiboa', 'kortex-motorra', 'motoneurona'],
       names: [
         { id: 'kortex-motorra', text: 'Kortex motorra', sub: 'agindua' },
-        { id: 'motoneurona', text: 'Neurona motorra', sub: 'axoia beherantz, gai zuritik', from: 0.5 },
+        { id: 'motoneurona', p: [0.025, 3.1, -0.19], text: 'Neurona motorra', sub: 'axoia beherantz, gai zuritik', from: 0.5 },
       ],
       note: 'Kortex somatosentsitiboak kortex motorrari pasatzen dio informazioa; honek agindua bidaltzen du, axoiak beherantz',
     },
     {
-      to: { motor: 1 },
-      run: [0.05, 0.8],
-      cam: FRONT19(9, [0.5, 1.9, -0.1], 10, 4),
+      to: { motor: 1, withdrawal: 1 },
+      run: [0.05, 0.9],
+      cam: FRONT19(8.7, [1.1, 1.12, -0.1], 7, 3),
       fit: false,
       glide: 0.06,
-      dim: ['motoneurona', 'muskulu-ildaskatuak'],
+      dim: ['motoneurona', 'muskulu-ildaskatuak', 'larruazala'],
       names: [
         { id: 'motoneurona', text: 'Aurreko sustraitik', sub: 'agindu motorra' },
-        { id: 'muskulu-ildaskatuak', text: 'Muskulua', sub: 'eskua kendu', from: 0.6 },
+        { id: 'muskulu-ildaskatuak', text: 'Muskulua', sub: 'uzkurtu egiten da', from: 0.6 },
+        { id: 'larruazala', text: 'Eskua', sub: 'estimulutik urrundu da', from: 0.80 },
       ],
-      note: 'Agindu motorra aurreko sustraitik ateratzen da eta muskuluan mugimendua: dena milisegundutan',
+      note: 'Agindua muskulura iristean, muskulua uzkurtu eta eskua kentzen dugu.',
     },
   ],
 };

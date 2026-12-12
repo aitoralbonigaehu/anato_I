@@ -211,12 +211,12 @@ const spec15: StageSpec<DescentPose, DescentOpts> = {
       glide: 0.05,
       dim: ['iztai-hodia', 'geruza-baginala', 'hodi-deferentea', 'barrabila'],
       names: [
-        { id: 'iztai-hodia', sub: 'luzapenaren hormak estutu: ia itxita', from: 0.25 },
+        { id: 'iztai-hodia', sub: 'odol-hodien eta nerbioen pasabidea', from: 0.25 },
         { id: 'geruza-baginala', small: true, from: 0.45 },
         { id: 'hodi-deferentea', sub: 'iztai hoditik pasatzen da', from: 0.6 },
         { id: 'luzapen-baginala', small: true },
       ],
-      note: 'Jaiotzean barrabilak eskrotoan; luzapen baginalaren hormak estutu: iztai hodia, ez guztiz itxita (nerbioak, arteriak, zainak, hodi deferentea). Gubernakulua desagertzen da',
+      note: 'Barrabila eskrotora jaitsi ondoren, luzapen baginalaren goiko zatia itxi ohi da. Iztai hoditik hodi deferentea, odol-hodiak eta nerbioak igarotzen dira.',
     },
   ],
 };

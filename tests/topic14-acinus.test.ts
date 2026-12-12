@@ -49,7 +49,8 @@ describe('topic 14: bronchioles and alveoli', () => {
   it('fills with fluid at birth and drains, and the surfactant stays', () => {
     expect(of({ ...FULL, mature: 1 }, 'fluid')).toBeUndefined();
     const size = (fluid: number) => Math.max(...[...of({ ...FULL, mature: 1, fluid }, 'fluid')!.mesh.pos].filter((_, i) => i % 3 === 0)) - HERO[0];
-    expect(size(0.4)).toBeGreaterThan(size(1) * 1.4);
+    expect(size(0.4)).toBeGreaterThan(size(0.8) * 1.4);
+    expect(of({ ...FULL, mature: 1, fluid: 1 }, 'fluid')).toBeUndefined();
     expect(of({ ...FULL, mature: 1, fluid: 1 }, 'film')).toBeTruthy();
   });
 

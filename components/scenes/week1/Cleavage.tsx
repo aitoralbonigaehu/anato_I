@@ -1,5 +1,7 @@
 'use client';
 
+import { memo } from 'react';
+import type { ConceptusPose } from './conceptus-model';
 import { Label, Note, Part, lerp, seg, type SceneProps } from '@/components/kit';
 import { cleavageFrame } from '@/components/shell/intro/cleavage';
 import { Hud, MiniTract, vis } from './common';
@@ -22,67 +24,71 @@ const CX = 560;
 const CY = 326;
 const S = 1.42;
 
-// Stage time → engine progress (gens = 5) and development day.
-// Each count holds while its step is read: 16 cells for the whole 3rd day (notes: 12–16), ~32 on the 4th.
-const P_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 2], [0.4, 3], [0.52, 4], [0.66, 5], [0.86, 5], [0.93, 5.999], [1, 5.999]];
+// Development day and location in the tube, shared by both views.
 export const D_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 1.25], [0.4, 2], [0.52, 2.5], [0.66, 3], [0.86, 3], [0.89, 4], [1, 4]];
 
 export const dayText = (d: number) => (d < 1 ? '12–24 ordu' : d < 1.5 ? '30 ordu' : `${Math.floor(d + 0.001)}. eguna`);
+BlastocystFormation.modelAge = (t: number) => lerp(4, 5, seg(t, 0, 0.72)) < 4.9 ? '4.–5. egunak' : '5. eguna';
 
-/** Stage time at which the cleavage progress first reaches `p` (inverse of P_SEG). */
-const tAtP = (p: number) => {
-  for (let i = 0; i < P_SEG.length - 1; i++) {
-    const [t0, p0] = P_SEG[i];
-    const [t1, p1] = P_SEG[i + 1];
-    if (p <= p1 && p1 > p0) return lerp(t0, t1, Math.max(0, (p - p0) / (p1 - p0)));
-  }
-  return 1;
-};
-
-/**
- * Milestones of the cleavage, all drawn at the SAME size (the notes: the cells get smaller, the
- * structure does not grow): zygote → 2 → 4 → 8 → 16 (morula) → ~32. Each lights when reached.
- */
-const TRAIL = [
-  { n: 1, f: cleavageFrame(0.5, 0, 5), at: 0, cap: '' },
-  { n: 2, f: cleavageFrame(2, 0, 5), at: tAtP(1.6), cap: '30 h' },
-  { n: 4, f: cleavageFrame(3, 0, 5), at: tAtP(2.6), cap: '' },
-  { n: 8, f: cleavageFrame(4, 0, 5), at: tAtP(3.6), cap: '' },
-  { n: 16, f: cleavageFrame(5, 0, 5), at: tAtP(4.6), cap: '3. eg.' },
-  { n: 32, f: cleavageFrame(6, 0, 5), at: tAtP(5.6), cap: '4. eg.' },
-];
-
-function Trail({ t }: { t: number }) {
-  return <TrailView cur={TRAIL.reduce((k, m, i) => (t >= m.at ? i : k), 0)} />;
+/** Both views follow the generation of the displayed model. A division is a
+ * transition, so the readout names both ends until it is complete. */
+export function divisionAt(gen: number) {
+  const phase = Math.max(0, Math.min(5, gen));
+  const from = Math.floor(phase);
+  const fraction = phase - from;
+  const to = fraction > 0.02 ? from + 1 : from;
+  return { from, to, fraction, count: from === to ? 2 ** from : `${2 ** from} → ${2 ** to}` };
 }
 
-/** The same milestones lit by the 3D model's divisions (0 = zygote … 5 = 32 cells). */
-export function CellTrail({ gen, x0 = 372, y = 62 }: { gen: number; x0?: number; y?: number }) {
-  return <TrailView cur={Math.max(0, Math.min(5, Math.floor(gen + 0.4)))} x0={x0} y={y} />;
+// Reuse these exact silhouettes at every reading stop. No fluid or cavity at p = 6.
+const TRAIL = ['', '30 h', '', '', '3. eg.', '4. eg.'].map((cap, i) => ({
+  cap, n: 2 ** i, f: cleavageFrame(i === 0 ? 0.5 : i + 1, 0, 5),
+}));
+
+export function sectionFrame(t: number, gen: number) {
+  if (Number.isInteger(gen) && (gen > 0 || t <= 0.1)) return TRAIL[gen].f;
+  // The pronuclei give way to the first spindle before the first furrow.
+  return cleavageFrame(gen > 0 ? gen + 1 : 0.5 + 0.5 * seg(t, 0.1, 0.124), 0, 5);
 }
 
-function TrailView({ cur, x0 = 372, y = 62 }: { cur: number; x0?: number; y?: number }) {
-  const X0 = x0;
-  const DX = 80;
-  const Y = y;
+const X0 = 372, Y = 62, DX = 80;
+
+export function DivisionHud({ gen, day }: { gen: number; day: number }) {
+  const { from, to, fraction, count } = divisionAt(gen);
+  const [value, unit] = dayText(day).split(' ');
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" data-cleavage={count}>
+      <Milestones from={from} to={to} />
+      {from !== to && (
+        <circle cx={X0 + DX * from + 27 + (DX - 54) * fraction} cy={Y} r={3.6} fill="#fff3c9" stroke="#ad5115" strokeWidth={1.2} />
+      )}
+      <Hud value={value} unit={` ${unit}`} caption="Ernalkuntzatik" second={['Zelulak', count, '']} />
+    </g>
+  );
+}
+
+// Only the marker moves during a division. The six cell mosaics stay mounted.
+const Milestones = memo(function Milestones({ from, to }: { from: number; to: number }) {
+  return (
+    <g>
       {TRAIL.map((m, i) => {
         const x = X0 + i * DX;
-        const reached = i <= cur;
-        const now = i === cur;
+        const reached = i <= from;
+        const now = i === to;
+        const target = now && !reached;
         return (
           <g key={m.n}>
             {i > 0 && (
-              <path d={`M${x - DX + 27},${Y} L${x - 27},${Y} M${x - 32},${Y - 3.5} L${x - 27},${Y} L${x - 32},${Y + 3.5}`} fill="none" stroke={reached ? '#8a8073' : '#3a3732'} strokeWidth={1.3} strokeLinecap="round" />
+              <path d={`M${x - DX + 27},${Y} L${x - 27},${Y} M${x - 32},${Y - 3.5} L${x - 27},${Y} L${x - 32},${Y + 3.5}`} fill="none" stroke={target ? '#ffb86b' : reached ? '#8a8073' : '#504a46'} strokeWidth={target ? 2.4 : 1.3} strokeLinecap="round" />
             )}
-            <g opacity={reached ? 1 : 0.22}>
+            <g opacity={reached ? 1 : target ? 0.8 : 0.25}>
               <Conceptus f={m.f} x={x} y={Y} s={0.135} tiny id="w1c" />
             </g>
-            <text x={x} y={Y + 34} textAnchor="middle" fontSize={12} fontWeight={now ? 700 : 600} fill={now ? '#ffb86b' : reached ? '#d8d2c8' : '#5d5952'} style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {now && <circle cx={x} cy={Y} r={23.5} fill="none" stroke="#ffbf70" strokeWidth={2} strokeDasharray={target ? '4 3' : undefined} />}
+            <text x={x} y={Y + 39} textAnchor="middle" fontSize={now ? 15 : 13} fontWeight={now ? 700 : 600} fill={now ? '#ffb86b' : reached ? '#d8d2c8' : '#867e77'} style={{ fontVariantNumeric: 'tabular-nums' }}>
               {m.n}
               {m.cap && (
-                <tspan fill={now ? '#ffcf99' : reached ? '#8f887d' : '#4a4640'} fontSize={10} fontWeight={500} dx={4}>
+                <tspan fill={now ? '#ffcf99' : reached ? '#aca59c' : '#766f6a'} fontSize={now ? 12 : 11} fontWeight={500} dx={4}>
                   {m.cap}
                 </tspan>
               )}
@@ -92,22 +98,17 @@ function TrailView({ cur, x0 = 372, y = 62 }: { cur: number; x0?: number; y?: nu
       })}
     </g>
   );
-}
+});
 
-export function Segmentation({ t }: SceneProps) {
-  const p = piece(P_SEG, t);
+export function SegmentationSection({ t, pose }: { t: number; pose: Pick<ConceptusPose, 'gen' | 'mass' | 'polar' | 'compact'> }) {
+  const { gen, mass, polar, compact } = pose;
   const day = piece(D_SEG, t);
-  const f = cleavageFrame(p, 0, 5);
-  const k = Math.floor(p);
-  const count = p < 1 ? 1 : 2 ** Math.min(5, k - 1 + (p - k > 0.6 ? 1 : 0));
-  const mass = seg(t, 0.9, 0.97);
-  const polar = 1 - seg(t, 0.62, 0.7);
-  // Seen as a solid ball: each blastomere a lit dome. The 8 cells first sit loose and round, then
-  // compact (they flatten against each other, the clefts close); the 16 that follow keep a bumpy
-  // surface, the mulberry of the morula ("masusta itxura").
-  const relief = lerp(0.6, 1, seg(t, 0.36, 0.5));
-  const press = seg(t, 0.5, 0.57);
-  const bumps = 12 * seg(t, 0.4, 0.5) - 9 * press + 6 * seg(t, 0.58, 0.66) - 2 * seg(t, 0.86, 0.93);
+  const f = sectionFrame(t, gen);
+  const morula = seg(compact, 0.6, 0.8);
+  // Eight loose cells become a compact morula without enlarging the zona.
+  const relief = lerp(0.6, 1, seg(gen, 1.25, 2.7));
+  const press = seg(gen, 2.9, 3.5);
+  const bumps = 12 * seg(gen, 1.9, 3) - 9 * press + 6 * compact - 2 * mass;
   // Anchors (engine units → screen), on the drawn cells.
   const at = (x: number, y: number): [number, number] => [CX + x * S, CY + y * S];
   const cen = (c: (typeof f.cells)[number]) => (c.shape ? at(c.shape.cx, c.shape.cy) : at(c.x, c.y));
@@ -130,31 +131,30 @@ export function Segmentation({ t }: SceneProps) {
         relief={relief}
         press={press}
         bumps={bumps}
-        parts={{ cell: (c) => (t >= 0.86 && c.fate ? (c.fate === 'enbrioblasto' ? 'enbrioblastoa' : 'trofoblastoa') : t < 0.1 ? 'zigotoa' : t >= 0.66 ? 'morula' : 'blastomeroak') }}
+        parts={{ cell: (c) => (mass > 0.5 && c.fate ? (c.fate === 'enbrioblasto' ? 'enbrioblastoa' : 'trofoblastoa') : t < 0.1 ? 'zigotoa' : compact >= 0.6 ? 'morula' : 'blastomeroak') }}
       />
 
       <Label id="zigotoa" x={250} y={150} ax={CX - 60 * S} ay={CY - 52 * S} show={vis(t, 0, 0.12)} />
       <Label id="mintz-peluzidoa" x={800} y={470} ax={zona[0]} ay={zona[1]} />
       <Label id="gorpuskulu-polarrak" x={790} y={236} ax={pb[0]} ay={pb[1]} show={polar * vis(t, 0.1)} />
-      <Label id="blastomeroak" x={250} y={250} ax={one[0]} ay={one[1]} show={vis(t, 0.14, 0.66)} />
+      <Label id="blastomeroak" x={250} y={250} ax={one[0]} ay={one[1]} show={vis(t, 0.14) * (1 - morula)} />
       {/* Still a morula while its outer and inner cell masses are told (last step). */}
-      <Label id="morula" x={250} y={250} ax={morulaA[0]} ay={morulaA[1]} show={vis(t, 0.66)} />
-      <Label id="trofoblastoa" text="Kanpoko masa zelularra" x={800} y={380} ax={cen(outer)[0]} ay={cen(outer)[1]} show={mass} />
-      <Label id="enbrioblastoa" text="Barruko masa zelularra" x={250} y={330} ax={cen(inner)[0]} ay={cen(inner)[1]} show={mass} />
+      <Label id="morula" x={250} y={250} ax={morulaA[0]} ay={morulaA[1]} show={morula} />
+      <Label id="trofoblastoa" text="Kanpoko masa zelularra" x={800} y={380} ax={cen(outer)[0]} ay={cen(outer)[1]} show={seg(mass, 0.5, 0.85)} />
+      <Label id="enbrioblastoa" text="Barruko masa zelularra" x={250} y={330} ax={cen(inner)[0]} ay={cen(inner)[1]} show={seg(mass, 0.5, 0.85)} />
 
-      <Note x={CX} y={596} tone="accent" show={vis(t, 0.3, 0.62)}>
+      <Note x={CX} y={612} tone="accent" show={vis(t, 0.3, 0.62)}>
         Zelulak gero eta txikiagoak: egituraren tamaina ez da aldatzen
       </Note>
-      <Note x={CX} y={596} tone="accent" show={vis(t, 0.66, 0.86)}>
-        3. eguna: 12–16 zelula, masusta itxura → morula
+      <Note x={CX} y={612} tone="accent" show={vis(t, 0.66, 0.86)}>
+        3. eguna · Blastomeroak trinkotu ahala morula eratzen da (12–16 zelula)
       </Note>
-      <Note x={CX} y={596} tone="accent" show={vis(t, 0.86)}>
+      <Note x={CX} y={612} tone="accent" show={vis(t, 0.86)}>
         4. eguna: ~32 zelula, tronparen istmotik umetokira
       </Note>
 
-      <Trail t={t} />
+      <DivisionHud gen={gen} day={day} />
       <MiniTract day={day} />
-      <Hud value={dayText(day).split(' ')[0]} unit={` ${dayText(day).split(' ').slice(1).join(' ')}`} caption="Ernalkuntzatik" second={['Zelulak', count, '']} />
     </g>
   );
 }

@@ -162,6 +162,7 @@ export function auricleModel(pose: AuriclePose, o: AuricleOpts) {
     k: 1 / (h.r * (1 + 0.15 * Math.sin(Math.PI * go))) ** 2,
   }));
   const swell = (u: number, v: number) => {
+    if (!hill || fold === 1) return 0;
     let s = 0;
     for (const h of hills) {
       const a = u - h.u, b = v - h.v;
@@ -175,7 +176,7 @@ export function auricleModel(pose: AuriclePose, o: AuricleOpts) {
     const near = vary * ss(1.9, 1.2, len((u - MEATUS[0] + 0.35) * 1.15, v - 0.2));
     return [u - (u - MEATUS[0]) * 0.1 * near, v + (v - MEATUS[1]) * 0.12 * near - 0.06 * near * ss(-0.4, -0.9, v)];
   };
-  const height = (u: number, v: number) => ground(u, v) + eK * arches(u, v) + aK * auricle(u, v) + swell(u, v);
+  const height = (u: number, v: number) => ground(u, v) + (eK ? eK * arches(u, v) : 0) + (aK ? aK * auricle(u, v) : 0) + swell(u, v);
   const on = (u: number, v: number, up = 0.01): V3 => {
     const [x, y] = alter(u, v);
     return P(x, y, height(u, v) + up);
@@ -185,10 +186,10 @@ export function auricleModel(pose: AuriclePose, o: AuricleOpts) {
   const young = fold < 0.5;
   const parts = (young ? S.young : S.grown).build([hill, fold, vary], (u, v, out, at, i) => {
     const w = S.g[i] + eK * S.e[i] + aK * S.a[i] + swell(u, v);
-    const [x, y] = vary > 0 ? alter(u, v) : [u, v];
+    const xy = vary > 0 ? alter(u, v) : null;
     out[at] = -w;
-    out[at + 1] = y;
-    out[at + 2] = x;
+    out[at + 1] = xy ? xy[1] : v;
+    out[at + 2] = xy ? xy[0] : u;
   });
   const tone = 1 - ss(0.08, 0.48, fold);
   const hole = mixHex(T_CLEFT, '#7a4a3c', 0.35 + 0.65 * ss(0, 0.6, fold));
@@ -225,15 +226,10 @@ export function auricleModel(pose: AuriclePose, o: AuricleOpts) {
 
 /** A disc round (cu, cv) lying on the relief, with the relief's own normals. */
 function disc(cu: number, cv: number, r: number, on: (u: number, v: number) => V3) {
-  const R = 9, N = 36, e = 0.012;
-  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], idx: number[] = [];
+  const R = 9, N = 36;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const add = (u: number, v: number) => {
-    const p = on(u, v), a = on(u + e, v), b = on(u - e, v), c = on(u, v + e), d = on(u, v - e);
-    const x: V3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], y: V3 = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
-    const n: V3 = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
-    const l = Math.hypot(n[0], n[1], n[2]) || 1;
-    pos.push(...p);
-    nrm.push(n[0] / l, n[1] / l, n[2] / l);
+    pos.push(...on(u, v));
     uv.push(u, v);
   };
   add(cu, cv);
@@ -243,7 +239,27 @@ function disc(cu: number, cv: number, r: number, on: (u: number, v: number) => V
     idx.push(0, id(1, j), id(1, j + 1));
     for (let i = 1; i < R; i++) idx.push(id(i, j), id(i + 1, j), id(i + 1, j + 1), id(i, j), id(i + 1, j + 1), id(i, j + 1));
   }
-  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint32Array(idx) };
+  // Area-weighted normals from the shared rings. Evaluating the full auricle
+  // relief at four neighbouring offsets per vertex dominated folding time.
+  const nrm = new Float32Array(pos.length);
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = 3 * idx[i], b = 3 * idx[i + 1], c = 3 * idx[i + 2];
+    const x = pos[b] - pos[a], y = pos[b + 1] - pos[a + 1], z = pos[b + 2] - pos[a + 2];
+    const u = pos[c] - pos[a], v = pos[c + 1] - pos[a + 1], w = pos[c + 2] - pos[a + 2];
+    for (let j = i; j < i + 3; j++) {
+      const k = 3 * idx[j];
+      nrm[k] += y * w - z * v;
+      nrm[k + 1] += z * u - x * w;
+      nrm[k + 2] += x * v - y * u;
+    }
+  }
+  for (let i = 0; i < nrm.length; i += 3) {
+    const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1;
+    nrm[i] /= l;
+    nrm[i + 1] /= l;
+    nrm[i + 2] /= l;
+  }
+  return { pos: new Float32Array(pos), nrm, uv: new Float32Array(uv), idx: new Uint32Array(idx) };
 }
 
 /** The auricle's middle on the neck's side (sites.ts ties it to the adult's auricle). */

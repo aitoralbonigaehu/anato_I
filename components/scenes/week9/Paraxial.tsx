@@ -1,6 +1,6 @@
 'use client';
 
-import { Arrow, C, Label, Note, Part, lerp, seg, smoothPath, type Pt, type SceneProps } from '@/components/kit';
+import { Arrow, C, Label, Note, Part, lerp, seg, smoothPath, useScene, type Pt, type SceneProps } from '@/components/kit';
 import { spineAt } from '@/components/scenes/week5/skin';
 import { Defs9, Steps, W, f1, vis } from './common';
 import { BARS, EYE, REGIONS, SMT, SOM_N, SomiteBead, WindowEmbryo, g32, myotomeStrip, regionOf, somDepth, somite } from './EmbryoWindow';
@@ -73,7 +73,9 @@ export function ParaxialMap({ t }: SceneProps) {
   const bandFade = 1 - seg(t, 0.19, 0.24) * 0.85;
   const bandD = smoothPath([...SMT, ...SOM_LINE], false, 0.3);
   // The camera: in on the head for steps 2 and 4, back out for the trunk (3 and 5).
-  const head = seg(t, 0.082, 0.102) * (1 - seg(t, 0.17, 0.19)) + seg(t, 0.262, 0.284) * (1 - seg(t, 0.36, 0.378));
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const head = seg(cameraTime, 0.082, 0.102) * (1 - seg(cameraTime, 0.17, 0.19))
+    + seg(cameraTime, 0.262, 0.284) * (1 - seg(cameraTime, 0.36, 0.378));
   const cam = headCam(head);
   const whole = 1 - head;
   const atC = (p: Pt) => cam.at(p);

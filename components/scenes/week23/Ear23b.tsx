@@ -1,10 +1,13 @@
 'use client';
 
 import type { V3 } from '@/lib/three-d/math';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import { HairCell } from './HairCell';
+import { ss } from './kit';
 import { auricleModel, AURICLE0, type AuricleOpts, type AuriclePose } from './auricle-model';
 import { BLOCK23, FRONT23, RIGHT23, endPose, poseStage23, type StageSpec } from './common';
 import { HEAR0, hearModel, TURN0, turnModel, type HearOpts, type HearPose, type TurnOpts, type TurnPose } from './cochlea-model';
-import { OTIC0, OTIC_FETAL, oticModel, type OticOpts, type OticPose } from './otic-model';
+import { OTIC0, OTIC_FETAL, oticModel, tympanicLayers, type OticOpts, type OticPose } from './otic-model';
 import { SENSOR0, sensorModel, type SensorOpts, type SensorPose } from './sensor-model';
 import { SITE23 } from './sites';
 import { C23 } from './tones';
@@ -46,6 +49,8 @@ const KEY_MIDDLE = [
 export const S_OTIC = [0, 0.2, 0.4, 0.6, 0.8] as const;
 const specOtic: StageSpec<OticPose, OticOpts> = {
   S: S_OTIC,
+  over: (t, at, p, pts) => p.pit > 1 && t < S_OTIC[3] ?
+    <MotionPath at={at} points={[pts['pit-surface'], pts['pit-floor']]} color="#ffe496" /> : null,
   pose: { ...OTIC0 },
   opts: {},
   site: SITE23.otic,
@@ -130,6 +135,13 @@ const CAP_TURN = 'Kokleako buelta bat zeharka moztuta (3D eredua): ardatza (modi
 export const S_TURN = [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87] as const;
 const specTurn: StageSpec<TurnPose, TurnOpts> = {
   S: S_TURN,
+  over: (t, at, p, pts) => {
+    const tip = pts['mintza-trazua'];
+    if (!tip || t < S_TURN[4] || t >= S_TURN[5] || p.memb >= 1) return null;
+    // Hide the tracking ring when the cut face turns away from the viewer.
+    if (at([tip[0], tip[1], tip[2] - 0.1]).z <= at(tip).z) return null;
+    return <MotionPath at={at} points={[tip]} track color="#fff4c4" opacity={ss(0, 0.035, p.memb) * (1 - ss(0.94, 1, p.memb))} />;
+  },
   pose: { ...TURN0 },
   opts: {},
   site: SITE23.cochlea,
@@ -188,12 +200,17 @@ const specTurn: StageSpec<TurnPose, TurnOpts> = {
     {
       to: { memb: 1 },
       cam: CUT(4.6, [-0.3, 0.2, 0.5], 10, 8),
-      dim: ['bestibulu-mintza', 'oinalde-mintza'],
-      names: [
-        { id: 'bestibulu-mintza', text: 'Bestibulu mintza', sub: 'bestibulu-arrapala ↔ koklea-hodia' },
-        { id: 'oinalde-mintza', text: 'Oinaldeko mintza', sub: 'koklea-hodia ↔ tinpano-arrapala' },
+      caption: 'Koklea zeharka · modioloa zure eskuinean',
+      key: [
+        { color: C23.cochlea, text: 'koklea-hodia (mintzezkoa)' },
+        { color: C23.bone, text: 'hezurra' },
       ],
-      note: 'Koklea-hodian bi mintz: bestibulu mintza (sabaia) eta oinaldeko mintza (zorua). Soinuaren informazioa pasatzeko garrantzitsuak dira',
+      dim: ['bestibulu-mintza', 'oinalde-mintza', 'koklea-hodia'],
+      names: [
+        { id: 'bestibulu-mintza', text: 'Bestibulu mintza', sub: 'sabaia · bestibulu-arrapalaren azpian', from: 0.3 },
+        { id: 'oinalde-mintza', text: 'Oinaldeko mintza', sub: 'zorua · tinpano-arrapalaren gainean', from: 0.52 },
+      ],
+      note: 'Jarraitu koklea-hodiaren sabaiari erpineraino (bestibulu mintza) eta itzuli zorutik (oinaldeko mintza).',
     },
     {
       to: { corti: 1, lig: 1 },
@@ -239,9 +256,38 @@ export const Turn23 = poseStage23(specTurn, turn);
 
 const CAP_HEAR = 'Entzumena, eskema 3Dn: kanpoko belarria ezkerrean, hezurtxoak, eta koklea zuzenduta (desbiribilduta) eskuinean';
 export const S_HEAR = [0, 0.14, 0.28, 0.42, 0.57, 0.71, 0.85] as const;
-const W = (k: number) => ({ flow: k * 3 });
+// Two slow oscillations per step, ending at rest instead of halfway through a vibration.
+const W = (k: number) => ({ flow: k * 2 / 2.2 });
 const specHear: StageSpec<HearPose, HearOpts> = {
   S: S_HEAR,
+  right: [220, 372],
+  over: (t, at, p, pts) => {
+    const drum = pts['drum-centre'];
+    const route = (points: V3[], u: number, color = '#ffe299') =>
+      <MotionPath at={at} points={travelled(points, u)} color={color} />;
+    if (t < S_HEAR[1]) return route([[-5, 0.25, drum[2]], drum], p.sound);
+    if (t < S_HEAR[2]) return <MotionPath at={at} points={[drum]} track color="#ffe299" />;
+    if (t < S_HEAR[3]) return route([drum, pts.mailua, pts.ingudea, pts['chain-joint'], pts.ointokia, pts['leiho-obala']], p.chain);
+    if (t < S_HEAR[4]) return route([pts['leiho-obala'], [3.77, 0.63, drum[2]], [3.83, 0, drum[2]], [3.77, -0.5, drum[2]], [-1.4, -0.5, drum[2]]], p.peri, '#fff4bd');
+    const base = pts['hair-base'], ganglion = pts['gongoil-kiribila'];
+    const signal = ss(0.35, 0.75, p.endo);
+    // Keep both scales visible until the impulse has crossed the ganglion.
+    const detail = 1 - ss(0.4, 0.62, p.nerve);
+    const path = p.nerve < 0.36
+      ? travelled([base, ganglion], p.nerve / 0.36)
+      : [base, ...travelled([ganglion, pts['nerbio-koklearra']], (p.nerve - 0.36) / 0.64)];
+    const tip = at(path[path.length - 1]);
+    return <>
+      {detail > 0 && <g opacity={detail}>
+        <MotionPath at={at} points={[base]} track color="#a6ffed" />
+        <HairCell displacement={(pts['basilar-now'][1] - pts['basilar-rest'][1]) / 0.06} signal={signal} base={at(base)} />
+      </g>}
+      {signal > 0 && <g opacity={signal} pointerEvents="none">
+        <MotionPath at={at} points={path} color="#a6ffed" />
+        <circle cx={tip.x} cy={tip.y} r="5" fill="#ffe299" stroke="#47311b" strokeWidth="2"/>
+      </g>}
+    </>;
+  },
   pose: { ...HEAR0 },
   opts: {},
   site: SITE23.hearing,
@@ -273,7 +319,7 @@ const specHear: StageSpec<HearPose, HearOpts> = {
       cam: CUT(6.2, [-2.8, 0.35, 0.45], 10, 8),
       dim: ['tinpano-mintza', 'soinu-uhinak'],
       names: [{ id: 'tinpano-mintza', text: 'Tinpano mintza mugitzen da', sub: 'uhinak → mugimendu mekanikoa' }],
-      note: 'Uhinek tinpano mintza mugitzen dute: entzumen uhinak uhin mekaniko bihurtzen dira',
+      note: 'Airearen presio-aldaketek tinpano mintza barrurantz eta kanporantz mugitzen dute.',
     },
     {
       to: { chain: 1, ...W(3) },
@@ -297,7 +343,7 @@ const specHear: StageSpec<HearPose, HearOpts> = {
         { id: 'bestibulu-arrapala', text: 'Bestibulu-arrapala', sub: 'perilinfa' },
         { id: 'tinpano-arrapala', text: 'Tinpano-arrapala', sub: 'perilinfa' },
       ],
-      note: 'Leiho obaleko mintzaren mugimenduak barneko belarriko perilinfa mugitzen du',
+      note: 'Geziak presio-uhinaren bidea erakusten du. Perilinfako puntuak joan-etorrian mugitzen dira.',
     },
     {
       to: { memb: 1, ...W(5) },
@@ -308,7 +354,7 @@ const specHear: StageSpec<HearPose, HearOpts> = {
         { id: 'bestibulu-mintza', text: 'Bestibulu mintza (sabaia)' },
         { id: 'oinalde-mintza', text: 'Oinaldeko mintza (zorua)' },
       ],
-      note: 'Koklearen sabaia eta zorua mintzezkoak direnez, perilinfa mugitzean bi mintzek artazi-mugimenduak egiten dituzte',
+      note: 'Jarraitu oinaldeko mintzari. Corti erraia gainean dago eta harekin batera mugitzen da.',
     },
     {
       to: { endo: 1, ...W(6) },
@@ -319,18 +365,18 @@ const specHear: StageSpec<HearPose, HearOpts> = {
         { id: 'endolinfa', text: 'Endolinfa mugitzen da' },
         { id: 'corti-erraia', text: 'Zelula ziliatuak (Corti erraia)' },
       ],
-      note: 'Ondorioz, barruko endolinfa ere mugitzen da, eta mugimendu horren informazioa hartzen dute neuronek',
+      note: 'Zelula ziliatuen estereozilioak okertzean seinale elektrikoa sortzen da.',
     },
     {
-      to: { nerve: 1, ...W(7.5) },
+      to: { nerve: 1, ...W(7) },
       run: [0, 1],
       cam: CUT(8.0, [1.4, -0.6, 0.45], 8, 8),
       dim: ['gongoil-kiribila', 'nerbio-koklearra', 'corti-erraia'],
       names: [
         { id: 'gongoil-kiribila', text: 'Gongoil kiribila' },
-        { id: 'nerbio-koklearra', text: 'Nerbio koklearra', sub: 'burmuinera' },
+        { id: 'nerbio-koklearra', text: 'Nerbio koklearra', sub: 'burmuinera', from: 0.5 },
       ],
-      note: 'Informazioa sinapsi bidez gongoil kiribileko neuronetara pasatzen da. Sabaia eta zorua hezurrezkoak balira, ez lirateke mugituko: ez genuke entzungo',
+      note: 'Zelula ziliatua → gongoil kiribileko neurona → nerbio koklearra.'
     },
   ],
 };
@@ -344,9 +390,10 @@ const AMP_C: V3 = [-1.9, 0.0, 0.35];
 const MAC_C: V3 = [1.9, -0.2, 0.35];
 const specSensor: StageSpec<SensorPose, SensorOpts> = {
   S: S_SENSOR,
-  pose: { ...SENSOR0 },
+  pose: { ...SENSOR0, mac: 0 },
   opts: {},
   site: SITE23.sensor,
+  fit: { fill: 0.94 },
   arrive: 'Anpulu bat eta makula bat irekita, oso handituta',
   caption: CAP_SENSOR,
   key: [
@@ -357,6 +404,7 @@ const specSensor: StageSpec<SensorPose, SensorOpts> = {
   steps: [
     {
       cam: CUT(4.6, AMP_C, 10, 8),
+      fit: ['anpuluak'],
       glide: 0.1,
       dim: ['anpuluak', 'zelula-ziliatuak', 'kupula-anpularra'],
       names: [
@@ -367,62 +415,67 @@ const specSensor: StageSpec<SensorPose, SensorOpts> = {
       note: 'Anpuluetan orekaren informazioa hartzen duten neuronak daude; haien zilioak kupulan (gai gelatinosoa) sartuta daude',
     },
     {
-      to: { rot: 1, flow: 3 },
-      run: [0, 1],
+      to: { rot: 1 },
+      run: [0.08, 0.81],
       cam: CUT(4.6, AMP_C, 10, 8),
+      fit: ['anpuluak'],
       dim: ['endolinfa', 'kupula-anpularra', 'zelula-ziliatuak'],
       names: [
         { id: 'endolinfa', text: 'Endolinfa mugitzen da', sub: 'burua biratzean' },
         { id: 'kupula-anpularra', text: 'Kupula mugitzen da' },
-        { id: 'zelula-ziliatuak', text: 'Zilioak alde batera', from: 0.4 },
+        { id: 'zelula-ziliatuak', p: 'anpulu-zilioak', text: 'Zilioak alde batera', from: 0.4 },
       ],
       note: 'Burua biratzean belarrietako endolinfa mugitzen da; mugimenduaren arabera kupula mugitzen da, eta zilioak ezkerrera edo eskuinera',
     },
     {
-      to: { rot: -1, flow: 6 },
-      run: [0, 1],
+      to: { rot: -1 },
+      run: [0.05, 0.86],
       cam: CUT(4.6, AMP_C, 10, 8),
+      fit: ['anpuluak'],
       dim: ['endolinfa', 'kupula-anpularra', 'zelula-ziliatuak', 'anpuluak'],
       names: [
         { id: 'anpuluak', text: 'Anpulua' },
         { id: 'kupula-anpularra', text: 'Kupula', from: 0.15 },
-        { id: 'zelula-ziliatuak', text: 'Zilioak beste aldera', sub: 'buruaren errotazioa', from: 0.3 },
+        { id: 'zelula-ziliatuak', p: 'anpulu-zilioak', text: 'Zilioak beste aldera', sub: 'buruaren errotazioa', from: 0.56 },
       ],
       note: 'Beraz, anpuluetatik hartzen den orekaren informazioa buruaren errotazioarena (biraketarena) da',
     },
     {
-      to: { rot: 0, flow: 7 },
+      to: { rot: 0, amp: 0, mac: 1 },
       run: [0, 0.5],
       cam: CUT(4.8, MAC_C, 6, 8),
+      fit: ['utrikulua'],
       glide: 0.1,
       dim: ['makulak', 'otolito-mintza', 'otolitoak', 'zelula-ziliatuak'],
       names: [
         { id: 'makulak', text: 'Makula (orbana)', sub: 'utrikuluan eta sakuluan' },
         { id: 'otolito-mintza', text: 'Otolito mintza', sub: 'gai gelatinakara' },
         { id: 'otolitoak', text: 'Otolitoak', sub: 'harri txikiak' },
-        { id: 'zelula-ziliatuak', text: 'Ziliodun zelulak', from: 0.3 },
+        { id: 'zelula-ziliatuak', p: 'makula-zilioak', text: 'Ziliodun zelulak', from: 0.5 },
       ],
       note: 'Makulak edo orbanak: bat sakuluan, bestea utrikuluan. Ziliodun zelulen zilioak otolito mintzean daude, eta haren gainean otolitoak',
       plainNote: 'Makulak edo orbanak: bat sakuluan, bestea utrikuluan. Ziliodun zelulen zilioak otolito mintzean daude, eta haren gainean otolitoak (harri txikiak)',
     },
     {
       to: { tilt: 1 },
-      run: [0.05, 0.6],
+      run: [0.1, 0.82],
       cam: CUT(4.8, MAC_C, 6, 8),
+      fit: ['utrikulua'],
       dim: ['otolitoak', 'otolito-mintza', 'zelula-ziliatuak', 'makulak'],
       names: [
         { id: 'otolitoak', text: 'Otolitoak grabitateak mugituta' },
-        { id: 'zelula-ziliatuak', text: 'Zilioak mugitzen dira' },
+        { id: 'zelula-ziliatuak', p: 'makula-zilioak', text: 'Zilioak mugitzen dira', from: 0.38 },
       ],
       note: 'Burua aurrera (tolestu) edo atzera (hedatu) mugitzean, otolitoak grabitatearen ondorioz mugitzen dira, otolito mintza eta zilioak mugituz: buruaren tolespena eta hedapena',
     },
     {
-      to: { tilt: 0, vert: 1, flow: 12 },
-      run: [0, 1],
+      to: { tilt: 0, amp: 1, vert: 1, flow: 5 },
+      cutFirst: 'tilt',
+      run: [0.35, 0.94],
       cam: CUT(8.2, [0, 0.1, 0.35], 6, 8),
       glide: 0.1,
       dim: ['otolitoak', 'anpuluak'],
-      names: [{ id: 'otolitoak', text: 'Lekuz kanpoko otolitoak', sub: 'kaotikoki mugitzen dira → bertigoa' }],
+      names: [{ id: 'otolitoak', p: 'otolito-askeak', text: 'Lekuz kanpoko otolitoak', sub: 'kaotikoki mugitzen dira → bertigoa', from: 0.55 }],
       note: 'Bertigo mota batzuk otolitoen kokapen desegokiaren ondorioz agertzen dira: lekuz kanpo, kaotikoki mugitzen dira, eta informazio nahastua heltzen da garunera',
     },
   ],
@@ -488,6 +541,34 @@ const specCav: StageSpec<OticPose, OticOpts> = {
   S: S_CAV,
   pose: { ...endPose(specOss).pose },
   opts: {},
+  over: (t, at, p, pts) => {
+    if (t >= S_CAV[3] && t < S_CAV[4] && pts['tinpano-mintza']) {
+      // These are continuous linings, not migrating cells. Trace all three without arrowheads.
+      return <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+        {tympanicLayers.map(({ color, rim, end }) => {
+          const path = p.memb < 0.5
+            ? travelled(rim, 2 * p.memb)
+            : [...rim.slice(0, -1), ...travelled([rim[rim.length - 1], end], 2 * p.memb - 1)];
+          const points = path.map(p => {
+            const { x, y } = at(p);
+            return `${x},${y}`;
+          }).join(' ');
+          return <g key={color}>
+            <polyline points={points} stroke="#181522" strokeOpacity=".75" strokeWidth="7" />
+            <polyline points={points} stroke={color} strokeWidth="4" />
+          </g>;
+        })}
+      </g>;
+    }
+    if (t >= S_CAV[5] && t < S_CAV[6] && pts['leiho-obala']) {
+      const path = [pts['drum-centre'], pts['malleus-handle'], pts.mailua, pts.ingudea, pts['chain-joint'], pts.ointokia, pts['leiho-obala']];
+      return <>
+        {p.chain < 1 && <MotionPath at={at} points={path} color="#ffe299" opacity={0.45} />}
+        <MotionPath at={at} points={travelled(path, p.chain)} color="#ffe299" />
+      </>;
+    }
+    return null;
+  },
   site: SITE23.otic,
   caption: CAP_MIDDLE,
   key: KEY_MIDDLE,
@@ -531,10 +612,11 @@ const specCav: StageSpec<OticPose, OticOpts> = {
     },
     {
       to: { memb: 1 },
-      run: [0.1, 0.6],
-      cam: SEC(3.4, [-2.65, -0.95, 0.7], 18, 10),
-      half: -1,
-      dim: ['tinpano-mintza', 'tinpano-kanpoko-epitelioa', 'tinpano-tarteko-geruza', 'tinpano-barneko-epitelioa'],
+      run: [0.1, 0.72],
+      cam: SEC(2.4, [-2.3, -0.975, 0.7], 10, 8),
+      fit: false,
+      key: [KEY_MIDDLE[3], { color: C23.meso, text: 'mesodermoa (mesenkimatik)' }, KEY_MIDDLE[2]],
+      dim: ['lehen-arraildura', 'lehen-poltsa', 'tinpano-mintza', 'tinpano-kanpoko-epitelioa', 'tinpano-tarteko-geruza', 'tinpano-barneko-epitelioa'],
       names: [
         { id: 'tinpano-kanpoko-epitelioa', text: 'Ektodermikoa', sub: 'kanpotik (arrailduratik)' },
         { id: 'tinpano-tarteko-geruza', text: 'Mesodermikoa', sub: 'erdian (mesenkimatik)' },
@@ -552,14 +634,17 @@ const specCav: StageSpec<OticPose, OticOpts> = {
       note: '8. hilabetean hezurtxoen inguruko mesenkimako zelulak hiltzen dira, eta bertan tinpano kutxa eratzen da, hezurtxoak barnean',
     },
     {
-      cam: SEC(4.4, [-1.95, -0.25, 0.7], 14, 14),
-      half: -1,
-      dim: ['tinpano-mintza', 'mailua', 'ingudea', 'ointokia', 'utrikulua', 'sakulua'],
+      to: { chain: 1 },
+      run: [0.08, 0.72],
+      cam: SEC(4.7, [-1.90, -0.22, 0.7], 8, 8),
+      fit: false,
+      dim: ['tinpano-mintza', 'mailua', 'ingudea', 'ointokia', 'leiho-obala'],
       names: [
         { id: 'mailua', text: 'Mailua', sub: 'tinpanoari lotuta' },
         { id: 'ingudea', text: 'Ingudea' },
         { id: 'ointokia', text: 'Ointokia', sub: 'leiho obaleko mintza mugitzen du' },
         { id: 'tinpano-mintza', text: 'Tinpanoa' },
+        { id: 'leiho-obala', p: 'oval-rim', text: 'Leiho obala' },
       ],
       note: 'Mailua tinpanoari lotuta dago: tinpanoa mugitzean mailuari, honek ingudeari, gero ointokiari, eta ointokiak leiho obaleko mintza mugitzen du. Hezurtxoak katean daude',
     },

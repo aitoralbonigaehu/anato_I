@@ -1,13 +1,17 @@
 'use client';
 
-import { orbit, poseStage as poseStage14, type StageSpec } from '@/components/scenes/week14/common';
+import type { SceneProps } from '@/components/kit';
+import { orbit, poseAt, poseStage as poseStage14, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
-import { CellTrail, D_SEG, dayText, piece } from './Cleavage';
+import { DivisionHud, D_SEG, SegmentationSection, dayText, piece } from './Cleavage';
+import { ConceptusDefs } from './conceptus';
 import { Hud, MiniTract } from './common';
 import { CC, CP0, FERT0, WALL_Y, conceptusModel, type ConceptusOpts, type ConceptusPose } from './conceptus-model';
 import { PhaseTrail } from './Fertilization';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
 
 /**
  * Topic 1 in 3D: fertilization, the cleavage, the blastocyst and implantation on one conceptus
@@ -175,8 +179,10 @@ const FERT: Spec = {
       note: 'Zigotoa, mintz peluzidoz inguratua: garapenaren lehenengo astea hemen hasten da',
     },
   ],
-  over: (t) => (
+  over: (t, at, _pose, pts) => (
     <>
+      <MotionPath at={at} points={[pts['sperm-head']]} color="#ffde88" track
+        opacity={seg(t, 0.04, 0.09) * (1 - seg(t, 0.28, 0.33))} />
       <Where day={0.24} />
       <PhaseTrail t={t} dx={-572} dy={14} />
       <Hud value="0." unit=" eguna" caption="Ernalkuntza" />
@@ -208,16 +214,17 @@ const SEG: Spec = {
       cam: cam(-8, 18, 7.2),
       glide: 0.05,
       dim: ['blastomeroak'],
-      names: [{ id: 'blastomeroak', sub: '2 zelula: 30 ordu', from: 0.6 }, 'mintz-peluzidoa'],
+      names: [{ id: 'blastomeroak', from: 0.6 }, 'mintz-peluzidoa'],
       note: 'Zatiketa mitotikoa: zelula bakoitza bitan; sortzen direnak blastomeroak dira',
     },
     {
       to: { gen: 3 },
       run: [0.04, 0.9],
-      cam: cam(14, 22, 7.2),
+      // The second division goes into depth. Look down between the two rows.
+      cam: cam(29, 48, 7.2),
       glide: 0.06,
       dim: ['blastomeroak', 'mintz-peluzidoa'],
-      names: [{ id: 'blastomeroak', sub: '4 → 8 zelula' }, 'mintz-peluzidoa'],
+      names: ['blastomeroak', 'mintz-peluzidoa'],
       note: 'Zelulak gero eta txikiagoak: egituraren tamaina ez da aldatzen',
     },
     {
@@ -225,9 +232,9 @@ const SEG: Spec = {
       run: [0.04, 0.8],
       cam: cam(26, 16, 7),
       glide: 0.05,
-      dim: ['morula'],
-      names: [{ id: 'morula', sub: '12–16 zelula, masusta itxura', from: 0.5 }, 'mintz-peluzidoa'],
-      note: '3. eguna: 12–16 zelula, masusta itxurako «zelula pelotoia» → morula',
+      dim: ['blastomeroak', 'morula'],
+      names: [{ id: 'blastomeroak', sub: 'Trinkotzen', until: 0.51 }, { id: 'morula', sub: 'Masusta itxura', from: 0.52 }, 'mintz-peluzidoa'],
+      note: '3. eguna · Blastomeroak trinkotu ahala morula eratzen da (12–16 zelula)',
     },
     {
       to: { gen: 5, mass: 1, cut: 1 },
@@ -236,27 +243,33 @@ const SEG: Spec = {
       glide: 0.06,
       dim: ['trofoblastoa', 'enbrioblastoa'],
       names: [
-        { id: 'trofoblastoa', text: 'Kanpoko masa zelularra', from: 0.6 },
-        { id: 'enbrioblastoa', text: 'Barruko masa zelularra', from: 0.6 },
+        { id: 'trofoblastoa', text: 'Kanpoko masa zelularra', from: 0.35 },
+        { id: 'enbrioblastoa', text: 'Barruko masa zelularra', from: 0.35 },
       ],
       note: '4. eguna: ~32 zelula. Erditik moztuta: kanpoko eta barruko masa zelularrak',
     },
   ],
   over: (t, _at, pose) => {
     const day = piece(D_SEG, t);
-    const d = dayText(day);
-    const count = pose.gen < 0.5 ? 1 : 2 ** Math.min(5, Math.round(pose.gen));
     return (
       <>
-        <CellTrail gen={pose.gen} x0={372} y={62} />
+        <ConceptusDefs />
+        <DivisionHud gen={pose.gen} day={day} />
         <Where day={day} />
-        <Hud value={d.split(' ')[0]} unit={` ${d.split(' ').slice(1).join(' ')}`} caption="Ernalkuntzatik" second={['Zelulak', count, '']} />
       </>
     );
   },
 };
 
-export const Segmentation3D = stage1(SEG);
+export const Segmentation3D = Object.assign(stage1(SEG), {
+  modelAge: (t: number) => dayText(piece(D_SEG, t)),
+});
+
+/** Read the same eased pose, including the holds that precede the next teaching step. */
+export function Segmentation({ t }: SceneProps) {
+  return <SegmentationSection t={t} pose={poseAt(Segmentation3D.spec as Spec, t).pose} />;
+}
+Segmentation.modelAge = Segmentation3D.modelAge;
 
 // ———————————————————————————— 4.4 Blastozistoaren eraketa ————————————————————————————
 
@@ -283,30 +296,34 @@ const BLAST: Spec = {
     },
     {
       to: { zona: 0 },
-      run: [0.1, 0.9],
+      run: [0.24, 0.9],
+      steady: true,
       cam: cam(18, 14, 6.8),
       glide: 0.06,
-      dim: ['mintz-peluzidoa'],
-      names: [{ id: 'mintz-peluzidoa', sub: 'galtzen da' }],
-      note: 'Umetokiaren barrunbean mintz peluzidoa galtzen da: blastozistoaren eraketa hasten da',
+      dim: ['mintz-peluzidoa', 'morula'],
+      names: [
+        { id: 'mintz-peluzidoa', sub: 'galtzen da', from: 0.18, until: 0.78 },
+        { id: 'morula', from: 0.62 },
+      ],
+      note: 'Morulak mintz peluzidoa galtzean, blastozistoaren eraketa hasten da',
     },
     {
       to: { fluid: 0.5 },
-      run: [0.05, 0.9],
-      cam: cam(8, 12, 6.2),
+      run: [0.2, 0.88],
+      cam: cam(4, 9, 6.2),
       glide: 0.05,
       dim: ['blastozelea'],
       names: [{ id: 'blastozelea', text: 'Barrunbe txikiak', sub: 'likidoa zelulen artean', from: 0.35 }],
-      note: 'Likidoa morularen zelulen artean sartzen da: barrunbe txikiak, poliki-poliki fusionatzen direnak',
+      note: 'Likidoa morularen zelulen artean metatu eta barrunbe txikiak sortzen dira',
     },
     {
       to: { fluid: 1, blast: 0.62 },
-      run: [0.05, 0.92],
-      cam: cam(2, 12, 6.6),
+      run: [0.15, 0.87],
+      cam: cam(4, 9, 6.2),
       glide: 0.05,
       dim: ['blastozelea', 'blastozistoa'],
       names: [{ id: 'blastozelea', from: 0.4 }, { id: 'blastozistoa', from: 0.65 }],
-      note: 'Barrunbe handiago bat: blastozelea. Egiturari blastozistoa deritzo',
+      note: 'Barrunbe txikiak elkartzean, barrunbe bakarra eratzen da, blastozelea',
     },
     {
       to: { blast: 1 },
@@ -346,7 +363,9 @@ const BLAST: Spec = {
   },
 };
 
-export const Blastocyst3D = stage1(BLAST);
+export const Blastocyst3D = Object.assign(stage1(BLAST), {
+  modelAge: (t: number) => 4 + t * 1.15 < 4.9 ? '4.–5. egunak' : '5. eguna',
+});
 
 // ———————————————————————————— 4.5 Habiratzea ————————————————————————————
 

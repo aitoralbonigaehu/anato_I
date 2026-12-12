@@ -32,11 +32,13 @@ interface SpotProps {
   /** Show the structure (false while it is being asked). */
   show: boolean;
   close: boolean;
+  /** Give both choices the same crop without revealing the other outline. */
+  frameWith?: BelItem;
   tap?: { at: Pt; right: boolean } | null;
   onTap?: (p: Pt) => void;
 }
 
-export function Spot({ plate, item, other, show, close, tap, onTap }: SpotProps) {
+export function Spot({ plate, item, other, show, close, frameWith, tap, onTap }: SpotProps) {
   const id = useId().replace(/:/g, '');
   const svg = useRef<SVGSVGElement>(null);
   const [W, H] = plate.size;
@@ -46,14 +48,14 @@ export function Spot({ plate, item, other, show, close, tap, onTap }: SpotProps)
   // the figure, so where it is in the body still reads.
   const view = useMemo(() => {
     if (!close) return [0, 0, W, H];
-    const [x0, y0, x1, y1] = boxOf(other ? [item, other] : [item]);
+    const [x0, y0, x1, y1] = boxOf([item, ...(other ? [other] : []), ...(frameWith ? [frameWith] : [])]);
     const side = Math.max(0.45, (x1 - x0) * 1.9 * (W / H), (y1 - y0) * 1.9);
     const h = Math.min(1, side) * H;
     const w = Math.min(W, h * Math.max(0.8, W / H));
     const cx = ((x0 + x1) / 2) * W;
     const cy = ((y0 + y1) / 2) * H;
     return [Math.min(W - w, Math.max(0, cx - w / 2)), Math.min(H - h, Math.max(0, cy - h / 2)), w, h];
-  }, [close, item, other, W, H]);
+  }, [close, item, other, frameWith, W, H]);
   const unit = view[3] / 100;
 
   const lit = (it: BelItem, cls: string, k: string) =>
@@ -98,6 +100,7 @@ export function Spot({ plate, item, other, show, close, tap, onTap }: SpotProps)
           {show && item.area?.map((sh, i) => <path key={i} d={path(sh)} fill="#000" fillRule="evenodd" />)}
         </mask>
         <clipPath id={`${id}-c`}>{item.area?.map((sh, i) => <path key={i} d={path(sh)} clipRule="evenodd" />)}</clipPath>
+        <clipPath id={`${id}-other`}>{other?.area?.map((sh, i) => <path key={i} d={path(sh)} clipRule="evenodd" />)}</clipPath>
         <marker id={`${id}-h`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto">
           <path d="M0 1.5 L10 5 L0 8.5 Z" fill="context-stroke" />
         </marker>
@@ -106,8 +109,8 @@ export function Spot({ plate, item, other, show, close, tap, onTap }: SpotProps)
       {/* The rest of the figure stays, fainter, while the structure is lit at full strength. */}
       <image href={imgOf(plate.id)} width={W} height={H} className={show ? c.faint : c.img} mask={show && item.area?.length ? `url(#${id}-m)` : undefined} />
       {show && !!item.area?.length && <image href={imgOf(plate.id)} width={W} height={H} className={c.img} clipPath={`url(#${id}-c)`} />}
-      {other && lit(other, c.other, 'o')}
-      {show && lit(item, c.lit, 'l')}
+      {other && <g clipPath={other.area?.length ? `url(#${id}-other)` : undefined}>{lit(other, c.other, 'o')}</g>}
+      {show && <g clipPath={item.area?.length ? `url(#${id}-c)` : undefined}>{lit(item, c.lit, 'l')}</g>}
       {show && arrow(item)}
       {tap && (
         <g className={tap.right ? c.tapOk : c.tapBad} transform={`translate(${at(tap.at).join(' ')})`}>

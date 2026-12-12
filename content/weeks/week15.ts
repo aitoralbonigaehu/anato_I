@@ -520,7 +520,12 @@ const stagesA: StageDef[] = [
           q: 'Nondik dator giltzurrunaren sistema biltzailea?',
           options: ['Ureter kimutik (hodi mesonefrikoaren adarra)', 'Blastema metanefrikotik', 'Kloakatik (endodermoa)', 'Pronefrosatik'],
           answer: 0,
-          why: ['Hori da.', 'Ez: blastematik sistema iraizlea (nefronak).', 'Ez: giltzurruna mesodermikoa da osorik.', 'Ez: pronefrosa endekatu egiten da.'],
+          why: [
+            'Hodi mesonefrikotik ureter kimua ateratzen da. Kimua adarkatzean hodi biltzaileak sortzen dira.',
+            'Blastema metanefrikotik nefronak sortzen dira, sistema iraizlearen unitateak.',
+            'Sistema biltzailearen kimua bitarteko mesodermotik dator. Kloakak jatorri endodermikoa du.',
+            'Pronefrosa endekatu egiten da. Behin betiko hodi biltzaileak metanefrosan eratzen dira.',
+          ],
         },
         view: '3d',
       },

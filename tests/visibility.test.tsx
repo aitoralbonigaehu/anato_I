@@ -32,6 +32,7 @@ const ctx: SceneContextValue = {
  * step), so by the tour and finished frames they are gone or not yet named. `week/stage/step/id` → why.
  */
 const GONE: Record<string, string> = {
+  '14/albeoloak/7/albeoloetako-likidoa': 'likidoa zirkulaziora igarotzen da urrats honetan, eta surfaktantea geratzen da',
   '23/tinpano-kutxa/3/meato-tapoia': 'zelulak apoptosi bidez hiltzen dira urrats honetan (hasieran izendatuta): hodia irekitzen da',
   '23/hodi-erdizirkularrak/3/itsatsitako-hormak': 'urrats honetan desagertzen dira (hasieran izendatuta): zulo bat geratzen da',
   '24/arteria-hialoidea/2/arteria-hialoidea': 'urrats honetan desagertzen da (hasieran izendatuta): kanala geratzen da',
@@ -248,6 +249,18 @@ const viewOf = (stage: StageDef, k: number) => {
   const want = [...stage.beats.slice(0, k + 1)].reverse().find((b) => b.view && stage.views.some((v) => v.id === b.view))?.view;
   return stage.views.find((v) => v.id === want) ?? stage.views[0];
 };
+
+it('14. gaia · likidoa irten aurretik ikusten eta izendatzen da, gero surfaktantea geratzen da', () => {
+  const stage = weeks.find(w => w.week === 14)!.stages.find(s => s.id === 'albeoloak')!;
+  const view = viewOf(stage, 6);
+  const full = render(view.scene, 0.92);
+  const drained = render(view.scene, 0.97);
+  expect(shown(full, 'albeoloetako-likidoa')).toBeGreaterThan(0.3);
+  expect(full.labels.get('albeoloetako-likidoa') ?? 0).toBeGreaterThan(0.3);
+  expect(shown(drained, 'albeoloetako-likidoa')).toBe(0);
+  expect(drained.labels.has('albeoloetako-likidoa')).toBe(false);
+  expect(drained.labels.get('surfaktantea') ?? 0).toBeGreaterThan(0.3);
+});
 
 for (const w of weeks)
   describe(`${w.week}. gaia`, () => {

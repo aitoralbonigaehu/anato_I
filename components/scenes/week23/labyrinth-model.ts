@@ -103,6 +103,16 @@ const REUNIENS = L([[0.25, -1.35, 0.62], [0.05, -1.6, 1.15], SPIRAL[0]], 10);
 /** The duct's whole way: the saccular-cochlear duct, then the spiral (the share where the spiral starts). */
 const COCH_PATH: V3[] = [...REUNIENS, ...SPIRAL.slice(1)];
 const COCH_SPLIT = REUNIENS.length / COCH_PATH.length;
+// Count only the spiral, excluding the straight connection from the saccule.
+export function cochlearGrowth(g: number) {
+  const tip = Math.max(1, Math.round(clamp01(g) * (COCH_PATH.length - 1)));
+  const index = Math.max(0, tip - (REUNIENS.length - 1));
+  return { tip, centre: COCH_PATH[tip], index, turns: TURNS * index / (SPIRAL.length - 1) };
+}
+export const axialSpiral = SPIRAL.map(p => {
+  const project = (b: V3) => (p[0] - C0[0]) * b[0] + (p[1] - C0[1]) * b[1] + (p[2] - C0[2]) * b[2];
+  return [project(B1) / R0, project(B2) / R0] as const;
+});
 export const COCH_APEX = SPIRAL[SPIRAL.length - 1];
 
 /** The canals: each drawn in its own plane (2D points: u along e1, v along e2). */
@@ -156,6 +166,20 @@ const FANS = CANALS.map((c) => {
   return { d, lo: [lo[0] - 0.3, lo[1] - 0.3] as [number, number], hi: [hi[0] + 0.3, hi[1] + 0.3] as [number, number], m, deep: -deep };
 });
 export const CANAL_LINES = CANALS.map((c) => c.arc.map(([u, v]) => onPlane(c.b, u, v)));
+const AMPULLAE = CANALS.map(c => onPlane(c.b, ...c.amp));
+/** The lateral canal runs in the opposite direction. Read each line from its
+ * undilated opening to the centre of its ampulla, never past it. */
+export const canalGuides = CANALS.map(({ b, id }, i) => {
+  const { lo, hi } = FANS[i];
+  const plane = [onPlane(b, lo[0], lo[1]), onPlane(b, hi[0], lo[1]),
+    onPlane(b, hi[0], hi[1]), onPlane(b, lo[0], hi[1])];
+  const line = CANAL_LINES[i].slice();
+  if (i === 2) line.reverse();
+  const amp = AMPULLAE[i];
+  const distance = ([x, y, z]: V3) => Math.hypot(x - amp[0], y - amp[1], z - amp[2]);
+  const end = line.reduce((best, p, j) => distance(p) < distance(line[best]) ? j : best, 0);
+  return { id, plane, path: [...line.slice(0, end), amp] };
+});
 
 /** The ganglia and the nerves. */
 const G0: V3 = [1.3, -0.25, 0.3];
@@ -216,7 +240,9 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
   };
 
   // ———— the vesicle and its two parts ————
-  if (form < 0.999) {
+  // Keep the sac through the hold at the end of day 28. Only the next
+  // movement narrows the waist into the utriculosaccular duct.
+  if (form <= 1) {
     // Before the 28th day one sac; then its dorsal and ventral ends swell into the two parts.
     const uC = l3(add3(VC, [0, 0.45, -0.05]), l3(U, VC, 0.25), f1);
     const sC = l3(add3(VC, [0, -0.45, 0.05]), l3(S, VC, 0.3), f1);
@@ -273,13 +299,10 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
   // ———— the cochlear duct ————
   const coch = clamp01(pose.coch);
   if (coch > 0.005) {
-    const [reun, spiral] = (() => {
-      const pieces = vesselPiecesOf(coch);
-      return pieces;
-    })();
+    const [reun, spiral] = vesselPiecesOf(coch);
     put('reuniens', 'hodi-sakulokoklearra', reun, mixHex(sCol, C23.cochlea, 0.45), mixHex(sDeep, C23.cochleaDeep, 0.45), { groups: ['mintzezko-labirintoa', 'koklea-hodia'], opacity: wallOp });
     put('cochlea', 'koklea-hodia', spiral, C23.cochlea, C23.cochleaDeep, { groups: ['mintzezko-labirintoa', 'koklea'], opacity: wallOp });
-    const tip = Math.min(COCH_PATH.length - 1, Math.round(coch * (COCH_PATH.length - 1)));
+    const { tip } = cochlearGrowth(coch);
     pts['koklea-hodia'] = coch > COCH_SPLIT + 0.1 ? spiralAt(Math.min(0.45, (coch - COCH_SPLIT) / (1 - COCH_SPLIT)) * 0.5, 1, 0.05) : COCH_PATH[Math.max(1, tip - 1)];
     if (coch > COCH_SPLIT) pts['hodi-sakulokoklearra'] = REUNIENS[5];
     if (coch > 0.9) pts['koklea'] = spiralAt(0.62, 1.2);
@@ -333,9 +356,9 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
   // ———— the ampullae ————
   const amp = clamp01(pose.amp);
   if (amp > 0.01) {
-    const blobs = CANALS.map((c) => blobParts({ center: onPlane(c.b, c.amp[0], c.amp[1]), radii: [0.34 * amp + 0.1, 0.34 * amp + 0.1, 0.34 * amp + 0.1], rings: 12, sides: 16 }));
+    const blobs = AMPULLAE.map(center => blobParts({ center, radii: [0.34 * amp + 0.1, 0.34 * amp + 0.1, 0.34 * amp + 0.1], rings: 12, sides: 16 }));
     put('amp', 'anpuluak', mergeParts(blobs), mixHex(uCol, '#ffffff', 0.12), uDeep, { groups: ['mintzezko-labirintoa', 'hodi-erdizirkularrak'], opacity: wallOp });
-    pts['anpuluak'] = add3(onPlane(CANALS[2].b, CANALS[2].amp[0], CANALS[2].amp[1]), [-0.15, 0.3, 0.2]);
+    pts['anpuluak'] = add3(AMPULLAE[2], [-0.15, 0.3, 0.2]);
   }
 
   // ———— the bony labyrinth and the perilymph ————
@@ -439,7 +462,7 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
 /** The cochlear duct grown to `g`: the saccular-cochlear duct and the spiral, one radius running across the join. */
 function vesselPiecesOf(g: number): [Parts | null, Parts | null] {
   const n = COCH_PATH.length;
-  const total = Math.max(2, Math.round(g * (n - 1)) + 1);
+  const total = cochlearGrowth(g).tip + 1;
   const pathG = COCH_PATH.slice(0, total);
   const rAt = (i: number) => (i < REUNIENS.length ? 0.13 : lerp(0.22, 0.15, (i - REUNIENS.length) / (n - REUNIENS.length)));
   const cutAt = Math.min(total, REUNIENS.length + 1);

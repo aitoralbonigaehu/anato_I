@@ -4,11 +4,16 @@ import Link from 'next/link';
 import { Wordmark } from '@/components/shell/LandNav';
 import { StudyMenu } from '@/components/shell/NavMenu';
 import { Fragment, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type RefObject, type CSSProperties, type ReactNode } from 'react';
-import { DECK_WEEKS, deckOf, deckSchemeOf, stepNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import { deckSchemeOf, stepNotTaught, type Deck, type DeckItem, type DeckRecap, type DeckSlide } from '@/content/apunteak';
+import type { StudyGuide } from '@/content/apunteak/guide-types';
 import { partStateAt, plateOf, recapTree, stageIndexOf, type LiveSchemeDef, type PlateView, type RecapCell, type StagePlate } from '@/content/sim-scheme';
-import { topicNo } from '@/content/topic-no';
+import { topicLabel } from '@/content/topic-no';
 import { namedParts } from '@/content/apunteak/named';
-import { EskemaPlate, GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
+import { GUTTER_CHARS, PLATE_H, wrap } from '@/components/shell/scheme/EskemaPlate';
+import { StudyPlate } from './StudyPlate';
+import { VisualMap } from './VisualMap';
+import { mapColors, mapMentions, visibleParts, type StudyPart } from '@/content/apunteak/study-map';
+import { setReadingMode, useReadingMode } from './grades';
 import { COL_MIN, RecapBlock, type RecapQuiz } from '@/components/shell/scheme/EskemaRecap';
 import { markWeak, useWeakNames } from '@/components/shell/scheme/weakNames';
 import eskema from '@/components/shell/scheme/eskema.module.css';
@@ -22,13 +27,15 @@ import styles from './apunteak.module.css';
 export interface DeckStage {
   id: string;
   title: string;
+  has3D: boolean;
   /** Start time (0..1) of each beat in the simulator: «3D» opens the stage there. */
   beatAt: number[];
 }
 
 interface Props {
   deck: Deck;
-  topic: number;
+  guide: StudyGuide;
+  definitions: Record<string, { name: string; definition: string; fate?: string }>;
   stages: DeckStage[];
   /** The original notes sentences each slide cites, in order (blue = not mentioned this year). */
   original: Record<string, { text: string; blue: boolean }[]>;
@@ -84,7 +91,7 @@ function Marked({
   onGroup?: (group: string | null) => void;
 }) {
   const out: ReactNode[] = [];
-  const re = /\[\[([a-z]+):(.*?)\]\]/g;
+  const re = /\[\[([a-z0-9]+):(.*?)\]\]/g;
   let last = 0;
   let n = 0;
   let m: RegExpExecArray | null;
@@ -169,14 +176,26 @@ const allBlue = (text: string) => /^\[\[u:[^\]]*\]\]$/.test(text.trim());
 /** Every step of the slide is blue: the whole slide was not mentioned this year. */
 const slideNotTaught = (week: number, s: DeckSlide) => s.steps.every((st) => stepNotTaught(week, st));
 
+type StudyBlock = StudyGuide['blocks'][number] & { number: number; slides: DeckSlide[] };
+
+/** Split first so a hidden opening slide cannot move its neighbours into the previous block. */
+function studyBlocks(guide: StudyGuide, slides: DeckSlide[], week: number, full: boolean): StudyBlock[] {
+  const starts = guide.blocks.map(block => slides.findIndex(s => s.id === block.start));
+  return guide.blocks.map((block, i) => ({
+    ...block,
+    number: i + 1,
+    slides: slides.slice(starts[i], starts[i + 1]).filter(s => full || !slideNotTaught(week, s)),
+  })).filter(block => block.slides.length > 0);
+}
+
 /**
  * «Apunte bisualak»: the topic's notes, reorganised into study slides. Each slide puts the stage's
  * drawing large on the left (it builds as you go through the steps, like the simulator's Eskema) and
  * the notes on the right, every sentence kept; the notes' own figure opens full size; «Errepasoa»
  * slides close each section with the lineage trees. Arrow keys walk steps, then slides.
  */
-export function ApunteakDeck({ deck, topic, stages, original }: Props) {
-  const def = deckSchemeOf(deck.week)!;
+export function ApunteakDeck({ deck, guide, stages, original, definitions }: Props) {
+  const def: LiveSchemeDef = deckSchemeOf(deck.week) ?? { week: deck.week, title: deck.title, groups: [], nodes: [], plates: [] };
   const pages: Page[] = [{ kind: 'cover', id: 'azala' }, ...deck.items, { kind: 'summary', id: 'laburpena' }];
   const hash = useHash();
   const at = Math.max(0, pages.findIndex((p) => p.id === hash));
@@ -186,6 +205,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const hlCount = countBySlide(hls);
   const full = useFullNotes();
   const [railOpen, setRailOpen] = useState(false);
+  const [review, setReview] = useState<string[]>([]);
   /** «Fokua»: no top bar, only the slide; the index rail folds away on its own switch. */
   const focus = useFocusMode();
   const folded = useRailFolded();
@@ -194,13 +214,25 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   const stageIndex = stageIndexOf(stages.map((s) => s.id));
   const titleOf = (p: Page) =>
     p.kind === 'cover' ? 'Azala' : p.kind === 'summary' ? 'Laburpena' : p.kind === 'recap' ? `Errepasoa ${def.recaps?.find((r) => r.id === p.recap)?.number ?? ''}` : p.title;
-  const sectionOf = (number: string) =>
-    [...deck.sections].sort((a, b) => b.number.length - a.number.length).find((s) => number === s.number || number.startsWith(`${s.number}.`)) ?? deck.sections[0];
-  const go = (k: number) => k >= 0 && k < pages.length && goTo(pages[k].id);
+  const go = (k: number) => {
+    if (!pages[k]) return;
+    if (!review.includes(pages[k].id)) setReview([]);
+    goTo(pages[k].id);
+  };
+  const blocks = studyBlocks(guide, slides, deck.week, full);
+  const inScope = blocks.flatMap(block => block.slides);
+  const weak = inScope.filter(s => ['ez', 'zalantza'].includes(grades[s.id]));
+  const reviewIndex = review.indexOf(page.id);
+  const startReview = () => {
+    if (!weak.length) return;
+    setReview(weak.map(s => s.id));
+    goTo(weak[0].id);
+  };
   // «Aurten emandakoa»: the arrows step over what the notes set wholly in blue — a slide, or a review
   // whose slides are all blue. The index still opens them (marked blue), and «Osoa» walks through them.
   const skipped = (k: number) => {
     const p = pages[k];
+    if (reviewIndex >= 0 && p && p.kind !== 'cover' && p.kind !== 'summary') return !review.includes(p.id);
     if (full || !p) return false;
     if (p.kind === 'slide') return slideNotTaught(deck.week, p);
     if (p.kind !== 'recap') return false;
@@ -220,7 +252,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
   })();
   const prev = prevAt >= 0 ? pages[prevAt] : null;
   const next = nextAt < pages.length ? pages[nextAt] : null;
-  const known = slides.filter((s) => gradeOf(grades, s.id) === 'bai').length;
+  const known = inScope.filter((s) => gradeOf(grades, s.id) === 'bai').length;
 
   // «Fokua» as in the simulator: the bars go and the browser goes full screen; leaving one leaves both.
   const enterFocus = () => {
@@ -243,7 +275,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
 
   // Keys for the whole page: grades (1/2/3) and, on pages without steps, the arrows.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.defaultPrevented || document.querySelector('[aria-modal="true"]') || (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]'))) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'f' || e.key === 'F') return focus ? leaveFocus() : enterFocus();
     if (e.key === 'i' || e.key === 'I') return setRailFolded(!folded);
@@ -262,22 +294,16 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
     return () => window.removeEventListener('keydown', h);
   }, []);
 
-  // The rail: sections, their slides and recaps, each slide with its grade.
-  const firstOfSection = new Map<string, string>();
-  for (const it of deck.items) if (it.kind === 'slide') {
-    const head = sectionOf(it.section).number.split('.')[0];
-    if (!firstOfSection.has(head)) firstOfSection.set(head, it.id);
-  }
+  // Keep the source section numbers next to individual items, including optional ones.
   const rail = deck.items.map((it) => {
-    const head = [...firstOfSection].find(([, id]) => id === it.id)?.[0];
-    const top = head ? deck.sections.find((s) => s.number === head) : null;
+    const blockIndex = guide.blocks.findIndex(block => block.start === it.id);
     const g = it.kind === 'slide' ? gradeOf(grades, it.id) : null;
     const blue = it.kind === 'slide' && slideNotTaught(deck.week, it);
     return (
       <Fragment key={it.id}>
-        {top && (
+        {blockIndex >= 0 && (
           <li className={styles.railHead}>
-            <b>{top.number}</b> {top.title}
+            <b>{blockIndex + 1}</b> {guide.blocks[blockIndex].title}
           </li>
         )}
         <li>
@@ -287,6 +313,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
             title={blue ? 'Apunteetan urdinez: aurten klasean ez da aipatu' : undefined}
             aria-current={page.id === it.id ? 'page' : undefined}
             onClick={() => {
+              setReview([]);
               goTo(it.id);
               setRailOpen(false);
             }}
@@ -342,13 +369,13 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           {at + 1} / {pages.length}
         </span>
         <span className={styles.knownPill} title="«Badakit» markatutako diapositibak">
-          ✓ {known}/{slides.length}
+          ✓ {known}/{inScope.length}
         </span>
         <div className={styles.mode} role="group" aria-label="Zer erakutsi">
-          <button type="button" aria-pressed={!full} className={!full ? styles.modeOn : ''} onClick={() => setFullNotes(false)} title="Apunteetan urdinez dagoena (aurten klasean aipatu gabea) tolestuta">
+          <button type="button" aria-pressed={!full} className={!full ? styles.modeOn : ''} onClick={() => { setReview([]); setFullNotes(false); }} title="Apunteetan urdinez dagoena (aurten klasean aipatu gabea) tolestuta">
             Aurten emandakoa
           </button>
-          <button type="button" aria-pressed={full} className={full ? styles.modeOn : ''} onClick={() => setFullNotes(true)} title="Apunte osoak, urdinezkoak barne">
+          <button type="button" aria-pressed={full} className={full ? styles.modeOn : ''} onClick={() => { setReview([]); setFullNotes(true); }} title="Apunte osoak, urdinezkoak barne">
             Osoa
           </button>
         </div>
@@ -368,14 +395,14 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
           </button>
           <ul>
             <li>
-              <button type="button" className={`${styles.railItem} ${page.kind === 'cover' ? styles.railOn : ''}`} onClick={() => goTo('azala')}>
+              <button type="button" className={`${styles.railItem} ${page.kind === 'cover' ? styles.railOn : ''}`} onClick={() => { go(0); setRailOpen(false); }}>
                 <span className={styles.railIcon}>◇</span>
                 <span>Gaiaren mapa</span>
               </button>
             </li>
             {rail}
             <li>
-              <button type="button" className={`${styles.railItem} ${page.kind === 'summary' ? styles.railOn : ''}`} onClick={() => goTo('laburpena')}>
+              <button type="button" className={`${styles.railItem} ${page.kind === 'summary' ? styles.railOn : ''}`} onClick={() => { go(pages.length - 1); setRailOpen(false); }}>
                 <span className={styles.railIcon}>≡</span>
                 <span>Laburpena</span>
               </button>
@@ -385,11 +412,14 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
         {railOpen && <button type="button" className={styles.railScrim} aria-label="Itxi aurkibidea" onClick={() => setRailOpen(false)} />}
 
         <main className={styles.main}>
-          {page.kind === 'cover' && <Cover deck={deck} topic={topic} sectionOf={sectionOf} onStart={() => go(1)} />}
+          {page.kind === 'cover' && <Cover deck={deck} question={guide.question} blocks={blocks} grades={grades} onStart={() => go(nextAt)} weak={weak.length} onReview={startReview} />}
           {page.kind === 'slide' && (
             <SlideView
               key={page.id}
               slide={page}
+              recap={reviewIndex >= 0 || deck.items.some(item => item.kind === 'recap') ? undefined : blocks.find(b => b.slides.at(-1)?.id === page.id)}
+              definitions={definitions}
+              review={reviewIndex >= 0 ? { index: reviewIndex, total: review.length, exit: () => setReview([]) } : null}
               def={def}
               stage={stages.find((s) => s.id === page.stage)!}
               stages={stages}
@@ -403,12 +433,12 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
             />
           )}
           {page.kind === 'recap' && <RecapPage key={page.id} item={page} def={def} stageIndex={stageIndex} stages={stages} week={deck.week} />}
-          {page.kind === 'summary' && <Summary deck={deck} def={def} grades={grades} full={full} hls={hls} />}
+          {page.kind === 'summary' && <Summary deck={deck} blocks={blocks} def={def} grades={grades} full={full} hls={hls} weak={weak.length} onReview={startReview} />}
         </main>
       </div>
 
       <footer className={styles.foot}>
-        <button type="button" className={styles.prev} disabled={!prev} onClick={() => go(prevAt)}>
+        <button type="button" className={styles.prev} aria-label="Aurreko diapositiba" disabled={!prev} onClick={() => go(prevAt)}>
           <span aria-hidden="true">←</span>
           <span>
             <b>Aurrekoa</b>
@@ -454,7 +484,7 @@ export function ApunteakDeck({ deck, topic, stages, original }: Props) {
         </div>
 
         {next ? (
-          <button type="button" className={styles.next} onClick={() => go(nextAt)}>
+          <button type="button" className={styles.next} aria-label="Hurrengo diapositiba" onClick={() => go(nextAt)}>
             <span>
               <b>Hurrengoa</b>
               <small>{titleOf(next)}</small>
@@ -493,7 +523,7 @@ function Legend({ def }: { def: LiveSchemeDef }) {
         <p>
           <span className={styles.mBlue}>Urdinez</span> apunteetan urdinez: aurten klasean ez da aipatu
         </p>
-        <p className={styles.legendSub}>Letra koloreduna = jatorria (eskeman kolore bera; gainean jarri eta marrazkian pizten da):</p>
+        {def.groups.length > 0 && <p className={styles.legendSub}>Kolore bakoitzak jatorri bat adierazten du. Jarri kurtsorea hitzaren gainean irudian nabarmentzeko.</p>}
         <ul>
           {def.groups.map((g) => (
             <li key={g.id}>
@@ -509,51 +539,87 @@ function Legend({ def }: { def: LiveSchemeDef }) {
 }
 
 /* ——— Cover: the topic map, and how to use the slides. ——— */
-function Cover({ deck, topic, sectionOf, onStart }: { deck: Deck; topic: number; sectionOf: (n: string) => { number: string; title: string }; onStart: () => void }) {
-  const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide');
-  const tops = deck.sections.filter((s) => !s.number.includes('.'));
+type ReviewActions = { weak: number; onReview: () => void };
+
+function ReviewButton({ weak, onReview }: ReviewActions) {
+  return weak > 0 && (
+    <button type="button" className={styles.ghost} onClick={onReview}>
+      Berrikusi zalantzak eta akatsak ({weak})
+    </button>
+  );
+}
+
+type RouteProps = { deck: Deck; blocks: StudyBlock[]; grades: Record<string, Grade> };
+
+function Cover({ deck, question, blocks, grades, onStart, weak, onReview }: ReviewActions & RouteProps & { question: string; onStart: () => void }) {
   return (
     <section className={styles.cover}>
-      <p className={styles.kick}>
-        {topicNo(deck.week)}. gaia · Apunte bisualak
-      </p>
+      <p className={styles.kick}>{topicLabel(deck.week)} · Apunte bisualak</p>
       <h1 className={styles.coverTitle}>{deck.title}</h1>
-      <p className={styles.coverLead}>
-        Komisioaren apunteak, datu bat ere galdu gabe, baina ordenatuta: diapositiba bakoitzean ideia bat, eta ondoan haren eskema, urratsez urrats eraikitzen dena.
-      </p>
-      <ol className={styles.how}>
-        <li>
-          <b>Begiratu irudia.</b> Urrats bakoitzak eskema eraikitzen du; ← → teklekin aurrera eta atzera.
-        </li>
-        <li>
-          <b>Irakurri testua.</b> Apunteetako esaldi guztiak daude; kolorez, nondik datorren egitura bakoitza.
-        </li>
-        <li>
-          <b>Markatu zer dakizun.</b> Ez dakit · Zalantza · Badakit; atal bakoitzaren amaieran, errepasoa.
-        </li>
-      </ol>
-      <div className={styles.map}>
-        {tops.map((t) => {
-          const mine = slides.filter((s) => sectionOf(s.section).number.split('.')[0] === t.number);
+      <p className={styles.coverLead}>{question}</p>
+      <div className={styles.actions}>
+        <button type="button" className={styles.start} onClick={onStart}>Hasi ikasten →</button>
+        <ReviewButton weak={weak} onReview={onReview} />
+        <button type="button" className={styles.linkButton} onClick={() => goTo('laburpena')}>
+          {deck.extraNotes?.length ? 'Laburpena eta gainerako apunteak' : 'Ikusi laburpena'}
+        </button>
+      </div>
+      <ol className={styles.map} aria-label="Ikasteko ibilbidea">
+        {blocks.map(({ start, number, title, prompt, slides }) => {
+          const known = slides.filter(s => gradeOf(grades, s.id) === 'bai').length;
           return (
-            <button key={t.number} type="button" className={styles.mapCard} onClick={() => mine[0] && goTo(mine[0].id)}>
-              <b>{t.number}</b>
-              <span>{t.title}</span>
-              <small>{mine.map((s) => s.title).join(' · ')}</small>
-            </button>
+            <li key={start}>
+              <button type="button" className={styles.mapCard} onClick={() => goTo(slides[0].id)}>
+                <b aria-hidden="true">{number}</b>
+                <span>{title}<small>{prompt}</small></span>
+                <span className={styles.blockProgress} aria-label={`Badakit: ${known}/${slides.length}`}>
+                  <span>{known}/{slides.length}</span>
+                  <progress value={known} max={slides.length} aria-label="Badakit" />
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
           );
         })}
-      </div>
-      <button type="button" className={styles.start} onClick={onStart}>
-        Hasi →
-      </button>
+      </ol>
+      <p className={styles.tip}>Jarraitu irudiari urratsez urrats. Gero, sakatu <b>Probatu</b> izenak ezkutatzeko eta galderei buruz erantzuteko.</p>
     </section>
+  );
+}
+
+/** A map key can describe the final, untaught beat. Mixed slides have a taught-only exam list. */
+function mapTakeaway(slide: DeckSlide, week: number, full: boolean) {
+  const mixed = !full && slide.steps.some(step => stepNotTaught(week, step) || step.plainText);
+  if (!mixed) return slide.map?.key ?? slide.lead;
+  return slide.exam.find(line => line.length <= 135 && !allBlue(line)) ?? slide.lead;
+}
+
+function BlockRecall({ block, week, full }: { block: StudyBlock; week: number; full: boolean }) {
+  return (
+    <aside className={styles.blockRecall}>
+      <p className={styles.kick}>Errepasoa · {block.title}</p>
+      <p>{block.prompt}</p>
+      <details>
+        <summary>Ikusi gakoak</summary>
+        <ol>
+          {block.slides.map(s => (
+            <li key={s.id}>
+              {s === block.slides.at(-1) ? <b>{s.title}</b> : <button type="button" onClick={() => goTo(s.id)}>{s.title} ↗</button>}
+              <span>{mapTakeaway(s, week, full)}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </aside>
   );
 }
 
 /* ——— One slide: the drawing large, the notes beside it. ——— */
 function SlideView({
   slide,
+  recap,
+  definitions,
+  review,
   def,
   stage,
   stages,
@@ -566,6 +632,9 @@ function SlideView({
   onNext,
 }: {
   slide: DeckSlide;
+  recap?: StudyBlock;
+  definitions: Props['definitions'];
+  review: { index: number; total: number; exit: () => void } | null;
   def: LiveSchemeDef;
   stage: DeckStage;
   stages: DeckStage[];
@@ -583,36 +652,82 @@ function SlideView({
   const [opened, setOpened] = useState<ReadonlySet<number>>(new Set());
   const folded = (k: number) => !full && !wholeBlue && blueStep[k] && !opened.has(k);
   const firstOpen = slide.steps.findIndex((_, k) => !folded(k));
-  const [step, setStep] = useState(Math.max(0, firstOpen));
+  const [chosen, setStep] = useState(Math.max(0, firstOpen));
+  const step = folded(chosen) ? Math.max(0, firstOpen) : chosen;
+  const reading = useReadingMode();
+  const [quiz, setQuiz] = useState(false);
+  const guided = !reading && !quiz;
+  const open = slide.steps.map((_, k) => k).filter(k => !folded(k));
+  const pos = open.indexOf(step);
+  const last = pos === open.length - 1;
+  const questions = slide.ask.filter(([q]) => full || wholeBlue || !allBlue(q));
+  const exam = slide.exam.map((x, k) => [x, k] as const).filter(([x]) => full || wholeBlue || !allBlue(x));
   const [view, setView] = useState<'eskema' | number>('eskema');
   const [big, setBig] = useState<number | null>(null);
   const [asked, setAsked] = useState<ReadonlySet<number>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
   /** An origin word pointed at in the text: its lineage lights in the drawing. */
   const [hoverGroup, setHoverGroup] = useState<string | null>(null);
-  const [start, setStart] = useState(false);
+  const [pointed, setPointed] = useState<StudyPart | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [comparing, setStart] = useState(false);
   const articleRef = useRef<HTMLElement>(null);
   const hls = useHighlights(week);
   const myHls = countBySlide(hls).get(slide.id) ?? 0;
-  /** Choose a step, unless the click ended a text selection (the student is highlighting). */
-  const pickStep = (k: number) => {
-    const sel = window.getSelection();
-    if (sel && !sel.isCollapsed) return;
+  const switchStep = (k: number) => {
+    if (folded(k)) setOpened(o => new Set(o).add(k));
     setStep(k);
     setStart(false);
     setView('eskema');
+    setHover(null);
+    setHoverGroup(null);
+    setPointed(null);
+  };
+  const changeMode = (mode: 'guide' | 'reading' | 'quiz') => {
+    if (mode !== 'quiz') setReadingMode(mode === 'reading');
+    setQuiz(mode === 'quiz');
+    setAsked(new Set());
+    switchStep(step);
+  };
+  const advance = (delta: 1 | -1) => {
+    const k = open[pos + delta];
+    if (k !== undefined) switchStep(k);
+    else if (delta > 0) onNext();
+    else onPrev();
   };
 
   const cur = slide.steps[step];
   const stageId = cur.stage ?? slide.stage;
-  const plate = plateOf(def, stageId)!;
-  const beat = start ? 0 : cur.beat;
+  const plate = plateOf(def, stageId);
+  const firstBeat = slide.map ? slide.steps[firstOpen].beat : 0;
+  const start = comparing && cur.beat > firstBeat;
+  const beat = start ? firstBeat : cur.beat;
+  const markedStep = (k: number) => {
+    const item = slide.steps[k];
+    const text = full ? item.text : item.plainText ?? item.text;
+    if (!slide.map || k !== step || start) return <Marked text={text} def={def} litGroup={litGroup} onGroup={setHoverGroup} />;
+    const mentions = mapMentions(text, visibleParts(slide.map, beat));
+    if (!mentions.length) return text;
+    return <>
+      {mentions.map(({ start, end, part }, i) => (
+        <Fragment key={start}>
+          {text.slice(mentions[i - 1]?.end ?? 0, start)}
+          <span className={`${styles.mOrigin} ${pointed === part ? styles.mLit : ''}`}
+            style={{ '--c': mapColors[part.color] } as CSSProperties}
+            onPointerEnter={() => setPointed(part)} onPointerLeave={() => setPointed(null)}>
+            {text.slice(start, end)}
+          </span>
+        </Fragment>
+      ))}
+      {text.slice(mentions[mentions.length - 1].end)}
+    </>;
+  };
   const stageInfo = stages.find((s) => s.id === stageId) ?? stage;
-  const said = new Set(plate.parts.filter((p) => p.node && partStateAt(p, beat).fresh).map((p) => p.node!));
+  const said = new Set((plate?.parts ?? []).filter((p) => p.node && partStateAt(p, beat).fresh).map((p) => p.node!));
   /** What the step's text names glows on the drawing too, also when the step adds nothing new to it. */
-  const saidParts = new Set(start ? [] : namedParts(plate, beat, cur.text).map((p) => p.id));
-  const pv = [...(plate.views ?? [])].reverse().find((v) => v.at <= beat)?.view ?? plate.view ?? FRONT_VIEW;
-  const shownParts = plate.parts.filter((p) => partStateAt(p, beat).shown);
+  const saidParts = new Set(start || !plate ? [] : namedParts(plate, beat, cur.text).map((p) => p.id));
+  const pv = [...(plate?.views ?? [])].reverse().find((v) => v.at <= beat)?.view ?? plate?.view ?? FRONT_VIEW;
+  const shownParts = (plate?.parts ?? []).filter((p) => partStateAt(p, beat).shown);
   const lit = new Set(
     hover ? [hover] : hoverGroup ? shownParts.filter((p) => p.node && groupOfPart(def, p) === hoverGroup).map((p) => p.node!) : [],
   );
@@ -620,32 +735,30 @@ function SlideView({
   const litGroup = hoverGroup ?? (hover ? (def.nodes.find((x) => x.id === hover)?.group ?? null) : null);
   /** The colour key under the drawing: only the lineages this drawing shows. */
   const plateGroups = def.groups.filter((g) => shownParts.some((p) => groupOfPart(def, p) === g.id));
-  const rule = [...(plate.rules ?? [])].reverse().find((r) => r.at <= beat)?.text;
+  const rule = slide.map ? mapTakeaway(slide, week, full) : [...(plate?.rules ?? [])].reverse().find((r) => r.at <= beat)?.text;
   const t = stageInfo.beatAt[beat] ?? 0;
-  const threeD = `/astea/${week}?etapa=${stageId}&ikuspegia=3d${t > 0 ? `&une=${Math.min(1, t + 0.005).toFixed(3)}` : ''}`;
+  const threeD = `/astea/${week}?etapa=${stageId}${stageInfo.has3D ? '&ikuspegia=3d' : ''}${t > 0 ? `&une=${Math.min(1, t + 0.005).toFixed(3)}` : ''}`;
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]'))) return;
     if (big !== null) {
       if (e.key === 'Escape') setBig(null);
       return;
     }
-    const open = slide.steps.map((_, k) => k).filter((k) => !folded(k));
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+    if (zoomed && e.key === 'Escape') {
       e.preventDefault();
-      const k = open.find((x) => x > step);
-      if (k !== undefined) {
-        setStep(k);
-        setStart(false);
-      } else onNext();
+      setZoomed(false);
+      return;
     }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    if (document.querySelector('[aria-modal="true"]')) return;
+    if (e.key === ' ' && e.target instanceof Element && e.target.closest('button, a, summary, [role="button"]')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
       e.preventDefault();
-      const k = [...open].reverse().find((x) => x < step);
-      if (k !== undefined) {
-        setStep(k);
-        setStart(false);
-      } else onPrev();
+      advance(1);
+    }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault();
+      advance(-1);
     }
   });
   useEffect(() => {
@@ -654,34 +767,36 @@ function SlideView({
     return () => window.removeEventListener('keydown', h);
   }, []);
 
-  // The step being read stays in sight in the text column (it scrolls on its own on wide screens).
-  // Owner: stepping on, the text follows by itself: the step read now rises near the top of its column.
   useEffect(() => {
-    const li = articleRef.current?.querySelector<HTMLElement>('[aria-current="step"]')?.closest('li');
-    if (!li) return;
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const col = li.closest<HTMLElement>(`.${styles.text}`);
-    if (col && col.scrollHeight > col.clientHeight + 2) {
-      const top = li.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop;
-      col.scrollTo({ top: Math.max(0, top - Math.min(56, col.clientHeight * 0.12)), behavior });
-    } else li.scrollIntoView({ block: 'nearest', behavior });
-  }, [step]);
+    const article = articleRef.current;
+    const col = article?.querySelector<HTMLElement>(`.${styles.text}`);
+    if (!article || !col) return;
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const current = col.querySelector<HTMLElement>('[aria-current="step"]');
+    if (window.innerWidth >= 1000) {
+      const y = current && reading && !quiz ? current.getBoundingClientRect().top - col.getBoundingClientRect().top + col.scrollTop - 58 : 0;
+      col.scrollTo({ top: Math.max(0, y), behavior });
+    } else if (article.getBoundingClientRect().top < -20) {
+      article.querySelector('figure')?.scrollIntoView({ block: 'start', behavior });
+    }
+  }, [step, reading, quiz]);
 
   const figures = slide.figures ?? [];
   return (
-    <article ref={articleRef} className={`${styles.slide} ${wholeBlue ? styles.slideBlue : ''}`} aria-labelledby={`t-${slide.id}`}>
+    <article ref={articleRef} className={`${styles.slide} ${wholeBlue ? styles.slideBlue : ''}`} data-guided={guided || undefined} aria-labelledby={`t-${slide.id}`}>
       <Highlighter week={week} slideId={slide.id} map={hls} root={articleRef} />
       <header className={styles.slideHead}>
         <p className={styles.kick}>
-          {slide.section} · {number}/{total}
+          {topicLabel(week)} · {slide.section} · {number}/{total}
+          {review && <button className={styles.reviewExit} type="button" onClick={review.exit}>Errepasoa {review.index + 1}/{review.total} · Irten ×</button>}
           {wholeBlue && <i className={styles.blueTag}>urdinez · aurten ez</i>}
         </p>
         <h1 id={`t-${slide.id}`} className={styles.title}>
           {slide.title}
         </h1>
-        <p className={styles.lead} data-hl="lead">
+        {!quiz && <p className={styles.lead} data-hl="lead">
           <Marked text={slide.lead} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
-        </p>
+        </p>}
         {wholeBlue && (
           <p className={styles.blueBanner}>
             <b>Aurten ez da aipatu.</b> Apunteetan urdinez dago: irakasleak aurten klasean ez du aipatu. Hemen dago, ezer gal ez dadin.
@@ -691,66 +806,69 @@ function SlideView({
 
       <div className={styles.grid}>
         {/* ——— The picture: large, like a photo plate ——— */}
-        <figure className={styles.visual}>
-          <div className={styles.viewTabs} role="tablist" aria-label="Irudia">
-            <button type="button" role="tab" aria-selected={view === 'eskema'} className={view === 'eskema' ? styles.tabOn : ''} onClick={() => setView('eskema')}>
+        <figure className={`${styles.visual} ${zoomed ? styles.largeVisual : ''}`}>
+          <div className={styles.viewTabs} role="group" aria-label="Irudia">
+            <button type="button" aria-pressed={view === 'eskema' && !start} className={view === 'eskema' && !start ? styles.tabOn : ''} onClick={() => { setView('eskema'); setStart(false); }}>
               Eskema
             </button>
-            {figures.map((f, k) => (
-              <button key={f.file} type="button" role="tab" aria-selected={view === k} className={view === k ? styles.tabOn : ''} onClick={() => setView(k)}>
-                Apunteetako irudia{figures.length > 1 ? ` ${k + 1}` : ''}
+            {!quiz && figures.map((f, k) => (
+              <button key={f.file} type="button" aria-pressed={view === k} className={view === k ? styles.tabOn : ''} onClick={() => setView(k)}>
+                Irudia{figures.length > 1 ? ` ${k + 1}` : ''}
               </button>
             ))}
+            {cur.beat > firstBeat && view === 'eskema' && (
+              <button type="button" className={start ? styles.tabOn : ''} aria-pressed={start} onClick={() => setStart(!start)}>
+                {start ? 'Itzuli urratsera' : 'Hasierarekin alderatu'}
+              </button>
+            )}
+            <button type="button" className={styles.expandMap} aria-pressed={zoomed} aria-label={zoomed ? 'Txikitu irudia' : 'Handitu irudia'}
+              title={zoomed ? 'Txikitu irudia' : 'Handitu irudia'} onClick={() => setZoomed(!zoomed)}>
+              {zoomed ? <IconShrink size={16} /> : <IconExpand size={16} />}
+            </button>
             <a className={styles.threeD} href={threeD} title="Ireki simulagailua urrats honetan">
-              Ikusi 3Dn ▶
+              {stageInfo.has3D ? '3D' : 'Simulagailua'} ↗
             </a>
           </div>
 
           {view === 'eskema' ? (
             <>
+              {slide.map ? (
+                <div className={styles.mapBox}>
+                  <div className={styles.viewHead}><b>{slide.map.views?.[beat] ?? slide.map.view}</b></div>
+                  <VisualMap map={slide.map} key={`${beat}-${quiz}`} beat={beat} quiz={quiz} pointed={pointed} onPoint={setPointed} />
+                </div>
+              ) : plate && (
               <div className={styles.plateBox}>
                 <div className={styles.viewHead}>
                   <b>{pv.name}</b>
                   {pv.top && <span>{pv.top}</span>}
                 </div>
-                <EskemaPlate def={def} plate={spreadNames(plate, beat)} beat={beat} lit={lit} said={said} saidParts={saidParts} onHoverNode={setHover} onPickNode={() => {}} />
+                <StudyPlate key={stageId} def={def} plate={spreadNames(plate, beat)} beat={beat} lit={lit} said={said} saidParts={saidParts} onHoverNode={setHover} definitions={definitions} quiz={quiz} />
                 <div className={styles.viewFoot}>
                   <span>{pv.left && `◀ ${pv.left}`}</span>
-                  <span className={styles.plateTag}>{start ? 'Hasieran' : plate.title}</span>
+                  <span className={styles.plateTag}>{start ? 'Hasieran' : quiz ? '' : plate.title}</span>
                   <span>{pv.right && `${pv.right} ▶`}</span>
                 </div>
               </div>
-              {rule && !start && <p className={styles.rule}>{rule}</p>}
-              <div className={styles.stepper}>
+              )}
+              {rule && !start && !quiz && <p className={styles.rule}>{rule}</p>}
+              <div className={styles.stepper} role="group" aria-label="Irudiaren urratsak">
                 {slide.steps.map((s, k) => (
                   <button
                     key={k}
                     type="button"
                     className={`${styles.stepDot} ${k === step && !start ? styles.stepDotOn : ''} ${k < step ? styles.stepDotDone : ''} ${blueStep[k] ? styles.stepDotBlue : ''}`}
-                    aria-label={`${k + 1}. urratsa: ${s.head}${blueStep[k] ? ' (aurten aipatu gabea)' : ''}`}
-                    onClick={() => {
-                      setOpened((o) => new Set(o).add(k));
-                      setStep(k);
-                      setStart(false);
-                    }}
+                    aria-label={`${k + 1}. urratsa${quiz ? '' : ' · ' + s.head}${blueStep[k] ? ' (aurten aipatu gabea)' : ''}`}
+                    aria-pressed={k === step && !start}
+                    title={quiz ? undefined : s.head}
+                    onClick={() => switchStep(k)}
                   >
                     {k + 1}
                   </button>
                 ))}
-                <button
-                  type="button"
-                  className={`${styles.startBtn} ${start ? styles.startOn : ''}`}
-                  aria-pressed={start}
-                  onPointerEnter={() => setStart(true)}
-                  onPointerLeave={() => setStart(false)}
-                  onFocus={() => setStart(true)}
-                  onBlur={() => setStart(false)}
-                  title="Nola zegoen hasieran"
-                >
-                  ◐ Hasieran
-                </button>
+                <span className={styles.stepCount}>{start ? 'Hasieran' : `${pos + 1} / ${open.length}`}</span>
               </div>
-              {plateGroups.length > 0 && (
+              {!quiz && plateGroups.length > 0 && (
                 <ul className={styles.plateKey} aria-label="Koloreak: jatorria">
                   {plateGroups.map((g) => (
                     <li
@@ -780,19 +898,48 @@ function SlideView({
 
         {/* ——— The notes, reorganised ——— */}
         <div className={styles.text}>
-          <ol className={styles.steps}>
+          <div className={styles.studyModes} role="group" aria-label="Ikasteko modua">
+            <button type="button" aria-pressed={guided} onClick={() => changeMode('guide')}>Urratsez urrats</button>
+            <button type="button" aria-pressed={reading && !quiz} onClick={() => changeMode('reading')}>Testu osoa</button>
+            <button type="button" aria-pressed={quiz} onClick={() => changeMode('quiz')}>Probatu</button>
+          </div>
+          {guided && (
+            <section className={styles.guide}>
+              <div className={styles.progress} aria-hidden="true">
+                {open.map(k => <span key={k} className={k <= step ? styles.progressDone : ''} />)}
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                <p className={styles.kick}>{pos + 1}. urratsa · {open.length} guztira {blueStep[step] && <i className={styles.blueTag}>aurten ez</i>}</p>
+                <h2>{cur.head}</h2>
+                <p className={styles.explanation} data-hl={`s${step}`}>
+                  {markedStep(step)}
+                </p>
+              </div>
+              <div className={styles.actions}>
+                <button type="button" className={styles.ghost} disabled={pos === 0} onClick={() => advance(-1)} aria-label="Aurreko urratsa">←</button>
+                <button type="button" className={styles.solid} onClick={() => last ? changeMode('quiz') : advance(1)}>
+                  {last ? 'Probatu zeure burua' : 'Hurrengo urratsa'} →
+                </button>
+              </div>
+              {last && recap && <BlockRecall block={recap} week={week} full={full} />}
+              <h3>Urrats guztiak</h3>
+            </section>
+          )}
+          {quiz && (
+            <section className={styles.challenge}>
+              <h2>Zer ikusten duzu?</h2>
+              <p>Identifikatu egiturak irudian eta azaldu zer aldatu den. Ondoren, egiaztatu erantzunak.</p>
+            </section>
+          )}
+          {!quiz && <>
+          <ol className={`${styles.steps} ${guided ? styles.outline : ''}`}>
             {slide.steps.map((s, k) =>
               folded(k) ? (
                 <li key={k} className={styles.step}>
                   <button
                     type="button"
                     className={styles.stepFolded}
-                    onClick={() => {
-                      setOpened((o) => new Set(o).add(k));
-                      setStep(k);
-                      setStart(false);
-                      setView('eskema');
-                    }}
+                    onClick={() => switchStep(k)}
                   >
                     <span className={styles.stepNo}>{k + 1}</span>
                     <span>
@@ -807,8 +954,13 @@ function SlideView({
                   role="button"
                   tabIndex={0}
                   className={styles.stepHit}
-                  onClick={() => pickStep(k)}
-                  onKeyDown={(e) => e.key === 'Enter' && pickStep(k)}
+                  onClick={() => { if (window.getSelection()?.isCollapsed !== false) switchStep(k); }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      switchStep(k);
+                    }
+                  }}
                   aria-current={k === step ? 'step' : undefined}
                 >
                   <span className={styles.stepNo}>{k + 1}</span>
@@ -817,9 +969,9 @@ function SlideView({
                       {s.head}
                       {blueStep[k] && !wholeBlue && <i className={styles.blueTag}>aurten ez</i>}
                     </b>
-                    <span data-hl={`s${k}`}>
-                      <Marked text={s.text} def={def} litGroup={litGroup} onGroup={setHoverGroup} />
-                    </span>
+                    {!guided && <span data-hl={`s${k}`}>
+                      {markedStep(k)}
+                    </span>}
                   </span>
                 </div>
               </li>
@@ -833,26 +985,23 @@ function SlideView({
               <ul>
                 {slide.warn.map((w, k) => (
                   <li key={k} data-hl={`w${k}`}>
-                    {w.text}
+                    <Marked text={w.text} def={def} />
                   </li>
                 ))}
               </ul>
             </aside>
           )}
 
-          <aside className={styles.exam} data-hl-dark>
+          {exam.length > 0 && <aside className={styles.exam} data-hl-dark>
             <b>Gakoa · gogoratu azterketarako</b>
             <ul>
-              {slide.exam
-                .map((x, k) => [x, k] as const)
-                .filter(([x]) => full || wholeBlue || !allBlue(x))
-                .map(([x, k]) => (
+              {exam.map(([x, k]) => (
                   <li key={k} data-hl={`e${k}`}>
                     <Marked text={x} def={def} />
                   </li>
                 ))}
             </ul>
-          </aside>
+          </aside>}
 
           <p className={styles.hlHint}>
             {myHls > 0 ? (
@@ -867,24 +1016,36 @@ function SlideView({
             )}
           </p>
 
-          <section className={styles.ask} aria-label="Galdetu zeure buruari">
-            <b>Galdetu zeure buruari</b>
-            {slide.ask.map(([q, a], k) => (full || wholeBlue || !allBlue(q)) && (
-              <button
-                key={k}
-                type="button"
-                className={`${styles.q} ${asked.has(k) ? styles.qOpen : ''}`}
-                aria-expanded={asked.has(k)}
-                onClick={() => setAsked((s) => new Set(s).add(k))}
-              >
-                <span>
-                  <Marked text={q} def={def} />
-                </span>
-                <em>{asked.has(k) ? a : 'Sakatu erantzuna ikusteko'}</em>
-              </button>
-            ))}
-          </section>
-
+          </>}
+          {questions.length > 0 && (
+            <section className={styles.ask} aria-label="Galdetu zeure buruari">
+              <b>Galdetu zeure buruari</b>
+              {questions.map(([q, a], k) => (
+                <button
+                  key={q}
+                  type="button"
+                  className={`${styles.q} ${asked.has(k) ? styles.qOpen : ''}`}
+                  aria-expanded={asked.has(k)}
+                  onClick={() => setAsked(prev => {
+                    const next = new Set(prev);
+                    if (next.has(k)) next.delete(k);
+                    else next.add(k);
+                    return next;
+                  })}
+                >
+                  <span><Marked text={q} def={def} /></span>
+                  <em>{asked.has(k) ? <Marked text={a} def={def} /> : 'Sakatu erantzuna ikusteko'}</em>
+                </button>
+              ))}
+            </section>
+          )}
+          {quiz && recap && <BlockRecall block={recap} week={week} full={full} />}
+          {quiz ? (
+            <div className={styles.actions}>
+              <button type="button" className={styles.ghost} onClick={() => changeMode('guide')}>Berrikusi</button>
+              <button type="button" className={styles.solid} onClick={onNext}>Hurrengo diapositiba →</button>
+            </div>
+          ) : original.length > 0 && (
           <details className={styles.orig}>
             <summary>
               Apunte originalak · {original.length} esaldi
@@ -898,6 +1059,7 @@ function SlideView({
               ))}
             </ol>
           </details>
+          )}
         </div>
       </div>
 
@@ -1033,8 +1195,8 @@ function RecapPage({ item, def, stageIndex, stages, week }: { item: DeckRecap; d
 }
 
 /* ——— The end: every exam line of the topic on one page, with what is still not known. ——— */
-function Summary({ deck, def, grades, full, hls }: { deck: Deck; def: LiveSchemeDef; grades: Record<string, Grade>; full: boolean; hls: HlMap }) {
-  const slides = deck.items.filter((i): i is DeckSlide => i.kind === 'slide' && (full || !slideNotTaught(deck.week, i)));
+function Summary({ deck, blocks, def, grades, full, hls, weak, onReview }: ReviewActions & RouteProps & { def: LiveSchemeDef; full: boolean; hls: HlMap }) {
+  const slides = blocks.flatMap(block => block.slides);
   const skipped = deck.items.filter((i): i is DeckSlide => i.kind === 'slide' && !full && slideNotTaught(deck.week, i));
   const todo = slides.filter((s) => gradeOf(grades, s.id) !== 'bai');
   /** The student's own highlights, slide by slide in deck order, block by block in reading order. */
@@ -1055,7 +1217,7 @@ function Summary({ deck, def, grades, full, hls }: { deck: Deck; def: LiveScheme
       <h1 className={styles.title}>Gai osoa, orri batean</h1>
       <p className={styles.lead}>
         {todo.length === 0
-          ? 'Diapositiba guztiak «Badakit» markatuta. Probatu errepasoak izenak ezkutatuta.'
+          ? 'Diapositiba guztiak «Badakit» markatuta. Saiatu irudietako egiturak izenik gabe identifikatzen.'
           : `${todo.length} diapositiba berrikusteko (ez «Badakit»). Sakatu izenburu bat hara joateko.`}
         {skipped.length > 0 && (
           <>
@@ -1064,6 +1226,18 @@ function Summary({ deck, def, grades, full, hls }: { deck: Deck; def: LiveScheme
           </>
         )}
       </p>
+      {weak > 0 && <div className={styles.actions}><ReviewButton weak={weak} onReview={onReview} /></div>}
+      {deck.extraNotes?.length ? (
+        <section className={styles.extra}>
+          <h2>Gainerako apunteak</h2>
+          {deck.extraNotes.map(({ title, sentences }, index) => (
+            <details key={index}>
+              <summary>{title} · {sentences.length} esaldi</summary>
+              {sentences.map((s, i) => <p key={i} className={s.blue ? styles.origBlue : undefined}>{s.text}</p>)}
+            </details>
+          ))}
+        </section>
+      ) : null}
       {mine.length > 0 && (
         <section className={styles.myHls} aria-label="Nire azpimarrak">
           <h2>✎ Nire azpimarrak</h2>
@@ -1085,25 +1259,31 @@ function Summary({ deck, def, grades, full, hls }: { deck: Deck; def: LiveScheme
           </ol>
         </section>
       )}
-      <div className={styles.sumGrid}>
-        {slides.map((s) => {
-          const g = gradeOf(grades, s.id);
-          return (
-            <article key={s.id} className={`${styles.sumCard} ${g ? styles[`sum_${g}`] : ''}`}>
-              <button type="button" onClick={() => goTo(s.id)}>
-                <em>{s.section}</em> {s.title}
-              </button>
-              <ul>
-                {s.exam.filter((x) => full || !allBlue(x)).map((x, k) => (
-                  <li key={k}>
-                    <Marked text={x} def={def} />
-                  </li>
-                ))}
-              </ul>
-            </article>
-          );
-        })}
-      </div>
+      {blocks.map(block => (
+        <section key={block.start} className={styles.sumBlock}>
+          <h2><span>{block.number}</span> {block.title}</h2>
+          <p>{block.prompt}</p>
+          <div className={styles.sumGrid}>
+            {block.slides.map((s) => {
+              const g = gradeOf(grades, s.id);
+              return (
+                <article key={s.id} className={`${styles.sumCard} ${g ? styles[`sum_${g}`] : ''}`}>
+                  <button type="button" onClick={() => goTo(s.id)}>
+                    <em>{s.section}</em> {s.title}
+                  </button>
+                  <ul>
+                    {s.exam.filter((x) => full || !allBlue(x)).map((x, k) => (
+                      <li key={k}>
+                        <Marked text={x} def={def} />
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </section>
   );
 }

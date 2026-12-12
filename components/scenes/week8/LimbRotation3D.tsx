@@ -1,7 +1,8 @@
 'use client';
 
-import { Callouts, Note, type SceneProps } from '@/components/kit';
+import { Callouts, Note, useScene, type SceneProps } from '@/components/kit';
 import { Loading3D, Stage3D } from '@/components/kit/three/Stage3D';
+import { MotionPath } from '@/components/kit/three/MotionPath';
 import { geoOf, geoSlot, useGeoReady } from '@/lib/three-d/offthread';
 import { mix, seg } from '@/lib/sim/anim';
 import { add, cross, deg, dot, mix3, mul, norm, perp, rotate, rotateAbout, sub, type M4, type V3 } from '@/lib/three-d/math';
@@ -40,7 +41,8 @@ interface LimbGeo {
   /** Flexor side at the root before turning (towards the trunk). */
   flex: V3;
   /** Where to name it from: points along the limb (before turning) and the flexor side there. */
-  marks: { mid1: V3; f1: V3; mid2: V3; f2: V3; joint: V3; jointOut: V3 };
+  marks: { mid1: V3; f1: V3; mid2: V3; f2: V3; joint: V3; jointOut: V3; distal: V3 };
+  section: V3[];
   flexMesh: Mesh;
   extMesh: Mesh;
   hitFlex: Mesh;
@@ -118,11 +120,23 @@ function limb(side: 1 | -1, lower: boolean): LimbGeo {
   };
   const [flexMesh, extMesh] = partition(surfaceMesh(field, lo, hi, 0.019), isFlexor);
   const [hitFlex, hitExt] = partition(surfaceMesh(field, lo, hi, 0.06), isFlexor);
+  const mid1 = add(root, mul(d1, l1 * 0.62));
+  // Sample the arm and thigh across their shafts once, on the geometry worker.
+  // The split through the centre is the same flexor plane used by isFlexor.
+  const section = Array.from({ length: 41 }, (_, i) => {
+    const dir = rotate(flex, axis, Math.PI * (i / 20 - 0.5));
+    return sub(surfaceAlong(field, mid1, dir, rRoot * 1.6).p, mid1);
+  });
   return {
     root,
     axis,
     flex,
-    marks: { mid1: add(root, mul(d1, l1 * 0.62)), f1: flex, mid2: add(joint, mul(d2, l2 * 0.5)), f2, joint, jointOut: mul(flex, -1) },
+    marks: {
+      mid1, f1: flex, mid2: add(joint, mul(d2, l2 * 0.5)), f2, joint,
+      jointOut: surfaceAlong(field, joint, mul(flex, -1), 0.2).p,
+      distal: surfaceAlong(field, wrist, mul(f2, -1), 0.16).p,
+    },
+    section,
     flexMesh,
     extMesh,
     hitFlex,
@@ -247,18 +261,14 @@ function turnSign(g: LimbGeo, lower: boolean) {
   return (f[2] > 0) !== lower ? 1 : -1;
 }
 
-/** An arc around the limb's axis while it turns: which way, and how far. */
-function turnArc(g: LimbGeo, angle: number, opacity: number): Mesh | null {
-  if (opacity < 0.02 || Math.abs(angle) < 0.05) return null;
-  const c = add(g.root, mul(g.axis, 0.16));
-  const r0 = perp([0, 1, 0], g.axis);
-  const pts: V3[] = [];
-  const n = 26;
-  for (let i = 0; i <= n; i++) pts.push(add(c, mul(rotate(r0, g.axis, (angle * i) / n), 0.25)));
-  return tube(pts, { radius: (u) => (u > 0.86 ? 0.032 * (1 - (u - 0.86) / 0.14) + 0.002 : 0.012), ref: g.axis, sides: 8 });
+/** A wrist or ankle stays well off-axis, unlike the centre of the elbow or knee. */
+export function distalArc(g: LimbGeo, lower: boolean, progress: number): V3[] {
+  const angle = turnSign(g, lower) * Math.PI / 2 * progress;
+  const offset = sub(g.marks.distal, g.root);
+  return Array.from({ length: 19 }, (_, i) => add(g.root, rotate(offset, g.axis, angle * i / 18)));
 }
 
-export function buildLimbRotation(t: number): { scene: Scene3; turn: { up: number; low: number }; mats: M4[]; geo: ReturnType<typeof geometry> } {
+export function buildLimbRotation(t: number, studying = false): { scene: Scene3; turn: { up: number; low: number }; mats: M4[]; geo: ReturnType<typeof geometry> } {
   const G = geometry();
   const up = seg(t, ROT3.up[0], ROT3.up[1]);
   const low = seg(t, ROT3.low[0], ROT3.low[1]);
@@ -271,7 +281,7 @@ export function buildLimbRotation(t: number): { scene: Scene3; turn: { up: numbe
     { key: 'cord', mesh: B.cord, color: '#e6c9c0', deep: '#86585a', tissue: 'skin' },
   ];
   const mats: M4[] = [];
-  G.limbs.forEach(({ side, lower, g }, i) => {
+  G.limbs.forEach(({ side, lower, g }) => {
     const k = lower ? low : up;
     const angle = turnSign(g, lower) * (Math.PI / 2) * k;
     const m = rotateAbout(g.root, g.axis, angle);
@@ -281,35 +291,57 @@ export function buildLimbRotation(t: number): { scene: Scene3; turn: { up: numbe
       { key: `${tag}-flex`, id: 'muskulu-tolestatzaileak', mesh: g.flexMesh, hit: g.hitFlex, matrix: m, color: FLEX, deep: FLEX_DEEP, tissue: 'skin' },
       { key: `${tag}-ext`, id: 'muskulu-hedatzaileak', mesh: g.extMesh, hit: g.hitExt, matrix: m, color: EXT, deep: EXT_DEEP, tissue: 'skin' },
     );
-    // The arc shows the turn of the near limbs while they turn.
-    const turning = lower ? seg(t, ROT3.low[0] - 0.01, ROT3.low[0] + 0.01) * (1 - seg(t, ROT3.low[1] + 0.01, ROT3.low[1] + 0.03)) : seg(t, ROT3.up[0] - 0.01, ROT3.up[0] + 0.01) * (1 - seg(t, ROT3.up[1] + 0.01, ROT3.up[1] + 0.03));
-    const arc = side > 0 ? turnArc(g, angle, turning) : null;
-    if (arc) items.push({ key: `${tag}-arc-${i}`, mesh: arc, color: '#ffb86b', deep: '#a0612a', tissue: 'membrane', outline: false, opacity: turning });
   });
   // The camera eases down from the arms to the legs as the steps move on.
-  const focusLow = seg(t, LIMB_T.rotLow - 0.02, LIMB_T.rotLow + 0.04);
+  const focusLow = studying ? Number(t >= LIMB_T.rotLow) : seg(t, LIMB_T.rotLow - 0.02, LIMB_T.rotLow + 0.04);
   const target = mix3([0.08, 0.18, 0.12], [0.08, -0.28, 0.16], focusLow);
   // While the legs turn, the camera goes round with them to the back-left: the flexors end up behind,
   // and the step names them, so the student must see both masses at its end (not only after turning by hand).
   // The 90-degree turn spans the whole leg rotation (~4 s, peak ~32 deg/s): a quick swing loses the student.
-  const lowSeen = seg(t, ROT3.low[0], ROT3.low[1] + 0.008);
+  const lowSeen = studying ? 0.55 * focusLow : seg(t, ROT3.low[0], ROT3.low[1] + 0.008);
   const yaw = deg(50 + 6 * focusLow + 90 * lowSeen);
   const pitch = deg(14 - 4 * focusLow);
   const dist = 7.0;
   const eye: V3 = add(target, [Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist]);
-  return { scene: { camera: { eye, target, fov: 30, shift: [-70, 6] }, items }, turn: { up, low }, mats, geo: G };
+  return { scene: { camera: { eye, target, fov: 30, shift: [-70, 6 + 42 * focusLow] }, items }, turn: { up, low }, mats, geo: G };
 }
 
 const apply = (m: M4, p: V3): V3 => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
 const applyDir = (m: M4, d: V3): V3 => [m[0] * d[0] + m[4] * d[1] + m[8] * d[2], m[1] * d[0] + m[5] * d[1] + m[9] * d[2], m[2] * d[0] + m[6] * d[1] + m[10] * d[2]];
 
+/** Keep the initial medial edge on the left in both cuts. The matrices are
+ * the live poses of the two left limbs, independent of the orbit camera. */
+export function muscleSection(g: LimbGeo, matrix: M4) {
+  const front = rotate(g.flex, g.axis, turnSign(g, false) * Math.PI / 2);
+  return g.section.map((offset) => {
+    const v = applyDir(matrix, offset);
+    return [-dot(v, g.flex), -dot(v, front)] as const;
+  });
+}
+
+function MassCut({ g, matrix, lower }: { g: LimbGeo; matrix: M4; lower: boolean }) {
+  const contour = muscleSection(g, matrix);
+  const shape = (i: number) => 'M' + contour.slice(i, i + 21)
+    .map(([x, y]) => `${(387 * x).toFixed(1)} ${(387 * y).toFixed(1)}`).join('L') + 'Z';
+  return (
+    <g transform={`translate(782 ${lower ? 316 : 154})`} pointerEvents="none" textAnchor="middle">
+      <text y={-69} fill="#fbecda" fontSize={17} fontWeight={600}>{lower ? 'Izterra' : 'Besoa'}</text>
+      <path d={shape(0)} fill="url(#w8-flex-cut)" stroke={FLEX_DEEP} strokeWidth={2} />
+      <path d={shape(20)} fill="url(#w8-ext-cut)" stroke={EXT_DEEP} strokeWidth={2} />
+      <path d="M0 -59V59" stroke="#fff4dd" strokeWidth={2} strokeDasharray="4 4" opacity={0.85} />
+      <circle r={3.5} fill="#fff4dd" />
+    </g>
+  );
+}
+
 function LimbRotation3DView({ t }: SceneProps) {
-  const { scene, mats, geo } = buildLimbRotation(t);
+  const { studyMotion, numberOf, showLabels } = useScene();
+  const { scene, mats, geo, turn } = buildLimbRotation(t, studyMotion);
   const upTurn = seg(t, LIMB_T.rotUp, LIMB_T.rotUp + 0.02) * (1 - seg(t, LIMB_T.rotLow - 0.01, LIMB_T.rotLow));
   const lowTurn = seg(t, LIMB_T.rotLow, LIMB_T.rotLow + 0.02);
   const before = 1 - seg(t, LIMB_T.rotUp - 0.01, LIMB_T.rotUp);
-  const upDone = seg(t, ROT3.up[1] - 0.01, ROT3.up[1] + 0.01);
-  const lowDone = seg(t, ROT3.low[1] - 0.01, ROT3.low[1] + 0.01);
+  const upDone = studyMotion ? 0 : seg(t, ROT3.up[1] - 0.01, ROT3.up[1] + 0.01);
+  const lowDone = studyMotion ? 0 : seg(t, ROT3.low[1] - 0.01, ROT3.low[1] + 0.01);
   return (
     <g>
       <rect x={0} y={0} width={1000} height={640} fill="none" />
@@ -357,17 +389,52 @@ function LimbRotation3DView({ t }: SceneProps) {
           };
           const jointAt = (i: number) => {
             const g = geo.limbs[i].g;
-            return at(apply(mats[i], add(g.marks.joint, mul(g.flex, -0.12))));
+            return at(apply(mats[i], g.marks.jointOut));
           };
           const hidden = { at: { x: 0, y: 0, z: 0 }, visible: 0 };
           const uf = lowTurn < 1 ? onMass(false, true) : hidden;
           const ue = lowTurn < 1 ? onMass(false, false) : hidden;
           const lf = lowTurn > 0 ? onMass(true, true) : hidden;
           const le = lowTurn > 0 ? onMass(true, false) : hidden;
-          const elbow = jointAt(0);
-          const knee = jointAt(2);
+          const near = view.eye[0] >= 0 ? 0 : 1;
+          const elbow = jointAt(near);
+          const knee = jointAt(near + 2);
+          const lower = t >= LIMB_T.rotLow;
+          const g = geo.limbs[near + (lower ? 2 : 0)].g;
+          const arc = distalArc(g, lower, lower ? turn.low : turn.up);
+          const start = at(arc[0]);
+          const origin = at(g.marks.joint);
+          const prominence = lower ? knee : elbow;
+          const compare = !numberOf && showLabels && t >= LIMB_T.rotUp &&
+            geo.limbs.every(({ g }, i) => at(g.marks.distal, mats[i]).x < 693);
           return (
             <>
+              {compare && (
+                <g opacity={Math.max(upTurn, lowTurn)} pointerEvents="none">
+                  <defs>
+                    {([['flex', FLEX, FLEX_DEEP], ['ext', EXT, EXT_DEEP]] as const).map(([id, color, deep]) => (
+                      <radialGradient key={id} id={`w8-${id}-cut`} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={62} fx={-12} fy={-16}>
+                        <stop stopColor={mix(color, '#fff0d6', 0.3)} />
+                        <stop offset={0.72} stopColor={color} />
+                        <stop offset={1} stopColor={mix(color, deep, 0.6)} />
+                      </radialGradient>
+                    ))}
+                  </defs>
+                  <text x={782} y={54} textAnchor="middle" fill="#f3dcc0" fontSize={15}>Zeharkako ebakiak · aurrea goian</text>
+                  <MassCut g={geo.limbs[0].g} matrix={mats[0]} lower={false} />
+                  <MassCut g={geo.limbs[2].g} matrix={mats[2]} lower />
+                  <text x={782} y={405} textAnchor="middle" fill="#f3dcc0" fontSize={15}>Marra etena · hasierako muga</text>
+                </g>
+              )}
+              {(lower ? lowTurn : upTurn) > 0 && (
+                <g pointerEvents="none" opacity={lower ? lowTurn : upTurn}>
+                  <path d={`M${origin.x} ${origin.y} L${start.x} ${start.y}`} stroke="#ffe0a6" strokeWidth={4} strokeDasharray="4 5" opacity={0.65} />
+                  <circle cx={start.x} cy={start.y} r={4} fill="#ffe0a6" stroke="#291729" />
+                  <MotionPath at={at} points={arc} color="#ffcc79" />
+                  <path d={`M${origin.x} ${origin.y} L${prominence.x} ${prominence.y}`} stroke="#fff1d2" strokeWidth={2} />
+                  <circle cx={prominence.x} cy={prominence.y} r={4.5} fill="#fff1d2" stroke="#291729" strokeWidth={1.5} />
+                </g>
+              )}
               <Note x={24} y={24} size={12.5} align="start">
                 8. astea · gorputz-adarren biraketa
               </Note>
@@ -375,10 +442,10 @@ function LimbRotation3DView({ t }: SceneProps) {
                 Biratu aurretik: ahurrak eta oin-zolak enborrari begira
               </Note>
               <Note x={24} y={44} size={12.5} align="start" tone="accent" show={upTurn}>
-                Goikoak: 90° albora (kanpora)
+                {`Goikoak · ${Math.round(turn.up * 90)}°${studyMotion ? '' : ' albora (kanpora)'}`}
               </Note>
               <Note x={24} y={44} size={12.5} align="start" tone="accent" show={lowTurn}>
-                Behekoak: 90° erdialdera (barrura)
+                {`Behekoak · ${Math.round(turn.low * 90)}°${studyMotion ? '' : ' erdialdera (barrura)'}`}
               </Note>
               <Note x={590} y={586} size={12} show={1 - Math.min(uf.visible * (1 - lowTurn) + lf.visible * lowTurn, ue.visible * (1 - lowTurn) + le.visible * lowTurn)}>
                 Ezkutuko muskulu-masa ikusteko, biratu eredua
@@ -390,12 +457,13 @@ function LimbRotation3DView({ t }: SceneProps) {
                 belauna aurrera
               </Note>
               <Note x={590} y={612} tone="accent" show={upTurn}>
-                Goiko gorputz-adarrak: aurrean tolestatzaileak; atzean eta alboan hedatzaileak
+                {studyMotion ? 'Puntu zuria ukondoan dago. Geziak eskumuturraren bidea erakusten du.' : 'Goiko gorputz-adarrak: aurrean tolestatzaileak; atzean eta alboan hedatzaileak'}
               </Note>
               <Note x={590} y={612} tone="accent" show={lowTurn}>
-                Beheko gorputz-adarrak (kontrako biraketa): aurrean hedatzaileak; atzean tolestatzaileak
+                {studyMotion ? 'Puntu zuria belaunean dago. Geziak orkatilaren bidea erakusten du.' : 'Beheko gorputz-adarrak: aurrean hedatzaileak; atzean tolestatzaileak'}
               </Note>
               <Callouts
+                right={compare ? [437, 566] : undefined}
                 items={[
                   { id: 'muskulu-tolestatzaileak', at: uf.at, show: uf.visible * (1 - lowTurn) },
                   { id: 'muskulu-hedatzaileak', at: ue.at, show: ue.visible * (1 - lowTurn) },

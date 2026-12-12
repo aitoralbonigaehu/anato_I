@@ -165,6 +165,10 @@ export function foreModel(pose: ForePose, o: ForeOpts) {
   // Fibres: the posterior (medial) wall's cells lengthening forwards through the cavity.
   const IN_L = circ(lc[0], lc[1], R_LENS - W_LENS / 2 + 0.005);
   const xf = lerp(lc[0] + R_LENS, lc[0] - R_LENS + 0.05, fibre);
+  pts['lens-surface'] = at(-2.78, lc[1]);
+  pts['lens-pole'] = at(lc[0] + R_LENS, lc[1]);
+  pts['fibre-base'] = at(lc[0] + R_LENS - W_LENS / 2, lc[1]);
+  pts['fibre-edge'] = at(Math.min(xf, pts['fibre-base'][0]), lc[1]);
   const FIB = fibre > 0.01 && lens >= 2.9 ? inter(IN_L, (x) => xf - x) : null;
   if (LENS_WALL) {
     const id = k2 < 0.85 ? 'kristalinoaren-hobitxoa' : 'kristalino-xixkua';

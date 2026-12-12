@@ -2,6 +2,7 @@ import geometry from './belortzioak-geometry.json';
 import merge from './belortzioak-merge.json';
 import areas from './belortzioak-areas.json';
 import revisedAreas from './belortzioak-revised-areas.json';
+import contours from './belortzioak-contours.json';
 
 /**
  * Belortzioak: the course's labelled figures (an arrow on a structure → its name), from the skin's
@@ -793,21 +794,31 @@ interface Geo {
 const GEO = geometry as unknown as Record<string, Geo>;
 const AREAS = areas as unknown as Record<string, Pt[][]>;
 const REVISED_AREAS = revisedAreas as unknown as Record<string, Pt[][]>;
+// Final hand traces on the corrected PDF crops. Keep these separate from the
+// generated layers so re-extracting a plate cannot overwrite a reviewed contour.
+const CONTOURS = contours as unknown as Record<string, { area?: Pt[][][]; targets?: Pt[] }>;
 export const BEL_PLATES: BelPlate[] = DEFS.map((d) => {
   const g = GEO[d.id];
   const items = g.items.flatMap((it): BelItem[] => {
     const raw = d.hand?.[it.id ?? String(it.n)] ?? (it.id ? undefined : d.legend[it.n]);
     if (!raw) return [];
     const e: Entry = typeof raw === 'string' ? { name: raw } : raw;
-    const targets = it.targets.length ? it.targets : [it.label];
     const key = `${d.id}:${it.id ?? it.n}`;
+    const trace = CONTOURS[key];
+    const original = it.targets.length ? it.targets : [it.label];
+    const targets = trace?.targets ?? original;
+    const adjusted = (point: Pt) => {
+      const i = original.findIndex(([x, y]) => x === point[0] && y === point[1]);
+      return targets[i] ?? point;
+    };
     // `${key}+`: the same structure in a second drawing of the plate, added to an audited trace.
     // An empty revised entry (an audit dropping an outline it judged wrong) is not a trace: the area spec's
     // corrected outline stands in (scripts/belortzioak/areas_spec_v1129.py), so no named structure lights nothing.
     const revised = REVISED_AREAS[key];
     const region = [...(revised?.length ? revised : AREAS[key] ?? []), ...(AREAS[`${key}+`] ?? [])];
-    const marks = it.marks ?? [];
-    return [{ key, n: it.n, tag: it.tag ?? String(it.n), ink: it.ink, name: e.name, group: e.group, accept: e.accept, label: it.label, targets, marks, arrow: it.targets.length > 0, r: it.r.length ? it.r : [0.05], area: region?.length ? [region] : undefined }];
+    const marks = (it.marks ?? []).map((mark) => ({ ...mark, at: adjusted(mark.at) }));
+    const area = trace?.area ?? (region.length ? [region] : undefined);
+    return [{ key, n: it.n, tag: it.tag ?? String(it.n), ink: it.ink, name: e.name, group: e.group, accept: e.accept, label: adjusted(it.label), targets, marks, arrow: it.targets.length > 0, r: it.r.length ? it.r : [0.05], area }];
   });
   return { id: d.id, system: d.system, title: d.title, sub: d.sub, size: g.size, items, unlocated: d.unlocated };
 });
@@ -889,7 +900,7 @@ export function matchesName(typed: string, item: Pick<BelItem, 'name' | 'accept'
 // ---- merged figures: one drawing, every name it carries across its copies -------------------------
 
 /** What kind of structure a name is, so a crowded merged figure can show one kind at a time. */
-export type BelKind = 'bihotza' | 'arteriak' | 'zainak' | 'arnas' | 'linfa' | 'endokrino' | 'digestio' | 'hostoak';
+export type BelKind = 'bihotza' | 'arteriak' | 'zainak' | 'arnas' | 'linfa' | 'endokrino' | 'digestio' | 'hostoak' | 'urogenital' | 'muskulu' | 'nerbio' | 'kranialak' | 'espinalak' | 'begia';
 
 export const BEL_KINDS: { id: BelKind; title: string; color: string }[] = [
   { id: 'bihotza', title: 'Bihotza', color: '#b0418f' },
@@ -900,12 +911,19 @@ export const BEL_KINDS: { id: BelKind; title: string; color: string }[] = [
   { id: 'endokrino', title: 'Sistema endokrinoa', color: '#8351a3' },
   { id: 'digestio', title: 'Digestio-hodia', color: '#c77a0a' },
   { id: 'hostoak', title: 'Hostoak eta barrunbeak', color: '#6b6f7a' },
+  { id: 'urogenital', title: 'Urogenitala', color: '#8e507c' },
+  { id: 'muskulu', title: 'Muskulueskeletikoa', color: '#9a6242' },
+  { id: 'nerbio', title: 'Nerbio-sistema zentrala', color: '#a78100' },
+  { id: 'kranialak', title: 'Nerbio kranialak', color: '#3562a6' },
+  { id: 'espinalak', title: 'Nerbio espinalak eta sareak', color: '#11786e' },
+  { id: 'begia', title: 'Begia', color: '#b0418f' },
 ];
 
 /** Each copy's own subject; a legend heading that names another kind wins. */
 const PLATE_KIND: Record<string, BelKind> = {
   p06: 'hostoak', p07: 'bihotza', p08: 'bihotza', p09: 'bihotza', p10: 'arteriak', p11: 'zainak', p12: 'arteriak', p13: 'bihotza', p14: 'zainak',
   p15: 'arnas', p16: 'arnas', p17: 'arnas', p18: 'digestio', p19: 'digestio', p20: 'digestio', p21: 'digestio', p22: 'digestio', p23: 'digestio',
+  p24: 'urogenital', p25: 'urogenital', p29: 'nerbio', p30: 'kranialak', p31: 'espinalak', p32: 'espinalak', p33: 'nerbio', p35: 'nerbio',
 };
 const GROUP_KIND: [RegExp, BelKind][] = [
   [/^Bihotza/, 'bihotza'],
@@ -913,15 +931,22 @@ const GROUP_KIND: [RegExp, BelKind][] = [
   [/^Zainak$/, 'zainak'],
   [/^Linfa-sistema$/, 'linfa'],
   [/^Sistema endokrinoa$/, 'endokrino'],
-  [/^Sistema muskulueskeletikoa$/, 'hostoak'],
+  [/^(Sistema muskulueskeletikoa|Bizkarrezurra)$/, 'muskulu'],
+  [/^Begia /, 'begia'],
 ];
-const kindOf = (plateId: string, it: BelItem): BelKind => GROUP_KIND.find(([re]) => it.group && re.test(it.group))?.[1] ?? PLATE_KIND[plateId];
+const kindOf = (plateId: string, it: BelItem): BelKind => {
+  if (plateId === 'p31' && it.n <= 16) return 'kranialak';
+  if (it.key === 'p32:1') return 'nerbio';
+  if (it.key === 'p15:5') return 'hostoak';
+  return GROUP_KIND.find(([re]) => it.group && re.test(it.group))?.[1] ?? PLATE_KIND[plateId];
+};
 
 const MERGE_TITLES: Record<string, { title: string; sub: string }> = {
   'f-sagitala': { title: 'Ebaki sagitala, fusionatuta', sub: 'Ebaki sagitala' },
   'f-1': { title: '1. enbrioia, fusionatuta', sub: '1. enbrioia' },
   'f-2': { title: '2. enbrioia, fusionatuta', sub: '2. enbrioia' },
   'f-3': { title: '3. enbrioia, fusionatuta', sub: '3. enbrioia' },
+  'f-nerbio': { title: 'Nerbioak eta orno-muina', sub: '2. enbrioia' },
   'f-birika': { title: 'Birika eta duodenoa, fusionatuta', sub: '3. enbrioia' },
 };
 
@@ -935,6 +960,8 @@ export interface BelMerged {
   title: string;
   sub: string;
   base: string;
+  /** Different projections of this embryo. Never superimpose these on the matched drawings. */
+  companionPlates: BelPlate[];
   /** Every kind present, in BEL_KINDS order, with its figure. */
   kinds: { kind: BelKind; plate: BelPlate }[];
   all: BelPlate;
@@ -963,9 +990,9 @@ const compose = (outer: Affine, [first, second]: Affine): Affine => {
   ];
   return [row(outer[0]), row(outer[1])];
 };
-/** Whether every point of these items lies on the figure `m` carries them to (a little slack). */
+/** Use a narrower frame only when all traced tissue remains visible. */
 const fits = (items: BelItem[], m: Affine) =>
-  items.every((it) => [it.label, ...it.targets].every(([x, y]) => [m[0][0] * x + m[0][1] * y + m[0][2], m[1][0] * x + m[1][1] * y + m[1][2]].every((v) => v > -0.02 && v < 1.02)));
+  items.every((it) => [...it.targets, ...(it.area ?? []).flat(2)].every(([x, y]) => [m[0][0] * x + m[0][1] * y + m[0][2], m[1][0] * x + m[1][1] * y + m[1][2]].every((v) => v >= 0 && v <= 1)));
 const IDENTITY: Affine = [
   [1, 0, 0],
   [0, 1, 0],
@@ -974,32 +1001,15 @@ const IDENTITY: Affine = [
 export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
   const base = BEL_PLATES.find((p) => p.id === g.base)!;
   const pooled: BelItem[] = [];
-  const by = new Map<string, BelItem>();
   for (const [pid, m] of Object.entries(g.members)) {
     const plate = BEL_PLATES.find((p) => p.id === pid)!;
     for (const it of plate.items) {
       const kind = kindOf(pid, it);
       // a merged figure renumbers its names, so the red-pen numbering of a copy means nothing here
       const moved: BelItem = { ...carry(it, m, plate.size, base.size), kind, from: pid, ink: undefined };
-      // Each merged name uses the geometry of a single source drawing.
-      const forms = [it.name, ...(it.accept ?? [])].map(sameKey);
-      const twin = forms.map((f) => by.get(`${kind}|${f}`)).find(Boolean);
-      if (twin) {
-        if (!twin.area && moved.area) {
-          twin.from = moved.from;
-          twin.label = moved.label;
-          twin.targets = moved.targets;
-          twin.marks = moved.marks;
-          twin.r = moved.r;
-          twin.area = moved.area;
-          twin.arrow = moved.arrow;
-        }
-        twin.accept = [...new Set([...(twin.accept ?? []), it.name, ...(it.accept ?? [])])].filter((n) => n !== twin.name);
-        for (const f of forms) by.set(`${kind}|${f}`, twin);
-        continue;
-      }
+      // Preserve every source occurrence. Shared names can have distinct extents,
+      // arrow positions and review histories (e.g. the two posterior roots).
       pooled.push(moved);
-      for (const f of forms) by.set(`${kind}|${f}`, moved);
     }
   }
   const order = (k: BelKind) => BEL_KINDS.findIndex((x) => x.id === k);
@@ -1028,7 +1038,9 @@ export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
     return { id: pid, system: 'fusio', title: t.title, sub: t.sub, size: inOwn ? own.size : base.size, items: numbered, img, imgM: imgTransforms[img], imgTransforms, merge: { group: id, kind } };
   };
   const kinds = BEL_KINDS.filter((k) => pooled.some((it) => it.kind === k.id)).map((k) => ({ kind: k.id, plate: plateFor(`${id}~${k.id}`, k.id, pooled.filter((it) => it.kind === k.id)) }));
-  return { id, title: t.title, sub: t.sub, base: g.base, kinds, all: plateFor(id, null, pooled) };
+  const companionPlates = BEL_PLATES.filter((plate) =>
+    plate.sub.startsWith(t.sub) && !Object.values(MERGE).some((other) => plate.id in other.members));
+  return { id, title: t.title, sub: t.sub, base: g.base, companionPlates, kinds, all: plateFor(id, null, pooled) };
 });
 
 /** Every merged figure, each kind on its own. */

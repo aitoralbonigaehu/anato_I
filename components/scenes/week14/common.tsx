@@ -2,13 +2,14 @@
 
 import { useContext, useEffect, useState } from 'react';
 import { Note, type SceneProps } from '@/components/kit';
-import { GhostContext } from '@/components/kit/context';
+import { GhostContext, SceneContext } from '@/components/kit/context';
 import { TaughtOnly } from '@/lib/sim/taught-context';
 import { Loading3D, heldFlight, RUN_ON_MS, useContinuing, type At3 } from '@/components/kit/three/Stage3D';
 import { ModelView, cameraAt, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { ColourKey } from '@/components/scenes/week12/common';
 import { mixHex } from '@/components/scenes/week10/model3d';
 import { seg } from '@/lib/sim/anim';
+import { readingStop } from '@/lib/sim/beat-completion';
 import { EMBRYO5, sectionMatrix } from '@/lib/three-d/embryo5';
 import { flyIn, reveal, type Plane } from '@/lib/three-d/flyin';
 import { useGeoReady } from '@/lib/three-d/offthread';
@@ -76,6 +77,12 @@ export interface Step<P = GutPose, O = GutOpts> {
   opts?: OptsTo<O>;
   /** When in the step the change runs (0..1 of the step; default 0.08–0.7). */
   run?: readonly [number, number];
+  /** Move this section plane during the camera glide, before the anatomy changes. */
+  cutFirst?: keyof P;
+  /** Absolute scene times for an overlay that moves independently of the pose. */
+  study?: readonly [number, number];
+  /** Smooth endpoint velocities with less acceleration through the middle of a long move. */
+  steady?: boolean;
   cam: Camera3;
   /**
    * What the camera frames when the stage fits its views (`StageSpec.fit`): these ids or groups (default: the
@@ -118,7 +125,7 @@ export interface StageSpec<P = GutPose, O = GutOpts> {
   key?: readonly { color: string; text: string }[];
   keyTitle?: string;
   /** Extra overlay. */
-  over?: (t: number, at: At3, pose: P) => React.ReactNode;
+  over?: (t: number, at: At3, pose: P, points: PoseModel['pts']) => React.ReactNode;
   /**
    * A 2D inset synced with the pose (the live transverse section): how much it shows and what it draws, given
    * the step's lit ids. While it shows, the left name column keeps above it (`left`).
@@ -238,8 +245,23 @@ export function poseAt<P = GutPose, O = GutOpts>(spec: Pick<StageSpec<P, O>, 'S'
     const a = spec.S[k];
     const b = spec.S[k + 1] ?? 1;
     const run = st.run ?? [0.08, 0.7];
-    const u = seg(t, a + run[0] * (b - a), a + run[1] * (b - a));
+    if (st.cutFirst && st.to && run[0] > 0 && t > a) {
+      const key = st.cutFirst;
+      const target = st.to[key];
+      const start = pose[key];
+      if (typeof start === 'number' && typeof target === 'number') {
+        const cut = seg(t, a, a + run[0] * (b - a), smoothTravel);
+        pose[key] = (cut === 1 ? target : lerp(start, target, cut)) as P[keyof P];
+      }
+    }
+    const u = seg(t, a + run[0] * (b - a), a + run[1] * (b - a), st.steady ? smoothTravel : undefined);
     if (u <= 0) return;
+    // At a reading stop use exact target values, including zero and cut-plane sentinels.
+    if (st.steady && u === 1) {
+      if (st.to) Object.assign(pose as object, st.to);
+      if (st.opts) Object.assign(opts as object, st.opts);
+      return;
+    }
     if (st.to) for (const [key, v] of Object.entries(st.to)) (pose as unknown as Record<string, number>)[key] = lerp((pose as unknown as Record<string, number>)[key], v as number, u);
     if (st.opts) for (const [key, v] of Object.entries(st.opts)) (opts as unknown as Record<string, number>)[key] = lerp(((opts as unknown as Record<string, number>)[key] ?? 0) as number, v as number, u);
   });
@@ -299,8 +321,31 @@ function fitStep<P, O extends { dim?: { ids: readonly string[]; k: number } | nu
   return fitCamera(cam, pts, spec.fit, keep);
 }
 
-/** vis with the stage-end case: a name or note of the last step stays to the end. */
-const vis2 = (t: number, a: number, b: number) => Math.min(a <= 0 ? 1 : seg(t, a, a + 0.03), b >= 1.5 ? 1 : 1 - seg(t, b - 0.03, b));
+/** Keep the middle of a move slow enough to follow. */
+const smoothTravel = (u: number) => u * u * (3 - 2 * u);
+
+/** Leave the finished model and its labels on screen during manual and narrated reading holds. */
+function forReading<P, O>(spec: StageSpec<P, O>): StageSpec<P, O> {
+  const steps = spec.steps.map((st, k): Step<P, O> => {
+    const a = spec.S[k], b = spec.S[k + 1] ?? 1, span = b - a;
+    const stop = b === 1 ? 1 : (readingStop(a, b) - a) / span;
+    const [start, end] = st.run ?? [0.08, 0.7];
+    const finish = Math.min(end, stop - 0.015);
+    const run: [number, number] = [Math.min(start, finish * 0.8), finish];
+    return { ...st, run, steady: true, glide: Math.min(st.glide ?? 0.035, span * 0.45) };
+  });
+  return { ...spec, steps };
+}
+
+/** A mounted view only keeps its last pose. Camera motion, labels and pointer changes need no new geometry. */
+function lastModel<P, O>(build: (pose: P, opts: O) => PoseModel) {
+  let prev: { key: string; model: PoseModel } | undefined;
+  return (pose: P, opts: O) => {
+    const key = JSON.stringify([pose, opts]);
+    if (prev?.key !== key) prev = { key, model: build(pose, opts) };
+    return prev.model;
+  };
+}
 
 /** A whole stage on the gut model: a camera key per step, names said then shown, one note per step. */
 export function gutStage(spec: StageSpec) {
@@ -312,7 +357,8 @@ export function gutStage(spec: StageSpec) {
  * then shown, one note per step, the step's lit set. `embryo`: the model uses the shared week-5 embryo body.
  * `continuity`: the topic's camera continuity (topics 15–16 use the same machinery with their own).
  */
-export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: number } | null }>(spec: StageSpec<P, O>, build: (pose: P, opts: O) => PoseModel, embryo = false, continuity = CONT) {
+export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: number } | null }>(source: StageSpec<P, O>, build: (pose: P, opts: O) => PoseModel, embryo = false, continuity = CONT) {
+  const spec = forReading(source);
   const { S } = spec;
   // The steps as the default "taught this year" mode shows them (topics 15+): plain notes, names and lit sets.
   const taughtSteps = spec.steps.map((s) => ({
@@ -323,14 +369,17 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
   }));
   const steps = spec.steps;
   // The steps' cameras, fitted once (on first draw) to what each step shows at its end.
-  let fitted: Camera3[] | null = null;
+  const fitted: Camera3[] = [];
   const site = spec.site;
   const place = site?.place ?? (spec.where ? placeOf(spec.where) : undefined);
   const handover = site ? { cut: site.cut, note: spec.arrive } : undefined;
-  const camsOf = (near: number) => (fitted ??= steps.map((s, k) => fitStep(spec, build, k, closer(s.cam, near))));
+  const near = continuity === CONT ? (spec.near ?? 0.82) : 1;
+  const fittedCamera = (k: number) => (fitted[k] ??= fitStep(spec, build, k, closer(steps[k].cam, near)));
   function View({ t, reduced }: SceneProps) {
     const continuing = useContinuing(continuity);
     const ghost = useContext(GhostContext);
+    const { studyMotion, numberOf } = useContext(SceneContext);
+    const studying = studyMotion && !ghost;
     const taught = useContext(TaughtOnly);
     const steps = taught ? taughtSteps : spec.steps;
     const i = stepAt(S, t);
@@ -372,27 +421,34 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
     const dimK = st.dim ? (prevDim ? 1 : seg(t, S[i], S[i] + 0.025)) : prevDim ? 1 - seg(t, S[i], S[i] + 0.025) : 0;
     const dimIds = st.dim ?? (prevDim ? before! : []);
     const dim = dimK > 0.001 ? { ids: dimIds, k: dimK } : null;
-    const built = build(pose, { ...opts, dim });
-    const near = continuity === CONT ? (spec.near ?? 0.82) : 1;
-    const cams = camsOf(near);
-    const viewCam = cameraAt(
-      t,
-      steps.map((s, k) => (s.glide ? ([S[k], cams[k], s.glide] as const) : ([S[k], cams[k]] as const))),
-    );
+    // The dim set is already part of the pose key. Preserve the final item
+    // array on holds, so turning a label on doesn't discard its ray searches.
+    const [modelAt] = useState(() => lastModel((pose: P, opts: O) => {
+      const base = build(pose, opts);
+      return { ...base, items: recede(base.items, opts.dim ?? null) };
+    }));
+    const built = modelAt(pose, { ...opts, dim });
+    // Consecutive guided glides never overlap. Fit only the camera(s) actually in use.
+    const viewCam = !studying && i && t < S[i] + st.glide!
+      ? cameraAt(t, [[S[i - 1], fittedCamera(i - 1)], [S[i], fittedCamera(i), st.glide!]])
+      : fittedCamera(i);
     // The opening fly-in: the embryo from outside, then into the model (which shows as the embryo clears).
     // Only when the stage is entered on its own (the topic's start, a jump from the menu): played on from
     // the stage before, the story flows on from the camera the viewer was looking through, carried into
     // this model when it is another one (Stage3D `place`), instead of going out of the embryo and back.
-    const F = continuing ? null : whereAt(spec.where, t, reduced, viewCam);
-    const own = recede(built.items, dim);
-    let m = { ...built, items: own };
+    const F = continuing || studying ? null : whereAt(spec.where, t, reduced, viewCam);
+    let m = built;
     if (F && (F.block < 0.999 || F.labels < 0.999 || F.items.length)) {
-      const mine = own.map((it) => ({ ...it }));
+      const mine = built.items.map((it) => ({ ...it }));
       reveal(mine, F);
       m = { ...built, items: [...F.items, ...mine] };
     }
     const camera = F?.camera ?? viewCam;
     const L = F?.labels ?? 1;
+    const vis2 = (t: number, a: number, b: number) => {
+      const fade = Math.min(0.018, span(i) * 0.12);
+      return Math.min(a <= 0 ? 1 : seg(t, a, a + fade), b >= 1.5 ? 1 : 1 - seg(t, b - fade, b));
+    };
     // A name kept by the next step stays up (one callout, no fade between steps).
     const runs: { n: NameSpec; a: number; b: number; k: number }[] = [];
     steps.forEach((s, k) => {
@@ -400,12 +456,19 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
         const n1: NameSpec = typeof n === 'string' ? { id: n } : n;
         const same = runs.find((r) => r.b === S[k] && r.n.id === n1.id && String(r.n.p ?? '') === String(n1.p ?? '') && r.n.text === n1.text && r.n.sub === n1.sub && !n1.from);
         if (same) same.b = S[k + 1] ?? 2;
-        else runs.push({ n: n1, a: S[k] + (n1.from ?? 0) * span(k), b: n1.until === undefined ? (S[k + 1] ?? 2) : S[k] + n1.until * span(k), k });
+        else {
+          const delay = k + 1 < S.length ? Math.min(0.62, n1.from ?? 0) : n1.from ?? 0;
+          runs.push({ n: n1, a: S[k] + delay * span(k), b: n1.until === undefined ? (S[k + 1] ?? 2) : S[k] + n1.until * span(k), k });
+        }
       }
     });
-    const names: CalloutSpec[] = runs.map(({ n, a, b, k }) => ({ id: n.id, p: n.p ?? n.id, show: vis2(t, a, b), text: n.text, sub: n.sub, small: n.small, key: `${n.key ?? n.id}:${k}` }));
+    // During active recall keep spatial landmarks, but leave the explanation
+    // to the student's reveal button. Do not give the answer in two places.
+    const names: CalloutSpec[] = runs.map(({ n, a, b, k }) => ({ id: n.id, p: n.p ?? n.id, show: vis2(t, a, b), text: n.text, sub: studying ? undefined : n.sub, small: n.small, key: `${n.key ?? n.id}:${k}` }));
     const key = st.key ?? spec.key;
-    const sec = spec.section?.(t, pose, st.dim ?? null);
+    // Insets have their own legend. A named second view could give away
+    // every answer on the numbered plate, even when the main legend is off.
+    const sec = numberOf ? undefined : spec.section?.(t, pose, st.dim ?? null);
     const secOn = !!sec && sec.show > 0.05;
     return (
       <ModelView
@@ -437,16 +500,16 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
                 </Note>
               </>
             )}
-            {key && <ColourKey items={[...key]} show={L * flight} title={st.keyTitle ?? spec.keyTitle ?? 'Kolorea'} y={46} />}
+            {!!key?.length && <ColourKey items={[...key]} show={L * flight} title={st.keyTitle ?? spec.keyTitle ?? 'Kolorea'} y={46} />}
             {steps.map((s, k) => {
-              const note = s.note;
+              const note = studying ? undefined : s.note;
               return note ? (
                 <Note key={`n${k}`} x={500} y={612} tone={s.warn ? 'warn' : 'accent'} show={vis2(t, S[k], S[k + 1] ?? 2) * L * flight}>
                   {note}
                 </Note>
               ) : null;
             })}
-            {steps.map((s, k) =>
+            {!numberOf && steps.map((s, k) =>
               (s.marks ?? []).map((mk, j) => {
                 const p = typeof mk.p === 'string' ? m.pts[mk.p] : mk.p;
                 if (!p) return null;
@@ -460,7 +523,7 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
                 );
               }),
             )}
-            {L * flight > 0.01 && <g opacity={L * flight}>{spec.over?.(t, at, pose)}</g>}
+            {!numberOf && L * flight > 0.01 && <g opacity={L * flight}>{spec.over?.(t, at, pose, built.pts)}</g>}
             {secOn && L * flight > 0.01 && <g opacity={L * flight}>{sec.node}</g>}
           </>
         )}

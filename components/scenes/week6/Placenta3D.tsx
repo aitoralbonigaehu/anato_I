@@ -1,12 +1,14 @@
 'use client';
 
 import type { At3 } from '@/components/kit/three/Stage3D';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
 import { orbit, poseStage, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
 import { FA, FV } from './placentaSection';
-import { PL0, placentaModel, thick, type PlacentaOpts, type PlacentaPose } from './placenta-model';
+import { PC, PL0, chorionicFlow, maternalVessels, placentaModel, thick, type PlacentaOpts, type PlacentaPose } from './placenta-model';
 
 /**
  * Topic 6, the term placenta in 3D: it comes off the wall of the womb, shows its size, and turns from the fetal face
@@ -44,6 +46,33 @@ function Sizes({ t, at, flat }: { t: number; at: At3; flat: number }) {
 }
 
 const OFF = { att: 0, ute: 0, glass: 0, art: 0 };
+const MATERNAL = {
+  keyTitle: 'Amaren odola',
+  key: [
+    { color: PC.artery, text: 'arteriak → karena' },
+    { color: PC.vein, text: 'zainak → ama' },
+  ],
+};
+
+function BloodFlow({ t, at }: { t: number; at: At3 }) {
+  if (t >= 0.22 && t < 0.3) {
+    return (
+      <g opacity={1 - seg(t, 0.29, 0.3)} pointerEvents="none">
+        <MotionPath at={at} points={travelled(chorionicFlow.outward, seg(t, 0.22, 0.247))} color="#b9f4ff" />
+        <MotionPath at={at} points={travelled(chorionicFlow.inward, seg(t, 0.247, 0.274))} color="#ffcf9c" />
+      </g>
+    );
+  }
+  if (t <= 0.45 || t >= 0.6) return null;
+  const { arteryPath, veinPath } = maternalVessels();
+  const back = seg(t, 0.515, 0.57);
+  return (
+    <g opacity={1 - seg(t, 0.595, 0.6)} pointerEvents="none">
+      <MotionPath at={at} points={travelled(arteryPath, seg(t, 0.45, 0.474))} color="#ffcf9c" />
+      <MotionPath at={at} points={travelled(veinPath, back)} color="#b9f4ff" />
+    </g>
+  );
+}
 
 const TERM: Spec = {
   S: S_TERM,
@@ -55,7 +84,7 @@ const TERM: Spec = {
     { color: FA, text: 'arteriak: desoxigenatua' },
   ],
   keyTitle: 'Fetuaren odola',
-  over: (t, at, pose) => <Sizes t={t} at={at} flat={1 - pose.att} />,
+  over: (t, at, pose) => <><Sizes t={t} at={at} flat={1 - pose.att} /><BloodFlow t={t} at={at} /></>,
   steps: [
     {
       to: { att: 0, ute: 0 },
@@ -75,19 +104,21 @@ const TERM: Spec = {
       to: OFF,
       cam: cam(10, 54, 4.5, [0.05, 0.38, 0]),
       dim: ['fetuaren-aurpegia'],
+      key: [{ color: FA, text: 'arteriak → karena' }, { color: FV, text: 'zaina → fetua' }],
       names: [
         { id: 'korion-plaka', text: 'Orri korionikoa', sub: 'korion plaka' },
         { id: 'korioneko-odol-hodiak', from: 0.2 },
         { id: 'zilborrestea', from: 0.35 },
         { id: 'amniosa', sub: 'ertza altxatuta', from: 0.55 },
       ],
-      note: 'FETUAREN AURPEGIA: odol-hodiak zilbor-hestetik abiatu eta orri korionikoan adarkatzen dira',
+      note: 'Fetuaren aurpegian odol-hodiak orri korionikoan adarkatzen dira',
     },
     {
       to: OFF,
       cam: cam(10, -56, 4.75, [0, 0.2, 0]),
       glide: 0.05,
       dim: ['amaren-aurpegia'],
+      key: [],
       names: [
         { id: 'kotiledoiak', sub: '16–20', from: 0.35 },
         { id: 'dezidua-basala', sub: 'kotiledoien inguruan', from: 0.5 },
@@ -96,6 +127,7 @@ const TERM: Spec = {
       note: 'AMAREN AURPEGIA: disko beraren beste aldea, kotiledoiak dezidua basalez inguratuta',
     },
     {
+      ...MATERNAL,
       to: { att: 1, ute: 1, glass: 1, art: 1 },
       run: [0.02, 0.5],
       cam: cam(12, -26, 4.8, [0, 0.45, 0]),
@@ -105,8 +137,9 @@ const TERM: Spec = {
       note: 'Berriz paretan (gardena): arteria espiralek zeharkatu eta presio handiz isurtzen dute odola',
     },
     {
+      ...MATERNAL,
       to: { att: 1, ute: 1, glass: 1, art: 1 },
-      cam: cam(34, -30, 4.4, [0, 0.4, 0]),
+      cam: cam(12, -26, 4.8, [0, 0.45, 0]),
       dim: ['endometrio-zainak', 'kotiledoiak'],
       names: [
         { id: 'endometrio-zainak', sub: 'odola amarengana itzultzen dute' },

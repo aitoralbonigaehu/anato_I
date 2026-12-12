@@ -464,9 +464,9 @@ export const stages20: StageDef[] = [
       {
         at: S_MES[6],
         notes: ['w20/2.1.3/p7/s1-s3'],
-        idea: 'Parkinson: zelula dopaminergikoak hil, ez-borondatezko mugimenduak.',
-        key: 'Gai beltzeko zelula dopaminergikoak hiltzen badira: Parkinson.',
-        text: 'Zelula dopaminergiko hauek hiltzen badira eta axoi horiek oinaldeko nukleoetara iristen ez badira, Parkinson gaixotasuna garatzen da. Gai beltzaren endekapenak ez-borondatezko mugimenduak eragiten ditu (hatzak mugitzea geldik daudenean, besteak beste): oinaldeko nukleoek eragiten dituzte, haiei dopamina heltzen ez zaielako.',
+        idea: 'Parkinsonean gai beltzeko neurona dopaminergikoak galtzen dira.',
+        key: 'Gai beltzean neurona gutxiago, estriatura dopamina gutxiago.',
+        text: 'Begiratu nola ahultzen den gai beltzetik oinaldeko nukleoetara doan seinalea. Parkinsonean, neurona dopaminergikoen galerak mugimenduaren kontrola zailtzen du. Mugimenduak moteldu egin daitezke eta geldialdiko dardara ager daiteke.',
         focus: ['gai-beltza', 'oinaldeko-nukleoak'],
         ask: {
           q: 'Zein egiturarekin lotzen dira beheko kolikuluak?',
@@ -698,9 +698,10 @@ export const stages20: StageDef[] = [
       {
         at: S_TEL[5],
         notes: ['w20/2.4/p10/s1-s3', 'w20/2.4/p11/s1', 'w20/2.4/p12/s1', 'w20/2.4/p13/s1-s2', 'w20/2.4/p14/s1', 'w20/2.4/p15/s1-s4', 'w20/2.4/p16/s1'],
-        idea: 'Mugimenduen HASIERA eta jarrera; Parkinson eta Huntington; levodopamina.',
+        idea: 'Oinaldeko nukleoek mugimenduak hasten eta jarrera doitzen laguntzen dute.',
         key: 'Oinaldeko nukleoak: borondatezko mugimenduen HASIERA eta gorputz jarreraren doikuntza (garuntxoarekin).',
-        text: 'Oinaldeko nukleoak ezinbestekoak dira: borondatezko mugimenduen HASIERAZ eta gorputz jarreraren doikuntzaz arduratzen dira (azken horretan garuntxoarekin lotuta). Bi gaixotasunekin lotura zuzena dute. 1. Parkinsona: akinesia, zurruntasuna eta geldialdiko dardara (geldik daudenean burua, hatzak… mugitzen dituzte). 2. Huntington: korea, muskulu distalen (oin eta eskuetakoen) uzkurketa arritmikoa. Gai beltzeko neurona dopaminergikoak hiltzen badira, oinaldeko nukleoetara ez da dopaminarik iristen eta neuronak gaizki funtzionatzen hasten dira; horregatik Parkinsona duten pazienteei levodopamina ematen zaie.',
+        text: 'Oinaldeko nukleoek borondatezko mugimenduen hasiera erregulatzen dute eta garuntxoarekin batera gorputzaren jarrera egokitzen laguntzen dute. Bilatu nukleo kaudatua eta putamena. Biek osatzen dute estriatu dortsala, gai beltzetik dopamina jasotzen duen eremua.',
+        more: 'Parkinsonean dopamina gutxiago iristen da. Akinesia, zurruntasuna eta geldialdiko dardara ager daitezke. Levodopa dopaminaren aitzindaria da. Huntingtonen gaixotasunean, berriz, estriatuko neuronak kaltetzen dira bereziki eta korea ager daiteke, nahi gabeko mugimendu irregularrak.',
         focus: ['oinaldeko-nukleoak', 'nukleo-kaudatua', 'nukleo-lentikularra'],
         ask: {
           q: 'Zertaz arduratzen dira oinaldeko nukleoak?',
@@ -716,7 +717,7 @@ export const stages20: StageDef[] = [
       'Bi xixku hedatu: hemisferioak, dientzefaloa estali; barnean alboko bentrikuluak.',
       'Kortexa loditu, kraneoak mugatu: bihurguneak. Kanpoan gai grisa, barnean zuria. Brodmann eremuak.',
       'Oinaldeko nukleoak (6. astetik): kaudatua eta lentikularra; haien artean barneko kapsula (bideen axoiak).',
-      'Mugimenduen hasiera eta jarrera; Parkinson (gai beltzaren dopamina falta, levodopamina) eta Huntington (korea).',
+      'Mugimenduen hasiera eta jarrera. Parkinsonean dopamina gutxiago iristen da gai beltzetik. Huntingtonen gaixotasunean estriatuko neuronen galera eta korea ager daitezke.',
     ],
   },
   {
@@ -758,7 +759,12 @@ export const stages20: StageDef[] = [
           q: 'Nola hazten da gorputz kailukara?',
           options: ['Aurrekaldetik atzekaldera, 10. astetik', 'Atzekaldetik aurrekaldera', 'Goitik behera', 'Ez da hazten: jaiotzean agertzen da'],
           answer: 0,
-          why: ['Hori da.', 'Ez: aurretik atzera.', 'Ez: aurretik atzera.', 'Ez: 10. astean eratzen da.'],
+          why: [
+            '10. astetik hemisferioak lotzen dituen axoi sorta aurrealdean hasi eta atzerantz luzatzen da.',
+            'Aurreko zatia agertzen da lehenik. Ondoren, zuntz sorta atzerantz hedatzen da.',
+            'Begiratu hemisferioen arteko zubiari. Atzeko ertza gero eta atzerago iristen da.',
+            'Enbrioi garapeneko 10. astean hasten da eratzen, jaio baino askoz lehenago.',
+          ],
         },
         view: '3d',
       },

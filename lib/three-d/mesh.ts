@@ -170,10 +170,12 @@ export interface BlobOptions {
  * The unit directions, uv and triangles of a blob's sphere at one resolution, made once: a moving or growing
  * blob is rebuilt every frame, and only its points change.
  */
-const spheres = new Map<number, { dir: Float64Array; uv: number[]; idx: number[] }>();
+const spheres = new Map<string, { dir: Float64Array; uv: Float32Array; idx: Uint32Array }>();
+const SPHERE_BUDGET = 2 * 1024 * 1024;
+let sphereBytes = 0;
 function sphereOf(rings: number, sides: number) {
-  const key = rings * 100003 + sides;
-  let s = spheres.get(key);
+  const key = `${rings}:${sides}`;
+  const s = spheres.get(key);
   if (s) return s;
   const dir = new Float64Array((rings + 1) * (sides + 1) * 3);
   const uv: number[] = [];
@@ -198,8 +200,18 @@ function sphereOf(rings: number, sides: number) {
       if (i > 0) idx.push(a, b, c);
       if (i < rings - 1) idx.push(b, d, c);
     }
-  spheres.set(key, (s = { dir, uv, idx }));
-  return s;
+  const sphere = { dir, uv: new Float32Array(uv), idx: new Uint32Array(idx) };
+  const bytes = dir.byteLength + sphere.uv.byteLength + sphere.idx.byteLength;
+  if (bytes <= SPHERE_BUDGET) {
+    for (const [oldKey, old] of spheres) {
+      if (sphereBytes + bytes <= SPHERE_BUDGET) break;
+      spheres.delete(oldKey);
+      sphereBytes -= old.dir.byteLength + old.uv.byteLength + old.idx.byteLength;
+    }
+    spheres.set(key, sphere);
+    sphereBytes += bytes;
+  }
+  return sphere;
 }
 
 /** An ellipsoid, optionally deformed: heads, bulges, paddles. */
@@ -212,7 +224,7 @@ export function blob(o: BlobOptions): Mesh {
   ];
   const [r0, r1, r2] = o.radii;
   const c = o.center;
-  const pos: number[] = new Array(dir.length);
+  const pos = new Float32Array(dir.length);
   // The same arithmetic, in the same order, as centre + ax·l0 + ay·l1 + az·l2 with l = d · radii · shape(d).
   for (let i = 0; i < dir.length; i += 3) {
     const k = o.shape ? o.shape([dir[i], dir[i + 1], dir[i + 2]]) : 1;
@@ -221,7 +233,8 @@ export function blob(o: BlobOptions): Mesh {
     pos[i + 1] = c[1] + (ax[1] * l0 + ay[1] * l1 + az[1] * l2);
     pos[i + 2] = c[2] + (ax[2] * l0 + ay[2] * l1 + az[2] * l2);
   }
-  return finish(pos, uv, idx);
+  // Only the template is shared. A scene can edit or transfer every buffer of its mesh.
+  return finish(pos, uv.slice(), idx.slice());
 }
 
 /**
@@ -230,14 +243,22 @@ export function blob(o: BlobOptions): Mesh {
  * the flat fallback find it from there.
  */
 export function grid(nu: number, nv: number, at: (u: number, v: number) => V3, facing?: V3): Mesh {
-  const pos: number[] = [];
-  const uv: number[] = [];
-  for (let i = 0; i <= nu; i++)
+  const vertices = (nu + 1) * (nv + 1);
+  const pos = new Float32Array(vertices * 3);
+  const uv = new Float32Array(vertices * 2);
+  let w = 0, wu = 0;
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu;
     for (let j = 0; j <= nv; j++) {
-      const p = at(i / nu, j / nv);
-      pos.push(p[0], p[1], p[2]);
-      uv.push(i / nu, j / nv);
+      const v = j / nv;
+      const p = at(u, v);
+      pos[w++] = p[0];
+      pos[w++] = p[1];
+      pos[w++] = p[2];
+      uv[wu++] = u;
+      uv[wu++] = v;
     }
+  }
   // Which way round the triangles go: their normal towards `facing` at the middle of the patch.
   let flip = false;
   if (facing) {
@@ -248,15 +269,20 @@ export function grid(nu: number, nv: number, at: (u: number, v: number) => V3, f
     const n = cross(sub(P(mi + 1, mj), a), sub(P(mi, mj + 1), a));
     flip = dot(n, sub(facing, a)) < 0;
   }
-  const idx: number[] = [];
+  const idx = new Uint32Array(nu * nv * 6);
+  let wi = 0;
   for (let i = 0; i < nu; i++)
     for (let j = 0; j < nv; j++) {
       const a = i * (nv + 1) + j;
       const b = a + 1;
       const c = a + nv + 1;
       const d = c + 1;
-      if (flip) idx.push(a, b, c, b, d, c);
-      else idx.push(a, c, b, b, c, d);
+      idx[wi++] = a;
+      idx[wi++] = flip ? b : c;
+      idx[wi++] = flip ? c : b;
+      idx[wi++] = b;
+      idx[wi++] = flip ? d : c;
+      idx[wi++] = flip ? c : d;
     }
   return finish(pos, uv, idx);
 }
@@ -284,12 +310,10 @@ function weld(n: number, size: number) {
 }
 
 /** Smooth vertex normals from the triangles (seams of open parts keep their own). */
-function finish(pos: number[] | Float32Array, uv: number[] | Float32Array, idx: number[] | Uint32Array): Mesh {
+function finish(p: Float32Array, uv: Float32Array, idx: Uint32Array): Mesh {
   perfCount('meshBuild');
-  perfCount('meshVerts', pos.length / 3);
-  // Typed arrays a builder filled for this mesh alone are kept as they are (no copy).
-  const p = pos instanceof Float32Array ? pos : new Float32Array(pos);
-  const n = new Float32Array(pos.length);
+  perfCount('meshVerts', p.length / 3);
+  const n = new Float32Array(p.length);
   // Face normals added to their corners (area-weighted); plain numbers, no arrays: this runs for every
   // triangle of every mesh built while a shape changes.
   for (let i = 0; i < idx.length; i += 3) {
@@ -347,7 +371,7 @@ function finish(pos: number[] | Float32Array, uv: number[] | Float32Array, idx: 
     n[i + 1] = acc[g + 1] / l;
     n[i + 2] = acc[g + 2] / l;
   }
-  return { pos: p, nrm: n, uv: uv instanceof Float32Array ? uv : new Float32Array(uv), idx: idx instanceof Uint32Array ? idx : new Uint32Array(idx) };
+  return { pos: p, nrm: n, uv, idx };
 }
 
 /** Points of a smooth path through key points (Catmull-Rom), n samples. */

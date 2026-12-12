@@ -31,6 +31,11 @@
   color: var(--text);
 }
 
+@media (max-width: 580px) {
+  .topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .topics a { display: grid; place-items: center; padding: 6px; min-height: 40px; font-size: 13px; }
+}
+
 .body {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);

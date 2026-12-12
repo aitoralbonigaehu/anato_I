@@ -65,6 +65,13 @@ function stateAt(t: number) {
   const regress = seg(t, 0.88, 0.935);
   return { f, n, phase, yTail, clock, regress, day: dayOf(f) };
 }
+
+const somiteDay = (t: number) => {
+  const state = stateAt(t);
+  return state.f < 1 ? 19 : Math.floor(state.day + 1e-6);
+};
+SomiteDorsal.modelDay = somiteDay;
+SomiteBud.modelDay = somiteDay;
 type St = ReturnType<typeof stateAt>;
 
 /** Closed outline symmetric about x = 500 from a half-width profile over [y0, y1]. */

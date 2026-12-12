@@ -441,6 +441,12 @@ const primumX = (s: AtriaState) => {
   return (y: number, z: number) => x + k * Math.sin(y * 2.1 + 0.4) * Math.cos(z * 2.4);
 };
 
+/** Free edge directly above the AV canal, before the cushions close the gap. */
+export function primumEdge(s: AtriaState): V3 {
+  const y = OPC.y + opRadius(s).ry;
+  return [primumX(s)(y, OPC.z), y, OPC.z];
+}
+
 // ———————————————————————————— the model ————————————————————————————
 
 export function atriaModel(s: AtriaState, flow: AtriaFlow): AtriaModel {

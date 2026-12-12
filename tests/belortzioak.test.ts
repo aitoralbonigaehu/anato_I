@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
 import mergeJson from '@/content/belortzioak-merge.json';
 import { arrange, H } from '@/lib/belortzioakLayout';
-import { evaluateBelLocation } from '@/components/shell/Belortzioak';
+import { belStructureAt, evaluateBelLocation, optionsFor } from '@/components/shell/Belortzioak';
+import contours from '@/content/belortzioak-contours.json';
 
 const inUnit = ([x, y]: [number, number]) => x >= 0 && x <= 1 && y >= 0 && y <= 1;
 
@@ -265,6 +266,41 @@ describe('belortzioak: name columns', () => {
   });
 });
 
+describe('belortzioak: strict hover', () => {
+  it('keeps every arrow inside its actual mask, including secondary occurrences', () => {
+    const keys = new Set(BEL_ITEMS.map(({ item }) => item.key));
+    expect(Object.keys(contours).filter((key) => !keys.has(key))).toEqual([]);
+    for (const plate of [...BEL_PLATES, ...BEL_MERGED_PLATES]) {
+      for (const item of plate.items) {
+        for (const p of item.targets) {
+          expect(belStructureAt([item], p), `${plate.id} ${item.key} ${p}`).toBe(item.key);
+        }
+      }
+    }
+  });
+
+  it('selects the local tissue, including the lobe and myelencephalon inside their parent outlines', () => {
+    const nested: Record<string, string> = { 'p21:6': 'p21:7', 'p33:5': 'p33:4' };
+    for (const { plate, item } of BEL_ITEMS) {
+      for (const p of item.targets) {
+        expect(belStructureAt(plate.items, p), `${item.key} ${p}`).toBe(nested[item.key] ?? item.key);
+      }
+    }
+  });
+
+  it('leaves holes and the paper next to a tip unlit, without the quiz tolerance', () => {
+    const square = (a: number, b: number): [number, number][] => [[a, a], [b, a], [b, b], [a, b]];
+    const tissue = { ...BEL_ITEMS[0].item, area: [[square(.1, .9), square(.4, .6)]] };
+    const island = { ...BEL_ITEMS[1].item, area: [[square(.45, .55)], [square(.02, .08)]] };
+    const items = [tissue, island];
+    expect(belStructureAt(items, [.41, .41])).toBeNull();
+    expect(belStructureAt(items, [.5, .5])).toBe(island.key);
+    expect(belStructureAt(items, [.05, .05])).toBe(island.key);
+    expect(belStructureAt(items, [.39, .39])).toBe(tissue.key);
+    expect(belStructureAt([{ ...tissue, targets: [[.1, .1]] }], [.0999, .1])).toBeNull();
+  });
+});
+
 describe('belortzioak: identifying the tissue at a tap', () => {
   it('distinguishes the sinus venosus from the adjacent right atrium in the cardiac section', () => {
     const plate = BEL_PLATES.find((p) => p.id === 'p09')!;
@@ -297,15 +333,20 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
   it('merges each repeated drawing, every copy once, no figure in two groups', () => {
     const all = BEL_MERGED.flatMap((g) => members(g.id));
     expect(new Set(all).size).toBe(all.length);
-    expect(BEL_MERGED.map((g) => g.id)).toEqual(['f-sagitala', 'f-1', 'f-2', 'f-3', 'f-birika']);
+    expect(BEL_MERGED.map((g) => g.id)).toEqual(['f-sagitala', 'f-1', 'f-2', 'f-3', 'f-birika', 'f-nerbio']);
+    expect(all).toHaveLength(26);
+    const linked = BEL_MERGED.flatMap((g) => g.companionPlates.map((p) => p.id));
+    expect([...new Set([...all, ...linked])].sort()).toEqual(BEL_PLATES.map((p) => p.id));
   });
 
-  it('keeps every name of every copy (a name in two copies once), placed on the figure', () => {
+  it('keeps every source occurrence, including repeated names and their independent progress', () => {
     for (const g of BEL_MERGED) {
       const names = new Set(g.all.items.flatMap((it) => [it.name, ...(it.accept ?? [])].map(sameKey)));
       for (const pid of members(g.id))
         for (const it of BEL_PLATES.find((p) => p.id === pid)!.items) expect(names.has(sameKey(it.name)), `${g.id} ${it.key} ${it.name}`).toBe(true);
       const keys = g.all.items.map((it) => it.key);
+      const sourceKeys = BEL_ITEMS.filter(({ plate }) => members(g.id).includes(plate.id)).map(({ item }) => item.key);
+      expect(keys.slice().sort(), g.id).toEqual(sourceKeys.sort());
       expect(new Set(keys).size, g.id).toBe(keys.length);
       for (const it of g.all.items) {
         expect(it.targets.every(inUnit) && inUnit(it.label), it.key).toBe(true);
@@ -332,6 +373,21 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
     expect(kindOf('f-1', '1. aorta-arkua')).toBe('arteriak');
   });
 
+  it('offers four distinct answers even on single-item layers, and accepts a repeated structure in either copy', () => {
+    for (const plate of BEL_MERGED_PLATES) {
+      for (const item of plate.items) {
+        const options = optionsFor(plate, item);
+        expect(new Set(options.map(sameKey)).size, plate.id).toBe(4);
+        expect(options).toContain(item.name);
+        for (const other of plate.items.filter((it) => it.name === item.name)) {
+          for (const tip of other.targets) {
+            expect(evaluateBelLocation(plate, item, tip).right, `${plate.id} ${item.key} / ${other.key}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
   it('keeps every merged target and mask registered to the image of its source', () => {
     type Pt = [number, number];
     const rounded = ([x, y]: Pt) => [Number(x.toFixed(8)), Number(y.toFixed(8))];
@@ -343,10 +399,10 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
             matrix[0][0] * x + matrix[0][1] * y + matrix[0][2],
             matrix[1][0] * x + matrix[1][1] * y + matrix[1][2],
           ];
-          const names = new Set([item.name, ...(item.accept ?? [])].map(sameKey));
-          const source = BEL_PLATES.find((p) => p.id === item.from)!.items.find((other) => names.has(sameKey(other.name)))!;
+          const source = BEL_PLATES.find((p) => p.id === item.from)!.items.find((other) => other.key === item.key)!;
           const id = `${plate.id} ${item.key}`;
           expect(source, id).toBeDefined();
+          expect(item.area?.flat(2).every(inUnit), id).toBe(true);
           expect(item.targets.map(rounded), id).toEqual(source.targets.map((p) => rounded(map(p))));
           expect(item.marks.map((m) => rounded(m.at)), id).toEqual(source.marks.map((m) => rounded(map(m.at))));
           expect(item.arrow, id).toBe(source.arrow);

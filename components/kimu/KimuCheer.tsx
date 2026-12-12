@@ -1,26 +1,21 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { KimuFace } from './KimuFace';
 import { WELCOME_SEEN } from '@/components/onboarding/visit';
 import { DEMO_NAME } from '@/lib/demo/demo-script';
 
 /** Cheered this session (sessionStorage): once per visit, like the opening. */
 const CHEER_KEY = 'enbrioatlas:kimu-animo';
-/** How long Kimu stays big, ms (a click or Escape sends it home sooner). */
-const STAY = 3200;
+const STAY = 2450;
 
-/**
- * Each time the app is opened, Kimu comes in big in the middle of the screen — a little animated figure that
- * hops and cheers the student on — then shrinks and flies home into its own small button (the corner
- * launcher, or the simulator's top-bar key). Right after the opening sequence on the home page, or as soon as
- * the first page shows anywhere else.
- */
+/** Kimu hops out of the launcher, cheers and returns once per session. */
 export function KimuCheer() {
   const [phase, setPhase] = useState<'off' | 'in' | 'home'>('off');
-  const box = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.name === DEMO_NAME || location.pathname.startsWith('/dev')) return;
     try {
       if (sessionStorage.getItem(CHEER_KEY)) return;
     } catch {
@@ -37,6 +32,7 @@ export function KimuCheer() {
       timers.push(
         window.setTimeout(() => {
           const go = () => {
+            if (document.querySelector('.kimu-panel, dialog[open]') || document.hidden) return;
             try {
               sessionStorage.setItem(CHEER_KEY, '1');
             } catch {}
@@ -52,7 +48,6 @@ export function KimuCheer() {
     // the film and its frames stalled while both drew. It comes once the guide is closed.
     const welcoming = () => {
       if (document.querySelector('dialog[open]')) return true;
-      if (window.name === DEMO_NAME || location.pathname.startsWith('/dev')) return false;
       try {
         return localStorage.getItem(WELCOME_SEEN) !== '1';
       } catch {
@@ -74,51 +69,60 @@ export function KimuCheer() {
     };
   }, []);
 
-  // Going home: aim the shrink at Kimu's own small button wherever this page has it.
-  const goHome = () => {
+  useLayoutEffect(() => {
     const el = box.current;
-    if (el) {
-      const home = document.querySelector('.kimu-tool .kimu-face, .kimu-launch .kimu-face')?.getBoundingClientRect();
-      const me = el.querySelector('.kimu-cheer-face')?.getBoundingClientRect();
-      if (home && me && home.width) {
-        el.style.setProperty('--kc-x', `${home.left + home.width / 2 - (me.left + me.width / 2)}px`);
-        el.style.setProperty('--kc-y', `${home.top + home.height / 2 - (me.top + me.height / 2)}px`);
-        el.style.setProperty('--kc-k', `${Math.max(0.08, home.width / me.width)}`);
-      }
-    }
-    setPhase('home');
-  };
+    if (!el || phase !== 'in') return;
+    const rect = Array.from(document.querySelectorAll('.kimu-tool .kimu-face, .kimu-launch .kimu-face'))
+      .map((node) => node.getBoundingClientRect())
+      .find((r) => r.width && r.top >= 0 && r.bottom <= innerHeight);
+    const x = rect ? rect.left + rect.width / 2 : innerWidth - 32;
+    const y = rect ? rect.top + rect.height / 2 : innerHeight - 36;
+    const top = y < innerHeight / 2;
+    const left = Math.min(innerWidth - 57, Math.max(175, x - 36));
+    const hero = document.querySelector('.scr-glass')?.getBoundingClientRect();
+    const besideHero = hero && hero.top > 125 && hero.top < innerHeight - 60 && hero.bottom > 220;
+    if (besideHero && innerWidth <= 560) el.dataset.compact = 'true';
+    const centre = top ? y + 94 : besideHero
+      ? innerWidth <= 560 ? hero.top - 57 : Math.min(innerHeight - 96, hero.bottom - 128)
+      : y - 96;
+    el.style.left = left + 'px';
+    el.style.top = centre + 'px';
+    el.style.setProperty('--kc-x', x - left + 'px');
+    el.style.setProperty('--kc-y', y - centre + 'px');
+    el.style.setProperty('--kc-k', String((rect?.width || 20) / el.offsetWidth));
+  }, [phase]);
 
   useEffect(() => {
-    if (phase !== 'in') return;
-    const t = window.setTimeout(goHome, STAY);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && goHome();
+    if (phase === 'off') return;
+    const home = () => setPhase('home');
+    const hide = () => setPhase('off');
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') home(); };
+    const t = window.setTimeout(phase === 'in' ? home : hide, phase === 'in' ? STAY : 510);
     document.addEventListener('keydown', esc);
+    document.addEventListener('pointerdown', home, true);
+    window.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('resize', hide);
     return () => {
       window.clearTimeout(t);
       document.removeEventListener('keydown', esc);
+      document.removeEventListener('pointerdown', home, true);
+      window.removeEventListener('scroll', hide);
+      window.removeEventListener('resize', hide);
     };
   }, [phase]);
 
   if (phase === 'off') return null;
   return (
-    <button
-      ref={box}
-      type="button"
-      className={`kimu-cheer is-${phase}`}
-      role="status"
-      aria-live="polite"
-      onClick={goHome}
-      onAnimationEnd={(e) => {
-        if (phase === 'home' && (e.target as HTMLElement).classList.contains('kimu-cheer-face')) setPhase('off');
-      }}
-      title="Itxi"
-    >
-      <span className="kimu-cheer-bubble">Animo!!!!</span>
-      <span className="kimu-cheer-face">
-        {/* Still mouth: the face's own SVG animations repaint on the main thread, every frame. */}
-        <KimuFace mood="happy" size={168} />
+    <div ref={box} className={`kimu-cheer is-${phase}`} role="status" aria-live="polite">
+      <span className="kimu-cheer-bubble" aria-label="Animo!">
+        {Array.from('Animo!', (c, i) => <span aria-hidden key={i} style={{ '--i': i } as CSSProperties}>{c}</span>)}
       </span>
-    </button>
+      <span className="kimu-cheer-face">
+        <KimuFace mood="happy" size={98} still />
+        <span className="kimu-burst" aria-hidden>
+          {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
+        </span>
+      </span>
+    </div>
   );
 }

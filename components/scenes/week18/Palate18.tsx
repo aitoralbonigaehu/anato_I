@@ -5,7 +5,8 @@ import { HeadMap, MAP_LEFT } from '@/components/scenes/week17/HeadMap';
 import { sectionShow } from '@/components/scenes/week14/Section14';
 import { mixHex } from '@/components/scenes/week10/model3d';
 import { PalateBelow, BELOW_LEFT } from './PalateBelow';
-import { CH0, PAL0, choanaModel, palateModel, type ChoanaPose, type PalateOpts, type PalatePose } from './palate-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { CH0, PAL0, choanaModel, palateModel, shelfTip, type ChoanaPose, type PalateOpts, type PalatePose } from './palate-model';
 import { SITE18C, whereC } from './sites-c';
 
 const WHERE_PAL = whereC(SITE18C.palate, 'Enbrioiaren burua: aho sabaia sudurraren azpian, goiko ezpainaren atzean');
@@ -92,12 +93,25 @@ export const IntermaxSeg18 = poseStage18(specSeg, palateModel);
 // ———————————————————————————— Aho sabaiko gandorrak ————————————————————————————
 
 export const S_SH = [0, 0.2, 0.42, 0.62, 0.82] as const;
+// Preserve the same section and cranial landmark as the tongue and shelves move.
+const shelfView = COR(11.5, -0.1, -8, 6);
+const shelfFrame = ['aho-sabai-gandorrak', 'mihia', 'sudur-trenkada'];
 const specSh: StageSpec<PalatePose, PalateOpts> = {
   site: SITE18C.palate,
   arrive: '6. astera itzuli gara: aho sabai bera, zeharka moztuta, aurretik',
   where: WHERE_PAL,
   map: 'palate',
   S: S_SH,
+  over: (t, at, pose, pts) => {
+    if (t < S_SH[1] || t >= S_SH[2]) return null;
+    const arc = Array.from({ length: 13 }, (_, i) => shelfTip(pose.swing * i / 12));
+    const [x, y, z] = pts.mihia;
+    return <>
+      <MotionPath at={at} points={arc} color="#ffecab" />
+      <MotionPath at={at} points={arc.map(([u, v, w]) => [-u, v, w])} color="#ffecab" />
+      <MotionPath at={at} points={[[x, -0.53, z], [x, y, z]]} color="#a6efff" />
+    </>;
+  },
   pose: PAL0,
   opts: {},
   caption: CAP_COR,
@@ -112,7 +126,7 @@ const specSh: StageSpec<PalatePose, PalateOpts> = {
       node: (
         <>
           <HeadMap focus="palate" show={1 - k} />
-          <PalateBelow pose={pose} lit={lit} show={k} />
+          <PalateBelow week={t >= S_SH[2] ? 9 : t >= S_SH[1] ? 7 : 6} pose={pose} lit={lit} show={k} />
         </>
       ),
       left: k > 0.5 ? BELOW_LEFT : MAP_LEFT,
@@ -120,7 +134,8 @@ const specSh: StageSpec<PalatePose, PalateOpts> = {
   },
   steps: [
     {
-      cam: COR(12.5, 0.1),
+      cam: shelfView,
+      fit: shelfFrame,
       glide: 0.06,
       dim: ['aho-sabai-gandorrak', 'mihia'],
       names: [
@@ -133,7 +148,8 @@ const specSh: StageSpec<PalatePose, PalateOpts> = {
     {
       to: { drop: 1, swing: 1, sept: 0.55 },
       run: [0.08, 0.9],
-      cam: COR(11.5, -0.1, -8, 6),
+      cam: shelfView,
+      fit: shelfFrame,
       glide: 0.05,
       dim: ['aho-sabai-gandorrak', 'mihia', 'sudur-trenkada'],
       names: [
@@ -146,12 +162,13 @@ const specSh: StageSpec<PalatePose, PalateOpts> = {
     {
       to: { fuse: 1 },
       run: [0.05, 0.85],
-      cam: COR(10, 0.1, 18, 12),
+      cam: shelfView,
+      fit: shelfFrame,
       glide: 0.05,
       // The tongue and the septum stay in the picture: the shelves close the roof of the mouth above the tongue,
       // under the nasal cavities.
       dim: ['aho-sabai-gandorrak', 'mihia', 'sudur-trenkada', 'hasierako-aho-sabaia'],
-      names: [{ id: 'aho-sabai-gandorrak', text: 'Gandorrak fusionatzen', sub: '9. astea, erdian, aurretik atzera' }],
+      names: [{ id: 'aho-sabai-gandorrak', text: 'Gandorren fusioa', sub: '9. astea, erdian, aurretik atzera' }],
       note: '9. astea: bi gandorrak erdikaldean fusionatzen dira, aurretik atzera',
     },
     {

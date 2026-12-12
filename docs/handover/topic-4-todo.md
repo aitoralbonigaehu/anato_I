@@ -1,7 +1,32 @@
 # Topic 4 (week 4, "Garapenaren laugarren astea") — upgrade to the topic 10–19 standard
 
-Status at 2026-11-30 19:50: **nothing built yet; no code changed.** The session started at 19:45 with a 20:00
-deadline, so only reconnaissance and this plan were done. The tree is untouched for topic 4 (no broken code).
+Status at 2026-12-07: **`tolespenak`, `neurulazioa` and `burmuin-bexikulak` have a 3D first view** on one shared model;
+the 2D views stay as alternatives. `gandor-neurala` stays 2D on purpose. Uncommitted.
+
+## The 3D model (2026-12-07)
+
+- `components/scenes/week4/fold-model.ts`: one analytic embryo. Every layer is an ellipsoid cap that closes (`head`, `tail`,
+  `lat`), the C bend comes last. Each half is cut at its own station (`near`, `far`): near gone = figure 2, both at one
+  station = figure 9, near at the middle = both sections on one block.
+- `components/scenes/week4/Fold3D4.tsx`: the three stages, one site (`fold4`) and one continuity key, so the camera never cuts.
+- The amnion is sized from the body inside it (the body lengthens before it bends; with fixed sizes the head came through).
+- Speed: a sheet's uncut half is kept by name (`GRIDS`), so a sliding cut only re-clips; `HITS` are the coarse pointing copies.
+  Keep the amnion's points along its profile (36 × 34): fewer show as a polygon.
+- Guard: `tests/fold-model.test.ts` (faces turned right, no NaN, the body inside the amnion, untouched sheets reused).
+- Playback on the production build, real GPU, 28 s: `tolespenak` 86–92 fps with 8–11 frames over 50 ms on a busy machine
+  (topic 3 `gastrulazioa` the same day: 93–110 fps, 3–8 frames).
+
+Done later on 2026-12-07 (figures 2 and 3 names):
+
+- "Enbrioiaren kanpoko zeloma" is a plain mark (an empty space) in the `tolespenak` step at 0.66, left of the yolk sac.
+- "Bihotz goragunea" and "Belarri plakoda" are named in the last `neurulazioa` step. With `opts.plate` the heart bulge is a
+  relief of the skin (`swell`, `HEART`), and both patches are own items (`bulge`, `otic`) in the skin's groups, so they light
+  with it. Ids `bihotz-goragunea`, `entzumen-plakoda` (shown as "Belarri plakoda"), added to the stage's structures.
+- `burmuin-bexikulak` last step: camera `cam(-100, 14, 5, [0, -0.5, -0.16])`; at 768×1024 the left names stay clear of the brain.
+- Seen at 1440, 1024×768 and 768×1024 (0.7 and 0.98 of each stage).
+
+Done 2026-12-07 (seen on screen at 1440): "Tarteko hestea" (sub "erdiko hestea") in `tolespenak` steps 5 and 8, "Amnios moztua"
+on the cut amnion edge and "Tolesdura neuralak / edo tolespen neurala" in `neurulazioa` steps 2 and 3 (`Fold3D4.tsx`).
 
 ## Scope and ownership
 
@@ -56,7 +81,7 @@ Name check against `components/scenes/week4/**` + `content/weeks/week4.ts` (grep
   FoldTransverse.tsx (not done yet); colours there should match the notes: ectoderm blue, mesoderm red, endoderm yellow.
 - Figs 1, 4, 5, 10, 11, 12 not yet opened.
 
-## Plan, highest learning value first
+## Plan of 2026-11-30 (1–3 done on 2026-12-07)
 
 1. **`tolespenak` → new first view `3d` ('3D eredua')**: one 3D disc (ectoderm/mesoderm/endoderm palette from
    `lib/sim/palette`) that folds head, tail and both sides AT THE SAME TIME (the notes stress "aldi berean"),
@@ -89,3 +114,5 @@ Name check against `components/scenes/week4/**` + `content/weeks/week4.ts` (grep
   Open detail: in FoldTransverse.tsx the names come from `<Part id=…>` structure ids (e.g. `aorta-dortsalak`,
   `errai-orria`, `mesodermo-intraenbrionarioa`); fig 9's "mesodermo paraxiala", "bitarteko mesodermoa", "alboko
   mesodermoaren zeluarteko barrunbeak" still to be checked there (may live in week4b / week4-meso instead).
+- 2026-12-07: 3D model and three stages built, seen at 1440×900 and 1024×768 (and partly 768×1024), guard test added.
+- 2026-12-07 (later): figure 2/3 names in the 3D, `burmuin-bexikulak` tablet camera (see above).

@@ -88,18 +88,30 @@ const TREE: Seg[] = (() => {
   return segs;
 })();
 /** The vessels of one kind, lying on the plate: the arteries beside the veins and over them. */
+function chorionicLine(s: Seg, side: number, lift: number) {
+  // The fine twigs need fewer points: the whole tree is bent again on every frame while the disc comes off.
+  return curve3(s.pts, s.r0 > 0.02 ? 12 : 7).map((p, i, all): V3 => {
+    const n = all[Math.min(all.length - 1, i + 1)], m = all[Math.max(0, i - 1)];
+    const tx = n[0] - m[0], tz = n[2] - m[2], l = Math.hypot(tx, tz) || 1;
+    const off = side * lerp(s.r0, s.r1, i / (all.length - 1)) * 1.15;
+    const x = p[0] - (tz / l) * off, z = p[2] + (tx / l) * off;
+    return [x, top(x, z) + lift * s.r0, z];
+  });
+}
+
+// Two different trunks on the exposed plate. Stop short of the cord collar,
+// which conceals the first part of each vessel from the fetal side.
+const trunks = TREE.filter((s) => s.pts[0] === INS);
+export const chorionicFlow = {
+  outward: chorionicLine(trunks[0], 0.75, 0.75).slice(3),
+  inward: chorionicLine(trunks[2], -0.55, 0.35).slice(4).reverse(),
+};
+
 const vessels = (side: number, k: number, lift: number) =>
   merge(
     TREE.map((s) => {
-      // The fine twigs need fewer points: the whole tree is bent again on every frame while the disc comes off.
       const big = s.r0 > 0.02;
-      const line = curve3(s.pts, big ? 12 : 7).map((p, i, all): V3 => {
-        const n = all[Math.min(all.length - 1, i + 1)], m = all[Math.max(0, i - 1)];
-        const tx = n[0] - m[0], tz = n[2] - m[2], l = Math.hypot(tx, tz) || 1;
-        const off = side * lerp(s.r0, s.r1, i / (all.length - 1)) * 1.15;
-        const x = p[0] - (tz / l) * off, z = p[2] + (tx / l) * off;
-        return [x, top(x, z) + lift * s.r0, z];
-      });
+      const line = chorionicLine(s, side, lift);
       return tube(line, { radius: (u) => lerp(s.r0, s.r1, u) * k, ref: [0, 1, 0], sides: big ? 9 : 6, capStart: true, capEnd: true });
     }),
   );
@@ -238,7 +250,8 @@ const WOMB = {
 /** A spiral artery through the wall to the middle of a cotyledon, and the veins beside the grooves. */
 const crossing = () => {
   const art: Mesh[] = [], vein: Mesh[] = [];
-  const through = (X: number, Z: number, r0: number, r1: number, coil: number, rad: number) => {
+  const arteryPath: V3[] = [], veinPath: V3[] = [];
+  const through = (X: number, Z: number, r0: number, r1: number, coil: number, rad: number, path?: V3[]) => {
     const N = coil ? 70 : 16;
     const line = Array.from({ length: N + 1 }, (_, i): V3 => {
       const f = i / N, w = coil * Math.sin(PI * Math.min(1, f * 1.15 + 0.05)), a = f * 2 * PI * 4.5;
@@ -246,15 +259,17 @@ const crossing = () => {
       const b = coil ? 0 : 0.03 * Math.sin(f * 2 * PI + X * 9);
       return wrapAt([X + w * Math.cos(a) + b, -lerp(r0, r1, f), Z + w * Math.sin(a) - b * 0.6], 1);
     });
+    path?.push(...line);
     return tube(line, { radius: () => rad, ref: [0, 1, 0.3], sides: 8, capStart: true, capEnd: true });
   };
   LOBES.forEach((l, i) => {
     const c = centre(l as never);
-    for (const [dx, dz] of i % 2 ? [[0.05, 0.04], [-0.06, -0.03]] : [[0, 0]]) art.push(through(c[0] + dx, c[1] + dz, 0.36, 0.05, 0.026, 0.0125));
+    for (const [dx, dz] of i % 2 ? [[0.05, 0.04], [-0.06, -0.03]] : [[0, 0]]) art.push(through(c[0] + dx, c[1] + dz, 0.36, 0.05, 0.026, 0.0125, i === 6 ? arteryPath : undefined));
     const p = l[0], q = l[1], b = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    if (Math.hypot(b[0], b[1]) < 0.95) vein.push(through(lerp(b[0], c[0], 0.3), lerp(b[1], c[1], 0.3), 0.36, 0.04, 0, 0.021));
+    if (Math.hypot(b[0], b[1]) < 0.95) vein.push(through(lerp(b[0], c[0], 0.3), lerp(b[1], c[1], 0.3), 0.36, 0.04, 0, 0.021, i === 3 ? veinPath : undefined));
   });
-  return { art: merge(art), vein: merge(vein) };
+  // Both meshes are swept from the wall inward. Only arterial blood travels that way.
+  return { art: merge(art), vein: merge(vein), arteryPath, veinPath: veinPath.reverse() };
 };
 
 // ———————————————————————————— the cord ————————————————————————————
@@ -282,6 +297,7 @@ const cordParts = () => {
 };
 let cordBuilt: ReturnType<typeof cordParts> | null = null;
 let crossBuilt: ReturnType<typeof crossing> | null = null;
+export const maternalVessels = () => (crossBuilt ??= crossing());
 
 // ———————————————————————————— the model ————————————————————————————
 
@@ -323,7 +339,7 @@ export function placentaModel(pose: PlacentaPose, _opts: PlacentaOpts = {}) {
   // The vessels show only through the glass wall.
   const cross = pose.art * ss(0.55, 1, pose.glass);
   if (cross > 0.01) {
-    const c = (crossBuilt ??= crossing());
+    const c = maternalVessels();
     items.push({ key: 'spiral', id: 'arteria-espiralak', mesh: c.art, color: PC.artery, tissue: 'vessel', show: cross, calm: true, groups: ['karenaren-zirkulazioa'] });
     items.push({ key: 'endo-v', id: 'endometrio-zainak', mesh: c.vein, color: PC.vein, tissue: 'vessel', show: cross, calm: true, groups: ['karenaren-zirkulazioa'] });
   }

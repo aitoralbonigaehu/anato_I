@@ -7,6 +7,46 @@ understanding); 3D only where it adds understanding, otherwise better 2D; finish
 (week1 Planes, week4 NeuralCrest, week6 Amniotic/Cord/Sac/Uterus, week7 SideEmbryo, week9 Connective/EmbryoWindow/
 Head/Occipital/Paraxial, week10 Circulation) — add, never change exported signatures/behaviour.
 
+## State on 2026-12-07 — READ THIS FIRST (the 2026-11-30 sections below are the old plan)
+
+Five stages now open on a 3D view; every 2D view is kept as the second one. Looked at on shots at 1440, 1024×768 and
+768×1024.
+
+| Stage | Model / scene (components/scenes/week5) | Notes figures |
+|---|---|---|
+| `enbrioia-28-32` | `embryo28-model.ts`, `Embryo28x3D.tsx` | image10, image11 |
+| `enbrioia-42-56` | `embryo56-model.ts`, `Embryo56x3D.tsx` | image13, image7, image12 |
+| `hirugarren-hilabetea`, `laugarren-bosgarren`, `azken-hilabeteak` | `fetus-model.ts`, `Fetus3D.tsx` (one fetus, weeks 9–38) | image14, image8, image9, image4 |
+| `azken-hilabeteak` / `eskala` | `FetusRowIn3D` (row A–E to scale) | image5 |
+
+How the fetus works: four ages (9, 12, 20, 38 weeks); one skin is meshed at week 20 and carried to the other ages, so
+it morphs with no swap. Head and trunk points follow only their own parts and are then relaxed along the skin (else
+the skin frays under the chin). Do not carry week 9 from week 12: it crumples the nose. The slot is `fetus3`, built
+in the worker (`lib/three-d/geo-registry.ts`). Guard: `tests/topic5-models.test.ts`.
+
+Measured on the production build: 92–117 fps, ready in 4.3–5.2 s.
+
+Added later on 2026-12-07 (the two missing figures):
+
+| Figure | Stage / view | Files |
+|---|---|---|
+| image6, embryo in the opened chorionic sac | `hirugarren-hilabetea` / `zaku-irekia` ("Korion-zakua irekita") | `opened-sac-model.ts`, `OpenedSac3D.tsx` |
+| image3, proportions at 9/12/16/38 weeks | `buruaren-proportzioa` / `zutik` ("9, 12, 16 eta 38 aste (3D)") | `standing-model.ts` (slot `stand5`), `Standing3D.tsx` |
+
+- Opened sac: the sac (villi all round) opens like an iris and the week-9 fetus (the shared `fetus3` body) comes out to the
+  left on its cord; chorionic vessels branch on the inner face, yolk sac on its duct, gut loops at the cord root. Names:
+  Korionaren biloxkak, Koriona, Korionaren odol-hodiak, Bitelo zakua, Zilborrestea, Hestea (as in image6). The view comes
+  after the stage's beats, so the names of things the stage says later (zilborrestea, gut) wait for that beat or for "L".
+- Standing row: four SDF bodies (9, 12, 16, 38 weeks) on a quarter grid, scaled to one height; `burua ≈ ½ / ⅓ / ¼` over them
+  and the week under each. The camera visits each body in turn.
+- Fetus additive exports only (`cordRoot`, `strands`, `Root`). Registered `stand5` with one line in `lib/three-d/geo-registry.ts`.
+- Guard: `tests/topic6-womb.test.ts` also checks both models (faces, NaN, triangle budget).
+- Seen at 1440, 1024×768 and 768×1024.
+
+Still open:
+- The second (2D) views keep the faults listed below: crossing leaders, close limb push-in, blocky fetus limbs.
+- `gorputz-adarrak`, `buruaren-proportzioa` and the growth charts stay 2D on purpose.
+
 ## Status on 2026-11-30 19:50 — nothing in code changed (one experiment tried and reverted)
 
 The topic-5 session was started at 19:45 with a 20:00 deadline, so this session only did reconnaissance:

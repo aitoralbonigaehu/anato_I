@@ -239,8 +239,11 @@ const specRise31: StageSpec<SpinePose, SpineOpts> = {
       fit: false,
       glide: 0.05,
       dim: ['poltsa-durala', 'dura-materra', 'araknoidesa', 'zaldi-buztana'],
-      names: [{ id: 'poltsa-durala', text: 'Likidoz betetako poltsa', sub: 'dura materraren eta araknoidesaren artean', from: 0.4 }],
-      note: 'Zaldi buztaneko nerbioak likido zefalorrakideoz betetako poltsa batean daude, dura materraren eta araknoidesaren artean eratua',
+      names: [
+        { id: 'zaldi-buztana', text: 'Zaldi buztana', sub: 'nerbio sustraiak' },
+        { id: 'poltsa-durala', text: 'Likidoz betetako poltsa', sub: 'likidoa araknoidesaren azpian', from: 0.4 },
+      ],
+      note: 'Zaldi buztaneko sustraiak likido zefalorrakideoak inguratzen ditu, eremu azpiaraknoideoan',
       warn: true,
     },
     {

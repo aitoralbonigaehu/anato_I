@@ -3,7 +3,10 @@
 import type { V3 } from '@/lib/three-d/math';
 import { ADULT0, adultModel, type AdultOpts, type AdultPose } from './adult-model';
 import { RIGHT23, endPose, orbit, poseStage23, type StageSpec } from './common';
-import { LAB0, LAB_DONE, labyrinthModel, type LabOpts, type LabPose } from './labyrinth-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { LAB0, LAB_DONE, axialSpiral, cochlearGrowth, labyrinthModel, type LabOpts, type LabPose } from './labyrinth-model';
+import { CanalPlanes, CanalSection } from './CanalSection';
+import { ss } from './kit';
 import { SITE23 } from './sites';
 import { C23 } from './tones';
 
@@ -247,8 +250,25 @@ export const Labs23 = poseStage23(specLabs, lab);
 // ———————————————————————— 2.1.1 Koklea-hodia ————————————————————————
 
 export const S_COCH = [0, 0.3, 0.65] as const;
+const spiralPixels = axialSpiral.map(([x, y]) => [x * 74, -y * 74].join(','));
 const specCoch: StageSpec<LabPose, LabOpts> = {
   S: S_COCH,
+  over: (t, at, p) => {
+    const { centre, turns, index } = cochlearGrowth(p.coch);
+    const [x, y] = axialSpiral[index];
+    return <>
+      {p.coch > 0.005 && <MotionPath at={at} points={[centre]} track color="#ffe29a" />}
+      {t >= S_COCH[1] && <g transform="translate(805 464)" pointerEvents="none" textAnchor="middle">
+        <rect x="-104" y="-120" width="208" height="236" rx="14" fill="#121622" fillOpacity=".94" stroke="#525060" />
+        <text y="-91" fill="#fff5ed" fontSize="16" fontWeight="600">Ardatzetik ikusita</text>
+        <path d="M-78 0 H78 M0 -78 V78" stroke="#454650" strokeDasharray="3 5" />
+        <polyline points={spiralPixels.join(' ')} fill="none" stroke="#464052" strokeWidth="8" />
+        <polyline points={spiralPixels.slice(0, index + 1).join(' ')} fill="none" stroke="#fc81b2" strokeWidth="8" strokeLinecap="round" />
+        <circle cx={x * 74} cy={-y * 74} r="7" stroke="#221827" strokeWidth="2" fill="#ffe29a" />
+        <text y="98" fontSize="18" fontWeight="700" fill="#ffe29a">{turns.toFixed(1).replace('.', ',')} / 2,5 bira</text>
+      </g>}
+    </>;
+  },
   pose: { ...FORM2 },
   opts: {},
   site: SITE23.labyrinth,
@@ -277,14 +297,14 @@ const specCoch: StageSpec<LabPose, LabOpts> = {
         { id: 'koklea-hodia', text: 'Koklea-hodia', sub: 'luzatu eta kiribildu', from: 0.2 },
         { id: 'hodi-sakulokoklearra', text: 'Hodi sakulokoklearra', small: true, from: 0.55 },
       ],
-      note: 'Ebaginazioa luzatzen da hodi forma hartuz: koklea-hodia, hemen entzumenaren erraia aurkituko dugu. Kiribildu egingo da, eta 8. asterako bi buelta eta erdi emanda izango ditu',
+      note: 'Jarraitu mutur horiari. 8. asterako, koklea-hodiak bi bira eta erdi egiten ditu.',
     },
     {
       cam: orbit(-150, -18, 8.5, [-0.3, -1.6, 1.4], [10, 0]),
       glide: 0.07,
       dim: ['koklea-hodia', 'koklea'],
       names: [{ id: 'koklea', text: 'Koklea (barraskiloa)', sub: 'bi buelta eta erdi ardatz baten inguruan: piramide forma' }],
-      note: 'Biribilketak gorantz egiten du ardatz baten inguruan, piramide forma hartuz, barraskiloa bezala: horregatik egitura honi barraskilo edo koklea deitzen zaio',
+      note: 'Bira bakoitza aurrekoa baino estuagoa da. Horregatik du kokleak barraskilo itxura.',
     },
   ],
 };
@@ -296,6 +316,11 @@ const COCHLEA_DONE: LabPose = endPose(specCoch).pose;
 export const S_CANALS = [0, 0.17, 0.34, 0.5, 0.67, 0.84] as const;
 const specCanals: StageSpec<LabPose, LabOpts> = {
   S: S_CANALS,
+  right: [240, 382],
+  over: (t, at, p, pts) => p.canal > 0.1 && t < S_CANALS[5] ? <>
+    {t < 0.53 && <g opacity={1 - ss(0.49, 0.53, t)}><CanalSection canal={p.canal} /></g>}
+    {t >= S_CANALS[3] && <CanalPlanes at={at} t={t} amp={p.amp} crus={pts['hodi-komuna']} />}
+  </> : null,
   pose: { ...COCHLEA_DONE },
   opts: {},
   site: SITE23.labyrinth,
@@ -339,13 +364,14 @@ const specCanals: StageSpec<LabPose, LabOpts> = {
       note: 'Itsatsitako hormak desagertu (endekatu) egiten dira: zulo moduan geratzen dira, eta utrikuluari lotutako hodiak bakarrik geratzen dira',
     },
     {
-      cam: SIDE(11.5, [-0.4, 1.9, -0.7], -60, 26),
+      study: [0.5, 0.63],
+      cam: SIDE(10.5, [-0.7, 1.9, -0.7], -92, 30),
       glide: 0.07,
       dim: ['aurreko-hodi-erdizirkularra', 'atzeko-hodi-erdizirkularra', 'alboko-hodi-erdizirkularra', 'hodi-komuna'],
       names: [
         { id: 'aurreko-hodi-erdizirkularra', text: 'Aurreko (goiko) hodia' },
         { id: 'atzeko-hodi-erdizirkularra', text: 'Atzeko hodia', from: 0.15 },
-        { id: 'alboko-hodi-erdizirkularra', text: 'Alboko hodia', sub: 'bakarrik, solte', from: 0.3 },
+        { id: 'alboko-hodi-erdizirkularra', text: 'Alboko hodia', sub: 'hodi komunik gabe', from: 0.3 },
         { id: 'hodi-komuna', text: 'Hodi komuna', sub: 'aurrekoak eta atzekoak partekatua', from: 0.5 },
       ],
       note: 'Hiru hodi erdizirkular, barnean endolinfa dutela: aurrekoa (goikoa), atzekoa eta laterala. Aurrekoak eta atzekoak hodi komun bat dute; hirurak elkarren perpendikularrak (90°)',
@@ -353,10 +379,13 @@ const specCanals: StageSpec<LabPose, LabOpts> = {
     {
       to: { amp: 1 },
       run: [0.05, 0.6],
-      cam: SIDE(9.5, [-0.4, 1.2, -0.3], -112, 16),
+      cam: SIDE(9.5, [-0.7, 1.4, -0.5], -92, 30),
       glide: 0.06,
-      dim: ['anpuluak', 'hodi-erdizirkularrak', 'utrikulua'],
-      names: [{ id: 'anpuluak', text: 'Anpuluak', sub: 'hodi bakoitzaren mutur batean bakarrik', from: 0.3 }],
+      dim: ['anpuluak', 'hodi-erdizirkularrak', 'utrikulua', 'hodi-komuna'],
+      names: [
+        { id: 'hodi-komuna', text: 'Hodi komuna', sub: 'aurrekoak eta atzekoak partekatua' },
+        { id: 'anpuluak', text: 'Anpuluak', sub: 'Hodiko bana', from: 0.3 },
+      ],
       note: 'Hodiak utrikuluari lotuta geratzen dira oinaldeetan. Hodi bakoitzaren mutur batean bakarrik zabalgune bat eratzen da: anpulua',
     },
     {

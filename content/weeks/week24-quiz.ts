@@ -53,7 +53,7 @@ export const quiz24: QuizQuestion[] = [
   {
     id: 'w24-q-katarata',
     question: 'Zer dira kataratak?',
-    options: ['Kristalinoak gardentasuna galtzea (opako bihurtzea)', 'Begi barneko presioa igotzea', 'Erretina koroidetik askatzea', 'Konoen familia bat falta izatea'],
+    options: ['Kristalinoak gardentasuna galtzea (opako bihurtzea)', 'Begi barneko presioa igotzea', 'Erretina neurosentsoriala pigmentu epiteliotik askatzea', 'Konoen familia bat falta izatea'],
     answer: 0,
     explanation: 'Zuntz sekundarioak ondo garatzen ez badira edo opako bihurtzen badira: kataratak.',
     stageId: 'kristalinoa',
@@ -85,9 +85,9 @@ export const quiz24: QuizQuestion[] = [
   {
     id: 'w24-q-koroidea',
     question: 'Zein da koroidearen funtzio nagusia?',
-    options: ['Erretina inguratu eta odoleztatzea', 'Humore urtsua ekoiztea', 'Begia babestea', 'Argia hartzea'],
+    options: ['Erretinaren kanpoko geruzak elikatzea', 'Humore urtsua ekoiztea', 'Begia babestea', 'Argia hartzea'],
     answer: 0,
-    explanation: 'Koroidea ubearen atzeko 7/8ak dira: odol hodiz eratutako geruza baskularra.',
+    explanation: 'Koroideak ubearen atzeko 7/8ak hartzen ditu. Haren odol hodietatik iristen zaizkie oxigenoa eta mantenugaiak foto-hartzaileei, pigmentu epitelioan zehar.',
     stageId: 'koroidea',
   },
   {
@@ -111,15 +111,15 @@ export const quiz24: QuizQuestion[] = [
     question: 'Zein da erretina itsua?',
     options: ['Aurreko 1/5a, zelula ganglionarrik gabe', 'Atzeko 4/5ak, zelula ganglionarrekin', 'Ikusmen nerbioaren irteera bakarrik', 'Pigmentu geruza osoa'],
     answer: 0,
-    explanation: 'Aurreko bostena ez da funtzionala; atzeko lau bostenak ikusmen erretina dira.',
+    explanation: 'Aurreko bostenean ez dago konorik, bastoirik edo zelula ganglionarrik. Atzeko lau bostenak ikusmen erretina dira.',
     stageId: 'gorputz-ziliarra',
   },
   {
     id: 'w24-q-kornea',
-    question: 'Zergatik ez du kornearen transplanteak errefusik ematen?',
+    question: 'Zer ezaugarrik laguntzen du kornea transplantearen errefus arriskua murrizten?',
     options: ['Ez dagoelako odoleztatuta', 'Gardena delako', 'Esklerotikaren zati delako', 'Ektodermotik datorrelako'],
     answer: 0,
-    explanation: 'Kornea esklerotikaren aurreko atal gardena da, eta ez dago odoleztatuta.',
+    explanation: 'Kornea osasuntsuak ez du odol hodirik. Horrek errefus arriskua murrizten laguntzen du, baina errefusa gerta daiteke.',
     stageId: 'esklerotika',
   },
   {
@@ -140,10 +140,10 @@ export const quiz24: QuizQuestion[] = [
   },
   {
     id: 'w24-q-glaukoma',
-    question: 'Zer gertatzen da glaukoman?',
-    options: ['Presioa igo eta zelula ganglionarrak hiltzen dira', 'Kristalinoa opako bihurtzen da', 'Erretina koroidetik askatzen da', 'Betazalak ez dira irekitzen'],
+    question: 'Zer gertatzen da simulazioko glaukomaren adibidean?',
+    options: ['Presioa igo eta zelula ganglionarrak kaltetzen dira', 'Kristalinoa opako bihurtzen da', 'Erretina neurosentsoriala pigmentu epiteliotik askatzen da', 'Betazalak ez dira irekitzen'],
     answer: 0,
-    explanation: 'Humore urtsuaren ekoizpen-xurgapen oreka hausten da; zelula ganglionarrak ez dira erregeneratzen: itsumen eremua.',
+    explanation: 'Adibide honetan humore urtsu gutxiago drainatzen da eta presioa igotzen da. Begi barneko presio handia arrisku faktorea da, baina glaukoma presio normalarekin ere ager daiteke.',
     stageId: 'ganbarak',
   },
   {

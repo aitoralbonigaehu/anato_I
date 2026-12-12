@@ -1,12 +1,13 @@
 'use client';
 
 import type { V3 } from '@/lib/three-d/math';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { BLOCK24, FRONT24, FORE_LEN, RIGHT24, poseStage24, type StageSpec } from './common';
 import { CUP0, cupModel, type CupOpts, type CupPose } from './cup-model';
 import { FORE0, foreModel, type ForeOpts, type ForePose } from './fore-model';
-import { RETINA0, retinaModel, type RetinaOpts, type RetinaPose } from './retina-model';
+import { RETINA0, retinalSignal, incidentLight, SIGNAL_COLOR, retinaModel, type RetinaOpts, type RetinaPose } from './retina-model';
 import { SITE24 } from './sites';
-import { STALK0, stalkModel, type StalkOpts, type StalkPose } from './stalk-model';
+import { STALK0, fasciclePath, stalkModel, type StalkOpts, type StalkPose } from './stalk-model';
 import { C24 } from './tones';
 
 /**
@@ -42,6 +43,8 @@ const KEY_CUP = [
 export const S_GROOVE = [0, 0.2, 0.4, 0.6, 0.8] as const;
 const specGroove: StageSpec<ForePose, ForeOpts> = {
   S: S_GROOVE,
+  over: (t, at, p, pts) => t >= S_GROOVE[3] && p.lens > 1 ?
+    <MotionPath at={at} points={[pts['lens-surface'], pts['lens-pole']]} color="#ffe496" /> : null,
   pose: { ...FORE0 },
   opts: {},
   site: SITE24.fore,
@@ -202,6 +205,12 @@ const LENS_CAM = (dist = 3.6, yaw = 4) => SEC(dist, [-2.25, -0.05, F], yaw, 5);
 export const S_LENS = [0, 0.17, 0.34, 0.5, 0.67, 0.84] as const;
 const specLens: StageSpec<ForePose, ForeOpts> = {
   S: S_LENS,
+  over: (t, at, p, pts) => {
+    if (t >= S_LENS[4]) return null;
+    if (t < S_LENS[2]) return p.lens > 1 ?
+      <MotionPath at={at} points={[pts['lens-surface'], pts['lens-pole']]} color="#ffe496" /> : null;
+    return <MotionPath at={at} points={[pts['fibre-base'], pts['fibre-edge']]} color="#ffe496" />;
+  },
   pose: { ...FORE0, ves: 1, inv: 0.55, lens: 0.3 },
   opts: {},
   site: SITE24.fore,
@@ -338,10 +347,10 @@ const specRet: StageSpec<RetinaPose, RetinaOpts> = {
       glide: 0.08,
       dim: ['pigmentu-geruza', 'erretina', 'erretinaren-barrunbea'],
       names: [
-        { id: 'pigmentu-geruza', text: 'Pigmentu geruza + erretina fusionatuta', sub: '9. astea', from: 0.5 },
+        { id: 'pigmentu-geruza', text: 'Bi geruzak kontaktu estuan', sub: '9. astea', from: 0.5 },
       ],
-      note: '9. astean pigmentu geruza eta barneko geruza (erretina) fusionatu dira, eta barneko barrunbea desagertu da. 9. astean geruzak eratuta daude, nahiz eta erretina oraindik guztiz heldu ez',
-      plainNote: '9. astean pigmentu geruza eta barneko geruza (erretina) fusionatu dira. 9. astean geruzak eratuta daude, nahiz eta erretina oraindik guztiz heldu ez',
+      note: 'Apunteek «fusioa» aipatzen dute 9. astean. Pigmentu geruzak eta erretina neurosentsorialak elkar ukitzen dute eta barrunbea desagertu da. Geruzak banandu egin daitezke. Erretina oraindik ez da guztiz heldu',
+      plainNote: 'Apunteek «fusioa» aipatzen dute 9. astean. Pigmentu geruzak eta erretina neurosentsorialak elkar ukitzen dute, baina banandu egin daitezke. Erretina oraindik ez da guztiz heldu',
     },
     {
       to: { split: 1 },
@@ -399,6 +408,14 @@ export const Retina24 = poseStage24(specRet, retina);
 export const S_PHOTO = [0, 0.2, 0.4, 0.6, 0.8] as const;
 const specPhoto: StageSpec<RetinaPose, RetinaOpts> = {
   S: S_PHOTO,
+  over: (t, at, p) => {
+    if (t < S_PHOTO[2] || t >= S_PHOTO[4]) return null;
+    const response = t >= S_PHOTO[3];
+    return <>
+      <MotionPath at={at} points={travelled(incidentLight, response ? 1 : p.light)} color="#ffdf72" opacity={response ? 0.55 : 1}/>
+      {response && <MotionPath at={at} points={travelled(retinalSignal, p.signal)} color={SIGNAL_COLOR}/>}
+    </>;
+  },
   pose: { ...RETINA0, space: 0, nb: 1, split: 1, diff: 1, axons: 1 },
   opts: {},
   site: SITE24.retina,
@@ -410,6 +427,7 @@ const specPhoto: StageSpec<RetinaPose, RetinaOpts> = {
     { color: C24.bipolar, text: 'zelula bipolarrak' },
     { color: C24.ganglion, text: 'zelula ganglionarrak' },
     { color: C24.light, text: 'argia' },
+    { color: SIGNAL_COLOR, text: 'nerbio-seinalea' },
   ],
   steps: [
     {
@@ -441,32 +459,36 @@ const specPhoto: StageSpec<RetinaPose, RetinaOpts> = {
     },
     {
       to: { light: 1, flow: 8 },
+      key: [{ color: C24.light, text: 'argia' }, { color: C24.cone, text: 'konoak' }, { color: C24.rod, text: 'bastoiak' }],
       run: [0.05, 0.95],
-      cam: RCAM(5.4, [0, 0, 0]),
+      cam: RCAM(6.7, [0, 0.12, 0], -90, 0),
+      fit: false,
       glide: 0.08,
       dim: ['argi-izpiak', 'konoak', 'bastoiak', 'erretina'],
       names: [
         { id: 'argi-izpiak', text: 'Argia', sub: 'erretina zeharkatzen du' },
         { id: 'erretina', text: 'Erretina gardena', from: 0.3 },
-        { id: 'bastoiak', text: 'Foto-hartzaileak', sub: 'pigmentu epitelioari lotuta', from: 0.6 },
+        { id: 'bastoiak', text: 'Foto-hartzaileak', sub: 'pigmentu epitelioa ukitzen dute', from: 0.6 },
       ],
-      note: 'Begiaren aurreko egiturak ez ezik, erretina bera ere gardena izan behar da: argiak erretina zeharkatzen du foto-hartzaileetara heltzeko. Konoak eta bastoiak pigmentu epitelioari lotuta daude',
+      note: 'Begiaren aurreko egiturak ez ezik, erretina bera ere gardena izan behar da: argiak erretina zeharkatzen du foto-hartzaileetara heltzeko. Konoen eta bastoien kanpoko segmentuek pigmentu epitelioa ukitzen dute',
       plainNote: 'Begiaren aurreko egiturak ez ezik, erretina bera ere gardena izan behar da: argiak erretina zeharkatzen du foto-hartzaileetara heltzeko',
       plainNames: [{ id: 'argi-izpiak', text: 'Argia', sub: 'erretina zeharkatzen du' }],
     },
     {
       to: { light: 0, signal: 1, flow: 16 },
+      key: [{ color: C24.light, text: 'argia' }, { color: SIGNAL_COLOR, text: 'nerbio-seinalea' }],
       run: [0.05, 0.95],
-      cam: RCAM(5.4, [0, -0.1, 0]),
+      cam: RCAM(6.7, [0, 0.12, 0], -90, 0),
+      fit: false,
       glide: 0.06,
       dim: ['informazioa', 'zelula-bipolarrak', 'zelula-ganglionarrak', 'konoak', 'nerbio-zuntzen-geruza'],
       names: [
         { id: 'barneko-nukleo-geruza', text: 'Barneko nukleo geruza' },
-        { id: 'zelula-bipolarrak', text: 'Zelula bipolarrak', sub: 'axoi bat konoetara, bestea ganglionarretara', from: 0.25 },
+        { id: 'zelula-bipolarrak', text: 'Zelula bipolarrak', sub: 'seinalea ganglionarrei pasatzen diete', from: 0.25 },
         { id: 'zelula-ganglionarrak', text: 'Zelula ganglionarrak', from: 0.45 },
         { id: 'informazioa', text: 'Informazioa', from: 0.6 },
       ],
-      note: 'Kono eta bastoiek informazioa barneko nukleo geruzako zelulei pasatzen diete: zelula bipolarrak (axoi bat konoetara, bestea zelula ganglionarretara)',
+      note: 'Argiaren kontrako noranzkoan doa seinalea. Konoa → zelula bipolarra → zelula ganglionarra → axoia.',
     },
     {
       to: { signal: 0, lost: 1 },
@@ -490,6 +512,8 @@ const specNerve: StageSpec<StalkPose, StalkOpts> = {
   pose: { ...STALK0 },
   opts: {},
   site: SITE24.stalk,
+  over: (_t, at, p) => p.longitudinal > 0 ?
+    <MotionPath at={at} points={fasciclePath(p.axons)} color={C24.light} opacity={p.longitudinal} /> : null,
   arrive: 'Ikusmen nerbioaren tokira: pedikulua zeharka moztuta',
   caption: 'Ikusmen pedikulua (gero ikusmen nerbioa) zeharka moztuta (3D eredua): ildo koroidea behean',
   key: [
@@ -513,24 +537,32 @@ const specNerve: StageSpec<StalkPose, StalkOpts> = {
       note: 'Ikusmen nerbioa ikusmen koparen pedikuluan eratzen da. Hasieran pedikuluak ildo koroidea zuen, eta barnean arteria hialoidea, axoi gutxi batzuz inguratuta',
     },
     {
-      to: { axons: 0.5 },
-      run: [0.05, 0.85],
-      cam: SCAM(),
-      glide: 0.04,
+      to: { axons: 0.5, longitudinal: 1 },
+      cutFirst: 'longitudinal',
+      run: [0.28, 0.85],
+      cam: SCAM(8, [0, 0, 0], -25, 9),
+      glide: 0.07,
+      caption: 'Ikusmen pedikulua luzetara. Ezkerrean, erretina. Eskuinean, burmuinerako bidea.',
+      key: [
+        { color: C24.retina, text: 'erretina' },
+        { color: C24.ganglion, text: 'zelula ganglionarrak' },
+        { color: C24.nerve, text: 'axoiak' },
+      ],
       dim: ['axoiak', 'pedikuluaren-barneko-geruza'],
-      names: [{ id: 'axoiak', text: 'Zelula ganglionarren axoiak', sub: 'batuta, burmuinerantz' }],
-      note: 'Ikusmen nerbioa zelula ganglionarren axoiak batzean eratzen da: denak batuta pasatzen dira burmuinerantz, ikusmen informazioa eramateko (II. bikote kraneala)',
+      names: [{ id: 'axoiak', text: 'Zelula ganglionarren axoiak', sub: 'batuta, burmuinerantz', from: 0.43 }],
+      note: 'Erretinako zelula ganglionarren axoiak elkarrekin doaz burmuinerantz.',
     },
     {
-      to: { axons: 1, fuse: 1, fis: 0 },
-      run: [0.05, 0.9],
+      to: { axons: 1, fuse: 1, fis: 0, longitudinal: 0 },
+      cutFirst: 'longitudinal',
+      run: [0.28, 0.9],
       cam: SCAM(),
-      glide: 0.04,
+      glide: 0.07,
       dim: ['axoiak', 'pedikuluaren-kanpoko-geruza', 'pedikuluaren-barneko-geruza', 'nerbio-optikoa'],
       names: [
-        { id: 'axoiak', text: 'Axoi gehiago' },
-        { id: 'pedikuluaren-barneko-geruza', text: 'Barneko geruza handitzen', from: 0.2 },
-        { id: 'pedikuluaren-kanpoko-geruza', text: 'Kanpoko eta barneko geruzak fusionatzen', from: 0.4 },
+        { id: 'axoiak', text: 'Axoi gehiago', from: 0.28 },
+        { id: 'pedikuluaren-barneko-geruza', text: 'Barneko geruza handitzen', from: 0.35 },
+        { id: 'pedikuluaren-kanpoko-geruza', text: 'Kanpoko eta barneko geruzak', sub: 'bat egiten dute', from: 0.4 },
         { id: 'nerbio-optikoa', text: 'Ikusmen nerbioa', sub: 'axoiez beteta', from: 0.6 },
       ],
       note: 'Zelula ganglionarrak garatu ahala gero eta axoi gehiago agertzen dira; barneko geruza handitzen doa, eta kanpoko eta barneko geruzak fusionatu eta axoiez betetzen dira',

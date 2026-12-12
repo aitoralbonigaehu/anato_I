@@ -2,8 +2,7 @@
 
 import type { SceneProps } from '@/components/kit';
 import { Loading3D, type At3 } from '@/components/kit/three/Stage3D';
-import { Hud } from '@/components/scenes/week1/common';
-import { orbit, poseStage, type StageSpec } from '@/components/scenes/week14/common';
+import { orbit, poseAt, poseStage, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { useGeoReady } from '@/lib/three-d/offthread';
 import { link, type Site } from '@/lib/three-d/place';
@@ -35,19 +34,26 @@ const cmAt = (week: number) => interp(LEN_TEXT, week);
 const posed = ({ full, moves, ...p }: Pose): FetusPose3 => ({ ...p, act: moves > 0.001, size: cmAt(p.week) / full, kick: Math.sin(Math.PI * moves) ** 2, arm: 0.75 * Math.sin(2 * Math.PI * moves) ** 2 });
 const P0: Pose = { week: FP0.week, glass: 0, hernia: 1, rule: 0, full: 8, moves: 0 };
 
-function Over({ at, pose }: { at: At3; pose: Pose }) {
-  const wk = Math.round(pose.week), [v, u] = fmtWeight(interp(WT_TEXT, wk)), { pts } = fetusModel(posed(pose));
+function Over({ at, pose, pts }: { at: At3; pose: Pose; pts: Record<string, V3> }) {
+  const wk = Math.round(pose.week), [v, u] = fmtWeight(interp(WT_TEXT, wk));
+  const measures = [
+    { name: 'Luzera zefalokaudala', value: Math.round(cmAt(wk)) + ' cm', rate: cmAt(pose.week) / cmAt(38), color: '#78d6ed' },
+    { name: 'Pisua', value: v + u, rate: interp(WT_TEXT, pose.week) / interp(WT_TEXT, 38), color: '#ffc080' },
+  ];
   const m = at(pts['luzera-zefalokaudala']), top = at([0, pts.erpina[1], pts.bizkarra[2]]);
   return (
     <>
-      <g pointerEvents="none">
-        <text x={40} y={492} fill="#7c7870" fontSize={11} letterSpacing="0.12em" style={{ textTransform: 'uppercase' }}>Pisua</text>
-        <text x={40} y={522} fill="#f1eee8" fontSize={24} fontWeight={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {v}
-          <tspan fill="#b4afa6" fontSize={14} fontWeight={500} dx={2}>{u}</tspan>
-        </text>
+      <g pointerEvents="none" transform="translate(10 424) scale(.94)" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <rect width="266" height="158" rx="14" fill="#141620" fillOpacity=".94" stroke="#4b4650" />
+        <text x="15" y="29" fill="#fff" fontSize="21" fontWeight="650">{wk}. astea</text>
+        {measures.map(({ name, value, rate, color }, i) => <g key={name} transform={`translate(15 ${55 + 42 * i})`}>
+          <text fill="#edf0f7" fontSize="15">{name}</text>
+          <text x="236" textAnchor="end" fill={color} fontSize="17" fontWeight="650">{value}</text>
+          <rect y="9" width="236" height="7" rx="3.5" fill="#41414d"/>
+          <rect y="9" width={236 * rate} height="7" rx="3.5" fill={color}/>
+        </g>)}
+        <text x="15" y="141" fill="#c6c6d3" fontSize="13">Barra osoa = 38. asteko balioa</text>
       </g>
-      <Hud value={wk} unit=". astea" caption="Fetuaren adina" />
       {pose.rule > 0.02 && (
         <text x={m.x + 14} y={(m.y + top.y) / 2} opacity={pose.rule} className="note note-accent" pointerEvents="none" style={{ fontSize: 17, fontWeight: 600 }}>{Math.round(cmAt(wk))} cm</text>
       )}
@@ -58,8 +64,8 @@ function Over({ at, pose }: { at: At3; pose: Pose }) {
 const shared = {
   opts: {},
   // The left names end above the weight and the age.
-  section: () => ({ show: 1, node: null, left: [130, 430] as [number, number] }),
-  over: (_t: number, at: At3, pose: Pose) => <Over at={at} pose={pose} />,
+  section: () => ({ show: 1, node: null, left: [130, 397] as [number, number] }),
+  over: (_t: number, at: At3, pose: Pose, pts: Record<string, V3>) => <Over at={at} pose={pose} pts={pts} />,
 };
 
 const THIRD: Spec = {
@@ -167,7 +173,8 @@ const LAST: Spec = {
     { cam: cam(80, 3, 6.4) },
     {
       to: { week: 23 },
-      run: [0.3, 0.95],
+      // The first caption also includes the 0–0.03 camera key.
+      run: [0.3, 0.72],
       cam: cam(86, 3, 11.4),
       glide: 0.05,
       names: [{ id: 'gantz-metaketa', sub: 'larruazalaren azpian', from: 0.2 }, { id: 'lanugoa', small: true, from: 0.3 }],
@@ -211,6 +218,7 @@ const stage = (spec: Spec) => {
   const Scene = (props: SceneProps) => (useGeoReady([FETUS3]) ? <View {...props} /> : <Loading3D />);
   Scene.geo = ['fetus3'];
   Scene.spec = (View as { spec?: unknown }).spec;
+  Scene.modelDay = (t: number) => Math.round(poseAt(Scene.spec as Spec, t).pose.week) * 7;
   return Scene;
 };
 export const Fetus3rdIn3D = stage(THIRD);

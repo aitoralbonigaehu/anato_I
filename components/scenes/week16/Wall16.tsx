@@ -4,7 +4,8 @@ import { FRONT16, KEY16, endPose, poseStage, type StageSpec } from './common';
 import { SITE16 } from './sites';
 import { WALL_TONE16 } from './tones';
 import { WALL_WHERE } from '@/components/scenes/week15/Wall3D';
-import { UP0, uroModel, type UroOpts, type UroPose } from '@/components/scenes/week15/uro-model';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { UP0, germTrail, uroModel, type UroOpts, type UroPose } from '@/components/scenes/week15/uro-model';
 
 /**
  * Topic 16 on topic 15's posterior wall (uro-model.ts): the gonadal ridge and the two genital ducts (stage 1), the
@@ -79,6 +80,9 @@ const spec2: StageSpec<UroPose, UroOpts> = {
   opts: { glom: 0, gut: 1, yolk: 1 },
   caption: CAP,
   key: KEY16.germ,
+  over: (t, at, pose) => t >= S2[2] && (
+    <MotionPath at={at} points={germTrail(1, pose.germ ?? 0)} color="#ffdf72" track />
+  ),
   steps: [
     {
       cam: FRONT16(13, [0, -1.6, 0.3], 40, 8),

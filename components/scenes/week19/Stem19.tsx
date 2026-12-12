@@ -303,7 +303,7 @@ const specMes: StageSpec<StemPose, StemOpts> = {
         { id: 'gai-beltza', text: 'Parkinson', sub: 'neurona dopaminergikoak hil' },
         { id: 'oinaldeko-nukleoak', text: 'Dopaminarik ez', sub: 'mugimendu automatikoak', from: 0.45 },
       ],
-      note: 'Parkinsonean neurona dopaminergikoak hiltzen dira: dopamina ez da oinaldeko nukleoetara heltzen, eta borondatezkoak ez diren mugimendu automatikoak agertzen dira',
+      note: 'Parkinsonean gai beltzeko neurona dopaminergikoak galdu ahala, dopamina gutxiago iristen da oinaldeko nukleoetara',
     },
   ],
 };

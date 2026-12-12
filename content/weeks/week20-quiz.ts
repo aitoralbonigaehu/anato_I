@@ -31,7 +31,7 @@ export const quiz20: QuizQuestion[] = [
     question: 'Parkinsonean, zer gertatzen da?',
     options: ['Gai beltzeko neurona dopaminergikoak hiltzen dira', 'Zerebeloa ez da fusionatzen', 'Akueduktoa ixten da', 'Talamoak usaimena jasotzen du'],
     answer: 0,
-    explanation: 'Gai beltzak dopamina bidaltzen die oinaldeko nukleoei. Neuronak hiltzean, mugimendu automatikoak agertzen dira geldirik daudenean.',
+    explanation: 'Gai beltzeko neurona dopaminergikoak galtzean, dopamina gutxiago iristen da estriatura. Mugimenduak moteldu eta geldialdiko dardara ager daiteke.',
     stageId: 'mesentzefaloa',
   },
   {

@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { BEL_ITEMS } from '@/content/belortzioak';
-import { buildStructures, neighbours, notesPattern, structKey } from '@/lib/belortzioak-structures';
+import links from '@/content/belortzioak-links.json';
+import { buildStructures, figureLinks, figureRelations, neighbours, notesPattern, structKey, type BelLinks } from '@/lib/belortzioak-structures';
 import { evaluateBelLocation } from '@/components/shell/Belortzioak';
 
 /** Belortzioak by structure ("Egituraka"): one entry per structure, each with every figure that names it. */
 const S = buildStructures(BEL_ITEMS);
+const byKey = new Map(S.map((s) => [s.key, s]));
+const data: Record<string, BelLinks> = links;
 
 describe('Belortzioak by structure', () => {
   test('every figure item belongs to exactly one structure', () => {
@@ -41,5 +44,39 @@ describe('Belortzioak by structure', () => {
     expect(new RegExp(notesPattern('kloaka')).test('atzeko hestea kloakaraino iristen da')).toBe(true);
     expect(new RegExp(notesPattern('eskuineko zain kardinal komuna')).test('eskumako zain kardinal komunak')).toBe(true);
     expect(new RegExp(notesPattern('4 faringe arkua')).test('laugarren faringe arkuan')).toBe(true);
+  });
+
+  test('atlas references and legend peers have independent, verifiable sources', () => {
+    const mesoderm = byKey.get(structKey('Mesodermo paraxiala'))!;
+    const { atlas, groups } = figureRelations(mesoderm, byKey, data[mesoderm.key]);
+    expect(atlas.get(structKey('Somitak'))).toBe('Somitak');
+    expect(groups.get('Mesodermoa')?.has(structKey('Tarteko mesodermoa'))).toBe(true);
+    expect(atlas.has(structKey('Tarteko mesodermoa'))).toBe(false);
+    for (const s of S) {
+      const info = figureLinks(s, data[s.key]);
+      const result = figureRelations(s, byKey, info);
+      for (const [k, label] of result.atlas) {
+        expect(k).not.toBe(s.key);
+        expect(info?.atlas?.related).toContain(label);
+        expect(byKey.has(k)).toBe(true);
+      }
+      for (const [group, peers] of result.groups) {
+        for (const k of peers.keys()) {
+          expect(k).not.toBe(s.key);
+          expect(s.copies.some(({ plate, item }) => item.group === group && plate.items.some((p) => p.group === group && structKey(p.name) === k))).toBe(true);
+        }
+      }
+    }
+  });
+
+  test('homonyms from the wrong system cannot provide atlas links or simulator stages', () => {
+    for (const name of ['Pedikulua', 'Istmoa', 'Erraboila']) {
+      const s = byKey.get(structKey(name))!;
+      const info = figureLinks(s, data[s.key])!;
+      expect(info.atlas).toBeUndefined();
+      expect(info.stage).toBeUndefined();
+      expect(info.notes.length).toBeGreaterThan(0);
+      if (name !== 'Pedikulua') expect(info.topics).toEqual([19]);
+    }
   });
 });

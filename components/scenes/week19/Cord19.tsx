@@ -1,7 +1,8 @@
 'use client';
 
 import { BLOCK19, KEY19, endPose, poseStage19, type StageSpec } from './common';
-import { CP0, cordModel, type CordOpts, type CordPose } from './cord-model';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import { ARC_INTER, ARC_MOTOR, ARC_SENS, CP0, SOMA_S, cordModel, motorTravel, type CordOpts, type CordPose } from './cord-model';
 import { SITE19 } from './sites';
 import { C19, G19 } from './tones';
 
@@ -166,9 +167,22 @@ export const Roots19 = poseStage19(specRoots, build);
 // ———————————————————————— Sentsibilitatea eta arku erreflexua (3.1–3.2) ————————————————————————
 
 export const S_REFLEX = [0, 0.16, 0.34, 0.52, 0.7, 0.86] as const;
+// Keep both tendons and the cut skin clear of the label column throughout the response.
+const arcView = SIDE(13, 3.65);
+const reflexSignal: NonNullable<StageSpec<CordPose, CordOpts>['over']> = (t, at, pose) => {
+  // Repeat the sequence over the complete arc during the final overview.
+  const recap = t < S_REFLEX[5] ? -1 : pose.replay ?? 0;
+  const sens = recap >= 0 ? recap / 0.4 : pose.sens;
+  const inter = recap >= 0 ? (recap - 0.4) / 0.2 : pose.inter;
+  const motor = recap >= 0 ? (recap - 0.6) / 0.3 : motorTravel(pose.motor);
+  if (motor > 0) return <MotionPath at={at} points={travelled(ARC_MOTOR, motor).slice(-18)} color={C19.motor} />;
+  if (inter > 0) return <MotionPath at={at} points={travelled(ARC_INTER, inter)} color={C19.inter} />;
+  return <MotionPath at={at} points={travelled(ARC_SENS, sens).slice(-18)} color={C19.sens} />;
+};
 const specReflex: StageSpec<CordPose, CordOpts> = {
+  over: reflexSignal,
   S: S_REFLEX,
-  pose: { ...endPose(specRoots).pose, sens: 0 },
+  pose: { ...endPose(specRoots).pose, sens: 0, replay: 0 },
   opts: {},
   site: SITE19.cord,
   arrive: 'Ornomuin bera: estimulua sartu, eta erantzuna bertan',
@@ -178,7 +192,7 @@ const specReflex: StageSpec<CordPose, CordOpts> = {
     {
       to: { ends: 1 },
       run: [0.05, 0.5],
-      cam: SIDE(13, 2.8),
+      cam: arcView,
       fit: false,
       glide: 0.08,
       dim: ['larruazala'],
@@ -188,7 +202,7 @@ const specReflex: StageSpec<CordPose, CordOpts> = {
     {
       to: { sens: 0.45 },
       run: [0.05, 0.9],
-      cam: SIDE(12, 2.8),
+      cam: arcView,
       fit: false,
       glide: 0.05,
       dim: ['neurona-sentsitiboa', 'larruazala'],
@@ -226,7 +240,7 @@ const specReflex: StageSpec<CordPose, CordOpts> = {
     {
       to: { motor: 1 },
       run: [0.05, 0.9],
-      cam: SIDE(12.5, 2.8),
+      cam: arcView,
       fit: false,
       glide: 0.06,
       dim: ['motoneurona', 'muskulu-ildaskatuak', 'aurreko-sustraia'],
@@ -237,17 +251,20 @@ const specReflex: StageSpec<CordPose, CordOpts> = {
       note: 'Erantzun motorra: neurona motorrek aurreko sustraietatik ateratzen diren axoien bidez eramaten dute agindua muskuluetara',
     },
     {
-      cam: SIDE(13, 2.8),
+      to: { replay: 1 },
+      steady: true,
+      run: [0, 0.94],
+      cam: arcView,
       fit: false,
       glide: 0.08,
       dim: ['neurona-sentsitiboa', 'interneurona', 'motoneurona', 'ornomuina'],
       names: [
         { id: 'interneurona', text: 'Arku erreflexua', sub: 'burmuinera iritsi gabe' },
-        { id: 'muskulu-ildaskatuak', text: 'Erreflexu rotulianoa', sub: 'mugimendu automatikoa', small: true, from: 0.4 },
+        { id: 'muskulu-ildaskatuak', text: 'Muskulua uzkurtu', sub: 'eskua sutik urrundu', small: true, from: 0.4 },
         { id: 'neurona-sentsitiboa', p: [5.038, -0.974, 1.001], small: true, from: 0.15 },
         { id: 'motoneurona', small: true, from: 0.25 },
       ],
-      note: 'Informazioa burmuinera iritsi gabe erantzun motorra ematen denean: ARKU ERREFLEXUA. Ezagunena, erreflexu rotulianoa',
+      note: 'Jarraitu geziari. Mina larruazalean hauteman, ornomuinean interneurona aktibatu eta muskuluak eskua sutik urruntzen du, garunaren aginduaren zain egon gabe.',
     },
   ],
 };
@@ -668,8 +685,11 @@ export const Grey31 = poseStage19(specGrey31, build);
 
 export const S_REFLEX31 = [0, 0.16, 0.34, 0.52, 0.7, 0.86] as const;
 const specReflex31: StageSpec<CordPose, CordOpts> = {
+  over: (t, at, pose, pts) => t >= S_REFLEX31[4] && t < S_REFLEX31[5]
+    ? <MotionPath at={at} points={[SOMA_S]} track color={C19.sens} />
+    : reflexSignal(t, at, pose, pts),
   S: S_REFLEX31,
-  pose: { ...CP0, pia: 1, fn: 1, ends: 1 },
+  pose: { ...CP0, pia: 1, fn: 1, ends: 1, replay: 0 },
   opts: {},
   site: SITE19.cord,
   arrive: 'Ornomuinera itzuli gara: erantzuna bertan, burmuinera iritsi gabe',
@@ -677,7 +697,7 @@ const specReflex31: StageSpec<CordPose, CordOpts> = {
   key: KEY19.function,
   steps: [
     {
-      cam: SIDE(13, 2.8),
+      cam: arcView,
       fit: false,
       glide: 0.08,
       dim: ['ornomuina', 'larruazala', 'muskulu-ildaskatuak'],
@@ -690,12 +710,12 @@ const specReflex31: StageSpec<CordPose, CordOpts> = {
     {
       to: { sens: 1 },
       run: [0.05, 0.9],
-      cam: SIDE(12, 2.6),
+      cam: arcView,
       fit: false,
       glide: 0.05,
       dim: ['neurona-sentsitiboa', 'larruazala', 'gongoil-errakideoak'],
       names: [{ id: 'neurona-sentsitiboa', p: [4.881, -0.955, 0.967], text: 'Neurona sentsitiboa', sub: 'estimulua ornomuinera', from: 0.4 }],
-      note: 'Larruazaleko nerbioek estimulua sentitzen dute (ukimena) eta neurona sentsitiboek ornomuinera eramaten dute',
+      note: 'Larruazaleko hartzaileek estimulu mingarria hautematen dute. Neurona sentsitiboak informazioa atzeko sustraitik ornomuinera eramaten du.',
     },
     {
       to: { inter: 1 },
@@ -714,7 +734,7 @@ const specReflex31: StageSpec<CordPose, CordOpts> = {
     {
       to: { motor: 1 },
       run: [0.05, 0.9],
-      cam: SIDE(12.5, 2.8),
+      cam: arcView,
       fit: false,
       glide: 0.06,
       dim: ['motoneurona', 'muskulu-ildaskatuak', 'aurreko-sustraia'],
@@ -722,7 +742,7 @@ const specReflex31: StageSpec<CordPose, CordOpts> = {
         { id: 'motoneurona', text: 'Neurona motorra', sub: 'aurreko sustraitik' },
         { id: 'muskulu-ildaskatuak', text: 'Muskulua', sub: 'hanka mugitu', from: 0.6 },
       ],
-      note: 'Neurona motorrak agindua muskulura bidaltzen du: adibidez, hanka mugitzeko (mailuarekin belauna kolpatzean)',
+      note: 'Neurona motorraren axoia aurreko sustraitik ateratzen da. Seinalea muskulura iristean, muskulua uzkurtu eta hanka estimulu mingarritik aldentzen da.',
     },
     {
       cam: SIDE(9.5, 2.0),
@@ -733,9 +753,10 @@ const specReflex31: StageSpec<CordPose, CordOpts> = {
       note: 'Neurona sentsitibo primarioaren soma gongoilean dago (gandor neuraleko eratorria) eta beste luzapen bat du ornomuinerantz',
     },
     {
-      to: { dura: 1, arach: 1 },
-      run: [0.3, 0.8],
-      cam: SIDE(12, 2.4),
+      to: { dura: 1, arach: 1, replay: 1 },
+      steady: true,
+      run: [0, 0.94],
+      cam: arcView,
       fit: false,
       glide: 0.06,
       dim: ['atzeko-sustraia', 'aurreko-sustraia', 'nerbio-espinalak'],

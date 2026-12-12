@@ -95,8 +95,9 @@ const darker = (c: string) => mixHex(c, '#000000', 0.5);
 const q4 = (x: number) => Math.round(x * 1e4) / 1e4;
 
 type P2 = [number, number];
-const N = 44;
+const N = 45; // The cervical margin (0.6) must coincide with a sampled station.
 const CROWN = 0.6;
+const NECK = N * CROWN;
 /** The block: half width, the epithelium's top, the bottom, the back. */
 const W = 3.3;
 const YE = 2.1;
@@ -107,14 +108,15 @@ const ZB = -2.4;
 function junction(R: number, H: number, apex: number, root: number): P2[] {
   const out: P2[] = [];
   const neckY = apex - H;
-  const neckR = R * lerp(1, 0.84, ss(0, 0.4, root));
+  const shoulder = ss(0.65, 1.65, H);
+  const neckR = R * lerp(1 - 0.094 * shoulder, 0.84, ss(0, 0.4, root));
   const L = root * 2.1;
   for (let i = 0; i <= N; i++) {
     const s = i / N;
     if (s <= CROWN) {
       const th = (s / CROWN) * (Math.PI / 2);
       // The crown's shoulder pulls in to the neck once the root is there.
-      const r = R * Math.pow(Math.sin(th), 0.82) * lerp(1, lerp(1, 0.84, ss(0, 0.4, root)), ss(0.7, 1, s / CROWN));
+      const r = Math.pow(Math.sin(th), 0.82) * lerp(R, neckR, ss(0.68, 1, s / CROWN));
       out.push([r, apex - H * (1 - Math.cos(th))]);
     } else {
       const v = (s - CROWN) / (1 - CROWN);
@@ -142,6 +144,7 @@ function offset(p: readonly P2[], d: (s: number, i: number) => number): P2[] {
       ty /= l;
     }
     const k = d(i / (p.length - 1), i);
+    if (i === 0 && q[0] === 0) return [0, q[1] - k];
     return [Math.max(0, q[0] + ty * k), q[1] - tx * k] as P2;
   });
 }
@@ -157,16 +160,26 @@ interface Xf {
 }
 
 /** A layer's face on the cut (z = 0): the band between its outer and inner half-profiles, mirrored. */
-function faceMesh(outer: P2[], inner: P2[], f: Xf, z = 0.004): Mesh {
-  return cachedMesh('tooth-face', [...flat(outer), ...flat(inner), f.x, f.y, f.s, z], () => {
+function faceMesh(outer: P2[], inner: P2[], f: Xf, z = 0.004, relief = 0): Mesh {
+  return cachedMesh('tooth-face', [...flat(outer), ...flat(inner), f.x, f.y, f.s, z, relief], () => {
     const a = mirror(outer);
     const b = mirror(inner);
     const n = a.length - 1;
     const at = (u: number, v: number): V3 => {
-      const i = Math.min(n, Math.round(u * n));
-      return [f.x + f.s * lerp(a[i][0], b[i][0], v), f.y + f.s * lerp(a[i][1], b[i][1], v), z];
+      if (!relief) {
+        const i = Math.round(u * n);
+        return [f.x + f.s * lerp(a[i][0], b[i][0], v), f.y + f.s * lerp(a[i][1], b[i][1], v), z];
+      }
+      const t = u * n;
+      const i = Math.min(n - 1, Math.floor(t));
+      const along = (k: number) => lerp(lerp(a[i][k], b[i][k], v), lerp(a[i + 1][k], b[i + 1][k], v), t - i);
+      // Columns run across the band, normal to the shared junction. They
+      // recede into its margins; never extend over a neighbouring tissue.
+      const span = Math.hypot(a[i][0] - b[i][0], a[i][1] - b[i][1]);
+      const height = Math.min(relief, span * 0.2) * Math.sin(Math.PI * (t - i)) * Math.sin(Math.PI * v);
+      return [f.x + f.s * along(0), f.y + f.s * along(1), z + height];
     };
-    const m = grid(n, 1, at, [f.x, f.y, 60]);
+    const m = relief > 0 ? grid(n * 4, 4, at, [f.x, f.y, 60]) : grid(n, 1, at, [f.x, f.y, 60]);
     // grid() judges the facing at the patch's middle, on the axis, where a band round the apex can be degenerate: judge the whole band.
     let area = 0;
     for (let k = 0; k < m.idx.length; k += 3) {
@@ -220,14 +233,15 @@ function maker(dim: ToothOpts['dim']) {
    * One layer of a solid of revolution cut open: its face on the cut and (`shell`) its outer surface behind it.
    * Solid layers keep full opacity when unlit (they grey, the stage's recede does that), and only fade to go.
    */
-  const layer = (key: string, id: string | undefined, outer: P2[], inner: P2[], color: string, deep: string, op: number, f: Xf, extra: Partial<Item3> = {}, shell = true, matrix?: M4) => {
+  const layer = (key: string, id: string | undefined, outer: P2[], inner: P2[], color: string, deep: string, op: number, f: Xf, extra: Partial<Item3> = {}, shell = true, relief = 0) => {
     if (op <= 0.01) return;
     const opacity = op;
-    const face = faceMesh(outer, inner, f, FACE_Z(key));
-    items.push({ key, id, mesh: face, hit: face, color, deep, tissue: 'mesenchyme', opacity, outline: false, matrix, ...extra });
+    const hit = faceMesh(outer, inner, f, FACE_Z(key));
+    const face = relief > 0 ? faceMesh(outer, inner, f, FACE_Z(key), relief) : hit;
+    items.push({ key, id, mesh: face, hit, color, deep, tissue: 'mesenchyme', opacity, outline: false, ...extra });
     if (shell) {
       const sh = shellMesh([...outer, inner[inner.length - 1]], f);
-      items.push({ key: `${key}-s`, id, mesh: sh, hit: sh, color, deep, tissue: 'mesenchyme', opacity, outline: false, matrix, ...extra });
+      items.push({ key: `${key}-s`, id, mesh: sh, hit: sh, color, deep, tissue: 'mesenchyme', opacity, outline: false, ...extra });
     }
   };
   return { items, fade, layer };
@@ -377,13 +391,15 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
   const apex0 = lerp(YE - 0.42 - lam * 0.9, 0.8, ss(0, 1, cap));
   const apex = lerp(apex0, 1.05, ss(0, 1, bell)) + shift;
   const J = junction(R, H, apex, pose.root);
+  const end = pose.root === 0 ? NECK + 1 : N + 1;
   const neckY = apex - H;
   const dep = clamp01(pose.dep);
 
   // Enamel grows outwards from the line, on the crown only; dentine inwards, on crown and root.
-  const eThick = (s: number) => dep * 0.27 * (1 - ss(0.42, CROWN, s));
+  const deposition = (s: number) => ss(0.38 * Math.min(1, s / CROWN), 1, dep);
+  const eThick = (s: number) => deposition(s) * 0.27 * (1 - ss(0.42, CROWN, s));
   const dThick = (s: number, i: number) => {
-    const d = dep * 0.33;
+    const d = deposition(s) * 0.33;
     return s > CROWN ? Math.min(d, J[i][0] * 0.68) : d;
   };
   const enamelOut = offset(J, (s) => -eThick(s));
@@ -397,10 +413,11 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
     const u = s / CROWN;
     // The bud: a dome over the flat underside (radius R, height ≈ 1.5 R); the cap and bell: a wall that thins to the rim.
     const bud = 1.5 * R * Math.sqrt(Math.max(0, 1 - u * u)) + 0.04;
-    const wall = lerp(0.2, 0.42, ss(0, 0.7, cap)) * (1 - ss(0.4, 0.98, u) * 0.9);
+    const wall = lerp(0.2, 0.42, ss(0, 0.7, cap)) * (1 - ss(0.4, 0.98, u) * 0.78);
     return lerp(wall, bud, budK);
   };
-  const epiT = (s: number) => Math.min(0.075, orgT(s) * 0.4);
+  const cells = ss(0, 1, pose.cells);
+  const epiT = (s: number) => Math.min(0.079 + 0.046 * cells, orgT(s) * 0.45);
   const inner0 = enamelOut;
   const inner1 = offset(enamelOut, (s) => -epiT(s));
   const outer0 = offset(enamelOut, (s) => -(orgT(s) - epiT(s)));
@@ -451,8 +468,8 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
       if (y > yBot(x) - 0.2) return;
       const away = 1 - ss(0.0, 0.04, dishAt(dishes, x, y));
       if (away < 0.02) return;
-      const c = mixHex(CELL, '#b8a98a', bone);
-      items.push({ key: `cell${i}`, ...blobParts({ center: [x, y, 0.01], radii: [0.07, 0.045, 0.02], rings: 5, sides: 8 }), color: c, deep: darker(c), tissue: 'mesenchyme', opacity: show * away, quiet: true, ground: true, outline: false, matrix: M });
+      const c = mixHex(mixHex(CELL, MES, 0.46), '#b8a98a', bone);
+      items.push({ key: `cell${i}`, ...blobParts({ center: [x, y, 0.006], radii: [0.057, 0.024, 0.01], rings: 5, sides: 8 }), color: c, deep: darker(c), tissue: 'mesenchyme', opacity: show * away, quiet: true, ground: true, outline: false, matrix: M });
     });
   }
 
@@ -473,12 +490,13 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
   const distinct = ss(0.15, 0.8, cap);
   if (orgOp > 0.01) {
     // One solid: its outside is the outer epithelium; on the cut, three layers once they read apart.
-    const nc = Math.round(N * CROWN);
-    const shell = shellMesh([...outer1.slice(0, nc + 1), inner0[nc]], f);
+    const shell = shellMesh([...outer1.slice(0, NECK + 1), inner0[NECK]], f);
     items.push({ key: 'org-s', id: 'kanpoko-epitelioa', mesh: shell, hit: shell, color: distinct > 0.5 ? TC.epiDeep : TC.epi, deep: '#143b57', tissue: 'epithelium', opacity: orgOp, outline: false, groups: ['txanoa', 'kanpaia', 'esmalte-organoa'] });
     layer('org-mid', 'esmalte-organoa', outer0, inner1, mixHex(TC.epi, TC.reticulum, distinct), TC.epiDeep, orgOp, f, { tissue: 'epithelium', groups: ['txanoa', 'kanpaia'] }, false);
     layer('org-outer', 'kanpoko-epitelioa', outer1, outer0, mixHex(TC.epi, TC.epiDeep, distinct), '#143b57', orgOp, f, { tissue: 'epithelium', groups: ['txanoa', 'kanpaia', 'esmalte-organoa'] }, false);
-    layer('org-inner', 'barneko-epitelioa', inner1, inner0, mixHex(mixHex(TC.epi, TC.epiDeep, distinct), '#2748a8', ss(0.3, 1, pose.cells)), '#143b57', orgOp, f, { tissue: 'epithelium', groups: ['txanoa', 'kanpaia', 'esmalte-organoa', 'ameloblastoak'] }, false);
+    layer('org-inner', 'barneko-epitelioa', inner1.slice(0, NECK + 1), inner0.slice(0, NECK + 1),
+      mixHex(mixHex(TC.epi, TC.epiDeep, distinct), '#548dd7', cells), '#143b57', orgOp, f,
+      { tissue: 'epithelium', groups: ['txanoa', 'kanpaia', 'esmalte-organoa', 'ameloblastoak'] }, false, 0.022 * cells);
   }
 
   // Papilla → pulp: what is left inside the dentine (a condensation of the mesenchyme, pinker).
@@ -488,17 +506,18 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
 
   // Odontoblasts line the dentine's inner face (on the cut).
   if (pose.cells > 0.02) {
-    const odIn = offset(dentineIn, (s) => 0.07 * (1 - ss(0.86, 1, s)));
-    layer('odonto', 'odontoblastoak', dentineIn, odIn, TC.odonto, darker(TC.odonto), ss(0, 0.7, pose.cells) * organK * show, f, {}, false);
+    const odIn = offset(dentineIn, (s) => (0.07 + 0.04 * cells) * (1 - ss(0.86, 1, s)));
+    layer('odonto', 'odontoblastoak', dentineIn.slice(0, end), odIn.slice(0, end), TC.odonto, darker(TC.odonto),
+      ss(0, 0.7, pose.cells) * organK * show, f, {}, false, 0.019 * cells);
   }
 
   // Dentine (crown and root) and enamel (crown only).
   if (dep > 0.01) {
     const op = show * ss(0, 0.12, dep);
-    layer('dentine', 'dentina', J, dentineIn, TC.dentine, TC.dentineDeep, op, f);
-    const nc = Math.round(N * CROWN);
-    layer('enamel', 'esmaltea', enamelOut.slice(0, nc + 1), J.slice(0, nc + 1), TC.enamel, TC.enamelDeep, op, f, { tissue: 'bone', groups: ['koroa'] });
-    pts['esmaltea'] = [0.04, lerp(apex, enamelOut[0][1], 0.5), 0.02];
+    layer('dentine', 'dentina', J.slice(0, end), dentineIn.slice(0, end), TC.dentine, TC.dentineDeep, op, f, {}, true, 0.006 * dep);
+    layer('enamel', 'esmaltea', enamelOut.slice(0, NECK + 1), J.slice(0, NECK + 1), TC.enamel, TC.enamelDeep, op, f, { tissue: 'bone', groups: ['koroa'] });
+    const ei = Math.round(N * 0.15);
+    pts['esmaltea'] = [-(J[ei][0] + enamelOut[ei][0]) / 2, (J[ei][1] + enamelOut[ei][1]) / 2, 0.02];
     const d0 = J[Math.round(N * 0.34)];
     const d1 = dentineIn[Math.round(N * 0.34)];
     pts['dentina'] = [lerp(d0[0], d1[0], 0.5), lerp(d0[1], d1[1], 0.5), 0.02];
@@ -534,18 +553,34 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
 
   // Arteries, veins and nerve running up the pulp (on the cut, as the notes' figure D).
   if (pose.vess > 0.01) {
-    const yTopV = apex - 0.62;
-    const yBotV = J[J.length - 1][1] - 0.6;
+    const tip = J[J.length - 1][1];
+    const narrow = ss(0, 0.2, pose.root);
+    // The bundle converges at the apical opening. In the pulp chamber the
+    // vessels fan out towards the dentine and the nerve travels between them.
     const v = (key: string, id: string, dx: number, color: string) => {
-      const line = curve3([[dx * 0.5, yBotV, 0.03], [dx * 0.4, yBotV + 0.8 * pose.vess, 0.03], [dx, lerp(yBotV + 0.8, yTopV, pose.vess), 0.03]] as V3[], 18);
-      const t = vessel(line, { r0: 0.045, r1: 0.035, sides: 10, capStart: true, capEnd: true, ref: [0, 0, 1] });
-      if (t) items.push({ key, id, ...t, color, deep: darker(color), tissue: 'vessel', opacity: show * fade(id, ['hortz-pulpa']) });
+      const base = dx * lerp(0.081, 0.024, narrow);
+      const line: V3[] = [
+        [dx * 0.16, tip - 0.57, 0.034], [base, tip, 0.034],
+        [dx * 0.088, lerp(tip, neckY + 0.31, 0.8), 0.034],
+        [dx * 0.127 + 0.024, apex - 0.94, 0.034],
+        [dx * 0.211, apex - 0.63 - 0.044 * dx, 0.034],
+      ];
+      const strand = (name: string, path: V3[], r0: number, r1: number, progress: number) => {
+        const t = vessel(curve3(path, 18), { r0, r1, sides: 9, n: 18, ref: [0, 0, 1] }, progress);
+        if (t) items.push({ key: name, id, ...t, color, deep: darker(color), tissue: 'vessel',
+          opacity: show * fade(id, ['hortz-pulpa']), outline: false });
+      };
+      strand(key, line, lerp(0.04, 0.016, narrow), 0.025, pose.vess);
+      if (dx && pose.vess > 0.92) {
+        strand(key + '-branch', [line[3], [dx * 0.278, apex - 0.896, 0.034],
+          [dx * 0.366, apex - 0.78, 0.034]], 0.022, 0.011, ss(0.92, 1, pose.vess));
+      }
     };
-    v('v-art', 'pulpa-hodiak', -0.09, TISSUE.artery);
-    v('v-vein', 'pulpa-hodiak', 0.09, TISSUE.vein);
+    v('v-art', 'pulpa-hodiak', -1, TISSUE.artery);
+    v('v-vein', 'pulpa-hodiak', 1, TISSUE.vein);
     v('v-nerve', 'pulpa-nerbioa', 0.0, TISSUE.nerve);
-    pts['pulpa-hodiak'] = [-0.08, lerp(yBotV, yTopV, 0.5), 0.04];
-    pts['pulpa-nerbioa'] = [0.01, lerp(yBotV, yTopV, 0.75), 0.04];
+    pts['pulpa-hodiak'] = [0.151, apex - 0.94, 0.04];
+    pts['pulpa-nerbioa'] = [0, apex - 0.63, 0.04];
   }
 
   // Points for the labels (on the cut, well inside their layer).
@@ -553,13 +588,13 @@ export function toothModel(pose: ToothPose, o: ToothOpts = {}) {
   const ii = Math.round(N * 0.28);
   const m1 = mid(outer0, inner1, budK > 0.5 ? 0 : ii);
   pts['esmalte-organoa'] = [m1[0], m1[1], 0.02];
-  pts['txanoa'] = pts['esmalte-organoa'];
+  pts['txanoa'] = [-m1[0], m1[1], 0.02];
   pts['kanpaia'] = pts['esmalte-organoa'];
   const k1 = mid(outer1, outer0, ii);
   pts['kanpoko-epitelioa'] = [k1[0], k1[1], 0.02];
   const k2 = mid(inner1, inner0, Math.round(N * 0.2));
   pts['barneko-epitelioa'] = [k2[0], k2[1], 0.02];
-  pts['ameloblastoak'] = pts['barneko-epitelioa'];
+  pts['ameloblastoak'] = [-k2[0], k2[1], 0.02];
   const od = dentineIn[Math.round(N * 0.4)];
   pts['odontoblastoak'] = [od[0] * 0.92, od[1], 0.02];
   pts['hortz-papila'] = [0, lerp(apex - H, apex - 0.3, 0.45), 0.02];

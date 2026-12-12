@@ -594,7 +594,7 @@ const specPlates31: StageSpec<SectionPose, SectionOpts> = {
       glide: 0.06,
       dim: ['ependimo-geruza', 'gai-grisa', 'gai-zuria', 'pia-materra'],
       names: [
-        { id: 'ependimo-geruza', p: [0.066, 0.027, 0.6], text: 'Ependimo geruza', sub: 'pareta', from: 0.4 },
+        { id: 'ependimo-geruza', text: 'Ependimo geruza', sub: 'pareta', from: 0.4 },
         { id: 'gai-grisa', text: 'Gai grisa', from: 0.6 },
         { id: 'gai-zuria', text: 'Gai zuria', from: 0.7 },
         { id: 'hodi-ependimarioa', text: 'Ependimoa', small: true, from: 0.75 },

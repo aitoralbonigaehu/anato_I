@@ -546,37 +546,38 @@ export function ImageLab() {
   return (
     <div className="landing">
       <LandNav current="irudiak" />
-      <section className="ln-hero lab-hero">
+      <section className="ln-hero lab-hero image-lab-head">
         <p className="eyebrow">Irudi-laborategia</p>
         <h1>Irudiak irakurtzen</h1>
-        <p className="hero-lead">Irudi bat etiketarik gabe, zuri-beltzean eta biratuta ere irakurtzen jakin behar da. Hemen gure eszenak horrela ikusten dituzu: seinalatu egitura, esan zer den gezia, aurkitu orientazioa eta ebaki-planoa.</p>
+        <p className="hero-lead">Landu PDFetako irudiak eta atlaseko eszenak. Identifikatu egiturak, orientazioa eta ebaki-planoa.</p>
       </section>
 
-      <section className="lab">
-        <div className="lab-tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
-          <button role="tab" aria-selected={tab === 'geureak'} className={tab === 'geureak' ? 'is-on' : ''} onClick={() => setTab('geureak')}>
-            Atlaseko irudiak
-          </button>
-          <button role="tab" aria-selected={tab === 'nagusiak'} className={tab === 'nagusiak' ? 'is-on' : ''} onClick={() => setTab('nagusiak')} title="PDFetako irudi garrantzitsuenak eta errepikatuak, izenak estalita, errepasorako">
-            Irudi nagusiak
-          </button>
-          <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
-          {/* the ways out, together: on a narrow screen they take a row of their own */}
-          <span className="lab-tab-links">
-          <Link href="/irudiak/azkar?mota=pdf" className="lab-tab-link" title="Saio labur bat: irudiak banan-banan, izenez izen, teklatuarekin">
-            Saio azkarra →
-          </Link>
-          <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
-            Lehentasunez →
-          </Link>
-          <Link href="/irudiak/aurrerapena" className="lab-tab-link" title="Zer dakizun irudiz irudi eta gaika; ahulenak eta gerorako utzitakoak">
-            Nire irudiak →
-          </Link>
-          <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
-            Irudi-eskema (gaika) →
-          </Link>
-          </span>
+      <section className="lab image-lab">
+        <div className="lab-nav">
+          <div className="lab-tabs" role="tablist" aria-label="Irudi motak">
+            <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
+            <button role="tab" aria-selected={tab === 'geureak'} className={tab === 'geureak' ? 'is-on' : ''} onClick={() => setTab('geureak')}>
+              Atlaseko irudiak
+            </button>
+            <button role="tab" aria-selected={tab === 'nagusiak'} className={tab === 'nagusiak' ? 'is-on' : ''} onClick={() => setTab('nagusiak')} title="PDFetako irudi garrantzitsuenak eta errepikatuak, izenak estalita, errepasorako">
+              Irudi nagusiak
+            </button>
+            <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
+          </div>
+          <nav className="lab-tab-links" aria-label="Irudiak lantzeko aukerak">
+            <Link href="/irudiak/azkar?mota=pdf" className="lab-tab-link" title="Saio labur bat: irudiak banan-banan, izenez izen, teklatuarekin">
+              Saio azkarra →
+            </Link>
+            <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
+              Lehentasunez →
+            </Link>
+            <Link href="/irudiak/aurrerapena" className="lab-tab-link" title="Zer dakizun irudiz irudi eta gaika; ahulenak eta gerorako utzitakoak">
+              Nire irudiak →
+            </Link>
+            <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+              Irudi-eskema (gaika)&nbsp;→
+            </Link>
+          </nav>
         </div>
 
         {tab === 'orriak' ? (
@@ -592,6 +593,7 @@ export function ImageLab() {
                 {KINDS.map((k) => (
                   <button
                     key={k.id}
+                    aria-pressed={mode === k.id}
                     className={mode === k.id ? 'is-on' : ''}
                     title={k.hint}
                     onClick={() => {
@@ -606,6 +608,7 @@ export function ImageLab() {
               <label className="filter-select">
                 <span className="sr-only">Gaia</span>
                 <select
+                  className="study-select"
                   value={week ?? ''}
                   onChange={(e) => {
                     const n = e.target.value ? Number(e.target.value) : null;

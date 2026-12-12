@@ -2,6 +2,7 @@
 
 import { Callouts, Note, lerp, useScene, type Callout, type SceneProps } from '@/components/kit';
 import { Stage3D, type At3, type Handover } from '@/components/kit/three/Stage3D';
+import { MotionPath } from '@/components/kit/three/MotionPath';
 import { blendCamera } from '@/lib/three-d/aim';
 import { add, deg, norm, sub, type Camera3, type M4, type V3, type View3 } from '@/lib/three-d/math';
 import type { Scene3 } from '@/lib/three-d/scene';
@@ -151,7 +152,7 @@ export function travel(u: number, from: number, to: number, base: Partial<HeartP
 function travelPath(u: number, from: number, to: number, base: Partial<HeartPose>, n: number, tail: boolean): V3[] {
   return Array.from({ length: n }, (_, i) => {
     const L = from + ((to - from) * i) / (n - 1);
-    const pose: HeartPose = { ...POSE0, ...base, loop: tail ? (base.loop ?? 0) : L, loopTail: tail ? L : undefined };
+    const pose: HeartPose = { ...POSE0, ...base, loop: tail ? (base.loop ?? 0) : L, loopTail: tail ? L : base.loopTail };
     const line = centreline(pose, 60);
     if (u >= 1) {
       const cd = caudal(pose, line);
@@ -222,7 +223,10 @@ export function ModelView({
   strictAnchors = false,
 }: ViewProps & { model: { items: Scene3['items']; pts: Record<string, V3> }; continuity: string; look?: Scene3['look']; place?: M4; handover?: Handover; strictAnchors?: boolean }) {
   const scene: Scene3 = { camera, items: model.items, look };
-  const { mentioned, partsOf } = useScene();
+  const { mentioned, partsOf, numberOf, showLabels, quiz } = useScene();
+  // Match LabelDraw. A numbered plate still needs exact anchors when names
+  // are off. A clean model needs neither visibility rays nor label layout.
+  const drawNames = !!numberOf || (showLabels && !quiz);
   // While the model changes every frame (playback), the name dots come from quick resumed searches; once the
   // picture holds still for a moment, one render asks for the full search (the dot the pointer is tested on).
   const [, setSettled] = useState(0);
@@ -251,7 +255,7 @@ export function ModelView({
             const s = at(q);
             return s.x > 30 && s.x < 970 && s.y > 30 && s.y < 610;
           };
-          for (const n of names) {
+          for (const n of drawNames ? names : []) {
             if (n.show * said <= 0.01) continue;
             const p = typeof n.p === 'string' ? model.pts[n.p] : n.p;
             if (!p) continue;
@@ -263,8 +267,14 @@ export function ModelView({
           }
           // What the step's text says is named too, when the model draws it in the frame, even where the
           // scene's own callouts leave it out at this moment.
-          for (const id of said > 0.6 ? (mentioned ?? []) : []) {
-            if (items.some((c) => c.id === id && c.show > 0.3)) continue;
+          for (const id of drawNames && said > 0.6 ? (mentioned ?? []) : []) {
+            // A fading callout and its automatic replacement otherwise overlap
+            // when the learner pauses on the first frames of a label.
+            const existing = items.find(c => c.id === id);
+            if (existing) {
+              existing.show = said;
+              continue;
+            }
             // Drawn (as itself, as a group of parts, or as the members of a whole), named where the model says
             // or else at its biggest piece.
             const own = [id, ...(partsOf?.(id) ?? [])].find((o) => ownCentre(model.items, o));
@@ -283,7 +293,7 @@ export function ModelView({
           return (
             <>
               {over?.(at, asked, flight)}
-              <Callouts items={items} left={left ?? [120, 580]} right={right ?? [240, 580]} />
+              {drawNames && <Callouts items={items} left={left ?? [120, 580]} right={right ?? [240, 580]} />}
               {caption && (
                 <Note x={24} y={24} size={12.5} align="start" show={said}>
                   {asked < 0.5 ? `Hasierako ikuspegia: ${caption}` : caption}
@@ -329,7 +339,7 @@ export function SegmentsScene({ t }: SceneProps) {
     aortas: 1,
     flow: flow > 0 ? { phase: t * 28, show: flow, mixed: true } : null,
   };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(28, 14, 11, [0, 0.0, -0.4], [40, 10])],
     [S4[1], orbit(8, 6, 10.6, [0, -0.3, 0], [40, 6])],
     [S4[5], orbit(-72, 10, 11, [0, -0.35, -0.2], [40, 6])],
@@ -395,7 +405,7 @@ export function SegmentsScene({ t }: SceneProps) {
 export const S5 = [0, 0.12, 0.26, 0.4, 0.58, 0.7, 0.8, 0.92] as const;
 
 export function LoopScene({ t }: SceneProps) {
-  // The two ends move one after the other (p13, p14), then the whole loop is replayed segment by segment (p16–p19).
+  // First show each end separately (p13, p14), then replay both together (p16–p19).
   const head = seg(t, S5[1] + 0.01, S5[1] + 0.1);
   const tail = seg(t, S5[2] + 0.01, S5[2] + 0.1);
   const replay = seg(t, S5[3] + 0.02, S5[3] + 0.16);
@@ -406,7 +416,8 @@ export function LoopScene({ t }: SceneProps) {
   const pose: HeartPose = { ...POSE0, fuse: 1, segs: 1, colour: 1, loop, loopTail, atriaFuse, arches: 1, veins: 0.5 + 0.5 * vis(t, S5[6], 2) };
   const ghost = vis(t, S5[1], 2) > 0 ? { ...POSE0, segs: 1, colour: 1 } : null;
   const opts: HeartOpts = { cavity: 0.8, aortas: 0.35, ghost };
-  const camera = cameraAt(t, [
+  const { studyInterval, studyMotion, numberOf } = useScene();
+  const camera = cameraAt(studyInterval?.[1] ?? t, [
     [0, orbit(6, 6, 9.6, [0, 0.1, 0], [40, 0])],
     [S5[1], orbit(-38, 14, 9.8, [-0.1, 0.1, 0.2], [40, 0])],
     [S5[2], orbit(64, 14, 9.8, [0.1, 0.2, -0.2], [40, 0])],
@@ -437,10 +448,9 @@ export function LoopScene({ t }: SceneProps) {
       opts={opts}
       camera={camera}
       names={names}
-      caption={t < S5[1] ? '23. eguna · bihotz hodi luze eta zuzena' : t < S5[6] ? '23.–28. egunak · bihotz hodia tolesten (zuria: hasierako hodia)' : '28. eguna · bihotz lakioa'}
+      caption={inReplay ? 'Berriro hasieratik · bi muturrak batera' : t < S5[1] ? '23. eguna · bihotz hodi luze eta zuzena' : t < S5[6] ? '23.–28. egunak · bihotz hodia tolesten (zuria: hasierako hodia)' : '28. eguna · bihotz lakioa'}
       over={(at, asked) => {
-        const bulb = travel(0.44, 0, 1);
-        const atr = travel(1, 0, 1, { loop: 1 }, 16, true);
+        const bulb = travel(0.44, 0, 1, inReplay ? {} : { loopTail: 0 });
         const line = centreline(pose, 60);
         const cd = caudal(pose, line);
         const bulbNow = line[Math.round(0.44 * 60)];
@@ -461,17 +471,26 @@ export function LoopScene({ t }: SceneProps) {
         ];
         return (
           <>
-            <DirArrows at={at} p={bulbNow} dirs={cran} show={vis(t, S5[1] + 0.012, S5[2]) + vis(t, S5[3] + 0.01, S5[3] + 0.08)} />
-            <DirArrows at={at} p={atrNow} dirs={caud} show={vis(t, S5[2] + 0.012, S5[3]) + vis(t, S5[3] + 0.09, S5[4])} />
-            <Trail pts={bulb} at={at} show={vis(t, S5[1], S5[2]) + vis(t, S5[3], S5[3] + 0.09)} progress={inReplay ? replay * 2 : head} color="#7ee0a0" />
-            <Trail pts={atr} at={at} show={vis(t, S5[2], S5[3]) + vis(t, S5[3] + 0.09, S5[4])} progress={inReplay ? (replay - 0.3) * 1.6 : tail} color="#ffb070" />
+            {!numberOf && <>
+              {/* Use the live centreline for the tip. The replay moves both poles together. */}
+              <MotionPath at={at} points={[...bulb.slice(0, Math.ceil(loop * (bulb.length - 1))), bulbNow]}
+                color={G} opacity={vis(t, S5[1], S5[2]) + vis(t, S5[3], S5[4], 0.02)} track={studyMotion} />
+              {/* Each atrium follows a straight segment until fusion. Track the visible left one. */}
+              <MotionPath at={at} points={[caudal(POSE0).atrium[1], cd.atrium[1]]}
+                color={O} opacity={vis(t, S5[2], S5[3]) + vis(t, S5[3], S5[4], 0.02)} track={studyMotion} />
+              {/* Stagger the direction labels for readability, never the trajectories. */}
+              {!studyMotion && <>
+                <DirArrows at={at} p={bulbNow} dirs={cran} show={vis(t, S5[1] + 0.012, S5[2]) + vis(t, S5[3] + 0.01, S5[3] + 0.08)} />
+                <DirArrows at={at} p={atrNow} dirs={caud} show={vis(t, S5[2] + 0.012, S5[3]) + vis(t, S5[3] + 0.09, S5[4])} />
+              </>}
+            </>}
             <Note x={500} y={612} tone="accent" show={vis(t, S5[1], S5[2])}>
               Alde zefalikoa (arteria bulboa): aurrera, behera eta eskuinera
             </Note>
             <Note x={500} y={612} tone="accent" show={vis(t, S5[2], S5[3])}>
               Alde kaudala (zain sinua eta aurikula): atzera, gora eta ezkerrera
             </Note>
-            <DirArrows at={at} p={ventNow} dirs={[{ v: DIRS.ezkerrera, text: 'ezkerrera', color: '#67e8f9' }]} show={r(0.03, 0.09)} />
+            {!studyMotion && <DirArrows at={at} p={ventNow} dirs={[{ v: DIRS.ezkerrera, text: 'ezkerrera', color: '#67e8f9' }]} show={r(0.03, 0.09)} />}
             <Note x={500} y={612} tone="accent" show={r(0, 0.09)}>
               Atal bulbobentrikularra: aurrera, behera eta eskuinera · atal bentrikularra: ezkerrera
             </Note>

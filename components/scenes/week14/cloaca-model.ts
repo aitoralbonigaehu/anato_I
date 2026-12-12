@@ -1,7 +1,8 @@
-import { add, type V3 } from '@/lib/three-d/math';
-import { curve3 } from '@/lib/three-d/mesh';
+import type { V3 } from '@/lib/three-d/math';
+import { grid, merge } from '@/lib/three-d/mesh';
+import { cachedMesh } from '@/lib/three-d/mesh-cache';
 import type { Item3 } from '@/lib/three-d/scene';
-import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
+import { mixHex } from '@/components/scenes/week10/model3d';
 import { T } from '@/components/scenes/week10/common';
 import { EC } from '@/components/scenes/week12/embryo-model';
 
@@ -53,119 +54,176 @@ export interface CloacaOpts {
 const darker = (c: string) => mixHex(c, '#000000', 0.55);
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
-const tube = (pts: V3[], r: (u: number) => number, sides = 16) => tubeParts(pts, { radius: r, ref: [1, 0, 0], sides, capStart: true, capEnd: true });
+const FLOOR = -0.46;
+const ROOF = 0.46;
+const FRONT: V3 = [-4, 0, 0];
+const ROWS = 32;
 
-/** The septum's tip as it grows: from the angle between allantois and hindgut down to the membrane. */
-const SEPT_TOP: V3 = [0, 0.62, 0.02];
-const SEPT_BOT: V3 = [0, -0.42, 0.02];
-
-export function cloacaModel(pose: CloacaPose, o: CloacaOpts = {}) {
-  // Unlit parts keep their body and only grey (common.tsx `recede`): dropped to a quarter they read as black glass.
-  const fade = (_id: string, _groups?: readonly string[], _k = 0.75) => 1;
+/**
+ * Midline section from the embryo's right. Both sides share a recessed back
+ * wall until the descending wedge reaches that row. The subsequent colour
+ * change (split) only distinguishes tissues, it never creates a new cavity.
+ */
+export function cloacaModel(pose: CloacaPose, _opts: CloacaOpts = {}) {
   const items: Item3[] = [];
   const pts: Record<string, V3> = {};
   const sept = clamp01(pose.sept);
   const split = clamp01(pose.split);
-  const orig = clamp01(pose.origins);
   const procto = clamp01(pose.procto);
   const open = clamp01(pose.open);
   const bl = clamp01(pose.bladder);
+  const tip = lerp(ROOF, FLOOR, clamp01(sept / 0.94));
+  // Settle the wedge onto the membrane over the final part of its descent.
+  const contact = 0.09 * ss01(0.94, 1, sept);
+  const width = (y: number) => 0.078 * Math.sqrt(clamp01((y - tip + contact) / 0.09))
+    * (1 - 0.22 * ss01(-0.2, 0.3, y));
+  const blue = mixHex(CC.endo, CC.sinus, split);
+  const sinus = bl > 0.5 ? 'gernu-maskuria' : 'sinu-urogenitala';
 
-  // ———— the hindgut, coming down dorsally into the cloaca ————
-  const hg = curve3([[0, 1.9, -0.62], [0, 1.2, -0.6], [0, 0.6, -0.42], [0, 0.25, -0.32]], 18);
-  items.push({ key: 'hindgut', id: 'atzeko-hestea', ...tube(hg, () => 0.17), color: CC.endo, deep: CC.endoDeep, tissue: 'epithelium', opacity: 0.9 * fade('atzeko-hestea') });
-  pts['atzeko-hestea'] = add(hg[6], [0.18, 0, 0]);
-
-  // ———— the allantois, leaving the cloaca ventrally and cranially (endoderm) ————
-  const top: V3 = lerp3([0, 0.3, 0.38], [0, 0.62, 0.46], bl);
-  const al = curve3([top, [0, 0.95, 0.72], [0, 1.5, 0.9], [0, 2.0, 0.98]], 16);
-  items.push({ key: 'allantois', id: 'alantoidea', ...tube(al, (u) => lerp(0.09, 0.06, u)), color: CC.endo, deep: CC.endoDeep, tissue: 'epithelium', opacity: 0.9 * fade('alantoidea') });
-  pts['alantoidea'] = add(al[9], [0.1, 0, 0]);
-
-  // ———— the cloaca → urogenital sinus (front) + anorectal canal (back) ————
-  const one = 1 - split;
-  if (one > 0.01) {
-    const c: V3 = [0, 0, 0];
-    items.push({ key: 'cloaca', id: 'kloaka', ...blobParts({ center: c, radii: [0.34, 0.44, 0.58], rings: 16, sides: 20 }), color: CC.endo, deep: CC.endoDeep, tissue: 'epithelium', opacity: 0.85 * one * fade('kloaka') });
-    pts['kloaka'] = [0.32, 0.05, 0.12];
+  // The cut lips and the luminal surface use the same boundaries, including
+  // the neck of the future bladder and the funnel to the allantois.
+  for (const sign of [-1, 1]) {
+    const ventral = sign === 1;
+    const channel = ventral ? sinus : 'hodi-anoerrektala';
+    const duct = ventral ? 'alantoidea' : 'atzeko-hestea';
+    const upper = ventral ? 2 : 1.9;
+    const section = (y: number) => {
+      const bell = Math.sin(Math.PI * clamp01((y - FLOOR) / (ROOF - FLOOR)));
+      const neck = ss01(-0.26, 0.32, y);
+      const rise = ss01(ROOF, 1.36, y);
+      const center = ventral ? 0.42 + 0.56 * rise : 0.36 + 0.26 * rise;
+      const radius = ventral ? 0.073 : 0.15;
+      const taper = ss01(0.13 + (ventral ? 0.25 * bl : 0), 0.84, y);
+      const outer = lerp(0.5 + 0.07 * bell + (ventral ? bl * (0.25 * neck - 0.14) : 0), center + radius, taper);
+      const inner = lerp(width(y) + (ventral ? bl * (0.165 - 0.122 * neck) : 0),
+        center - radius, ss01(ROOF, 0.84, y));
+      return { inner, outer };
+    };
+    const part = (key: string, id: string, start: number, end: number, color: string, groups?: string[]) => {
+      // Colour and selection change independently of the shape. Only the
+      // ventral wall remodels as the bladder forms.
+      const deps = [sign, start, end, sept, ventral ? bl : 0];
+      // All three grids share the same rows. Sample once per row on a miss.
+      const sample = (y: number) => ({
+        y, ...section(y),
+        separated: ss01(tip - contact, tip - contact + 0.08, y),
+        thickness: 0.048 - 0.018 * ss01(0.45, 0.9, y),
+      });
+      const rows: ReturnType<typeof sample>[] = [];
+      const row = (u: number) => rows[u * ROWS] ??= sample(lerp(start, end, u));
+      const wall = cachedMesh('cloaca:wall', deps, () => grid(ROWS, 16, (u, v) => {
+        const { y, inner, outer, separated } = row(u);
+        const depth = lerp((outer - inner) * 0.46 * Math.sin(Math.PI * v),
+          0.29 * Math.cos(Math.PI * v / 2), 1 - separated);
+        return [depth, y, sign * lerp(inner, outer, v)];
+      }, FRONT));
+      const lip = (side: number) => grid(ROWS, 4, (u, v) => {
+        const { y, inner, outer, separated, thickness } = row(u);
+        const k = side === 1 ? 1 : separated;
+        const thick = Math.min(side === 1 ? outer : inner * 0.56, thickness) * k;
+        return [side === 1 ? -0.015 * Math.sin(Math.PI * v) : 0.29 * (1 - k) - 0.015 * k * Math.sin(Math.PI * v),
+          y, sign * ((side === 1 ? outer : inner) + side * thick * v)];
+      }, FRONT);
+      const lips = cachedMesh('cloaca:lips', deps, () => merge([lip(1), lip(-1)]));
+      const deep = darker(color);
+      items.push({ key, id, groups, mesh: wall, color: mixHex(color, deep, 0.48), deep, tissue: 'epithelium', outline: false });
+      items.push({ key: key + '-cut', id, groups, mesh: lips, color, deep, tissue: 'epithelium', outline: false });
+    };
+    const id = split > 0.01 ? channel : 'kloaka';
+    const groups = ventral && split > 0.01 ? ['sinu-urogenitala'] : undefined;
+    const color = ventral ? blue : CC.endo;
+    part(duct, duct, ROOF, upper, CC.endo);
+    part(channel, id, -0.15, ROOF, color, groups);
+    part(channel + '-lower', ventral && bl > 0.05 ? 'uretra' : id, FLOOR, -0.15, color, groups);
+    const anchor = (y: number): V3 => [0, y, sign * (section(y).outer + 0.018)];
+    pts[duct] = anchor(1.16);
+    pts[id] = anchor(ventral ? 0.22 : -0.1);
+    if (ventral && bl > 0.05) pts['uretra'] = anchor(-0.31);
+    if (ventral && split > 0.01) pts['sinu-urogenitala'] = pts[id];
+    if (!ventral && split > 0.01) pts['hurbileko-atala'] = anchor(0.27);
   }
-  if (split > 0.01) {
-    // Front: the primitive urogenital sinus (blue in the notes); with time the bladder above, the urethra below.
-    const sc: V3 = lerp3([0, -0.02, 0.32], [0, 0.32, 0.46], bl);
-    const sr: V3 = [lerp(0.3, 0.34, bl), lerp(0.42, 0.34, bl), lerp(0.28, 0.32, bl)];
-    const sinusId = bl > 0.5 ? 'gernu-maskuria' : 'sinu-urogenitala';
-    items.push({ key: 'sinus', id: sinusId, groups: ['sinu-urogenitala'], ...blobParts({ center: sc, radii: sr, rings: 14, sides: 18 }), color: mixHex(CC.endo, CC.sinus, split), deep: CC.sinusDeep, tissue: 'epithelium', opacity: 0.9 * split * fade(sinusId, ['sinu-urogenitala']) });
-    pts[sinusId] = add(sc, [0.3, 0.05, 0.05]);
-    pts['sinu-urogenitala'] = add(sc, [0.28, 0.05, 0.05]);
-    if (bl > 0.01) {
-      const ur = curve3([add(sc, [0, -0.25, -0.02]), [0, -0.3, 0.32], [0, -0.44, 0.3]], 10);
-      items.push({ key: 'urethra', id: 'uretra', groups: ['sinu-urogenitala'], ...tube(ur, () => 0.07, 12), color: CC.sinus, deep: CC.sinusDeep, tissue: 'epithelium', opacity: bl * fade('uretra', ['sinu-urogenitala']) });
-      pts['uretra'] = add(ur[6], [0.1, 0, 0]);
-    }
-    // Back: the anorectal canal (the rectum's end), endoderm above; below, its distal ectodermal part.
-    const ac: V3 = [0, -0.02, -0.3];
-    items.push({ key: 'anorect', id: 'hodi-anoerrektala', ...blobParts({ center: ac, radii: [0.22, 0.4, 0.2], rings: 14, sides: 18 }), color: CC.endo, deep: CC.endoDeep, tissue: 'epithelium', opacity: 0.9 * split * fade('hodi-anoerrektala') });
-    pts['hodi-anoerrektala'] = add(ac, [0.22, 0.05, -0.02]);
-    pts['hurbileko-atala'] = add(ac, [0.2, 0.12, -0.04]);
+
+  if (sept > 0.001) {
+    const mesh = cachedMesh('cloaca:septum', [sept, bl], () => grid(ROWS, 10, (u, v) => {
+      const y = lerp(tip, ROOF, u);
+      const k = ss01(tip - contact, tip - contact + 0.08, y);
+      const z = lerp(-width(y), width(y) + bl * (0.165 - 0.122 * ss01(-0.26, 0.32, y)), v);
+      return [0.29 * (1 - k) - 0.037 * k * Math.sin(Math.PI * v) + 0.003, y, z];
+    }, FRONT));
+    items.push({ key: 'septum', id: 'trenkada-uroerrektala', mesh, color: CC.septum, deep: darker(CC.septum), tissue: 'mesenchyme' });
+    pts['trenkada-uroerrektala'] = [-0.04, lerp(tip, ROOF, 0.64), 0];
   }
 
-  // ———— the urorectal septum (mesoderm), growing down to the membrane ————
-  if (sept > 0.01) {
-    const tip = lerp3(SEPT_TOP, SEPT_BOT, sept);
-    const sp = curve3([SEPT_TOP, lerp3(SEPT_TOP, tip, 0.5), tip], 12);
-    items.push({ key: 'septum', id: 'trenkada-uroerrektala', ...tube(sp, (u) => lerp(0.11, 0.07, u), 14), color: CC.septum, deep: darker(CC.septum), tissue: 'mesenchyme', opacity: fade('trenkada-uroerrektala') });
-    pts['trenkada-uroerrektala'] = add(sp[5], [0.14, 0, 0]);
-    // A sheet across the cloaca (left to right) so the division reads as a wall, not a rod.
-    items.push({ key: 'septumWall', id: 'trenkada-uroerrektala', ...blobParts({ center: lerp3(SEPT_TOP, tip, 0.5), radii: [0.36, Math.max(0.02, (SEPT_TOP[1] - tip[1]) / 2), 0.05], rings: 10, sides: 14 }), color: CC.septum, deep: darker(CC.septum), tissue: 'mesenchyme', opacity: 0.55 * fade('trenkada-uroerrektala') });
-  }
-  // The perineum: the septum's end between the two openings, once it reaches the membrane.
-  const per = ss01(0.85, 1, sept) * split;
-  if (per > 0.01) {
-    items.push({ key: 'perineum', id: 'perineoa', ...blobParts({ center: [0, -0.5, 0.02], radii: [0.3, 0.1, 0.12], rings: 10, sides: 14 }), color: mixHex(CC.septum, '#ffffff', 0.15), deep: darker(CC.septum), tissue: 'mesenchyme', opacity: per * fade('perineoa') });
-    pts['perineoa'] = [0.28, -0.52, 0.02];
-  }
-
-  // ———— the membranes: one cloacal membrane → urogenital (front) + anal (back) ————
-  const mem = (key: string, id: string, z0: number, z1: number, op: number, color: string, groups?: string[]) => {
-    if (op <= 0.01) return;
-    items.push({ key, id, groups, ...blobParts({ center: [0, -0.46, (z0 + z1) / 2], radii: [0.3, 0.03, Math.abs(z1 - z0) / 2], rings: 8, sides: 14 }), color, deep: darker(color), tissue: 'membrane', opacity: op * fade(id, groups), thin: 0.7 });
-    pts[id] = [0.3, -0.48, (z0 + z1) / 2];
-  };
-  mem('cloacalM', 'kloaka-mintza', -0.5, 0.52, 1 - split, CC.membrane);
-  mem('ugM', 'mintz-urogenitala', 0.08, 0.52, split, mixHex(CC.membrane, CC.sinus, 0.25), ['kloaka-mintza']);
-  mem('analM', 'uzki-mintza', -0.5, -0.08, split * (1 - open), CC.membrane, ['kloaka-mintza']);
-  // Once it opens, its site stays as a ring where the endodermal and ectodermal parts meet.
-  if (open > 0.01) {
-    const ring = Array.from({ length: 25 }, (_, i): V3 => {
-      const a = (i / 24) * Math.PI * 2;
-      return [0.15 * Math.cos(a), -0.47, -0.29 + 0.15 * Math.sin(a)];
+  // A single spanning membrane, then two pieces meeting the perineum.
+  // The anal part retracts at both margins of the proctodeal opening.
+  const fascia = (key: string, id: string, a: number, b: number, color: string) => {
+    if (b - a < 0.001) return;
+    const mesh = cachedMesh('cloaca:fascia', [a, b, sept, bl], () => {
+      const face = grid(14, 8, (u, v) => [-0.027 * Math.sin(Math.PI * v), FLOOR - 0.052 * v, lerp(a, b, u)], FRONT);
+      const floor = grid(14, 4, (u, v) => {
+        const z = lerp(a, b, u);
+        const inner = width(FLOOR) + (z > 0 ? 0.165 * bl : 0);
+        const outer = 0.5 - (z > 0 ? 0.14 * bl : 0);
+        const t = clamp01((Math.abs(z) - inner) / (outer - inner));
+        const depth = lerp(0.29 * Math.cos(Math.PI * t / 2), (outer - inner) * 0.46 * Math.sin(Math.PI * t),
+          ss01(tip - contact, tip - contact + 0.08, FLOOR));
+        return [v * depth, FLOOR, z];
+      }, [0, 3, 0]);
+      return merge([face, floor]);
     });
-    items.push({ key: 'analRing', id: 'uzki-mintza', ...tube(ring, () => 0.025, 8), color: CC.membrane, deep: darker(CC.membrane), tissue: 'membrane', opacity: open * fade('uzki-mintza') });
-    pts['uzki-mintza'] = [0.16, -0.47, -0.29];
+    items.push({ key, id, mesh, groups: split > 0.01 ? ['kloaka-mintza'] : undefined, color, deep: darker(color), tissue: 'membrane', thin: 0.5 });
+    pts[id] = [-0.026, FLOOR - 0.026, (a + b) / 2];
+  };
+  if (split <= 0.01) {
+    fascia('cloacalM', 'kloaka-mintza', -0.545, 0.545, CC.membrane);
+  } else {
+    const edge = 0.08 * split;
+    fascia('ugM', 'mintz-urogenitala', edge, 0.545 - 0.14 * bl, mixHex(CC.membrane, blue, 0.25));
+    fascia('analM-back', 'uzki-mintza', -0.545, -0.29 - 0.255 * open, CC.membrane);
+    fascia('analM-front', 'uzki-mintza', -0.29 + 0.21 * open, -edge, CC.membrane);
+    if (open < 0.995) pts['uzki-mintza'] = [-0.027, FLOOR - 0.026, -0.29 + 0.21 * open];
+    // The dorsal lip is still visible where the epithelial colours meet.
+    // Point to that junction once the membrane itself is gone.
+    else pts['uzki-mintzaren-lekua'] = [-0.015, FLOOR, -0.52];
+    const mesh = cachedMesh('cloaca:perineum', [edge, procto], () => grid(12, 8, (u, v) => [
+      -0.04 * Math.sin(Math.PI * v),
+      FLOOR - u * (0.052 + 0.32 * procto * (1 - ss01(0, 1, v))),
+      lerp(-edge + 0.06 * procto * u * u, edge + 0.2 * u * procto, v),
+    ], FRONT));
+    items.push({ key: 'perineum', id: 'perineoa', mesh, color: CC.septum, deep: darker(CC.septum), tissue: 'mesenchyme' });
+    pts['perineoa'] = [-0.04, FLOOR - 0.085, 0];
   }
 
-  // ———— the surface ectoderm with the proctodeum (anal pit) deepening under the anal membrane ————
-  {
-    const pitDepth = 0.32 * procto;
-    const surf = (z: number): number => -0.56 - 0.22 + pitDepth * Math.exp(-Math.pow((z + 0.29) / 0.16, 2));
-    const rows: V3[] = [];
-    for (let i = 0; i <= 24; i++) rows.push([0, surf(lerp(-1.1, 1.0, i / 24)), lerp(-1.1, 1.0, i / 24)]);
-    const line = rows.map((p) => add(p, [0, -0.02, 0]));
-    items.push({ key: 'ecto', id: 'azaleko-ektodermoa', ...tube(line, () => 0.04, 10), color: CC.ecto, deep: CC.ectoDeep, tissue: 'epithelium', opacity: 0.9 * fade('azaleko-ektodermoa') });
-    pts['azaleko-ektodermoa'] = add(line[3], [0.06, -0.06, 0]);
-    if (procto > 0.01) {
-      // The pit: a short ectodermal tube up to the anal membrane (the anorectal canal's distal part).
-      const pit = curve3([[0, -0.78 + pitDepth * 0.2, -0.29], [0, -0.62, -0.29], [0, -0.5, -0.29]], 8);
-      items.push({ key: 'procto', id: 'proktodeoa', groups: orig > 0.5 ? ['hodi-anoerrektala'] : undefined, ...tube(pit, () => 0.13 * procto + 0.02, 14), color: CC.ecto, deep: CC.ectoDeep, tissue: 'epithelium', opacity: procto * fade('proktodeoa', orig > 0.5 ? ['hodi-anoerrektala'] : undefined) });
-      pts['proktodeoa'] = [0.18, -0.66, -0.3];
-      pts['urrutiko-atala'] = [0.18, -0.64, -0.32];
+  // The ectoderm folds in continuously from the surface. Its lips stay
+  // attached to the membrane even as the surrounding surface moves down.
+  for (const side of [-1, 1]) {
+    const z = (u: number) => -0.29 + side * (0.21 + 0.06 * procto * u * u);
+    const y = (u: number) => FLOOR - 0.052 * (1 - open * (1 - u)) - procto * 0.32 * u;
+    // The ventral side rises back to the urogenital membrane. Initially
+    // both sides meet below the anal membrane before the invagination.
+    const start = lerp(-0.29, z(1), ss01(0, 0.16, procto));
+    // The surface joins the lip at u = 1, where the opening has no effect.
+    const surface = cachedMesh('cloaca:surface', [side, procto], () => grid(24, 5, (u, v) => {
+      const along = lerp(start, side === 1 ? 1 : -1.1, u);
+      const rise = side === 1 ? 0.32 * procto * ss01(-0.02, 0.28, along) : 0;
+      const curve = side === 1 ? -0.09 * ss01(0.55, 1, along) : -0.055 * u * u;
+      return [-0.015 * Math.sin(v * Math.PI), y(1) + rise + curve - 0.05 * v, along];
+    }, FRONT));
+    items.push({ key: 'ecto' + side, id: 'azaleko-ektodermoa', mesh: surface, color: CC.ecto, deep: CC.ectoDeep, tissue: 'epithelium' });
+    if (procto > 0.001) {
+      const deps = [side, procto, open];
+      const lip = cachedMesh('cloaca:procto', deps, () => grid(12, 5, (u, v) =>
+        [-0.015 * Math.sin(Math.PI * v), y(u) - 0.05 * v * u, z(u) + side * 0.045 * v * (1 - u)], FRONT));
+      const lumen = cachedMesh('cloaca:pit', deps, () => grid(12, 8, (u, v) =>
+        [0.19 * Math.sin(v * Math.PI / 2), y(u), lerp(z(u), -0.29, v)], FRONT));
+      const groups = pose.origins > 0.5 ? ['hodi-anoerrektala'] : undefined;
+      items.push({ key: 'procto' + side, id: 'proktodeoa', groups, mesh: lip, color: CC.ecto, deep: CC.ectoDeep, tissue: 'epithelium' });
+      items.push({ key: 'pit' + side, id: 'proktodeoa', groups, mesh: lumen, color: mixHex(CC.ecto, CC.ectoDeep, 0.45), deep: CC.ectoDeep, tissue: 'epithelium', outline: false });
+      pts['proktodeoa'] = [-0.01, y(0.65), lerp(z(0.65), -0.29, open)];
+      pts['urrutiko-atala'] = pts['proktodeoa'];
     }
+    pts['azaleko-ektodermoa'] = [0, y(1), -0.86];
   }
-
-  // The anorectal canal's proximal part in the endoderm colour, its distal in the ectoderm's (once told).
-  if (orig > 0.01 && split > 0.5) pts['hurbileko-atala'] = [0.22, 0.05, -0.32];
-
   return { items, pts };
 }
 

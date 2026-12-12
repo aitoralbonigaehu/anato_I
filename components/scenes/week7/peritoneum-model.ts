@@ -78,6 +78,30 @@ const colonZ = (b: readonly P2[], fuse: number) => {
   const gone = ss(0.66, 0.84, fuse), sunk = ss(0.82, 1, fuse);
   return backZ(b, ROOTX + REACH - 0.03) + COL * 0.98 + LAY * 2 * (1 - gone) - 0.075 * sunk;
 };
+
+/** The same hinge and reach drive both the solid and its trace on the cut. */
+function suspendedColon(b: readonly P2[], g: number, fuse: number) {
+  const root: P2 = [ROOTX, backZ(b, ROOTX) + 0.004];
+  const sw = ss(0, 0.68, fuse);
+  const dz = colonZ(b, fuse) - root[1];
+  const ang = lerp(lerp(1.25, 0.9, g), Math.atan2(dz, REACH), sw);
+  const dist = lerp(lerp(0.36, REACH, g), Math.hypot(REACH, dz), sw);
+  const c: P2 = [root[0] + Math.cos(ang) * dist, root[1] + Math.sin(ang) * dist];
+  return { root, sw, ang, dist, c };
+}
+
+export function colonFixation(fuse: number, cut: number, side: -1 | 1) {
+  const atCut = ([x, z]: P2): V3 => [side * x, cut, z];
+  const { root, c } = suspendedColon(BACK1, 1, 0);
+  const outline = ring2(c, COL, COL, 28).map(atCut);
+  const path = Array.from({ length: 25 }, (_, i) =>
+    atCut(suspendedColon(BACK1, 1, q3(fuse) * i / 24).c));
+  const contact = Array.from({ length: 17 }, (_, i) => {
+    const x = ROOTX + REACH * i / 16;
+    return atCut([x, backZ(BACK1, x) + LAY * (1 - ss(0.66, 0.84, fuse))]);
+  });
+  return { root: atCut(root), outline, path, contact };
+}
 /** A line moved sideways: d(i) > 0 to its right as it runs (x to the right, z down). */
 const aside = (l: readonly P2[], d: (i: number) => number): P2[] => l.map((q, i) => {
   const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], n = Math.hypot(dx, dz) || 1;
@@ -220,15 +244,10 @@ export function peritoneumModel(pose: PeritoPose, opts: TrunkOpts = {}) {
   // ———— the colons ————
   const gone = ss(0.66, 0.84, s.fuse);
   if (s.colon > 0.01) {
-    const g = ss(0, 1, s.colon), sw = ss(0, 0.68, s.fuse), r = COL;
-    const root: P2 = [ROOTX, backZ(B, ROOTX) + 0.004], L = REACH;
+    const { root, sw, ang, dist, c } = suspendedColon(B, ss(0, 1, s.colon), s.fuse);
+    const L = REACH, r = COL;
     // Drawn out of the gut's side, on a mesentery from the same root; then turned about it to the back wall.
-    const a0 = lerp(1.25, 0.9, g), far = lerp(0.36, L, g);
     const lie = LAY * 2 * (1 - gone) + hw * 0.8;
-    const end: P2 = [root[0] + L, colonZ(B, s.fuse)];
-    const aE = Math.atan2(end[1] - root[1], end[0] - root[0]), dE = Math.hypot(end[0] - root[0], end[1] - root[1]);
-    const ang = lerp(a0, aE, sw), dist = lerp(far, dE, sw);
-    const c: P2 = [root[0] + Math.cos(ang) * dist, root[1] + Math.sin(ang) * dist];
     // The mesentery: straight while it hangs, lying along the wall at the end.
     const tipD = dist - r * 0.9, spine = Array.from({ length: 17 }, (_, i): P2 => {
       const u = i / 16, st: P2 = [root[0] + Math.cos(ang) * tipD * u, root[1] + Math.sin(ang) * tipD * u];

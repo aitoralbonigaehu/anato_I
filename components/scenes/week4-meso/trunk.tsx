@@ -375,10 +375,12 @@ interface TrunkProps {
   over?: ReactNode;
   /** Lumen fill of the gut (0 = yolk, 1 = gut lumen). */
   gut?: number;
+  /** Follow the existing mesenteric attachment from the dorsal wall to the gut. */
+  mesenteryTrace?: number;
 }
 
 /** The section drawing. */
-export function TrunkSection({ g, pl, detail = 1, ids = {}, mid, over, gut }: TrunkProps) {
+export function TrunkSection({ g, pl, detail = 1, ids = {}, mid, over, gut, mesenteryTrace = 0 }: TrunkProps) {
   const M = placer(pl);
   const { S, G, iTip, iV, iM, iU1 } = g;
   const reg = trunkRegions(g);
@@ -510,6 +512,19 @@ export function TrunkSection({ g, pl, detail = 1, ids = {}, mid, over, gut }: Tr
         <Part id={ids.mesentery ?? 'mesenterio-dortsala'} show={mesShow}>
           <path d={mesD} fill={COL.mesentery} />
           <path d={mesD} fill="url(#g-shade)" opacity={0.3} />
+          {mesenteryTrace > 0 && sides.map((sd) => (
+            <path
+              key={sd}
+              d={smoothPath(scr(reg.mesR.slice(0, g.wall.length - g.iPr), sd), false, 0.3)}
+              pathLength={1}
+              strokeDasharray={`${mesenteryTrace.toFixed(4)} 1`}
+              fill="none"
+              stroke="#ffe1a3"
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              pointerEvents="none"
+            />
+          ))}
         </Part>
       )}
 

@@ -3,13 +3,14 @@
 import type { SceneProps } from '@/components/kit';
 import { Loading3D } from '@/components/kit/three/Stage3D';
 import { Hud } from '@/components/scenes/week1/common';
-import { orbit, poseStage, type StageSpec } from '@/components/scenes/week14/common';
+import { orbit, poseAt, poseStage, type StageSpec } from '@/components/scenes/week14/common';
 import type { V3 } from '@/lib/three-d/math';
 import { useGeoReady } from '@/lib/three-d/offthread';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
+import { fade } from '@/lib/sim/anim';
 import { AXES5, CONT5 } from './Embryo28x3D';
-import { E56P0, EMBRYO56, embryo56Model, type E56Opts, type E56Pose } from './embryo56-model';
+import { E56P0, EMBRYO56, embryo56Model, handDetail, type E56Opts, type E56Pose } from './embryo56-model';
 
 /**
  * Topic 5, step 2 in 3D: the same visit goes on with the embryo of days 42, 48 and 56 (the notes' three figures). The
@@ -23,6 +24,45 @@ type Spec = StageSpec<E56Pose, E56Opts>;
 export const S_E56 = [0, 0.13, 0.23, 0.32, 0.5, 0.6, 0.78, 0.9] as const;
 
 const dayOf = (d: number) => Math.round(d < 1 ? 42 + 6 * d : 48 + 8 * (d - 1));
+
+/** Match the five raised rays to the four intervening grooves, with the
+ * plate kept in its own frame while it changes orientation on the embryo. */
+function HandDetail({ day, t }: { day: number; t: number }) {
+  const opacity = fade(t, 0.365, 0.6, 0.015);
+  if (opacity < 0.01) return null;
+  const { edge, rays, grooves, depth } = handDetail(day);
+  const contour = 'M' + edge.map(([x, y]) => `${(x * 216).toFixed(1)} ${(-y * 216).toFixed(1)}`).join('L') + 'Z';
+  return (
+    <g transform="translate(142 479)" opacity={opacity} pointerEvents="none" textAnchor="middle">
+      <defs>
+        <radialGradient id="w5-hand-section" cx="47%" cy="74%" r="74%">
+          <stop stopColor="#fbdac0" />
+          <stop offset="0.76" stopColor="#d88d79" />
+          <stop offset="1" stopColor="#985055" />
+        </radialGradient>
+      </defs>
+      <text y={-130} fill="#f3e5d7" fontSize={14} fontWeight={600}>Esku-plaka handituta</text>
+      <path d={contour} fill="#864448" transform="translate(0 6)" />
+      <path d={contour} fill="url(#w5-hand-section)" stroke="#f4bca7" strokeWidth={2} />
+      {rays.map(([x, y], i) => (
+        <g key={i} strokeLinecap="round">
+          <path d={`M${64 * x} ${-64 * y} L${201 * x} ${-201 * y}`} stroke="#9e5347" strokeWidth={14} opacity={0.45} />
+          <path d={`M${64 * x} ${-64 * y} L${201 * x} ${-201 * y}`} stroke="#ffdfae" strokeWidth={10} />
+          <path d={`M${78 * x} ${-78 * y} L${195 * x} ${-195 * y}`} stroke="#fff4dd" strokeWidth={3} />
+        </g>
+      ))}
+      <g opacity={depth}>
+        {grooves.map(([x, y], i) => (
+          <path key={i} d={`M${(192 - 95 * depth) * x} ${-(192 - 95 * depth) * y} L${216 * x} ${-216 * y}`}
+            stroke="#80333c" strokeLinecap="round" strokeWidth={5} />
+        ))}
+      </g>
+      <text y={31} fontSize={14} fill="#ffe5b6" fontWeight={600}>
+        5 izpi<tspan fill="#f6b2ac" opacity={depth}> · tartean 4 ildo</tspan>
+      </text>
+    </g>
+  );
+}
 
 /** The head against the whole length, at the embryo's back. */
 function Half({ t, y0, y1, y2, x }: { t: number; y0: number; y1: number; y2: number; x: number }) {
@@ -43,7 +83,7 @@ const SPEC: Spec = {
   pose: { ...E56P0 },
   opts: {},
   // The left names end above the age counter.
-  section: () => ({ show: 1, node: null, left: [130, 500] }),
+  section: (t) => ({ show: 1, node: null, left: [130, t >= 0.365 && t < 0.6 ? 311 : 500] }),
   caption: 'Enbrioia 42. egunetik 56.era (3D eredua), apunteetako hiru irudien arabera',
   steps: [
     {
@@ -73,7 +113,7 @@ const SPEC: Spec = {
     {
       to: { day: 1 },
       run: [0.04, 0.5],
-      cam: cam(66, 2, 10.2, [0, -0.9, 0.4]),
+      cam: cam(66, 2, 10.8, [0, -1.08, 0.4]),
       glide: 0.04,
       dim: ['izpiarteko-ildoak', 'eskumuturra', 'hatzetako-izpiak'],
       names: [{ id: 'eskumuturra', from: 0.45 }, { id: 'izpiarteko-ildoak', from: 0.55 }, { id: 'hatzetako-izpiak', from: 0.5 }, { id: 'zilborrestea', small: true }],
@@ -118,11 +158,12 @@ const SPEC: Spec = {
       note: 'Enbrioi aroaren amaiera: burua luzeraren ia erdia',
     },
   ],
-  over: (t, at, pose) => {
-    const { pts } = embryo56Model(pose), a = at(pts.erpina), b = at(pts.kokotsa), c = at(pts.ipurdia), back = at(pts['lepoko-tolestura']);
+  over: (t, at, pose, pts) => {
+    const a = at(pts.erpina), b = at(pts.kokotsa), c = at(pts.ipurdia), back = at(pts['lepoko-tolestura']);
     return (
       <>
         <Half t={t} y0={a.y} y1={b.y} y2={c.y} x={Math.max(a.x, b.x, c.x, back.x) + 80} />
+        <HandDetail day={pose.day} t={t} />
         <Hud value={dayOf(pose.day)} unit=". eguna" caption="Enbrioiaren adina" />
       </>
     );
@@ -137,3 +178,4 @@ export function Embryo56in3D(props: SceneProps) {
 }
 Embryo56in3D.geo = ['embryo56'];
 Embryo56in3D.spec = (View as { spec?: unknown }).spec;
+Embryo56in3D.modelDay = (t: number) => dayOf(poseAt(Embryo56in3D.spec as Spec, t).pose.day);

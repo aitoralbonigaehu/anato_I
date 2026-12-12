@@ -809,7 +809,7 @@ export const week4: WeekDef = {
         },
         {
           at: 0.9, notes: ['w4/2/p5/s1-s3', 'w4/2/p6/s1'],
-          idea: 'Muturretan, hodia amnios barrunbera irekita dago: neuroporoak.',
+          idea: 'Bi neuroporoak ez dira batera ixten. Kraneala ixten da lehenik.',
           text: 'Bizkarretik begiratuta: kraneala lehenago ixten da (≈25. eguna) eta kaudala geroago (≈28. eguna). Itxi arte, hodi neurala amnios barrunbearekin komunikatuta dago.',
           caution: 'Egunak gutxi gorabeherakoak dira (apunteetan: «inguruan»).',
           focus: ['neuroporo-kraneala', 'neuroporo-kaudala'],

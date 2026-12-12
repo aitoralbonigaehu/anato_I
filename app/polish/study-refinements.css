@@ -1,0 +1,82 @@
+/* Make space for the two rows of controls in the visual notes. */
+@media (max-width: 780px) {
+  header:has([aria-label="Zer erakutsi"]) {
+    min-height: 108px;
+    align-content: center;
+  }
+  header:has([aria-label="Zer erakutsi"]) [aria-label="Zer erakutsi"] button,
+  header:has([aria-label="Zer erakutsi"]) > button[aria-expanded] {
+    min-height: 36px;
+  }
+}
+
+/* Keep the selected figure's full title inside the numbered strip. */
+.lab.plates .plate-strip > li {
+  max-width: 100%;
+}
+
+.lab.plates .plate-strip button.is-on {
+  max-width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding-block: 5px;
+}
+
+.lab.plates .plate-strip button.is-on .plate-strip-t {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.35;
+}
+
+/* Preserve the order of the ten topics without leaving the last one alone. */
+@media (min-width: 1220px) {
+  .ik-page .ik-topics a {
+    gap: 5px;
+    padding-inline: 5px 8px;
+  }
+}
+
+.ik-page .ik-links {
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+@media (min-width: 1101px) and (pointer: fine) {
+  .ik-page .ik-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ik-page .ik-title,
+  .ik-page .ik-topics,
+  .ik-page .ik-links {
+    width: 100%;
+  }
+
+  .ik-page .ik-topics,
+  .ik-page .ik-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4px;
+  }
+
+  .ik-page .ik-topics a {
+    height: auto;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .ik-page .ik-links a {
+    text-wrap: balance;
+  }
+
+  /* The desktop map SVG is larger than the phone's 48 × 40 control. */
+  .app .stage-side .live-map .lm-fig .loc-svg {
+    width: 44px;
+    height: 36px;
+  }
+}

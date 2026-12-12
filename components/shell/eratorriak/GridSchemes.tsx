@@ -98,6 +98,7 @@ function Grid({ scheme }: { scheme: GridScheme }) {
         <label className={styles.quiz}>
           <span>Proba: ezkutatu</span>
           <select
+            className="study-select"
             value={hide ?? ''}
             onChange={(e) => {
               setHide(e.target.value === '' ? null : +e.target.value);

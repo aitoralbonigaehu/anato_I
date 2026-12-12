@@ -5,7 +5,10 @@ import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
 import { Hud } from '@/components/scenes/week1/common';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
 import { IC, IP0, centreOf, implantModel, type ImplantOpts, type ImplantPose } from './implant-model';
+import { FusionDetail } from './FusionDetail';
 
 /**
  * Topic 2 in 3D: the second week on one conceptus sinking into one block of endometrium (implant-model.ts), one
@@ -185,7 +188,25 @@ const DAY8: Spec = {
       note: 'Polaritate dortso-bentrala ezarrita: epiblastoa dortsala, hipoblastoa bentrala',
     },
   ],
-  over: (t, _at, pose) => <Hud value={pose.day < 7.95 ? '7.–8.' : '8.'} unit=" eguna" caption="Ernalkuntzatik" />,
+  over: (t, at, pose, pts) => {
+    const nucleus = pts['fusion-nucleus'];
+    const tip = t >= S_8[1] && t < S_8[2] && nucleus ? at(nucleus) : null;
+    // Keep both ends open: a full tracking ring would look like a membrane.
+    const brackets = 'M-10 -5 H-13 V5 H-10 M10 -5 H13 V5 H10';
+    return (
+      <>
+        <Hud value={pose.day < 7.95 ? '7.–8.' : '8.'} unit=" eguna" caption="Ernalkuntzatik" />
+        {tip && <FusionDetail progress={pose.fuse} opacity={1 - seg(t, S_8[2] - 0.015, S_8[2])}/>}
+        {tip && (
+          <g transform={`translate(${tip.x} ${tip.y})`} pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round"
+            opacity={1 - seg(t, S_8[2] - 0.015, S_8[2])}>
+            <path d={brackets} stroke="#181522" strokeOpacity={0.75} strokeWidth={4} />
+            <path d={brackets} stroke="#fff4b8" strokeWidth={2} />
+          </g>
+        )}
+      </>
+    );
+  },
 };
 
 export const Day8_3D = stage2(DAY8);
@@ -347,8 +368,8 @@ const DAY11: Spec = {
     {
       to: { net: 1 },
       run: [0.05, 0.9],
-      cam: cam(4, 10, 3.8, at(D10, 1.3)),
-      fit: ['sinzitiotrofoblastoa'],
+      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      fit: false,
       glide: 0.06,
       dim: ['sare-lakunarra', 'lakuak'],
       names: [{ id: 'sare-lakunarra', sub: 'lakuak elkarren artean komunikatuta', from: 0.35 }, { id: 'lakuak', small: true }],
@@ -359,8 +380,8 @@ const DAY11: Spec = {
     {
       to: { erode: 1 },
       run: [0.05, 0.9],
-      cam: cam(16, 10, 3.6, at(D10, 1.2, 0.35)),
-      fit: ['sinzitiotrofoblastoa', 'sinusoideak'],
+      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      fit: false,
       glide: 0.05,
       dim: ['sinzitiotrofoblastoa', 'sinusoideak'],
       names: [
@@ -374,10 +395,10 @@ const DAY11: Spec = {
     {
       to: { blood: 1 },
       run: [0.04, 0.9],
-      cam: cam(6, 10, 4.0, at(D10, 1.15)),
-      fit: ['sinzitiotrofoblastoa'],
+      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      fit: false,
       glide: 0.05,
-      dim: ['zirkulazio-uteroplazentarioa', 'sare-lakunarra'],
+      dim: ['zirkulazio-uteroplazentarioa', 'sare-lakunarra', 'sinusoideak'],
       names: [
         { id: 'zirkulazio-uteroplazentarioa', text: 'Hasierako zirkulazio uteroplazentarioa', sub: 'amaren odola lakuetan', from: 0.4 },
         { id: 'sare-lakunarra', small: true },
@@ -466,7 +487,14 @@ const DAY11: Spec = {
       keyTitle: '11.–12. egunak',
     },
   ],
-  over: () => <Hud value="11.–12." unit=" egunak" caption="Ernalkuntzatik" />,
+  over: (_t, at, pose, pts) => (
+    <>
+      <Hud value="11.–12." unit=" egunak" caption="Ernalkuntzatik" />
+      {[1, 3, 5].map(k => <MotionPath key={k} at={at} color="#fff4b8"
+        points={[pts[`flow-start-${k}`], pts[`flow-mouth-${k}`], pts[`flow-tip-${k}`]]}
+        opacity={1 - seg(pose.blood, 0.78, 1)} />)}
+    </>
+  ),
 };
 
 export const Day1112_3D = stage2(DAY11);
@@ -477,17 +505,16 @@ export const S_13 = [0, 0.08, 0.22, 0.32, 0.5, 0.62, 0.74, 0.86, 0.94] as const;
 const P11: ImplantPose = { ...P9, day: D11, hole: 0.45, plug: 0.55, net: 1, erode: 1, blood: 1, meso: 1, coelom: 1, decid: 1 };
 const D12 = 12.2;
 const D13 = 13;
-/** Where the first villus cut across lies on day 13 (ψ 0.58 from the top, halfway through the syncytium). */
-const CROSS13: V3 = (() => {
-  const c = centreOf(D13);
-  const r = 1.6 + 0.3;
-  return [Math.sin(0.58) * r, c[1] + Math.cos(0.58) * r, 0];
-})();
+const SAC13 = cam(0, 0, 4.65, at(D13, -0.22));
+const SAC_KEY = [
+  { color: IC.hypo, text: 'hipoblasto berria' },
+  { color: IC.heuser, text: 'hasierako zakuaren mintza' },
+] as const;
 
 const DAY13: Spec = {
   S: S_13,
   pose: P11,
-  opts: {},
+  opts: { section: 0 },
   caption: 'Endometrioa eta konzeptua erditik moztuta (3D eredua): biloxka primarioak eta bitelo zaku sekundarioa',
   steps: [
     {
@@ -504,34 +531,39 @@ const DAY13: Spec = {
     },
     {
       to: { villi: 1 },
-      run: [0.05, 0.9],
-      cam: cam(6, 10, 4.2, at(D12, 1.45)),
-      fit: ['biloxka-primarioa'],
+      run: [0.22, 0.88],
+      cam: cam(4, 6, 2.15, at(D12, 1.31, 1.12)),
+      fit: false,
       glide: 0.06,
       dim: ['biloxka-primarioa', 'zitotrofoblastoa'],
       names: [
-        { id: 'biloxka-primarioa', sub: 'zito-ardatza + sinzitio-estalkia', from: 0.35 },
-        { id: 'zitotrofoblastoa', sub: 'ugaldu eta sinzitiora hazten', small: true },
+        { id: 'biloxka-primarioa', sub: 'zito-ardatza + sinzitio-estalkia', from: 0.45 },
+        { id: 'zitotrofoblastoa', p: 'villus-base', sub: 'ugaldu eta sinzitiora hazten', small: true },
       ],
-      note: 'Zito-zelulak ugaldu eta hatz moduan sartzen dira sinzitioaren erdian: biloxka primarioak',
+      note: 'Zitotrofoblastoko zelulak ugaldu eta sinzitioan sartzen dira, zutabeak osatuz',
       key: KEY_13,
       keyTitle: '13. eguna',
     },
     {
-      cam: cam(4, 6, 1.6, [Math.sin(0.58) * 1.9, centreOf(D12)[1] + Math.cos(0.58) * 1.75, 0]),
+      opts: { section: 1 },
+      run: [0.08, 0.76],
+      steady: true,
+      cam: cam(4, 6, 1.68, at(D12, 1.32, 1.16)),
       fit: false,
       glide: 0.06,
       dim: ['biloxka-primarioa', 'sinzitiotrofoblastoa'],
       names: [
-        { id: 'biloxka-primarioa', p: 'villus-x', sub: 'zeharka moztuta: zito erdian' },
-        { id: 'sinzitiotrofoblastoa', p: 'villus-x-syn', sub: 'kanpoan', from: 0.25 },
+        { id: 'biloxka-primarioa', p: 'villus-cut', key: 'villus-plane', sub: 'zeharkako ebakia', until: 0.51 },
+        { id: 'biloxka-primarioa', p: 'villus-x', sub: 'zitotrofoblastoa erdian', from: 0.52 },
+        { id: 'sinzitiotrofoblastoa', p: 'villus-x-syn', sub: 'inguruan', from: 0.62 },
       ],
-      note: 'Zeharkako mozketa: erdian zitotrofoblastoa (argia), kanpoan sinzitiotrofoblastoa (iluna). Mesodermorik ez',
+      note: 'Zitotrofoblastoa erdian, sinzitiotrofoblastoa inguruan. Ez dago mesodermorik',
       key: KEY_13,
       keyTitle: '13. eguna',
     },
     {
       to: { day: D13 },
+      opts: { section: 0 },
       run: [0.04, 0.9],
       cam: cam(10, 6, 7.8, at(D13, 0.1)),
       glide: 0.06,
@@ -545,30 +577,36 @@ const DAY13: Spec = {
       keyTitle: '13. eguna',
     },
     {
-      to: { ys2: 0.85 },
-      run: [0.04, 0.92],
-      cam: cam(-10, 2, 5.0, at(D13, 0.2)),
-      fit: ['bitelo-zaku-sekundarioa', 'bi-orriko-diskoa'],
-      glide: 0.06,
-      dim: ['bitelo-zaku-sekundarioa', 'hipoblastoa'],
+      to: { ys2: 0.76 },
+      run: [0.16, 0.91],
+      cam: SAC13,
+      fit: false,
+      glide: 0.05,
+      dim: ['bitelo-zaku-sekundarioa', 'hipoblastoa', 'heuser-mintza'],
       names: [
-        { id: 'hipoblastoa', sub: 'zelula berriak Heuser-en barruan' },
-        { id: 'bitelo-zaku-sekundarioa', sub: 'txikiagoa, behin betikoa', from: 0.45 },
+        { id: 'hipoblastoa', p: 'lining-front', sub: 'Heuserren mintzaren barruan', from: 0.33 },
+        { id: 'bitelo-zaku-sekundarioa', sub: 'txikiagoa', from: 0.62 },
+        { id: 'heuser-mintza', p: 'cyst-neck', sub: 'hasierako zakuaren zatia', from: 0.62 },
       ],
-      note: 'Hipoblasto-zelula berriek Heuser-en mintzaren barrualdea estaltzen dute: bitelo zaku sekundarioa, txikiagoa',
-      key: KEY_13,
+      note: 'Hipoblastoko zelula berriek Heuser-en mintzaren barrualdea estaltzen dute. Zakua txikitu egiten da.',
+      key: SAC_KEY,
       keyTitle: '13. eguna',
     },
     {
       to: { ys2: 1 },
-      run: [0.04, 0.8],
-      cam: cam(6, -4, 5.6, at(D13, -0.35)),
-      fit: ['kontzeptua'],
+      run: [0.06, 0.84],
+      steady: true,
+      cam: SAC13,
+      fit: false,
       glide: 0.05,
-      dim: ['kiste-exozelomikoak'],
-      names: [{ id: 'kiste-exozelomikoak', sub: 'korion barrunbean', from: 0.3 }],
-      note: 'Hasierako bitelo zakuaren zatiak korion barrunbean geratzen dira: kiste exozelomikoak',
-      key: KEY_13,
+      dim: ['kiste-exozelomikoak', 'bitelo-zaku-sekundarioa', 'heuser-mintza'],
+      names: [
+        { id: 'bitelo-zaku-sekundarioa', small: true },
+        { id: 'heuser-mintza', p: 'cyst-neck', sub: 'lotunea estutzen ari da', until: 0.31 },
+        { id: 'kiste-exozelomikoak', sub: 'korion barrunbean', from: 0.53 },
+      ],
+      note: 'Hasierako zakuaren zatiak askatu eta korion barrunbean geratzen dira. Kiste exozelomikoak dira.',
+      key: SAC_KEY,
       keyTitle: '13. eguna',
     },
     {
@@ -576,7 +614,7 @@ const DAY13: Spec = {
       glide: 0.06,
       dim: ['finkapen-pedikulua', 'amnios-barrunbea', 'bitelo-zaku-sekundarioa'],
       names: [
-        { id: 'finkapen-pedikulua', sub: 'korion plakatik eskegita' },
+        { id: 'finkapen-pedikulua', sub: 'korion plakatik eskegita', from: 0.24 },
         { id: 'amnios-barrunbea', from: 0.15 },
         { id: 'bitelo-zaku-sekundarioa', from: 0.3 },
         { id: 'bi-orriko-diskoa', small: true, from: 0.45 },
@@ -613,7 +651,5 @@ const DAY13: Spec = {
   ],
   over: () => <Hud value="13." unit=" eguna" caption="Ernalkuntzatik" />,
 };
-
-void CROSS13;
 
 export const Day13_3D = stage2(DAY13);

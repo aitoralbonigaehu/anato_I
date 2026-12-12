@@ -266,6 +266,13 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   }, []);
   const zoomed = z.k > 1.01;
   const [orbitCommand, setOrbitCommand] = useState<{ key: string; request: NonNullable<Underlay['orbitRequest']> } | null>(null);
+  const [zoomKey, setZoomKey] = useState(resetKey);
+  // Never paint a new section at the previous section's magnification.
+  if (zoomKey !== resetKey) {
+    setZoomKey(resetKey);
+    setZ(HOME);
+    setOrbitCommand(null);
+  }
   const orbitRequest = orbitCommand?.key === resetKey ? orbitCommand.request : undefined;
   // A 3D view keeps the edge pills true to its camera as it turns (the view's own words otherwise).
   const [liveOrient, setLiveOrient] = useState<{ key: string; o: Orientation } | null>(null);
@@ -327,8 +334,6 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
     cancelAnimationFrame(zRaf.current);
     cancelReveal();
     zGoal.current = null;
-    setZ(HOME);
-    setOrbitCommand(null);
   }, [resetKey, cancelReveal]);
 
   // The step names structures that the zoomed frame may cut off: back off just enough to show them, hold,
@@ -447,9 +452,13 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
     mo.observe(svg, { childList: true, subtree: true });
     return () => (window.clearTimeout(timer), ro.disconnect(), mo.disconnect());
   }, [size, look, interactive3d]);
+  // Wide screens have free space beyond the original 1000:640 image.
+  // Leave the outer 178 CSS px for camera keys and other floating tools.
+  const gutter = size && fit > 0 && z.k === 1 && !z.x && !z.y && room.k === 1 && !makeRoom
+    ? Math.max(0, Math.min(115, Math.floor(((size.w - W * fit) * .5 - 178) / fit))) : 0;
   const labelScale = useMemo(
-    () => ({ k: labelK, left: pillL, right: pillR, keysTop: chrome.keys?.y0, keysLeft: chrome.keys?.x0, chrome: chrome.boxes }),
-    [labelK, pillL, pillR, chrome],
+    () => ({ k: labelK, left: pillL, right: pillR, gutter, keysTop: chrome.keys?.y0, keysLeft: chrome.keys?.x0, chrome: chrome.boxes }),
+    [labelK, pillL, pillR, gutter, chrome],
   );
 
   const changed = useEffectEvent((on: boolean) => onFullscreenChange?.(on));

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { DEMO_NAME } from '@/lib/demo/demo-script';
+import { IconRestart } from '@/components/shell/icons';
 import s from './journey.module.css';
-
+import preview from './frame.module.css';
 
 /** The narrowest and widest desktop the app inside is laid out for. */
 const MIN_W = 1024;
@@ -46,8 +47,10 @@ export function AppFrame({
   const box = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const frame = frameRef;
+  const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [ready, setReady] = useState(false);
+  const [delayed, setDelayed] = useState(false);
   const check = useRef(isReady);
   const done = useRef(onReady);
   const scaled = useRef(onScale);
@@ -111,52 +114,83 @@ export function AppFrame({
     };
     raf = requestAnimationFrame(place);
     return () => cancelAnimationFrame(raf);
-  }, [host, frame]);
+  }, [host, frame, attempt]);
+
+  // An iframe can stall before load, or fire load for an error page. Offer a
+  // retry in either case while still allowing a slow scene to finish by itself.
+  useEffect(() => {
+    if (ready) return;
+    const timer = window.setTimeout(() => setDelayed(true), 12000);
+    return () => window.clearTimeout(timer);
+  }, [attempt, ready]);
 
   useEffect(() => {
     if (!loaded || ready) return;
-    let n = 0;
     let settle = 0;
     const id = window.setInterval(() => {
-      n++;
       let ok = false;
       try {
         const d = frame.current?.contentDocument;
         ok = !!d && check.current(d);
       } catch {}
-      if (ok || n > 64) {
+      if (ok) {
         window.clearInterval(id);
-        settle = window.setTimeout(
-          () => {
-            setReady(true);
-            done.current();
-          },
-          ok ? 700 : 0,
-        );
+        settle = window.setTimeout(() => {
+          setReady(true);
+          done.current();
+        }, 350);
       }
-    }, 250);
+    }, delayed ? 1000 : 250);
     return () => {
       window.clearInterval(id);
       window.clearTimeout(settle);
     };
-  }, [loaded, ready, frame]);
+  }, [loaded, ready, frame, delayed, attempt]);
+
+  function retry() {
+    setDelayed(false);
+    setLoaded(false);
+    setAttempt((n) => n + 1);
+  }
+
+  const poster = src.startsWith('/belortzioak')
+    ? '/belortzioak-irudiak/p07.webp'
+    : src.startsWith('/eratorriak') ? '/topic-shots/18.webp' : '/topic-shots/17.webp';
 
   return (
     <div ref={box} className={s.frame} data-shown={shown} data-ready={ready} data-expanded={expanded} aria-hidden={!shown} inert={!shown}>
-      <div className={s.frameBar}>
+      <div className={`${s.frameBar} ${preview.bar}`}>
         <span className={s.frameLive}>
           <i aria-hidden />
-          Benetako aplikazioa
+          {ready ? 'Zuzenean' : 'Aurrebista'}
         </span>
         <span className={s.frameLabel}>{label}</span>
       </div>
       <div ref={view} className={s.frameView}>
-        <iframe ref={frame} name={DEMO_NAME} src={src} title={label} onLoad={() => setLoaded(true)} tabIndex={shown ? 0 : -1} allow="fullscreen" allowFullScreen />
+        <iframe
+          key={attempt}
+          ref={frame}
+          name={DEMO_NAME}
+          src={src}
+          title={label}
+          onLoad={() => setLoaded(true)}
+          onError={() => setDelayed(true)}
+          tabIndex={shown && ready ? 0 : -1}
+          inert={!shown || !ready}
+          allow="fullscreen"
+          allowFullScreen
+        />
         {!ready && (
-          <p className={s.frameWait} role="status">
-            <i aria-hidden />
-            Aplikazioa kargatzen…
-          </p>
+          <div className={preview.scene} style={{ backgroundImage: `url("${poster}")` }}>
+            <div className={preview.status}>
+              <span role="status">{delayed ? 'Demoa ez da oraindik kargatu.' : 'Demoa kargatzen…'}</span>
+              {delayed ? (
+                <button type="button" onClick={retry}>
+                  <IconRestart size={16} /> Saiatu berriro
+                </button>
+              ) : <i className={preview.track} aria-hidden />}
+            </div>
+          </div>
         )}
         {children}
       </div>

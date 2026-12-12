@@ -1,6 +1,6 @@
 import { add, cross, mul, norm, sub, type V3 } from '@/lib/three-d/math';
 import { curve3, grid, merge, type Mesh } from '@/lib/three-d/mesh';
-import { cachedMesh } from '@/lib/three-d/mesh-cache';
+import { cachedMerge, cachedMesh } from '@/lib/three-d/mesh-cache';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { T } from '@/components/scenes/week10/common';
@@ -348,38 +348,27 @@ const PLACE: Record<string, 'intra' | 'retro' | 'extra'> = {
   hestegorria: 'extra', ondestea: 'extra', 'uzki-hodia': 'extra',
 };
 
-export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
-  const dim = o.dim;
-  const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
-  const fade = (id: string, groups?: readonly string[], k = 0.8) => (lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
-  const solid = (id: string, groups?: readonly string[]) => fade(id, groups, 0.75);
-  const sum = clamp01(pose.summary);
-  const place = (id: string, groups: readonly string[] | undefined, c: string) => {
-    const p = PLACE[id] ?? (groups ?? []).map((g) => PLACE[g]).find(Boolean);
-    return p && sum > 0.001 ? mixHex(c, MC[p], sum) : c;
-  };
+// Moving the intestinal loop leaves the surrounding foregut unchanged. Only
+// keep the last context, whose items are copied before applying local colours.
+let foreContext: { key: string; model: ReturnType<typeof foreModel> } | undefined;
+function contextOf(pose: MidPose, o: MidOpts, sum: number) {
+  const moving = { front: pose.front, veil: pose.veil, origin: clamp01(pose.celiac), thorax: ss(0, 0.3, sum) };
+  const opts = { dim: o.dim, liverGlass: o.liverGlass ?? 0.55, diaphragm: o.diaphragm ?? 0.2 };
+  const key = JSON.stringify([moving, opts]);
+  if (foreContext?.key !== key) foreContext = { key, model: foreModel({ ...DONE_FORE, ...moving }, opts) };
+  return foreContext.model;
+}
 
-  // ———— the foregut, finished, as context ————
-  const fg = clamp01(pose.fore);
-  const glass = clamp01(o.foreGlass ?? 0);
-  const ctx = foreModel(
-    { ...DONE_FORE, front: pose.front, veil: pose.veil, origin: clamp01(pose.celiac), thorax: ss(0, 0.3, sum) },
-    { dim, liverGlass: o.liverGlass ?? 0.55, diaphragm: o.diaphragm ?? 0.2 },
-  );
-  const items: Item3[] = [];
-  const pts: Record<string, V3> = {};
-  for (const it of ctx.items) {
-    // The model's own jejunum stub and SMA give way to the midgut's.
-    if (it.key === 'jstub' || it.key === 'sma') continue;
-    const wall = it.id === 'paretako-peritoneoa' || it.id === 'aorta' || it.id === 'beheko-kaba-zaina' || it.id === 'giltzurruna' || it.id === 'diafragma';
-    // The back wall's sheet goes while the rectum is looked at (its edge would cross the picture).
-    const k = it.id === 'paretako-peritoneoa' ? 1 - clamp01(pose.rectal) : wall ? 1 : fg * (1 - 0.7 * glass);
-    if (k <= 0.01) continue;
-    items.push({ ...it, color: place(it.id ?? '', it.groups, it.color), opacity: (it.opacity ?? 1) * k });
-  }
-  for (const [id, p] of Object.entries(ctx.pts)) if (id !== 'jejunoa' && id !== 'goiko-arteria-mesenterikoa') pts[id] = p;
+const SEGMENTS = [
+  { id: 'jejunoa', a: 0, b: S_JEJ, color: FC.mid, r: 0.085 },
+  { id: 'ileona', a: S_JEJ, b: S_APEX, color: mixHex(FC.mid, '#ffffff', 0.18), r: 0.08 },
+  { id: 'ileona', a: S_APEX, b: S_ILE, color: mixHex(FC.mid, '#ffffff', 0.18), r: 0.08 },
+  { id: 'kolon-itsua', a: S_ILE, b: S_CAE, color: FC.colon, r: 0.12 },
+  { id: 'goranzko-kolona', a: S_CAE, b: S_ASC, color: FC.colon, r: 0.13 },
+  { id: 'zeharkako-kolona', a: S_ASC, b: 1, color: FC.colon, r: 0.13 },
+];
 
-  // ———— the midgut line: straight → loop (out, turning) → adult, staggered ————
+function intestinalLine(pose: MidPose) {
   const lp = clamp01(pose.loop);
   const hern = clamp01(pose.hern);
   const th = clamp01(pose.rot) * 1.5 * Math.PI;
@@ -394,36 +383,67 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
   });
   const mid = Array.from({ length: N }, (_, i) => lerp3(lerp3(STRAIGHT[i], loopL[i], lp), fin[i], w[i]));
 
-  const named = clamp01(pose.parts) > 0.5;
+  const grow = lerp(0.07, 0.17, ret);
+  const centre = add(at(mid, (S_ILE + S_CAE) / 2), mul([-0.06, -0.16, 0.06], ss(0.35, 0.65, ret)));
+  const jejunum = add(at(mid, 0.16), [0, 0.02, 0.1]);
+  const caecum = add(centre, [0, 0, lerp(0.12, grow * 0.6, ss(0, 1, pose.parts))]);
+  return { lp, hern, ret, axis, fin, w, mid, centre, grow, jejunum, caecum };
+}
+
+/** Sample the same landmarks as the labels without building any meshes. */
+export function returnPoint(pose: MidPose, id: 'jejunoa' | 'kolon-itsua') {
+  const line = intestinalLine(pose);
+  return id === 'jejunoa' ? line.jejunum : line.caecum;
+}
+
+export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
+  const dim = o.dim;
+  const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
+  const fade = (id: string, groups?: readonly string[], k = 0.8) => (lit(id, groups) ? 1 : 1 - k * (dim?.k ?? 0));
+  const solid = (id: string, groups?: readonly string[]) => fade(id, groups, 0.75);
+  const sum = clamp01(pose.summary);
+  const place = (id: string, groups: readonly string[] | undefined, c: string) => {
+    const p = PLACE[id] ?? (groups ?? []).map((g) => PLACE[g]).find(Boolean);
+    return p && sum > 0.001 ? mixHex(c, MC[p], sum) : c;
+  };
+
+  // ———— the foregut, finished, as context ————
+  const fg = clamp01(pose.fore);
+  const glass = clamp01(o.foreGlass ?? 0);
+  const ctx = contextOf(pose, o, sum);
+  const items: Item3[] = [];
+  const pts: Record<string, V3> = {};
+  for (const it of ctx.items) {
+    // The model's own jejunum stub and SMA give way to the midgut's.
+    if (it.key === 'jstub' || it.key === 'sma') continue;
+    const wall = it.id === 'paretako-peritoneoa' || it.id === 'aorta' || it.id === 'beheko-kaba-zaina' || it.id === 'giltzurruna' || it.id === 'diafragma';
+    // The back wall's sheet goes while the rectum is looked at (its edge would cross the picture).
+    const k = it.id === 'paretako-peritoneoa' ? 1 - clamp01(pose.rectal) : wall ? 1 : fg * (1 - 0.7 * glass);
+    if (k <= 0.01) continue;
+    items.push({ ...it, color: place(it.id ?? '', it.groups, it.color), opacity: (it.opacity ?? 1) * k });
+  }
+  for (const [id, p] of Object.entries(ctx.pts)) if (id !== 'jejunoa' && id !== 'goiko-arteria-mesenterikoa') pts[id] = p;
+
+  // ———— the midgut line: straight → loop (out, turning) → adult, staggered ————
+  const { lp, hern, ret, axis, fin, w, mid, centre, grow, jejunum, caecum } = intestinalLine(pose);
+  const named = pose.parts > 0.5;
   const limbs = clamp01(pose.limbs);
-  const limbNamed = !named && limbs > 0.5;
   const MID = 'erdiko-hestea';
-  const pieces: { id: string; groups?: string[]; a: number; b: number; color: string; r: number }[] = named
-    ? [
-        { id: 'jejunoa', groups: [MID], a: 0, b: S_JEJ, color: FC.mid, r: 0.085 },
-        { id: 'ileona', groups: [MID], a: S_JEJ, b: S_ILE, color: mixHex(FC.mid, '#ffffff', 0.18), r: 0.08 },
-        { id: 'goranzko-kolona', groups: [MID], a: S_CAE, b: S_ASC, color: FC.colon, r: 0.13 },
-        { id: 'zeharkako-kolona', groups: [MID], a: S_ASC, b: 1, color: FC.colon, r: 0.13 },
-      ]
-    : [
-        { id: limbNamed ? 'adar-zefalikoa' : MID, groups: limbNamed ? [MID, 'heste-lakioa'] : lp > 0.5 ? ['heste-lakioa'] : undefined, a: 0, b: S_APEX, color: mixHex(FC.mid, MC.cephalic, limbs), r: 0.1 },
-        { id: limbNamed ? 'adar-kaudala' : MID, groups: limbNamed ? [MID, 'heste-lakioa'] : lp > 0.5 ? ['heste-lakioa'] : undefined, a: S_APEX, b: 1, color: mixHex(FC.mid, MC.caudal, limbs), r: 0.105 },
-      ];
-  // Between the ileum and the ascending colon the line runs through the caecum (drawn as the blob below).
-  if (named) pieces.splice(2, 0, { id: 'kolon-itsua', groups: [MID], a: S_ILE, b: S_CAE, color: FC.colon, r: 0.12 });
-  // The named parts take over from the two limbs at parts = 0.5: they start in the limbs' colours and thickness
-  // and ease into their own, so the loop does not flash to new colours mid-move.
-  const own = named ? ss(0.5, 0.95, clamp01(pose.parts)) : 1;
-  for (const pc of pieces) {
-    const seg = span(mid, pc.a, pc.b);
-    const limbC = mixHex(FC.mid, pc.a < S_APEX ? MC.cephalic : MC.caudal, limbs);
-    const col = own < 1 ? mixHex(limbC, pc.color, own) : pc.color;
-    const r = own < 1 ? lerp(pc.a < S_APEX ? 0.1 : 0.105, pc.r, own) : pc.r;
-    items.push({ key: `mg-${pc.id}-${pc.a}`, id: pc.id, groups: pc.groups, ...tubeOf(seg, () => r, 12), color: place(pc.id, pc.groups, col), deep: darker(col), tissue: 'epithelium', opacity: solid(pc.id, pc.groups) });
+  // Keep the same samples through the turn. The apex splits the ileum between both limbs.
+  const own = ss(0, 1, pose.parts);
+  for (const pc of SEGMENTS) {
+    const cranial = pc.a < S_APEX;
+    const limb = cranial ? 'adar-zefalikoa' : 'adar-kaudala';
+    const id = named ? pc.id : limbs > 0.5 ? limb : MID;
+    const groups = named ? [MID] : limbs > 0.5 ? [MID, 'heste-lakioa', pc.id] : lp > 0.5 ? ['heste-lakioa'] : undefined;
+    const limbC = mixHex(FC.mid, cranial ? MC.cephalic : MC.caudal, limbs);
+    const col = mixHex(limbC, pc.color, own);
+    const r = lerp(cranial ? 0.1 : 0.105, pc.r, own);
+    items.push({ key: `mg-${pc.id}-${pc.a}`, id, groups, ...tubeOf(span(mid, pc.a, pc.b), () => r, 12), color: place(id, groups, col), deep: darker(col), tissue: 'epithelium', opacity: solid(id, groups) });
   }
   const mpt = (u: number, lift = 0.1): V3 => add(at(mid, u), [0, 0.02, lift]);
+  if (named || dim?.ids.includes('jejunoa')) pts.jejunoa = jejunum;
   if (named) {
-    pts['jejunoa'] = mpt(0.16);
     pts['ileona'] = mpt(0.44);
     pts['goranzko-kolona'] = mpt((S_CAE + S_ASC) / 2, 0.14);
     pts['zeharkako-kolona'] = mpt(0.87, 0.14);
@@ -437,19 +457,18 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
 
   // The caecal bud on the caudal limb → the caecum (and its appendix) at the junction.
   {
-    const c = at(mid, (S_ILE + S_CAE) / 2);
     const bud = 1 - ss(0.35, 0.6, ret);
-    if (!named && bud > 0.01) {
+    if (bud > 0.01) {
       // The caecal bud: a conical swelling on the caudal limb (blunt towards the colon, tapering to the ileum).
       const seg = span(mid, S_ILE - 0.04, S_CAE + 0.03);
       items.push({ key: 'caecalBud', id: 'kolon-itsuaren-hastapena', groups: [MID], ...tubeOf(seg, (u) => 0.105 + 0.11 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.15)), 1.4) * ss(0, 0.7, u), 14), color: mixHex(MC.caudal, '#ffd0a8', 0.4), deep: darker(MC.caudal), tissue: 'epithelium', opacity: bud * solid('kolon-itsuaren-hastapena', [MID]) });
     }
-    const grow = lerp(0.07, 0.17, ret);
-    // Sinks under the colon as the gut returns (eased: no jump halfway).
-    const centre = add(c, mul([-0.06, -0.16, 0.06], ss(0.35, 0.65, ret)));
     const id = named ? 'kolon-itsua' : 'kolon-itsuaren-hastapena';
-    if (named || ret > 0.3) items.push({ key: 'caecum', id, groups: [MID], ...blobParts({ center: centre, radii: [grow, grow * 1.15, grow], rings: 12, sides: 14 }), color: place('kolon-itsua', undefined, FC.colon), deep: darker(FC.colon), tissue: 'epithelium', opacity: solid(id, [MID]) });
-    pts[id] = add(centre, named ? [0, 0, grow * 0.6] : [0, 0, 0.12]);
+    if (ret > 0.35) items.push({ key: 'caecum', id, groups: [MID], ...blobParts({ center: centre, radii: [grow, grow * 1.15, grow], rings: 12, sides: 14 }), color: place('kolon-itsua', undefined, FC.colon), deep: darker(FC.colon), tissue: 'epithelium', opacity: (1 - bud) * solid(id, [MID]) });
+    pts[id] = caecum;
+    if (pose.cDesc > 0 && pose.cDesc < 1 && ret === 1) {
+      pts['caecum-start'] = add(at(finalLine(0), (S_ILE + S_CAE) / 2), [-0.06, -0.16, 0.06 + grow * 0.6]);
+    }
     if (ret > 0.6) {
       const ap = resample([add(centre, [0, -grow * 0.9, 0]), add(centre, [0.08, -grow * 1.6, 0.05]), add(centre, [0.16, -grow * 1.8, 0.12])], 8);
       items.push({ key: 'appendix', id: 'kolon-itsua', groups: [MID], ...tubeOf(ap, (u) => 0.04 * (1 - 0.4 * u), 10), color: place('kolon-itsua', undefined, FC.colon), deep: darker(FC.colon), tissue: 'epithelium', opacity: ss(0.6, 0.9, ret) * solid('kolon-itsua', [MID]) });
@@ -462,11 +481,12 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
     const apex = at(mid, S_APEX);
     const far: V3 = add(UMB, [0, -0.5, 2.35]);
     const vd = resample([apex, lerp3(apex, UMB, 0.5), add(UMB, [0, -0.12, 0.6]), far], 16);
-    items.push({ key: 'vit', id: 'hodi-onfalomesenterikoa', ...tubeOf(vd, (u) => 0.05 * (1 - 0.3 * u), 10), color: FC.yolk, deep: FC.yolkDeep, tissue: 'epithelium', opacity: vit * solid('hodi-onfalomesenterikoa') });
-    pts['hodi-onfalomesenterikoa'] = vd[5];
-    // The yolk sac at its end (shrinking as the duct thins out).
+    // Only the last ring follows the shrinking sac; the path through the cord stays anchored.
     const ys = add(far, [0, -0.12, 0.3]);
     const yr = 0.34 * (1 - 0.35 * hern);
+    vd.push(add(ys, mul(norm(sub(far, ys)), 0.8 * yr)));
+    items.push({ key: 'vit', id: 'hodi-onfalomesenterikoa', ...tubeOf(vd, (u) => 0.05 * (1 - 0.3 * u), 10), color: FC.yolk, deep: FC.yolkDeep, tissue: 'epithelium', opacity: vit * solid('hodi-onfalomesenterikoa') });
+    pts['hodi-onfalomesenterikoa'] = vd[5];
     items.push({ key: 'yolkSac', id: 'bitelo-zaku-sekundarioa', ...blobParts({ center: ys, radii: [yr, yr * 1.05, yr], rings: 14, sides: 18 }), color: FC.yolk, deep: FC.yolkDeep, tissue: 'epithelium', opacity: vit * solid('bitelo-zaku-sekundarioa') });
     pts['bitelo-zaku-sekundarioa'] = add(ys, [0, yr * 0.3, -yr * 0.6]);
   }
@@ -547,7 +567,7 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
     hp.forEach((pc, j) => {
       const c = pc.color ?? FC.colonHind;
       const groups = named ? [HIND] : undefined;
-      items.push({ key: `hg-${j}`, id: pc.id, groups, ...tubeOf(span(hind, pc.a, pc.b), () => pc.r, 12), color: place(pc.id, groups, c), deep: darker(c), tissue: 'epithelium', opacity: hd * solid(pc.id, groups) });
+      items.push({ key: `hg-${j}`, id: pc.id, groups, ...tubeOf(span(hind, pc.a, pc.b), () => lerp(0.09, pc.r, ss(0.5, 1, pose.parts)), 12), color: place(pc.id, groups, c), deep: darker(c), tissue: 'epithelium', opacity: hd * solid(pc.id, groups) });
     });
     const hpt = (u: number, lift: V3 = [0, 0, 0.14]): V3 => add(at(hind, u), lift);
     if (named) {
@@ -614,7 +634,7 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
         parts.push(t.mesh);
         hits.push(t.hit);
       }
-      items.push({ key: 'smaBr', id: 'goiko-arteria-mesenterikoa', mesh: merge(parts), hit: merge(hits), color: EC.sma, deep: darker(EC.sma), tissue: 'vessel', opacity: br * solid('goiko-arteria-mesenterikoa') });
+      items.push({ key: 'smaBr', id: 'goiko-arteria-mesenterikoa', mesh: cachedMerge(parts), hit: cachedMerge(hits), color: EC.sma, deep: darker(EC.sma), tissue: 'vessel', opacity: br * solid('goiko-arteria-mesenterikoa') });
     }
   }
   const imaK = clamp01(pose.ima);
@@ -631,7 +651,7 @@ export function midModel(pose: MidPose, o: MidOpts = {}): MidModel {
       parts.push(t.mesh);
       hits.push(t.hit);
     }
-    items.push({ key: 'imaBr', id: 'beheko-arteria-mesenterikoa', mesh: merge(parts), hit: merge(hits), color: EC.ima, deep: darker(EC.ima), tissue: 'vessel', opacity: imaK * solid('beheko-arteria-mesenterikoa') });
+    items.push({ key: 'imaBr', id: 'beheko-arteria-mesenterikoa', mesh: cachedMerge(parts), hit: cachedMerge(hits), color: EC.ima, deep: darker(EC.ima), tissue: 'vessel', opacity: imaK * solid('beheko-arteria-mesenterikoa') });
   }
   const rc = clamp01(pose.rectal);
   if (rc > 0.01 && hd > 0.01) {

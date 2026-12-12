@@ -373,7 +373,6 @@ kbd {
 .landing input[type='search'],
 .landing input[type='text'],
 .landing textarea,
-.filter-select select,
 .search-key {
   border-color: transparent;
   background: rgb(var(--fg-rgb) / 0.035);
@@ -386,21 +385,18 @@ kbd {
 
 :root[data-theme='light'] .landing input[type='search'],
 :root[data-theme='light'] .landing input[type='text'],
-:root[data-theme='light'] .filter-select select,
 :root[data-theme='light'] .search-key {
   background: #fff;
 }
 
-.search-key:hover,
-.filter-select select:hover {
+.search-key:hover {
   border-color: transparent;
   box-shadow: var(--well), 0 0 0 1px var(--line-2);
 }
 
 .landing input[type='search']:focus,
 .landing input[type='text']:focus,
-.landing textarea:focus,
-.filter-select select:focus-visible {
+.landing textarea:focus {
   outline: none;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--signal) 60%, transparent),

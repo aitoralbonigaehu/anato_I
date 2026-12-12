@@ -8,7 +8,12 @@ export interface SceneProps {
   reduced: boolean;
 }
 
-export type SceneComponent = ComponentType<SceneProps>;
+export type SceneComponent = ComponentType<SceneProps> & {
+  /** Scene-specific clock for models that pause growth to show a measurement. */
+  modelDay?: (t: number) => number;
+  /** A clock whose units change during the scene (ovulation, hours, days). */
+  modelAge?: (t: number) => string | null;
+};
 
 /** How the viewer is looking at the specimen. Drives the plane icon and the orientation compass. */
 export type PlaneKind =

@@ -1,6 +1,7 @@
 'use client';
 
-import { Note, type SceneProps } from '@/components/kit';
+import { Note, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { Loading3D } from '@/components/kit/three/Stage3D';
 import { ModelView } from '@/components/scenes/week10/Heart3D';
 import { EC, EP0, embryoModel, type EmbryoPose } from '@/components/scenes/week12/embryo-model';
@@ -38,15 +39,22 @@ export function IntroView({ t }: SceneProps) {
     { id: 'atzeko-bena-kardinalak', p: 'atzeko-bena-kardinalak', show: vis(t, S1[3], S1[4]), text: 'Atzeko kardinalak' },
     { id: 'bihotz-lakioa', p: 'bihotz-lakioa', show: vis(t, S1[4]), small: true },
   ];
+  const { studyInterval, numberOf, quiz } = useScene();
+  const model = embryoModel(pose, { flow: { phase: t * 30, show: Math.min(1, flow) } });
+  const vein = t < S1[2] ? model.lines.vitVL : model.lines.umbVL;
+  const trail = studyInterval && !numberOf && !quiz && t >= S1[1] && t < S1[3]
+    ? travelled(vein, (t - studyInterval[0]) / (studyInterval[1] - studyInterval[0])).slice(-8)
+    : null;
   return (
     <ModelView
-      model={embryoModel(pose, { flow: { phase: t * 30, show: Math.min(1, flow) } })}
+      model={model}
       continuity={CONT_E}
       camera={camera}
       names={names}
       caption="5. astea · zain sinura heltzen diren zainak (3D eredua, ezkerretik)"
-      over={() => (
+      over={(at) => (
         <>
+          {trail && <MotionPath at={at} points={trail} color="#ffdf89" track />}
           <ColourKey items={[{ color: EC.umbVein, text: 'odol oxigenatua' }, { color: EC.vein, text: 'oxigeno gutxikoa' }]} show={1} title="Kolorea = odola" />
           <Note x={500} y={612} tone="accent" className="step-note" show={vis(t, 0, S1[1])}>
             5. astean hiru zain mota heltzen dira zain sinura, denak bikoitzak (eskuinekoa eta ezkerrekoa)

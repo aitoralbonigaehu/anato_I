@@ -1,11 +1,11 @@
 import type { V3 } from '@/lib/three-d/math';
 import { curve3 } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
-import { mergeParts, vessel, type Parts } from '@/lib/three-d/organic';
+import { mergeParts, plate, vessel, type Parts } from '@/lib/three-d/organic';
 import { capsule, ellipsoid, smin } from '@/lib/three-d/sdf';
 import { extrudeProfile, type F2 } from '@/lib/three-d/profile';
 import type { Item3 } from '@/lib/three-d/scene';
-import { blobParts, mixHex } from '@/components/scenes/week10/model3d';
+import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { C19, G19 } from './tones';
 
 /**
@@ -41,6 +41,8 @@ export interface CordPose {
   motor: number;
   /** The skin and the muscle at the two ends of the arc shown (0..1). */
   ends?: number;
+  /** Replay the signal on the completed arc without redrawing the axons. */
+  replay?: number;
   /**
    * The sympathetic way (topic 20, 3.1), on the left side: the chain beside the vertebral body with its paravertebral
    * ganglion, the white and grey communicating rami, the splanchnic nerve to a prevertebral ganglion on the aorta and
@@ -164,8 +166,8 @@ const POST_ROOT: V3[] = [[1.35, 0.78, RZ], [1.8, 0.72, RZ], GANG];
 const ANT_ROOT: V3[] = [[1.4, -0.52, RZ], [2.1, -0.3, RZ], JOIN];
 const DORSAL_RAMUS: V3[] = [NERVE_END, [3.75, 0.7, RZ], [3.7, 1.6, RZ], [3.45, 2.3, RZ]];
 const VENTRAL_RAMUS: V3[] = [NERVE_END, [4.3, -0.55, RZ], [5.1, -1.2, RZ], [5.8, -1.6, RZ]];
-const SKIN: V3 = [5.95, -1.0, RZ];
-const MUSCLE: V3 = [5.6, -2.35, RZ];
+const SKIN: V3 = [5.95, -1.0, RZ + 0.19];
+const MUSCLE: V3 = [5.6, -2.26, RZ];
 /** Rootlets: a fan from the cord's surface (posterolateral and anterolateral sulci) into each root. */
 const rootlets = (kind: 'post' | 'ant'): V3[][] => {
   const out: V3[][] = [];
@@ -181,9 +183,55 @@ const rootlets = (kind: 'post' | 'ant'): V3[][] => {
 // ———————————————————————— the reflex arc, on the cranial cut face ————————————————————————
 
 const FZ = LEN + 0.03;
-const SOMA_S: V3 = [GANG[0] + 0.02, GANG[1] + 0.02, RZ + 0.06];
+export const SOMA_S: V3 = [GANG[0] + 0.02, GANG[1] + 0.02, RZ + 0.06];
 const SOMA_I: V3 = [0.34, 0.12, FZ];
 const SOMA_M: V3 = [0.4, -0.38, FZ];
+/** The last part of the motor beat belongs to the responding muscle. */
+export const motorTravel = (motor: number) => clamp01(motor / 0.92);
+
+/** Recoil during the next sensory beat, then shorten only after the motor tip arrives. */
+export function reflexResponse(motor: number, replay = 0) {
+  const u = replay > 0
+    ? 1 - clamp01(replay / 0.2) + clamp01((replay - 0.9) / 0.1)
+    : clamp01((motor - 0.92) / 0.08);
+  return u * u * (3 - 2 * u);
+}
+
+/** Longitudinal bundles converge on both tendons. Shortening preserves belly volume. */
+function effector(response: number) {
+  const length = 1 - 0.28 * response;
+  const half = 0.91 * length;
+  const radius = (u: number) => (0.057 + 0.21 * Math.sin(Math.PI * u) ** 1.65) / Math.sqrt(length);
+  const spine = Array.from({ length: 17 }, (_, i): V3 => {
+    const x = (i / 8 - 1) * half;
+    return [MUSCLE[0] + x, MUSCLE[1] + x * 0.14, MUSCLE[2]];
+  });
+  const belly = tubeParts(spine, { radius, ref: [0, 0, 1], sides: 18 });
+  const bundles = [-1.12, -0.57, 0, 0.57, 1.12].map((angle) =>
+    tubeParts(spine.map(([x, y, z], i): V3 => {
+      const r = 0.96 * radius(i / 16);
+      return [x, y + r * Math.sin(angle), z + r * Math.cos(angle)];
+    }), { radius: (u) => 0.105 * radius(u), ref: [0, 0, 1], sides: 6 }));
+  const tendons = [-1, 1].map((s) => {
+    const end = spine[s < 0 ? 0 : spine.length - 1];
+    return vessel([end, [end[0] + s * 0.32, end[1] + s * 0.045, end[2]]],
+      { r0: radius(0) * 1.05, r1: 0.037, sides: 10, n: 4 });
+  });
+  return { belly, bundles: mergeParts(bundles), tendons: mergeParts(tendons) };
+}
+
+/** Cut skin, with branching free endings rising from the dermis to the surface. */
+function receptor() {
+  const face = SKIN[2] - 0.01;
+  const dermis = plate('reflex-dermis', [[5.47, -1.12], [5.92, -1.19], [6.43, -1.1],
+    [6.48, -0.8], [5.96, -0.85], [5.46, -0.79]], face, RZ - 0.24);
+  const epidermis = plate('reflex-epidermis', [[5.46, -0.79], [5.96, -0.85], [6.48, -0.8],
+    [6.48, -0.71], [5.96, -0.75], [5.46, -0.7]], face, RZ - 0.24);
+  const endings = mergeParts([-1, 0, 1].map((s) => vessel(
+    L([SKIN, [5.95 + 0.23 * s, -0.93, face + 0.02], [5.95 + 0.28 * s, -0.79, face + 0.02]], 6),
+    { r0: 0.025, r1: 0.012, sides: 6, n: 6 })));
+  return { dermis, epidermis, endings };
+}
 /** Sensory: receptor in the skin → ventral ramus → nerve → posterior root → its soma in the ganglion → into the posterior horn. */
 export const ARC_SENS: V3[] = L([SKIN, [5.1, -1.05, RZ + 0.05], [4.3, -0.48, RZ + 0.05], [3.3, 0.06, RZ + 0.05], JOIN, [2.5, 0.45, RZ + 0.06], SOMA_S, [1.6, 0.8, RZ + 0.06], [0.75, 0.74, RZ + 0.25], [0.6, 0.62, FZ], [0.42, 0.42, FZ], SOMA_I], 90);
 /** Interneuron: posterior horn → anterior horn. */
@@ -274,10 +322,13 @@ export function cordModel(pose: CordPose, o: CordOpts = {}) {
     }
     put('post-lets', 'sustraitxoak', mergeParts(plets), mixHex(yel, C19.sens, 0.45 * fn), yelD, { tissue: 'nerve', groups: ['atzeko-sustraia'] });
     put('ant-lets', 'sustraitxoak', mergeParts(alets), mixHex(yel, C19.motor, 0.45 * fn), yelD, { tissue: 'nerve', groups: ['aurreko-sustraia'] });
-    put('post-root', 'atzeko-sustraia', mergeParts(pr), mixHex(yel, C19.sens, 0.45 * fn), yelD, { tissue: 'nerve' });
-    put('ant-root', 'aurreko-sustraia', mergeParts(ar), mixHex(yel, C19.motor, 0.45 * fn), yelD, { tissue: 'nerve' });
-    put('ganglion', 'gongoil-errakideoak', mergeParts(gg), C19.ganglion, yelD, { tissue: 'nerve' });
-    put('nerve', 'nerbio-espinalak', mergeParts(nv), yel, yelD, { tissue: 'nerve' });
+    // Reveal the axons within the enclosing nerve only as the corresponding path fills.
+    const sheath = (g: number) => 1 - 0.63 * clamp01(g * 4);
+    const mixed = sheath(Math.max(pose.sens, pose.motor));
+    put('post-root', 'atzeko-sustraia', mergeParts(pr), mixHex(yel, C19.sens, 0.45 * fn), yelD, { tissue: 'nerve', opacity: sheath(pose.sens) });
+    put('ant-root', 'aurreko-sustraia', mergeParts(ar), mixHex(yel, C19.motor, 0.45 * fn), yelD, { tissue: 'nerve', opacity: sheath(pose.motor) });
+    put('ganglion', 'gongoil-errakideoak', mergeParts(gg), C19.ganglion, yelD, { tissue: 'nerve', opacity: sheath(pose.sens) });
+    put('nerve', 'nerbio-espinalak', mergeParts(nv), yel, yelD, { tissue: 'nerve', opacity: mixed });
     pts['atzeko-sustraia'] = [1.55, 0.76, RZ];
     pts['aurreko-sustraia'] = [1.75, -0.42, RZ];
     pts['gongoil-errakideoak'] = [GANG[0], GANG[1] + 0.25, RZ];
@@ -288,7 +339,7 @@ export function cordModel(pose: CordPose, o: CordOpts = {}) {
       const vr = mergeParts([1, -1].map((s) => vessel(L(VENTRAL_RAMUS, 18).map((q) => X(s, q)), { r0: 0.13, r1: 0.09, sides: 12 }, rami)));
       // Its branches out to the body (the notes do not name them: they belong to the spinal nerve).
       put('ramus-d', 'nerbio-espinalak', dr, yel, yelD, { tissue: 'nerve' });
-      put('ramus-v', 'nerbio-espinalak', vr, yel, yelD, { tissue: 'nerve' });
+      put('ramus-v', 'nerbio-espinalak', vr, yel, yelD, { tissue: 'nerve', opacity: mixed });
     }
   }
 
@@ -355,19 +406,26 @@ export function cordModel(pose: CordPose, o: CordOpts = {}) {
   // ———— the reflex arc ————
   const sens = clamp01(pose.sens), inter = clamp01(pose.inter), motor = clamp01(pose.motor);
   if (sens + inter + motor > 0.001 || (pose.ends ?? 0) > 0.01) {
-    put('skin', 'larruazala', blobParts({ center: SKIN, radii: [0.32, 0.12, 0.3], rings: 10, sides: 14 }), '#f1c7a8', '#8a5a40', { tissue: 'skin' });
-    put('muscle', 'muskulu-ildaskatuak', blobParts({ center: MUSCLE, radii: [0.32, 0.55, 0.3], rings: 12, sides: 16 }), motor > 0.97 ? '#e8524c' : '#c97f78', C19.muscleDeep, { tissue: 'muscle' });
+    const { dermis, epidermis, endings } = receptor();
+    put('skin', 'larruazala', dermis, '#eab595', '#8a5a40', { tissue: 'skin', calm: true });
+    put('epidermis', 'larruazala', epidermis, '#ffdcc0', '#b18569', { tissue: 'skin', calm: true, outline: false });
+    put('endings', 'neurona-sentsitiboa', endings, C19.sens, C19.sensDeep, { tissue: 'nerve', calm: true, outline: false });
+    const response = reflexResponse(motor, pose.replay);
+    const { belly, bundles, tendons } = effector(response);
+    put('muscle', 'muskulu-ildaskatuak', belly, mixHex('#b95a50', '#e8524c', response), C19.muscleDeep, { tissue: 'muscle', calm: true });
+    put('bundles', 'muskulu-ildaskatuak', bundles, '#ffad92', '#b55245', { tissue: 'muscle', outline: false, calm: true });
+    put('tendons', 'muskulu-ildaskatuak', tendons, '#fff1db', '#bb9486', { tissue: 'tendon', calm: true });
     pts['larruazala'] = SKIN;
     pts['muskulu-ildaskatuak'] = MUSCLE;
     const neuron = (key: string, id: string, line: V3[], g: number, color: string, deep: string, soma: V3 | null, somaR = 0.12) => {
       if (g <= 0.001) return;
       const parts: (Parts | null)[] = [vessel(line, { r0: 0.045, r1: 0.045, bulb: 0.8, bulbLen: 0.12, sides: 10, n: line.length }, g)];
       if (soma) parts.push(blobParts({ center: soma, radii: [somaR, somaR, somaR * 0.7], rings: 10, sides: 12 }));
-      put(key, id, mergeParts(parts), color, deep, { tissue: 'nerve' });
+      put(key, id, mergeParts(parts), color, deep, { tissue: 'nerve', calm: true });
     };
     neuron('n-sens', 'neurona-sentsitiboa', ARC_SENS, sens, C19.sens, C19.sensDeep, sens > 0.45 ? SOMA_S : null, 0.15);
     neuron('n-inter', 'interneurona', ARC_INTER, inter, C19.inter, mixHex(C19.inter, '#000000', 0.5), inter > 0.02 ? SOMA_I : null, 0.07);
-    neuron('n-motor', 'motoneurona', ARC_MOTOR, motor, C19.motor, C19.motorDeep, SOMA_M, 0.1);
+    neuron('n-motor', 'motoneurona', ARC_MOTOR, motorTravel(motor), C19.motor, C19.motorDeep, SOMA_M, 0.1);
     pts['neurona-sentsitiboa'] = [4.3, -0.48, RZ + 0.1];
     pts['interneurona'] = [0.36, -0.08, FZ];
     pts['motoneurona'] = SOMA_M;

@@ -2,7 +2,7 @@ import { add, mix3, type V3 } from '@/lib/three-d/math';
 import { G16 } from './tones';
 import { curve3 } from '@/lib/three-d/mesh';
 import type { Item3 } from '@/lib/three-d/scene';
-import { cupShell, plate, vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
+import { arcLengths, cupShell, plate, pointAt, vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
 import { blobParts, mixHex } from '@/components/scenes/week10/model3d';
 import { UC } from '@/components/scenes/week15/uro-model';
 import { GC16 } from './gonad-model';
@@ -67,6 +67,13 @@ const X0 = 0.9;
 const TESTIS_PATH = L([[X0, 1.4, -1.1], [X0, 0.0, -0.98], [X0, -1.45, -0.35], [X0, -1.78, 0.75], [X0, -2.6, 1.35], [X0, -3.05, 1.4]], 50);
 const RING: V3 = [X0, -1.6, 1.05];
 const SCROTUM: V3 = [X0, -3.0, 1.45];
+const TESTIS_ARC = arcLengths(TESTIS_PATH);
+const TESTIS_LENGTH = TESTIS_ARC[TESTIS_ARC.length - 1];
+// Preserve the third-month pose shared by stages 14 and 15 at the pelvic floor.
+const PELVIC_ARC = TESTIS_ARC[Math.floor(TESTIS_ARC.length / 2)];
+const GUB_PATH = [...TESTIS_PATH.map(p => add(p, [0, -0.36, 0])), add(SCROTUM, [0, -0.71, 0])];
+const GUB_ARC = arcLengths(GUB_PATH);
+const GUB_LENGTH = GUB_ARC[GUB_ARC.length - 1];
 
 /** The cut plane, seen from the embryo's left: the plate's own (u, v) = (−z, y), its front towards +x. */
 const SAGITTAL = { u: [0, 0, -1] as V3, v: [0, 1, 0] as V3, w: [1, 0, 0] as V3 };
@@ -138,7 +145,8 @@ export function descentModel(pose: DescentPose, o: DescentOpts = {}) {
   }
 
   // ———— the testis going down, the gubernaculum from it to the scrotum's skin ————
-  const T = TESTIS_PATH[Math.round(down * (TESTIS_PATH.length - 1))];
+  const travelled = down <= 0.5 ? PELVIC_ARC * down * 2 : lerp(PELVIC_ARC, TESTIS_LENGTH, down * 2 - 1);
+  const T = pointAt(TESTIS_PATH, TESTIS_ARC, travelled);
   ball('testis', 'barrabila', T, [0.28, 0.42, 0.3], mixHex(GC16.gonad, '#d9f2ee', 0.6), 1, { groups: ['gonadak'], deep: GC16.gonadDeep });
   pts['barrabila'] = add(T, [0.3, 0.2, 0.15]);
   // The tunica vaginalis's visceral layer: a cup on the testis, open towards the viewer.
@@ -152,13 +160,11 @@ export function descentModel(pose: DescentPose, o: DescentOpts = {}) {
   // pelvic floor, through the ring), so the testis following it is what shortens it.
   const gk = (1 - 0.35 * down) * (1 - clamp01(pose.gubGone));
   if (gk > 0.06) {
-    const N = TESTIS_PATH.length;
-    const i = Math.round(down * (N - 1));
-    const end = add(SCROTUM, [0, -0.62, 0]);
-    const way = TESTIS_PATH.slice(Math.min(N - 1, i + 6), N - 1).filter((_, k) => k % 3 === 0);
-    const line = L([add(T, [0, -0.36, 0]), ...way, end], 28);
-    vess('gub', 'gubernakulua', line, GUB, { r0: 0.12 * gk, r1: 0.2 * gk, flare: 0.35, flareLen: 0.2 }, 1, { tissue: 'mesenchyme', deep: '#4b5563' });
-    pts['gubernakulua'] = add(line[Math.round(line.length * 0.45)], [0.25, 0, 0]);
+    // The lower pole traces the translated path, so it travels the same distance. The far end stays in the skin.
+    const alongCord = (u: number) => pointAt(GUB_PATH, GUB_ARC, lerp(travelled, GUB_LENGTH, u));
+    const line = Array.from({ length: 28 }, (_, i) => alongCord(i / 27));
+    vess('gub', 'gubernakulua', line, GUB, { r0: 0.12 * gk, r1: 0.2 * gk, flare: 0.35, flareLen: 0.2, capEnd: false }, 1, { tissue: 'mesenchyme', deep: '#4b5563' });
+    pts['gubernakulua'] = add(alongCord(0.45), [0.25, 0, 0]);
   }
   // The vas deferens trailing behind the testis to the pelvis (purple, topic 15's mesonephric duct).
   // Once the testis is through the wall, the vas runs back up through the inguinal canal into the pelvis.

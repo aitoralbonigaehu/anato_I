@@ -7,6 +7,7 @@ import { polygon2 } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { blobParts, mixHex, routeLength, vesselRouteOf } from '@/components/scenes/week10/model3d';
 import { cap2, cellsOf, circ, clamp01, cut, inter, len, lerp, path2, planeSlab, putter, q, ss, uni, type Basis, type Dim } from '@/components/scenes/week23/kit';
+import { retinalSection, retinalVessels, vitreousSection } from './fundus';
 import { C24, G24 } from './tones';
 
 /**
@@ -24,7 +25,8 @@ import { C24, G24 } from './tones';
  *   2..3 they open again (26th week).
  * - `pupil` the pupil's radius (0 narrow, 1 wide: the iris's muscles); `focus` the lens rounder (0, the ciliary muscle
  *   pulling less) or thinner (1, pulling on the ligament); `aqueous` the aqueous humour's flow (`flow` is time);
- *   `light` rays through the transparent front to the retina; `press` glaucoma: the pressure up, ganglion cells lost.
+ *   `light` rays through the transparent front to the retina; `press` the episode of raised pressure;
+ *   `relief` the subsequent improvement in drainage, independent of the ganglion cells already lost.
  */
 
 export interface GlobePose {
@@ -38,6 +40,7 @@ export interface GlobePose {
   aqueous: number;
   light: number;
   press: number;
+  relief: number;
   /** The retina's central artery and vein in the optic nerve, branching over the retina (after the hyaloid artery). */
   central: number;
   /** The extrinsic muscles (on the sclera), shown. */
@@ -49,9 +52,11 @@ export interface GlobePose {
   flow: number;
 }
 /** The grown eye. */
-export const GLOBE0: GlobePose = { layers: 0, hyal: 0, antC: 1, pm: 0, lids: 3, pupil: 0.45, focus: 0.5, aqueous: 0, light: 0, press: 0, central: 0, ext: 0, detach: 0, origin: 0, flow: 0 };
+export const GLOBE0: GlobePose = { layers: 0, hyal: 0, antC: 1, pm: 0, lids: 3, pupil: 0.45, focus: 0.5, aqueous: 0, light: 0, press: 0, relief: 0, central: 0, ext: 0, detach: 0, origin: 0, flow: 0 };
 export interface GlobeOpts {
   dim?: Dim;
+  /** Follow production and outflow separately in the chambers lesson. */
+  drainage?: boolean;
 }
 
 const L = (kps: readonly V3[], n = 20) => curve3(kps as V3[], n);
@@ -60,8 +65,8 @@ export const EYE = (u: number, v: number, off = -0.03): V3 => [off, v, u];
 const LO: [number, number] = [-2.3, 0];
 const HI: [number, number] = [1.4, 1.3];
 /** Revolved half a turn about the axis (z), the kept half at x > 0 (medial): its cut faces the viewer at −x (`lift`: standing that proud of the others' cut). */
-const turn = (key: string, deps: readonly number[], f: F2, h = 0.012, lift = 0): Parts => {
-  const m = cachedMesh(key, [...deps, h, lift], () => revolveProfile(f, LO, HI, h, { center: [-lift, 0, 0], axis: [0, 0, 1], ref: [0, -1, 0], a0: 0, a1: Math.PI, seg: 40 }));
+const turn = (key: string, deps: readonly number[], f: F2, h = 0.012, lift = 0, lo = LO, hi = HI): Parts => {
+  const m = cachedMesh(key, [...deps, h, lift], () => revolveProfile(f, lo, hi, h, { center: [-lift, 0, 0], axis: [0, 0, 1], ref: [0, -1, 0], a0: 0, a1: Math.PI, seg: 40 }));
   return { mesh: m, hit: m };
 };
 
@@ -82,8 +87,6 @@ const NERVE_HOLE = notBehind(-0.85, 0.19);
 const RETINA = inter(ring(0.985, 0.04), below(0.55), NERVE_HOLE);
 /** The pigment layer (the cup's outer layer), between the retina and the choroid. */
 const PIGMENT = inter(ring(1.035, 0.01), below(0.6), NERVE_HOLE);
-/** Where the retina comes off the choroid when `detach`: a patch of the back wall, above. */
-const DET_C: [number, number] = [-0.42, 0.9];
 /** The blind retina: the cup's front fifth, over the ciliary body. */
 const RETINA_BLIND = inter(ring(1.0, 0.025), above(0.55), below(0.74));
 /** Inside the sclera's inner face: the uvea (ciliary body, iris) never runs into the sclera. */
@@ -103,13 +106,39 @@ const lensOf = (focus: number): F2 => {
   return (u, v) => (r((u - LENS_U) / a, v / b) - 1) * Math.min(a, b);
 };
 const IRIS_U = 0.835;
+export const pupilRadius = (pupil: number) => lerp(0.14, 0.34, q(clamp01(pupil), 12));
 /** Half the pupil disc's thickness (wider than the iris, so it reads and can be pointed at). */
 const PUPIL_W = 0.035;
-const irisOf = (pupil: number): F2 => inter((u) => Math.abs(u - IRIS_U) - 0.022, (_u, v) => v - 0.8, (_u, v) => lerp(0.14, 0.34, pupil) - v, IN_SCL);
+const RAY_HEIGHT = 0.12;
+const RAY_WIDTH = 0.016;
+const LIGHT_CELLS = cellsOf(8, 0);
+const irisOf = (pupil: number): F2 => inter((u) => Math.abs(u - IRIS_U) - 0.022, (_u, v) => v - 0.8, (_u, v) => pupilRadius(pupil) - v, IN_SCL);
 /** Inside the cornea, in front of the iris and the lens. */
 const ANT_ALL: F2 = inter((u, v) => r(u - CORNEA_C, v) - (R_CORNEA - 0.04), (u) => IRIS_U + 0.022 - u);
 const LIDS_B: Basis = { o: [0.55, 0, 0], e1: [0, 0, 1], e2: [0, 1, 0] };
-const DROPS = cellsOf(14, 0.03);
+const DROPS = cellsOf(9, 0.004);
+// The arrow and the moving droplets share a route through the pupil. The
+// second part runs along the inner face of the cornea to the chamber angle.
+export const aqueousPath = L([
+  EYE(0.76, 0.61, -0.07), EYE(0.77, 0.43, -0.07), EYE(0.8, 0.25, -0.07),
+  EYE(IRIS_U, 0.19, -0.07), EYE(0.95, 0.22, -0.07), EYE(1.02, 0.39, -0.07),
+  EYE(0.95, 0.56, -0.07), EYE(0.87, 0.68, -0.07), EYE(0.855, 0.84, -0.07),
+], 48);
+const aqueousRoute = vesselRouteOf(aqueousPath);
+const dropsAlongPath = aqueousPath.filter((_, i) => i % 6 === 1);
+const dropParts = dropsAlongPath.map(center =>
+  blobParts({ center, radii: [0.016, 0.016, 0.016], rings: 6, sides: 8 }));
+const stationaryDrops = mergeParts(dropParts);
+// The last quarter approaches the chamber angle. Keep the canal anatomically
+// intact: the number of drops passing this point represents the outflow.
+export const chamberPath = aqueousPath.slice(0, 37);
+const chamberRoute = vesselRouteOf(chamberPath);
+const outletRoute = vesselRouteOf(aqueousPath.slice(chamberPath.length - 1));
+const chamberCells = cellsOf(7, 0.004);
+const outletCells = cellsOf(3, 0.004);
+const chamberDrops = mergeParts(dropParts.slice(0, 6));
+const outletDrops = mergeParts(dropParts.slice(6));
+export const drainageLoss = (p: GlobePose) => ss(0, 0.35, p.press) * (1 - ss(0, 0.85, p.relief));
 
 export function globeModel(pose: GlobePose, o: GlobeOpts) {
   const items: Item3[] = [];
@@ -131,22 +160,21 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   put('cornea', 'kornea', turn('gl24-cornea', [], cut(CORNEA, SCHLEMM)), O(C24.cornea, mixHex(NC, SE, 0.5)), C24.corneaDeep, { tissue: 'membrane', opacity: 0.8, groups: ['esklerotika'] });
   put('choroid', 'koroidea', turn('gl24-choroid', [], CHOROID), O(mixHex(C24.choroid, '#e6a8a0', 0.25 * (1 - layers)), NC), C24.choroidDeep, { tissue: 'vessel', groups: ['ubea'] });
   const det = q(clamp01(pose.detach), 8);
-  const ZONE = circ(DET_C[0], DET_C[1], 0.36);
-  const DET = det > 0.02 ? inter(ring(0.99 - 0.17 * det, 0.04), circ(DET_C[0] * (1 - 0.17 * det), DET_C[1] * (1 - 0.17 * det), 0.36)) : null;
-  const press = q(clamp01(pose.press), 8);
-  // Glaucoma: the ganglion cells lost in a patch of the retina (no light reaches the brain from there).
-  const PATCH = press > 0.02 ? inter(RETINA, (u, v) => r(u + 0.55, v - 0.82) - 0.32 * press) : null;
-  const retinaF = cut(RETINA, ...(det > 0.02 ? [ZONE] : []), ...(PATCH ? [PATCH] : []));
-  put('retina', 'erretina', turn('gl24-retina', [det > 0.02 ? 1 : 0, q(press, 8)], retinaF), O(C24.retina, NE), C24.retinaDeep, { tissue: 'neural', groups: ['ikusmen-erretina'] });
-  if (DET) {
-    put('detached', 'erretinaren-desprendimendua', turn('gl24-det', [det], DET), mixHex(C24.retina, '#8a7a9a', 0.35), C24.retinaDeep, { tissue: 'neural', groups: ['erretina'] });
-    pts['erretinaren-desprendimendua'] = EYE(DET_C[0] * (1 - 0.17 * det) + 0.05, DET_C[1] * (1 - 0.17 * det) - 0.1);
+  // Loss follows impaired drainage and remains when the pressure is relieved.
+  const damage = q(ss(0.3, 1, pose.press), 8);
+  const PATCH = damage > 0.02 ? inter(RETINA, (u, v) => r(u + 0.55, v - 0.82) - 0.32 * damage) : null;
+  const retina = turn('gl24-retina', [damage], PATCH ? cut(RETINA, PATCH) : RETINA);
+  const { attached, detached, anchor } = retinalSection(retina.mesh, det);
+  put('retina', 'erretina', { mesh: attached, hit: attached }, O(C24.retina, NE), C24.retinaDeep, { tissue: 'neural', groups: ['ikusmen-erretina'] });
+  if (detached && anchor) {
+    put('detached', 'erretinaren-desprendimendua', { mesh: detached, hit: detached }, mixHex(C24.retina, '#8a7a9a', 0.35 * det), C24.retinaDeep, { tissue: 'neural', groups: ['erretina'] });
+    pts['erretinaren-desprendimendua'] = anchor;
   }
   put('pigment', 'pigmentu-geruza', turn('gl24-pig', [], PIGMENT, 0.006), O(C24.pigment, NE), C24.pigmentDeep, { tissue: 'epithelium' });
   pts['pigmentu-geruza'] = EYE(-0.922, 0.47);
   put('retina-blind', 'erretina-itsua', turn('gl24-retina-b', [], RETINA_BLIND), O(mixHex(C24.retina, '#d8c8e8', 0.4), NE), C24.retinaDeep, { tissue: 'neural', groups: ['erretina'] });
   if (PATCH) {
-    put('patch', 'zelula-ganglionarrak', turn('gl24-patch', [q(press, 8)], PATCH, 0.01), '#4a4458', '#1a1820', { tissue: 'neural' });
+    put('patch', 'zelula-ganglionarrak', turn('gl24-patch', [damage], PATCH, 0.01), '#4a4458', '#1a1820', { tissue: 'neural' });
     pts['zelula-ganglionarrak'] = EYE(-0.55, 0.817);
   }
   pts['esklerotika'] = EYE(-0.45, 1.13);
@@ -164,27 +192,45 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   pts['irisa'] = EYE(IRIS_U, 0.62);
   pts['begi-niniaren-muskuluak'] = EYE(IRIS_U, lerp(0.14, 0.34, pupil) + 0.1);
   pts['ubea'] = EYE(0.35, 1.04);
-  // The pupil: the hole in the iris, drawn as a dark disc filling it so it can be pointed at; while the
-  // pupillary membrane still closes it (pm ≥ 0.5) the membrane fills the same disc instead.
-  const pm = clamp01(pose.pm);
-  const PUPIL: F2 = cut(inter((u) => Math.abs(u - IRIS_U) - PUPIL_W, (_u, v) => v - lerp(0.14, 0.34, pupil)), LENS);
-  if (pm < 0.5) {
-    put('pupil', 'begi-ninia', turn('gl24-pupil', [pupil, focus], PUPIL, 0.006), '#2a2838', '#0e0d16', { tissue: 'membrane', opacity: 0.55 });
-    pts['begi-ninia'] = EYE(IRIS_U, 0.035);
+  // The iris stays fixed. The dark, pickable opening and the remaining rim
+  // share one boundary. Trace the thin rim in a small, finer window.
+  const radius = pupilRadius(pupil);
+  const opening = radius * (1 - q(clamp01(pose.pm), 6));
+  const PUPIL: F2 = cut(inter((u) => Math.abs(u - IRIS_U) - PUPIL_W, (_u, v) => v - radius), LENS);
+  const pupilPart = (key: string, field: F2) => {
+    const deps = [pupil, focus, opening];
+    if (opening === radius || !opening) return turn(key, deps, field, 0.006);
+    const h = Math.min(0.006, opening / 2, (radius - opening) / 2);
+    return turn(key, deps, field, h, 0, [0.79, 0], [0.88, 0.35]);
+  };
+  if (opening > 0) {
+    const clear = opening === radius ? PUPIL : inter(PUPIL, (_u, v) => v - opening);
+    put('pupil', 'begi-ninia', pupilPart('gl24-pupil', clear), '#2a2838', '#0e0d16', { tissue: 'membrane', opacity: 0.55 });
+    pts['begi-ninia'] = EYE(IRIS_U, Math.min(0.035, opening / 2));
+  }
+  if (opening < radius) {
+    const membrane = inter(PUPIL, (_u, v) => opening - v);
+    put('pm', 'begi-niniaren-mintza', pupilPart('gl24-pm', membrane), mixHex(G24.mes, C24.artery, 0.3), G24.mesDeep, { tissue: 'membrane' });
+    pts['begi-niniaren-mintza'] = EYE(IRIS_U, (opening + radius) / 2);
   }
   // The lens and its suspensory ligament.
   put('lens', 'kristalinoa', turn('gl24-lens', [focus], LENS), O(mixHex(C24.lens, '#ffffff', 0.45), SE), C24.lensDeep, { tissue: 'membrane', opacity: 0.92 });
   pts['kristalinoa'] = EYE(LENS_U, 0.18);
   const eq = lerp(0.39, 0.43, focus);
-  const LIG = uni(cap2(LENS_U, eq - 0.02, 0.7, 0.8, 0.012), cap2(LENS_U + 0.06, eq - 0.05, 0.78, 0.8, 0.01), cap2(LENS_U - 0.06, eq - 0.05, 0.66, 0.83, 0.01));
+  // Relaxed zonules bow slightly. Under tension they straighten while the
+  // equator widens and the anterior and posterior lens surfaces flatten.
+  const sag = 0.04 * (1 - focus);
+  const zonule = (u: number, v: number, x: number, y: number) =>
+    path2([[u, v], [lerp(u, x, 0.5) - sag, lerp(v, y, 0.5)], [x, y]], u === LENS_U ? 0.021 : 0.012);
+  const LIG = uni(zonule(LENS_U, eq - 0.02, 0.7, 0.8), zonule(LENS_U + 0.06, eq - 0.05, 0.78, 0.8), zonule(LENS_U - 0.06, eq - 0.05, 0.66, 0.83));
   put('lig', 'euspen-lotailua', turn('gl24-lig', [focus], cut(LIG, CILIARY), 0.008), C24.ligament, '#8a7a4a', { tissue: 'tendon' });
-  pts['euspen-lotailua'] = EYE(0.66, (eq + 0.8) / 2);
+  pts['euspen-lotailua'] = EYE(lerp(LENS_U, 0.7, 0.5) - sag, lerp(eq - 0.02, 0.8, 0.5), 0);
 
   // The chambers: anterior (green), posterior (yellow), the vitreous (pale).
   const antC = clamp01(pose.antC);
   const ANT = cut(ANT_ALL, LENS, IRIS, PUPIL);
   const POST = cut(inter((u) => Math.max(0.62 - u, u - (IRIS_U - 0.022)), (_u, v) => v - 0.84), LENS, CILIARY, IRIS, LIG, PUPIL);
-  const VIT = cut(inter((u, v) => r(u, v) - 0.95, below(0.62)), LENS, CILIARY, POST, ...(DET ? [DET] : []));
+  const VIT = cut(inter((u, v) => r(u, v) - 0.945, below(0.62)), LENS, CILIARY, LIG, POST);
   if (antC < 0.98) {
     const MES = cut(ANT, (u, v) => r(u - 0.98, v - 0.3) - 0.5 * antC);
     put('ant-mes', 'mesenkima', turn('gl24-ant-mes', [q(antC, 12), pupil, focus], MES), G24.mes, G24.mesDeep, { tissue: 'mesenchyme' });
@@ -197,17 +243,14 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   }
   put('post', 'atzeko-ganbara', turn('gl24-post', [pupil, focus], POST, 0.01), C24.post, C24.postDeep, { tissue: 'membrane', opacity: 0.75 });
   pts['atzeko-ganbara'] = EYE(0.76, 0.5);
-  put('vit', 'gorputz-beirakara', turn('gl24-vit', [focus, det], VIT, 0.02), C24.vitreous, C24.vitreousDeep, { tissue: 'membrane', opacity: 0.55, ground: true });
+  const vitreous = turn('gl24-vit', [focus, pupil], VIT, 0.02).mesh;
+  const gel = det ? cachedMesh('gl24-vit-detached', [focus, pupil, det], () => vitreousSection(vitreous, det)) : vitreous;
+  const vesselView = o.dim?.ids.includes('erretinaren-erdiko-arteria') ? o.dim.k : 0;
+  put('vit', 'gorputz-beirakara', { mesh: gel, hit: gel }, C24.vitreous, C24.vitreousDeep, { tissue: 'membrane', opacity: lerp(0.55, 0.15, vesselView), ground: true });
   pts['gorputz-beirakara'] = EYE(-0.3, 0.45);
-  put('schlemm', 'schlemm-hodia', turn('gl24-schlemm', [], SCHLEMM, 0.006), C24.vein, C24.veinDeep, { tissue: 'vessel' });
+  const loss = o.drainage ? drainageLoss(pose) : 0;
+  put('schlemm', 'schlemm-hodia', turn('gl24-schlemm', [], SCHLEMM, 0.006), loss ? mixHex(C24.vein, '#ffb257', loss) : C24.vein, C24.veinDeep, { tissue: 'vessel' });
   pts['schlemm-hodia'] = EYE(0.855, 0.84);
-
-  // The pupillary membrane across the pupil, in front of the lens.
-  if (pm >= 0.5) {
-    const PM = PUPIL;
-    put('pm', 'begi-niniaren-mintza', turn('gl24-pm', [q(pm, 6), pupil, focus], PM, 0.006), mixHex(G24.mes, C24.artery, 0.3), G24.mesDeep, { tissue: 'membrane', opacity: 0.4 + 0.6 * pm });
-    pts['begi-niniaren-mintza'] = EYE(IRIS_U, 0.1);
-  }
 
   // The hyaloid artery (embryo) or the hyaloid canal it leaves in the vitreous (adult).
   const hyal = clamp01(pose.hyal);
@@ -231,15 +274,13 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   pts['nerbio-optikoa'] = EYE(-1.75, 0.12);
   const central = clamp01(pose.central) * (1 - hyal);
   if (central > 0.02) {
-    const art = L([[-0.05, 0.05, -2.25], [-0.05, 0.05, -1.05], [-0.05, 0.4, -0.92], [-0.05, 0.75, -0.62], [-0.05, 0.92, -0.25]], 20);
-    const vein = L([[-0.06, -0.05, -2.25], [-0.06, -0.05, -1.05], [-0.06, -0.4, -0.92], [-0.06, -0.75, -0.62], [-0.06, -0.92, -0.25]], 20);
-    // Solid, running in from the nerve along their path (not a glass fade-in); the dots ride the growing tips.
-    const cg = q(central, 16);
-    const ci = Math.max(1, Math.min(9, Math.floor((art.length - 1) * cg * 0.95)));
-    put('cra', 'erretinaren-erdiko-arteria', vessel(art, { r0: 0.036, r1: 0.024, sides: 8, n: 20 }, cg), C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
-    put('crv', 'erretinaren-erdiko-zaina', vessel(vein, { r0: 0.038, r1: 0.026, sides: 8, n: 20 }, cg), C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
-    pts['erretinaren-erdiko-arteria'] = art[ci];
-    pts['erretinaren-erdiko-zaina'] = vein[ci];
+    const growth = q(central, 16);
+    const art = retinalVessels(1, growth, det);
+    const vein = retinalVessels(-1, growth, det);
+    put('cra', 'erretinaren-erdiko-arteria', art.parts, C24.artery, C24.arteryDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
+    put('crv', 'erretinaren-erdiko-zaina', vein.parts, C24.vein, C24.veinDeep, { tissue: 'vessel', opacity: ss(0.02, 0.15, central) });
+    pts['erretinaren-erdiko-arteria'] = art.anchor;
+    pts['erretinaren-erdiko-zaina'] = vein.anchor;
   }
 
   // The extrinsic muscles: on the sclera, back towards the orbit's apex (above and below the cut, the medial half).
@@ -269,24 +310,28 @@ export function globeModel(pose: GlobePose, o: GlobeOpts) {
   // Flows: the aqueous humour, light.
   const aq = clamp01(pose.aqueous);
   if (aq > 0.01) {
-    const aqLine = L([EYE(0.78, 0.67, -0.06), EYE(0.8, 0.55, -0.06), EYE(0.8, 0.28, -0.06), EYE(0.9, 0.2, -0.06), EYE(0.98, 0.45, -0.06), EYE(0.92, 0.72, -0.06), EYE(0.84, 0.78, -0.06)], 30);
-    const route = vesselRouteOf(aqLine);
-    const aqDrops = aqLine.filter((_, i) => i % 3 === 1);
-    // The same flow held still (the flat picture has no stream): drops along its way.
-    const drops = mergeParts(aqDrops.map((c) => blobParts({ center: c, radii: [0.03, 0.03, 0.03], rings: 6, sides: 8 })));
-    put('aq-drops', 'humore-urtsua', drops, '#3aa0e0', '#14506a', { tissue: 'membrane', opacity: 0.85 * ss(0, 0.15, aq) });
-    items.push({ key: 'aq', id: 'humore-urtsua', mesh: cachedBlob({ center: [0, 0, 0], radii: [0.025, 0.025, 0.025], rings: 6, sides: 8 }), color: '#3aa0e0', deep: '#14506a', tissue: 'membrane', stream: { route, phase: pose.flow * (0.6 / routeLength(route)), grow: aq, ...DROPS } });
-    pts['humore-urtsua'] = aqDrops[3];
+    const drop = cachedBlob({ center: [0, 0, 0], radii: [0.016, 0.016, 0.016], rings: 6, sides: 8 });
+    const stream = (key: string, route: Float32Array, cells: typeof DROPS, dots: Parts | null, strength = 1) => {
+      put(`${key}-drops`, 'humore-urtsua', dots, '#3aa0e0', '#14506a', { tissue: 'membrane', opacity: 0.75 * ss(0, 0.15, aq) * strength });
+      items.push({ key, id: 'humore-urtsua', mesh: drop, color: '#3aa0e0', deep: '#14506a', tissue: 'membrane', stream: { route, phase: pose.flow * (0.6 / routeLength(route)), grow: aq * strength, ...cells } });
+    };
+    if (o.drainage) {
+      stream('aq', chamberRoute, chamberCells, chamberDrops);
+      stream('aq-out', outletRoute, outletCells, outletDrops, 1 - 0.82 * loss);
+    } else stream('aq', aqueousRoute, DROPS, stationaryDrops);
+    pts['humore-urtsua'] = dropsAlongPath[4];
   }
-  const light = clamp01(pose.light);
-  if (light > 0.01) {
-    for (const [k, y] of [[0, 0.12], [1, -0.12]] as const) {
-      const route = vesselRouteOf(L([[-0.05, y, 3.0], [-0.05, y, 1.25], [-0.05, y * 0.6, LENS_U], [-0.05, -y * 0.3, -0.95]], 20));
+  // Let even the outer edge of both rays clear the membrane before any
+  // light crosses. The clearance uses the same radius as the visible cut.
+  const light = clamp01(pose.light) * ss(RAY_HEIGHT + RAY_WIDTH, Math.min(radius, 0.18), opening);
+  if (light > 0.02) {
+    for (const [k, y] of [[0, RAY_HEIGHT], [1, -RAY_HEIGHT]] as const) {
       const ray = L([[-0.05, y, 3.0], [-0.05, y, 1.25], [-0.05, y * 0.6, LENS_U], [-0.05, -y * 0.3, -0.95]], 20);
-      put(`ray${k}`, 'argi-izpiak', vessel(ray, { r0: 0.016, r1: 0.016, sides: 8, n: 20, ref: [0, 1, 0] }), C24.light, C24.lightDeep, { tissue: 'membrane', opacity: 0.6 * light });
-      items.push({ key: `light${k}`, id: 'argi-izpiak', mesh: cachedBlob({ center: [0, 0, 0], radii: [0.03, 0.03, 0.09], rings: 6, sides: 8 }), color: C24.light, deep: C24.lightDeep, tissue: 'membrane', stream: { route, phase: pose.flow * (1.2 / routeLength(route)), grow: light, ...cellsOf(8, 0.0) } });
+      const route = vesselRouteOf(ray);
+      put(`ray${k}`, 'argi-izpiak', vessel(ray, { r0: RAY_WIDTH, r1: RAY_WIDTH, sides: 8, n: 20, ref: [0, 1, 0] }), C24.light, C24.lightDeep, { tissue: 'membrane', opacity: 0.6 * light });
+      items.push({ key: `light${k}`, id: 'argi-izpiak', mesh: cachedBlob({ center: [0, 0, 0], radii: [0.03, 0.03, 0.09], rings: 6, sides: 8 }), color: C24.light, deep: C24.lightDeep, tissue: 'membrane', stream: { route, phase: pose.flow * (1.2 / routeLength(route)), grow: light, ...LIGHT_CELLS } });
     }
-    pts['argi-izpiak'] = [-0.05, 0.12, 2.2];
+    pts['argi-izpiak'] = [-0.05, RAY_HEIGHT, 2.2];
   }
   pts['begia'] = pts['erretina'];
   return { items, pts };

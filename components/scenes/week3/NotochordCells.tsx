@@ -4,6 +4,9 @@ import { Arrow, C, Destination, Journey, Label, Note, OnTop, Part, clamp, lerp, 
 import { useId } from 'react';
 import { f1 } from './common';
 import { Callout, LitCell, LitDefs, tint } from './gastroKit';
+import { NB, notochordRoll, rollPoint } from './notochord-roll';
+
+export { NB };
 
 /**
  * 16–18. egunak — notochord, cell by cell, in two linked panels.
@@ -18,9 +21,6 @@ import { Callout, LitCell, LitDefs, tint } from './gastroKit';
  *   them), proliferate and roll up into a solid cord that detaches (notochord), the endoderm closes
  *   underneath, and the notochord then signals to the ectoderm above (neural induction).
  */
-
-/** Step windows of the 'notokorda' stage (shared with the sagittal and transverse views). */
-export const NB = { migrate: 0.1, reach: 0.3, canal: 0.4, plate: 0.48, rod: 0.6, close: 0.72, extent: 0.8, induce: 0.88 } as const;
 
 /* ——— A: sagittal strip ——— */
 const SX0 = 204;
@@ -46,7 +46,10 @@ function cordX(i: number, t: number) {
   const f = n <= 1 ? 1 : (n - i) / n;
   return lerp(X_NODE - 10, front(t), f);
 }
-const cordY = (i: number, t: number) => lerp(MID_Y + (i % 2 ? 4 : -4), ENDO_Y + 6, seg(t, NB.plate, NB.plate + 0.08));
+const cordY = (i: number, t: number) => {
+  if (t >= NB.rod) return lerp(ENDO_Y + 6, MID_Y + 1, notochordRoll(t).rise);
+  return lerp(MID_Y + (i % 2 ? 4 : -4), ENDO_Y + 6, seg(t, NB.plate, NB.plate + 0.08));
+};
 
 /** Followed cord cells: the first one out (it reaches the prechordal plate) and the one that settles at line B. */
 const FOLLOW_A = [0, 7];
@@ -78,7 +81,7 @@ const MIDX = 500;
 const N_PLATE = 6;
 const N_ROD = 8;
 /** The closed ring: radius of the rolled plate, and where the detached notochord settles. */
-const ROD_R = ((N_ROD - 1) * 23) / (Math.PI * 2 * ((N_ROD - 1) / N_ROD));
+const ROD_R = (N_ROD * 23) / (Math.PI * 2);
 const ROD_Y = B_LANE + 6;
 
 /** Prenotochordal cells reach the cut once the cord's front has crossed it. */
@@ -91,8 +94,7 @@ const arriveAt = (t: number) => clamp((X_CUT + 20 - front(t)) / 60);
  */
 function bCell(j: number, t: number): Pt {
   const plate = seg(t, NB.plate, NB.plate + 0.09);
-  const fold = seg(t, NB.rod, NB.rod + 0.08);
-  const lift = seg(t, NB.rod + 0.07, NB.close);
+  const { rod: fold, lift } = notochordRoll(t);
   const ang = (j / N_PLATE) * Math.PI * 2 + 0.4;
   const cl: Pt = [MIDX + Math.cos(ang) * 15, B_LANE + Math.sin(ang) * 11];
   const slot: Pt = [MIDX + (j - (N_PLATE - 1) / 2) * TH, B_ENDO];
@@ -101,12 +103,8 @@ function bCell(j: number, t: number): Pt {
   // Roll the row (now N_ROD cells) up into a closed ring: the arc bends until it closes.
   const half = N_PLATE / 2;
   const k = j >= N_PLATE ? half + (j - N_PLATE) : j < half ? j : j + (N_ROD - N_PLATE);
-  const L = (N_ROD - 1) * 23;
-  const theta = Math.max(0.001, fold * Math.PI * 2 * ((N_ROD - 1) / N_ROD));
-  const R = L / theta;
-  const phi = -theta / 2 + (theta * k) / (N_ROD - 1);
-  const cy = lerp(B_ENDO - R, ROD_Y, lift);
-  const ring: Pt = fold < 0.02 ? [MIDX + (k - (N_ROD - 1) / 2) * 23, B_ENDO] : [MIDX + R * Math.sin(phi), cy + R * Math.cos(phi)];
+  const [dx, dy] = rollPoint((2 * k + 1) / N_ROD - 1, fold, ROD_R);
+  const ring: Pt = [MIDX + dx, lerp(B_ENDO, ROD_Y + ROD_R, lift) + dy];
   if (j >= N_PLATE) return ring;
   const m = seg(fold, 0, 0.3);
   return [lerp(p[0], ring[0], m), lerp(p[1], ring[1], m)];
@@ -137,8 +135,8 @@ const STEPS: [number, string, string][] = [
 /** Strip A: midline sagittal section (cranial left). */
 function Strip({ t, reduced }: { t: number; reduced?: boolean }) {
   const plate = seg(t, NB.plate, NB.plate + 0.08);
-  const rod = seg(t, NB.rod, NB.rod + 0.08);
-  const close = seg(t, NB.close, NB.close + 0.07);
+  const { rod, close } = notochordRoll(t);
+  const cordTop = cordY(0, t) - lerp(6, 9, rod);
   const canal = seg(t, NB.canal, NB.canal + 0.05) * (1 - seg(t, NB.close, NB.close + 0.06));
   const extent = seg(t, NB.extent, NB.extent + 0.03) * (1 - seg(t, NB.induce, NB.induce + 0.03));
   const induce = seg(t, NB.induce, NB.induce + 0.04);
@@ -237,14 +235,14 @@ function Strip({ t, reduced }: { t: number; reduced?: boolean }) {
         <Part id={rod > 0.5 ? 'notokorda' : plate > 0.5 ? 'notokorda-plaka' : 'zelula-prenotokordalak'}>
           {rod > 0.02 && (
             <g opacity={rod}>
-              <rect x={X_HEAD} y={f1(lerp(ENDO_Y, MID_Y - 8, rod))} width={X_NODE - 14 - X_HEAD} height={f1(lerp(12, 18, rod))} rx={8} fill={C.notochord} stroke="rgba(40,10,70,0.7)" />
-              <rect x={X_HEAD} y={f1(lerp(ENDO_Y, MID_Y - 8, rod))} width={X_NODE - 14 - X_HEAD} height={f1(lerp(12, 18, rod))} rx={8} fill="url(#nc-shine)" />
+              <rect x={X_HEAD} y={f1(cordTop)} width={X_NODE - 14 - X_HEAD} height={f1(lerp(12, 18, rod))} rx={8} fill={C.notochord} stroke="rgba(40,10,70,0.7)" />
+              <rect x={X_HEAD} y={f1(cordTop)} width={X_NODE - 14 - X_HEAD} height={f1(lerp(12, 18, rod))} rx={8} fill="url(#nc-shine)" />
             </g>
           )}
           {Array.from({ length: N_CORD }, (_, i) => {
             const x = cordX(i, t);
             if (x === null) return null;
-            const y = lerp(MID_Y + (i % 2 ? 4 : -4), ENDO_Y + 6, plate);
+            const y = cordY(i, t);
             return <ellipse key={i} cx={f1(x)} cy={f1(y)} rx={lerp(9, 6, plate)} ry={lerp(6.5, 5.5, plate)} fill={C.notochord} opacity={1 - rod} stroke="rgba(40,10,70,0.7)" strokeWidth={0.8} />;
           })}
         </Part>
@@ -295,11 +293,9 @@ function Strip({ t, reduced }: { t: number; reduced?: boolean }) {
 function Section({ t, reduced }: { t: number; reduced?: boolean }) {
   const arrive = arriveAt(t);
   const plate = seg(t, NB.plate, NB.plate + 0.09);
-  const fold = seg(t, NB.rod, NB.rod + 0.08);
+  const { rod: fold, lift, close } = notochordRoll(t);
   const bud = seg(t, NB.rod, NB.rod + 0.04);
   const glowId = useId();
-  const lift = seg(t, NB.rod + 0.07, NB.close);
-  const close = seg(t, NB.close, NB.close + 0.07);
   const induce = seg(t, NB.induce, NB.induce + 0.04);
 
   // Endoderm opens a gap for the plate cells, keeps it while the plate rolls up, then closes.
@@ -486,8 +482,7 @@ export function NotochordCells({ t, reduced }: SceneProps) {
   const cordA: Pt = (() => {
     const want = lerp(X_HEAD + 40, X_NODE - 60, 0.3);
     if (t >= NB.rod + 0.04) {
-      const rod = seg(t, NB.rod, NB.rod + 0.08);
-      return [want, lerp(ENDO_Y, MID_Y - 8, rod) + lerp(12, 18, rod) / 2];
+      return [want, cordY(0, t)];
     }
     let best: Pt = [X_NODE - 20, MID_Y];
     let d = Infinity;

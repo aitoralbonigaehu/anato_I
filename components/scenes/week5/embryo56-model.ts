@@ -180,6 +180,29 @@ function limbOf(K: readonly [LimbKey, LimbKey, LimbKey], d: Day): Solid & { j: V
 
 /** One span of days (42–48 from the mesh of day 42, 48–56 from that of day 56): the same points at its two ends. */
 interface Ends { mesh: Mesh; at: [{ pos: Float32Array; nrm: Float32Array }, { pos: Float32Array; nrm: Float32Array }] }
+
+/** Distal half of a section through the middle of the hand plate. Sample only
+ * on the worker, keeping the wrist down even when the arm bends between days. */
+function handSection({ field, plate, tips, gaps }: ReturnType<typeof limbOf>) {
+  const [aim, across] = plate.ax;
+  const local = (p: V3): [number, number] => [dot(sub(p, plate.c), across), dot(sub(p, plate.c), aim)];
+  const edge = Array.from({ length: 81 }, (_, i) => {
+    const theta = PI * (i / 80 - 0.5);
+    const dir = add(mul(aim, Math.cos(theta)), mul(across, Math.sin(theta)));
+    return local(surfaceAlong(field, plate.c, dir, 0.65).p);
+  });
+  return { edge, rays: tips.map(local), grooves: gaps.map(local) };
+}
+
+export function handDetail(day: number) {
+  const [a, b] = geoOf(EMBRYO56).on;
+  const k = Math.round(Math.max(0, Math.min(1, day)) * 80) / 80;
+  const blend = (name: keyof ReturnType<typeof handSection>) => a.hand[name].map(([x, y], i) => {
+    const [u, v] = b.hand[name][i];
+    return [lerp(x, u, k), lerp(y, v, k)] as const;
+  });
+  return { edge: blend('edge'), rays: blend('rays'), grooves: blend('grooves'), depth: ss(0.5, 0.95, k) };
+}
 /** A limb, by its named stretches ('' = the rest). */
 type Limb = [Record<string, Ends>, Record<string, Ends>];
 const REG = ['nose', 'jaw', 'heart', 'liver', 'nape', 'skin'] as const;
@@ -189,7 +212,7 @@ export interface Embryo56 {
   arm: Limb;
   leg: Limb;
   /** What lies on the skin, per day. */
-  on: { mesh: Record<string, Mesh>; pts: Record<string, V3> }[];
+  on: { mesh: Record<string, Mesh>; pts: Record<string, V3>; hand: ReturnType<typeof handSection> }[];
 }
 
 const both2 = (m: Mesh): Mesh => merge([m, mirrorX(m)]);
@@ -350,6 +373,7 @@ function detail(d: Day, B: ReturnType<typeof bodyOf>, A: ReturnType<typeof limbO
   pts.ipurdia = surfaceAlong(B.field, to3(d, AXIS[d][5]), [0, -1, 0], 3).p;
 
   return {
+    hand: handSection(A),
     mesh: {
       eye: disc(eye, R * 1.05, 0.05),
       lens: disc({ p: add(eye.p, mul(eye.n, 0.03)), n: eye.n }, R * 0.5, 0.05),

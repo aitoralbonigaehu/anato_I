@@ -115,7 +115,6 @@ const HOVER_KNOWN = new Set<string>([
   '16|kanpo-genitalak-emeak|1|baginaren-zuloa:1|pick', // → baginaren-bestibulua
   '16|kanpo-genitalak-emeak|1|kanpoko-uretra-zuloa:1|pick', // → baginaren-bestibulua
   '16|obarioa|2|kortex-kordoiak:2|pick', // → gonadak
-  '16|semen-bidea|0|hodixka-eferenteak:0|rim', // → epididimoa
   '16|semen-bidea|1|prostataren-utrikulua:1|rim', // → uretra-prostatikoa, gernu-maskuria
   '17|bigarren-arkua-muskuluak|3|estilohioideoa:3|rim', // → digastrikoaren-atzeko-sabela
   '17|bigarren-arkua|1|reichert-kartilagoa:1|pick', // → lotailu-estilohioideoa
@@ -123,7 +122,6 @@ const HOVER_KNOWN = new Set<string>([
   '17|hezurtze-motak|1|hezur-espikulak:1|rim', // → mesenkima
   '17|josturak-fontanelak|3|atzeko-fontanela:3|pick', // → mintza
   '17|josturak-fontanelak|4|aurreko-fontanela:4|pick', // → mintza
-  '17|lehen-arkua-kartilagoak|1|baraila:1|pick', // → ezer ez
   '18|aho-sabai-gandorrak|3|aho-sabaiko-errafea:3|rim', // → aho-sabai-gandorrak
   '18|aurpegia-hasiera|0|estomodeoa:0|rim', // → barail-luzapena
   '18|esne-behin-betiko|3|agenesia:3|pick', // → baraila
@@ -131,7 +129,6 @@ const HOVER_KNOWN = new Set<string>([
   '18|guruinen-jaisketa|3|laringeko-kartilagoak:3|pick', // → ezer ez
   '18|guruinen-jaisketa|3|tiroide-lobuluak:3|pick', // → ezer ez
   '18|hortzaren-geruzak|4|zementoa:4|rim', // → zementoblastoak
-  '18|hortzaren-geruzak|4|zementoblastoak:4|rim', // → mesenkima
   '18|lehen-poltsa|0|lehen-poltsa:0|rim', // → lehen-arraildura
   '18|maxilar-arteko-segmentua|3|aho-sabaiko-errafea:3|rim', // → aho-sabai-gandorrak
   '18|mihiaren-sustraia|2|ildo-terminala:2|rim', // → kupula, mihiaren-gorputza

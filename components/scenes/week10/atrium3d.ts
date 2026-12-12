@@ -191,7 +191,8 @@ function buildAtriumModel(s: AtriumState): AtriumModel {
     const vr = 0.06 * s.valves;
     const VALVE = { thin: 1, color: '#a78bfa', deep: '#5b3fb8' };
     if (s.rightTopGone < 0.99) items.push({ key: 'rv-top', id: 'eskuineko-zain-balbula', ...ridge(rim(8, 84, 0.955), vr), ...VALVE, tissue: 'epithelium', opacity: s.valves * (1 - s.rightTopGone) });
-    if (s.lowSplit < 0.99) items.push({ key: 'rv-low', id: 'eskuineko-zain-balbula', ...ridge(rim(-84, 8, 0.955), vr), ...VALVE, tissue: 'epithelium', opacity: s.valves * (1 - s.lowSplit) });
+    // The upper portion disappears. The lower one is carried forward by
+    // the two leaflets below, preserving both halves of the original rim.
     pts['eskuineko-zain-balbula'] = rim(-30, -30, 0.955, 1)[0];
     // The left valve and the spurium slide onto the septum (its posterior edge, φ ≈ 120) and merge there.
     const shift = -(O.phi - 120) * s.toSeptum;
@@ -262,16 +263,41 @@ function buildAtriumModel(s: AtriumState): AtriumModel {
   opening('ivc', 'beheko-kaba-zaina', IVC, s.holes, [-0.2, -2.7, -0.8]);
   opening('cs', 'sinu-koronarioa', CS, s.holes, [1.25, -1.1, -1.05]);
 
-  // From the right valve's lower part: the valves of the IVC and of the coronary sinus (crescents above them).
-  if (s.lowSplit > 0.01) {
-    const crescent = (o: { phi: number; th: number; ea: number; eb: number }, grow: number) =>
-      along([[o.phi + o.ea * 1.2, o.th - 2], [o.phi + o.ea * 0.5, o.th - o.eb - 4 * grow], [o.phi - o.ea * 0.5, o.th - o.eb - 4 * grow], [o.phi - o.ea * 1.2, o.th - 2]], 0.96, 16);
-    const ivcV = crescent(IVC, s.lowSplit);
-    const csV = crescent(CS, s.lowSplit);
-    items.push({ key: 'ivc-valve', id: 'beheko-kabaren-balbula', ...ridge(ivcV, 0.055), color: '#a78bfa', deep: '#5b3fb8', tissue: 'epithelium', thin: 1, opacity: s.lowSplit });
-    items.push({ key: 'cs-valve', id: 'sinu-koronarioaren-balbula', ...ridge(csV, 0.04), color: '#a78bfa', deep: '#5b3fb8', tissue: 'epithelium', thin: 1, opacity: s.lowSplit });
-    pts['beheko-kabaren-balbula'] = ivcV[8];
-    pts['sinu-koronarioaren-balbula'] = csV[8];
+  // Two adjoining arcs of the SAME lower valve become the two leaflets.
+  // Interpolate on the chamber's angular coordinates, not through its lumen.
+  if (s.valves > 0.01) {
+    const k = s.lowSplit;
+    const leaflet = (key: string, id: string, o: typeof IVC, a: number, b: number, r: number) => {
+      const surface = (u: number, v: number) => {
+        const old = deg(lerp(a, b, u));
+        const angle = deg(lerp(165, 15, u));
+        const arch = Math.sin(Math.PI * u);
+        const phi = lerp(O.phi + ea0 * Math.cos(old), o.phi + o.ea * Math.cos(angle), k);
+        const th = lerp(O.th - O.eb * Math.sin(old), o.th - o.eb * Math.sin(angle), k);
+        // Hinge at the wall and a free margin curving into the chamber.
+        return wall(phi, th + 0.55 * o.eb * k * arch * v, lerp(0.975, 0.955 - 0.085 * k * arch, v));
+      };
+      const path = Array.from({ length: 17 }, (_, i) => surface(i / 16, 1));
+      const lip = ridge(path, lerp(0.06, r, k) * s.valves);
+      const partId = k > 0.01 ? id : 'eskuineko-zain-balbula';
+      items.push({
+        key, id: partId, groups: k < 0.99 ? ['eskuineko-zain-balbula'] : undefined,
+        mesh: merge([grid(16, 5, surface, C), lip.mesh]),
+        hit: merge([grid(8, 2, surface, C), lip.hit]),
+        color: '#a78bfa', deep: '#5b3fb8', tissue: 'epithelium', thin: 1, opacity: s.valves,
+      });
+      if (k > 0.01) pts[id] = path[8];
+      if (o === IVC) pts['eskuineko-zain-balbula'] = path[8];
+      return path;
+    };
+    const ivc = leaflet('ivc-valve', 'beheko-kabaren-balbula', IVC, -44, 8, 0.024);
+    const cs = leaflet('cs-valve', 'sinu-koronarioaren-balbula', CS, -84, -44, 0.017);
+    if (k < 0.72) {
+      // Keep the remaining bridge attached to the two moving margins.
+      const seam = Array.from({ length: 7 }, (_, i) => mix3(cs[15], ivc[1], i / 6));
+      const remaining = 1 - k / 0.72;
+      items.push({ key: 'rv-low', id: 'eskuineko-zain-balbula', ...ridge(seam, 0.06 * s.valves * remaining), color: '#a78bfa', deep: '#5b3fb8', tissue: 'epithelium', thin: 1, opacity: s.valves * remaining });
+    }
   }
 
   // The crista terminalis between the two parts, and the sinus node at its top.

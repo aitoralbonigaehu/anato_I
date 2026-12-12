@@ -17,12 +17,12 @@ export interface Formation {
   highlight?: readonly string[];
 }
 
-// Evidence: Cleavage.tsx (CAV_SEG/P_SEG), Day8.tsx, Day9.tsx (W),
+// Evidence: Cleavage.tsx (B_SEG), Conceptus3D.tsx (SEG), Day8.tsx, Day9.tsx (W),
 // Day11_12.tsx (W), Gastrulation.tsx/GastrulationCells.tsx (GB),
 // NotochordCells.tsx (NB), Neurulation.tsx (neuralAt/crestAppear),
 // Stage2Somites.tsx (dayFor), Cord.tsx (trunkWrap/upWrap).
 export const FORMATIONS: readonly Formation[] = [
-  { structure: 'morula', week: 1, stage: 'segmentazioa', view: 'zelulak', beat: 3, start: .52, end: .8 },
+  { structure: 'morula', week: 1, stage: 'segmentazioa', view: 'zelulak', beat: 3, start: .62, end: .8249 },
   { structure: 'blastozistoa', week: 1, stage: 'blastozistoa', view: 'mozketa', beat: 3, start: .28, end: .7 },
   { structure: 'blastozelea', week: 1, stage: 'blastozistoa', view: 'mozketa', beat: 2, start: .28, end: .7 },
   { structure: 'zitotrofoblastoa', week: 2, stage: 'eguna-8', view: 'mozketa', beat: 0, start: 0, end: .2 },

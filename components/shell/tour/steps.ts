@@ -188,7 +188,7 @@ export const BEL_STOPS: Stop[] = [
   {
     id: 'sistemak',
     title: 'Aukeratu sistema',
-    text: 'Irudiak sistemaka daude. «Fusionatuak»: irudi bera, kopia guztietako izenak batera.',
+    text: 'Irudiak sistemaka daude eta «Fusionatuak» atalean geruzak batera edo banaka ikus ditzakezu. «Loturak» atalean, alderatu bi irudi eta errepasatu hutsak.',
     targets: [{ ids: ['bel-sistemak'] }],
   },
   {
@@ -200,7 +200,7 @@ export const BEL_STOPS: Stop[] = [
   {
     id: 'irudia',
     title: 'Esploratu',
-    text: 'Pasatu sagua izen baten gainetik: haren egitura argitzen da. Klikatu izena gorriz edo laranjaz markatzeko (ez dakit / zalantza).',
+    text: 'Pasatu sagua irudiaren edo izenaren gainetik egitura argitzeko eta sakatu hautapena finkatzeko. Erabili laster-marka gorriz edo laranjaz markatzeko.',
     targets: [{ ids: ['bel-irudia'] }],
   },
   {

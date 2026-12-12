@@ -28,7 +28,7 @@ vec3 normalAt(vec3 p){
  vec2 e=vec2(.046,0.);
  return normalize(vec3(distAt(p+e.xyy)-distAt(p-e.xyy),distAt(p+e.yxy)-distAt(p-e.yxy),distAt(p+e.yyx)-distAt(p-e.yyx)));
 }
-float pulse(float t){float a=fract((t-7.5)*1.42);return exp(-pow((a-.19)/.11,2.))+.22*exp(-pow((a-.45)/.14,2.));}
+float pulse(float t){float a=fract((t-7.5)*1.42);return exp(-pow(abs(a-.19)/.11,2.))+.22*exp(-pow(abs(a-.45)/.14,2.));}
 void main(){
  vec3 rd=forward(),ro=centre-9.*rd+((gl_FragCoord.x-viewBox.x)*rightward()+(gl_FragCoord.y-viewBox.y)*upward())/viewBox.z;
  vec3 inv=1./(rd+vec3(.000001)),a=(lo-ro)*inv,b=(hi-ro)*inv;
@@ -63,16 +63,19 @@ void main(){
  float grazing=pow(.5+.5*dot(n,key),2.0),thin=exp(-1.12*thickness);
  float wrap=clamp((dot(n,fill)+.48)/1.48,0.,1.);
  float shade=exp(-2.9*max(0.,-distAt(p+fill*.49)));
- vec3 ivory=vec3(.89,.82,.79),warm=vec3(1.,.66,.40);
+ vec3 ivory=vec3(.91,.66,.54),warm=vec3(1.,.48,.21);
  vec3 col=ivory*(.047+.43*wrap*shade)+warm*thin*(.28+.82*grazing);
- col+=warm*rim*(.42+1.32*grazing);
+ // Cool reflected light below, warm transmission on the upper edge.
+ vec3 edge=mix(vec3(.13,.74,.98),warm,smoothstep(-.78,.44,dot(n,upward())));
+ col+=edge*rim*(.66+1.32*grazing);
+ col+=vec3(.035,.105,.135)*pow(max(0.,dot(n,-upward())),2.);
  col+=ivory*(.08+.13*wrap)*(1.-exp(-thickness));
  col+=somites*vec3(.66,.34,.26)+cord*vec3(.12,.16,.22);
  // Hemoglobin absorbs the shorter wavelengths. Both depth and diffuse
  // excitation contribute, so the buried pulse has no projected edge.
  float perfusion=1.-exp(-blood*(2.5+.29*pulse(beatTime)));
  col*=exp(-perfusion*vec3(.10,1.03,.86));
- col+=vec3(.24,.010,.023)*perfusion;
+ col+=vec3(.48,.028,.018)*perfusion*(.6+.78*pulse(beatTime));
  vec3 reflected=reflect(rd,n);
  float wet=pow(max(0.,dot(reflected,normalize(vec3(-.32,.60,.73)))),22.);
  col+=ivory*wet*.24;
@@ -80,8 +83,12 @@ void main(){
  col*=1.-.24*exp(-dot(eye*vec3(3.,6.,6.),eye*vec3(3.,6.,6.)));
  float focus=focusRegion==1.?somites*3.:focusRegion==2.?blood*1.8:focusRegion==3.?
     exp(-pow((p.y+3.10)/.72,2.)-pow((p.z-2.28)/.43,2.)):0.;
- col+=vec3(.55,.27,.09)*clamp(focus,0.,1.);
- col=pow(1.-exp(-1.48*col),vec3(.60));
+ if(focusRegion>0.){
+   float lit=clamp(focus*1.6,0.,1.);
+   col*=.42+.58*lit;
+   col+=lit*(focusRegion==1.?vec3(.14,.72,1.05):vec3(1.,.28,.05)*(.68+.55*pulse(beatTime)));
+ }
+ col=pow(1.-exp(-1.75*col),vec3(.78));
  float alpha=reveal*smoothstep(0.,.055,thickness)*(.88+.12*(1.-thin));
  pixel=vec4(col*alpha,alpha);
 }`;

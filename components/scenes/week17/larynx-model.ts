@@ -1,7 +1,7 @@
 import { add, cross, mix3, mul, norm, sub, type V3 } from '@/lib/three-d/math';
 import { curve3, grid, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
-import { vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
+import { arcLengths, pointAt, vessel, type Parts, type VesselOptions } from '@/lib/three-d/organic';
 import { capsule, deformBy, ellipsoid, mirrorX, smin, surfaceMesh, type SDF } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, tubeParts } from '@/components/scenes/week10/model3d';
@@ -53,11 +53,20 @@ const ss = (a: number, b: number, x: number) => {
 const smax = (a: number, b: number, k: number) => -smin(-a, -b, k);
 const L = (kps: readonly V3[], n = 24) => curve3(kps as V3[], n);
 const X = (s: number, p: V3): V3 => [s * p[0], p[1], p[2]];
-const at = (line: readonly V3[], f: number): V3 => {
-  const g = clamp01(f) * (line.length - 1);
-  const i = Math.min(line.length - 2, Math.floor(g));
-  return mix3(line[i], line[i + 1], g - i);
-};
+
+// Trace the innervation from X at one speed along all paths. This is a
+// reading direction on the finished anatomy, not a developmental timeline.
+function nervePath(keys: V3[], n: number, start = 0) {
+  const line = L(keys, n);
+  const lengths = arcLengths(line);
+  const length = lengths[lengths.length - 1];
+  return { line, start, length, at: (u: number) => pointAt(line, lengths, u * length) };
+}
+const vagus = nervePath([[1.86, 5.3, -1.92], [2.0, 3.6, -1.78], [1.96, 1.2, -1.82], [2.03, -1.4, -1.7], [1.95, -4.3, -1.5]], 28);
+const branch = (u: number, keys: V3[], n: number) => nervePath([vagus.at(u), ...keys], n, vagus.length * u);
+const sln = branch(0.146, [[1.96, 3.05, -1.2], [1.64, 2.32, -0.6], [1.22, 2.02, -0.22], [1.0, 2.06, -0.08]], 20);
+const rln = branch(0.94, [[1.78, -4.5, -1.5], [1.3, -4.38, -1.3], [0.92, -3.3, -0.92], [0.84, -2.2, -0.88], [0.92, -1.42, -0.76]], 26);
+const traceLength = Math.max(vagus.length, sln.start + sln.length, rln.start + rln.length);
 
 /** A sculpted part: the surface of `f` inside a box, with a coarse copy for pointing. */
 const sculpt = (kind: string, f: SDF, lo: V3, hi: V3, step: number, hitStep = step * 2.5): Parts => ({
@@ -399,10 +408,6 @@ export function larynxModel(pose: LarynxPose, o: LarynxOpts = {}) {
     const off = !!dim && !!id && !NEUTRAL.has(id) && !lit(id, extra.groups);
     items.push({ key, id, ...parts, color: off ? mixHex(color, '#938c8e', 0.36 * k) : color, deep: off ? mixHex(deep, '#4d4648', 0.36 * k) : deep, tissue: 'cartilage', calm: true, ...extra });
   };
-  const vess = (key: string, id: string | undefined, line: V3[], color: string, deep: string, prof: VesselOptions, g = 1, extra: Partial<Item3> = {}) => {
-    if (g <= 0.01) return;
-    put(key, id, vessel(line, { ref: [0, 0, 1], sides: 12, ...prof }, g), color, deep, extra);
-  };
   /** A spindle of muscle along a line, grown from its start. */
   const spindle = (key: string, id: string, keys: V3[], r: number, color: string, deep: string, g: number) => {
     if (g <= 0.01) return;
@@ -475,7 +480,8 @@ export function larynxModel(pose: LarynxPose, o: LarynxOpts = {}) {
   pts['trakea'] = [0.56, RING_Y0 - 3 * RING_DY, CR_C + 0.62];
 
   // ———— the pharynx behind, running on into the oesophagus ————
-  const ph = clamp01(pose.pharynx) * (1 - open);
+  // Clear the posterior view before the intrinsic muscle is labelled.
+  const ph = clamp01(pose.pharynx) * (1 - ss(0, 0.5, open));
   put('pharynx', 'faringea', PHARYNX(), '#e8bcab', '#96685a', { tissue: 'mesenchyme', opacity: ss(0, 0.6, ph) });
   if (ph > 0.3) pts['faringea'] = [0.62, 2.0, -1.95 - 0.64 * Math.sqrt(1 - (0.62 / 1.22) ** 2) + 0.02];
 
@@ -551,25 +557,22 @@ export function larynxModel(pose: LarynxPose, o: LarynxOpts = {}) {
       spindle(`int-lca${s}`, id, [X(s, [0.9, -1.22, -0.22]), X(s, [0.84, -0.86, -0.62]), X(s, [0.64, -0.5, -0.98])], 0.075, tone, ARCH_DEEP.vi, intr);
       spindle(`int-ta${s}`, id, [X(s, [0.07, -0.26, 0.84]), X(s, [0.2, -0.3, 0.2]), X(s, [0.24, -0.36, -0.5])], 0.085, tone, ARCH_DEEP.vi, intr);
     }
-    if (intr > 0.3) pts[id] = X(-1, along(pca(0.5), 0.5));
+    if (intr > 0.3) pts[id] = X(-1, along(pca(0.5), 0.5 * intr));
   }
 
   // ———— the vagus and its two branches (a left one: the side the camera sees) ————
-  const nv = clamp01(pose.nerve);
-  if (nv > 0.01) {
+  const distance = clamp01(pose.nerve) * traceLength;
+  if (distance > 0) {
     const light = (c: string) => mixHex(c, '#ffffff', 0.25);
-    const vagus = L([[1.86, 5.3, -1.92], [2.0, 3.6, -1.78], [1.96, 1.2, -1.82], [2.03, -1.4, -1.7], [1.95, -4.3, -1.5]], 28);
-    // The upper branch leaves high and enters between the hyoid and the thyroid; the lower one turns back below and climbs in the groove between trachea and oesophagus.
-    const sln = L([[1.99, 3.9, -1.79], [1.96, 3.05, -1.2], [1.64, 2.32, -0.6], [1.22, 2.02, -0.22], [1.0, 2.06, -0.08]], 20);
-    const rln = L([[1.97, -3.72, -1.53], [1.78, -4.5, -1.5], [1.3, -4.38, -1.3], [0.92, -3.3, -0.92], [0.84, -2.2, -0.88], [0.92, -1.42, -0.76]], 26);
-    vess('vagus', 'bagoa', vagus, TISSUE.nerve, TISSUE.nerveDeep, { r0: 0.095, r1: 0.08, n: 28, sides: 12 }, nv, { tissue: 'nerve' });
-    vess('sln', 'goiko-laringe-nerbioa', sln, light(ARCH.iv), ARCH_DEEP.iv, { r0: 0.075, r1: 0.055, n: 20, sides: 10 }, nv, { tissue: 'nerve' });
-    vess('rln', 'laringe-atzerakaria', rln, light(ARCH.vi), ARCH_DEEP.vi, { r0: 0.075, r1: 0.055, n: 26, sides: 10 }, nv, { tissue: 'nerve' });
-    if (nv > 0.3) {
-      pts['bagoa'] = at(vagus, 0.72);
-      pts['goiko-laringe-nerbioa'] = at(sln, 0.45);
-      pts['laringe-atzerakaria'] = at(rln, 0.68);
-    }
+    const trace = (key: string, id: string, path: typeof vagus, color: string, deep: string, prof: VesselOptions, anchor: number) => {
+      const g = clamp01((distance - path.start) / path.length);
+      if (g <= 0.01) return;
+      put(key, id, vessel(path.line, { ref: [0, 0, 1], n: path.line.length, ...prof }, g), color, deep, { tissue: 'nerve' });
+      pts[id] = path.at(Math.min(g, anchor));
+    };
+    trace('vagus', 'bagoa', vagus, TISSUE.nerve, TISSUE.nerveDeep, { r0: 0.095, r1: 0.08, sides: 12 }, 0.72);
+    trace('sln', 'goiko-laringe-nerbioa', sln, light(ARCH.iv), ARCH_DEEP.iv, { r0: 0.075, r1: 0.055, sides: 10 }, 0.45);
+    trace('rln', 'laringe-atzerakaria', rln, light(ARCH.vi), ARCH_DEEP.vi, { r0: 0.075, r1: 0.055, sides: 10 }, 0.68);
   }
   return { items, pts };
 }

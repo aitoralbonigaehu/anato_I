@@ -1,12 +1,14 @@
 'use client';
 
 import { poseStage, type StageSpec } from '@/components/scenes/week14/common';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import type { At3 } from '@/components/kit/three/Stage3D';
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { KEYC } from './Coelom3D';
 import { COMMON7, CONT7, cam7 as cam } from './Trunk3D';
 import { CUT7, DEEP7 } from './coelom-model';
-import { PC, PE0, ROOM7, peritoneumModel, type PeritoPose } from './peritoneum-model';
+import { PC, PE0, ROOM7, colonFixation, peritoneumModel, type PeritoPose } from './peritoneum-model';
 import { TYPES } from './timing';
 import { TC, lerp, ss, type TrunkOpts } from './trunk-model';
 
@@ -56,6 +58,33 @@ export function staged(p: PeritoPose): PeritoPose {
   };
 }
 
+/** Fade the initial suspension in as it vacates that space. The contact line
+ * disappears with the two apposed layers, leaving the central mesentery intact. */
+function Fixation({ at, pose }: { at: At3; pose: PeritoPose }) {
+  const { fuse, tb } = pose;
+  const path = (points: V3[]) => 'M' + points.map((p) => {
+    const { x, y } = at(p);
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join('L');
+  const contact = ss(0.54, 0.67, fuse) * (1 - ss(0.72, 0.84, fuse));
+  return (
+    <g pointerEvents="none" fill="none" opacity={ss(0.09, 0.36, fuse)}>
+      {([-1, 1] as const).map((side) => {
+        const trace = colonFixation(fuse, tb, side);
+        const suspension = path([trace.root, trace.path[0]]);
+        return (
+          <g key={side}>
+            <path d={suspension} stroke="#fff0bd" strokeDasharray="4 4" strokeWidth={2} opacity={0.65} />
+            <path d={path(trace.outline) + 'Z'} stroke="#ffe0a2" strokeWidth={2} fill={PC.colon} fillOpacity={0.18} />
+            <MotionPath at={at} points={trace.path} color="#ffca72" />
+            {contact > 0 && <path d={path(trace.contact)} stroke="#fff8b6" strokeWidth={4} strokeLinecap="round" opacity={contact} />}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export const PERITO: Spec = {
   ...COMMON7,
   site: SITE,
@@ -66,6 +95,7 @@ export const PERITO: Spec = {
   caption: 'Abdomena 3Dn, zeharka moztuta eta goitik ikusita (dortsala goian)',
   keyTitle: 'Peritoneoa',
   key: [K.parietal, K.visceral, K.mesentery],
+  over: (t, at, pose) => t >= S_PERITO[5] && t < S_PERITO[6] ? <Fixation at={at} pose={pose} /> : null,
   steps: [
     {
       to: { fold: 0.9, shut: 1 },
@@ -132,7 +162,7 @@ export const PERITO: Spec = {
     {
       to: { bare: 0, fuse: 1 },
       run: [0.04, 0.86],
-      cam: above(0, 66, 3.1, [0, -0.48, 0]),
+      cam: above(0, 66, 3.75, [0, -0.48, 0.04]),
       names: [
         { id: 'peritoneo-atzeko-egiturak', sub: 'barrukoak ziren', from: 0.62 },
         { id: 'goranzko-kolona' },
@@ -140,7 +170,7 @@ export const PERITO: Spec = {
         { id: 'paretako-peritoneoa', small: true },
         { id: 'errai-peritoneoa', small: true },
       ],
-      note: 'Kolonen mesenterioa atzeko paretaren gainean etzan eta paretako peritoneoarekin fusionatzen da',
+      note: 'Kolonen mesenterioa paretako peritoneoarekin fusionatu eta desagertu egiten da',
     },
     {
       to: { fill: 1, glow: 1 },

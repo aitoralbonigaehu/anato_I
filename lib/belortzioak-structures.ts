@@ -3,7 +3,7 @@
  * figure it appears in, what lies next to it there, and (from content/belortzioak-links.json, built by
  * scripts/belortzioak-links.ts) what the notes and the atlas say about it.
  */
-import { BEL_SYSTEMS, sameKey, type BelItem, type BelPlate, type BelSystem } from '@/content/belortzioak';
+import { BEL_SYSTEMS, normalizeName, sameKey, type BelItem, type BelPlate, type BelSystem } from '@/content/belortzioak';
 
 type Pt = [number, number];
 
@@ -69,6 +69,47 @@ export function wordAlt(w: string): string {
 /** One structure across figures: `sameKey`, with the course's two spellings of a double r ("urorrektala" and
  * "urorektala") read as one. */
 export const structKey = (name: string) => sameKey(name).replace(/rr/g, 'r');
+
+// Name matching in the generated index also picks up the vertebral pedicle,
+// thyroid isthmus and sinovaginal bulbs. Those entries concern different drawings.
+const homonyms: Record<string, { id: string; topics: number[] }> = {
+  'p06:11': { id: 'pedikulua', topics: [3, 6] },
+  'p33:istmoa': { id: 'tiroide-istmoa', topics: [19] },
+  'p35:5': { id: 'bulbo-sinubaginalak', topics: [19] },
+};
+
+export function figureLinks(s: BelStructure, entry?: BelLinks): BelLinks | undefined {
+  const mismatch = homonyms[s.copies[0].item.key];
+  if (!entry || !mismatch || mismatch.id !== entry.id) return entry;
+  const notes = entry.notes.filter((n) => mismatch.topics.includes(n.topic));
+  return { name: entry.name, notes, mentions: notes.length, topics: [...new Set(notes.map((n) => n.topic))] };
+}
+
+/** Separate atlas references from groups explicitly printed on the same sheet.
+ * A short quiz answer or a word shared by two labels is not an atlas link. */
+export function figureRelations(s: BelStructure, structures: ReadonlyMap<string, BelStructure>, entry?: BelLinks) {
+  const atlas = new Map<string, string>();
+  for (const name of entry?.atlas?.related ?? []) {
+    const target = structures.get(structKey(name));
+    if (!target || target.key === s.key) continue;
+    const label = normalizeName(name);
+    if (target.copies.some(({ item }) => normalizeName(item.name) === label || normalizeName(item.name.replace(/\(.*?\)/g, '')) === label)) {
+      atlas.set(target.key, name);
+    }
+  }
+  const groups = new Map<string, Map<string, string>>();
+  for (const { plate, item } of s.copies) {
+    if (!item.group) continue;
+    for (const peer of plate.items) {
+      if (peer.group !== item.group) continue;
+      const key = structKey(peer.name);
+      if (key === s.key || !structures.has(key)) continue;
+      if (!groups.has(item.group)) groups.set(item.group, new Map());
+      groups.get(item.group)!.set(key, peer.name);
+    }
+  }
+  return { atlas, groups };
+}
 
 /** One entry per structure (`structKey`), with the name of its first copy. */
 export function linkKeys(items: { plate: BelPlate; item: BelItem }[]): Map<string, string> {

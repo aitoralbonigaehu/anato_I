@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, smoothPath, useScene, zoom, type Pt, type SceneProps } from '@/components/kit';
 import { Defs8, MesCell, Q, f1, inPoly, mesCells, mirror, morph, vis } from './common';
 
 /**
@@ -218,7 +218,8 @@ export function CranialBase({ t, reduced }: SceneProps) {
   const ear = seg(t, PIECE.peri.c0, PIECE.peri.c0 + 0.035);
   const sella = ossL(PIECE.hyp);
   // Push-in on the sphenoid body while the hypophyseal fossa and the gland take shape.
-  const push = seg(t, CB_T.hyp + 0.015, CB_T.hyp + 0.04) * (1 - seg(t, CB_T.trab - 0.03, CB_T.trab - 0.005));
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const push = seg(cameraTime, CB_T.hyp + 0.015, CB_T.hyp + 0.04) * (1 - seg(cameraTime, CB_T.trab - 0.03, CB_T.trab - 0.005));
   const z = zoom(CX, lerp(CY, SELLA[1], push), lerp(1, 2.9, push), 500, 320);
   const A = (p: Pt) => z.at(p[0], p[1]);
   const L = (p: Pt) => A(p);

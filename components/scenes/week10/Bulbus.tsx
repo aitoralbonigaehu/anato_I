@@ -1,6 +1,6 @@
 'use client';
 
-import { Label, Note, Part, rand, seg, smoothPath, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, rand, seg, smoothPath, type Pt, useScene, type SceneProps } from '@/components/kit';
 import { add, type V3 } from '@/lib/three-d/math';
 import { Defs10, Stream, T, f1, spline, vis } from './common';
 import { HeartView, Trail, cameraAt, orbit, type CalloutSpec } from './Heart3D';
@@ -42,7 +42,7 @@ export function BulbusScene({ t }: SceneProps) {
   const mid = { truncus: atU((U.sac + U.truncus) / 2), conus: atU((U.truncus + U.conus) / 2), proximal: atU((U.conus + U.proximal) / 2) };
   // Each sub-part in turn: the camera comes close to the one whose fate the step tells.
   const close = (target: V3) => orbit(-30, 12, 6.6, add(target, [0, 0, 0.1]), [40, 4]);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(-24, 16, 10, [-0.15, 0.6, -0.3], [40, 8])],
     [S6[1], orbit(-38, 8, 8.6, [-0.35, 0.55, 0.3], [40, 6])],
     [S6[2], close(mid.proximal)],

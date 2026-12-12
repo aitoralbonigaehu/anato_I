@@ -37,8 +37,7 @@
 .filters button i { width: 9px; height: 9px; border-radius: 50%; background: var(--tone); }
 .filters button[aria-pressed='true'] { background: var(--surface-3); border-color: #8a6f9f; color: var(--text); }
 .filters button:hover, .count button:hover { border-color: #ff875f; }
-.quiz { display: inline-flex; align-items: center; gap: 8px; }
-.quiz select { height: 34px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; padding: 0 10px; }
+.quiz { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .count { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 .count span { font: 12px var(--font-mono); }
 .count button { height: 30px; }

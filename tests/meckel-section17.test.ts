@@ -5,6 +5,7 @@ import { FirstArchBones17, SB1 } from '@/components/scenes/week17/Bones17';
 import { bonesModel, type BonesOpts, type BonesPose } from '@/components/scenes/week17/bones-model';
 import { meckelSection } from '@/components/scenes/week17/meckel-section';
 import { stages17d } from '@/content/weeks/week17d';
+import { headPaths } from '@/content/passage-head';
 import { add, dot, len, mul, sub, type V3 } from '@/lib/three-d/math';
 import type { Mesh } from '@/lib/three-d/mesh';
 import { clipped } from '@/lib/three-d/scene';
@@ -46,6 +47,17 @@ function distanceToSurface(mesh: Mesh, point: V3) {
 }
 
 describe('Meckel and mandibular ossification in transverse section', () => {
+  it('uses the same moving margin for the sentence and both comparison cuts', () => {
+    const ref = headPaths['w17/2.2.1/p3/s2'].find(([, id, k]) => id === stage.id && k === 2);
+    expect(ref?.[3]).toBe(holds[1].compareAt);
+    for (const station of [0, 1]) {
+      const current = meckelSection(stagePose(ref![3]!), station);
+      expect(current.front.length).toBeGreaterThan(0);
+      expect(current.bone.length).toBeGreaterThan(0);
+      expect(current.tissueAt(0, 0)).toBe('cartilage');
+    }
+  });
+
   it('keeps the cartilage separate as the adjacent bone forms, then loses the cartilage', () => {
     expect(holds.map((beat) => beat.compareLabel)).toEqual(['Hasiera', 'Hezurtzea', 'Endekapena']);
     for (const station of [0, 1]) {

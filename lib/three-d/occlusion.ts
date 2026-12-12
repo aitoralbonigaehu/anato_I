@@ -141,16 +141,20 @@ function sphereOf(pos: Float32Array, idx: Uint32Array | null, from = 0, to = 0):
   return { c, r: Math.hypot(x1 - c[0], y1 - c[1], z1 - c[2]) };
 }
 
-const bounds = new WeakMap<Item3['mesh'], Map<M4 | undefined, Bound>>();
+// A cell mesh can live for the whole course. Its transforms are specific to a
+// frame. Keep the untransformed bound with the mesh, but let each pose and its
+// world-space vertex buffer and acceleration tree expire together.
+type MeshBounds = { plain?: Bound; poses: WeakMap<M4, Bound> };
+const bounds = new WeakMap<Item3['mesh'], MeshBounds>();
 
 function boundOf(it: Item3): Bound {
   const mesh = it.hit ?? it.mesh;
   let per = bounds.get(mesh);
-  if (!per) bounds.set(mesh, (per = new Map()));
-  const hit = per.get(it.matrix);
+  if (!per) bounds.set(mesh, (per = { poses: new WeakMap() }));
+  const M = it.matrix;
+  const hit = M ? per.poses.get(M) : per.plain;
   if (hit) return hit;
   const P = mesh.pos;
-  const M = it.matrix;
   const pos = M ? new Float32Array(P.length) : P;
   if (M)
     for (let i = 0; i < P.length; i += 3) {
@@ -162,7 +166,8 @@ function boundOf(it: Item3): Bound {
   const chunks: Sphere[] = [];
   for (let k = 0; k < mesh.idx.length; k += CHUNK * 3) chunks.push(sphereOf(pos, mesh.idx, k, Math.min(mesh.idx.length, k + CHUNK * 3)));
   const b: Bound = { ...sphereOf(pos, null), pos, idx: mesh.idx, chunks, rays: 0, tree: null };
-  per.set(it.matrix, b);
+  if (M) per.poses.set(M, b);
+  else per.plain = b;
   return b;
 }
 

@@ -141,6 +141,19 @@ export interface Cursor {
 /** The figure's picture, inside the SVG that also holds its names. */
 export const PLATE_FIGURE = 'image[href*="belortzioak-irudiak"]';
 
+// The normal viewer starts with a clean image. Select the labelled view
+// inside the demo only, once the viewer is hydrated.
+export function preparePlate(doc: Document) {
+  if (!doc.querySelector(PLATE_FIGURE)) return false;
+  const labels = Array.from(doc.querySelectorAll<HTMLButtonElement>('[aria-label="Irudiaren etiketak"] button'))
+    .find((button) => button.textContent?.trim() === 'Izenak');
+  if (labels?.getAttribute('aria-pressed') === 'false') {
+    labels.click();
+    return false;
+  }
+  return doc.querySelectorAll('button[class*="name"]').length > 3;
+}
+
 /**
  * The figure framed in the window: its top under the app's bar, the names around it in view. Done as soon
  * as the frame is ready (before its stop comes, so the student arrives on the figure, not on the page's

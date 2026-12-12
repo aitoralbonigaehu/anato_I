@@ -1,6 +1,6 @@
 'use client';
 
-import { Note, Part, lerp, seg, type SceneProps } from '@/components/kit';
+import { Note, Part, lerp, seg, useScene, type SceneProps } from '@/components/kit';
 import { mix3, type Camera3, type V3 } from '@/lib/three-d/math';
 import { ModelView, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { Steps, vis } from './common';
@@ -223,7 +223,7 @@ export function Truncus3D({ t }: SceneProps) {
   };
   const model = canalModel(s, { phase: t, show: 1 });
   const at = axisOf(model.pts);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(-36, 14, 9.2, [0, 0.7, -0.1])],
     [0.03, orbit(-24, 12, 8.6, [0, 1.1, 0])],
     // The ridges, the truncus clear; then round to its other side to follow them winding up.
@@ -327,7 +327,7 @@ export function SemilunarValves3D({ t }: SceneProps) {
   const model = canalModel(s, { phase: t, show: 1 });
   const at = axisOf(model.pts);
   const roots = at(0.07);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(28, 12, 9.6, at(0.35))],
     // 66° down onto the roots: a longer glide (a short stage).
     [0.01, down(roots, 3.4), 0.05],

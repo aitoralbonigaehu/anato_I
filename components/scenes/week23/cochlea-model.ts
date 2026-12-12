@@ -22,8 +22,8 @@ import { C23, G23 } from './tones';
  *   ganglion in the modiolus and its axons (p9); `lymph` endolymph in the duct, perilymph in the scalae (p11).
  *
  * `hearModel`: hearing as the notes tell it (2.1.1/p12), the cochlea drawn unrolled: sound down the meatus moves the
- * tympanic membrane, the ossicles in a chain carry it to the oval window's membrane, the perilymph moves, the two
- * membranous walls of the duct move like scissors, the endolymph moves, and the hair cells' neurons pass it on to the
+ * tympanic membrane, the ossicles in a chain carry it to the oval window's membrane, the perilymph moves,
+ * the basilar membrane carries the hair cells, their bundles bend, and the signal passes to the
  * spiral ganglion. Each of `sound`, `drum`, `chain`, `peri`, `memb`, `endo`, `nerve` turns one link on (0..1);
  * `flow` is time.
  */
@@ -118,13 +118,26 @@ export function turnModel(pose: TurnPose, o: TurnOpts) {
     pts['tinpano-arrapala'] = at(-0.3, -0.85);
     pts['perilinfa'] = at(0.1, 0.9);
   }
-  // The duct's two membranous walls, named.
+  // Follow the existing duct wall from the lateral roof to the medial apex and back along the floor.
+  // Only the colour on the cut face advances. The duct stays closed throughout the inspection.
   const memb = clamp01(pose.memb);
-  if (memb > 0.02 && tq > 0.95) {
-    put('vest-m', 'bestibulu-mintza', prism('co23-vm', [], path2([APEX, TOP], 0.035), TLO, THI, -T_LEN, TF, 0.01), mixHex(ductC, '#ffffff', 0.15), C23.cochleaDeep, { tissue: 'membrane', groups: ['koklea-hodia'] });
-    put('bas-m', 'oinalde-mintza', prism('co23-bm', [], path2([APEX, BOT], 0.045), TLO, THI, -T_LEN, TF, 0.01), mixHex(ductC, '#7a1a52', 0.25), C23.cochleaDeep, { tissue: 'membrane', groups: ['koklea-hodia'] });
-    pts['bestibulu-mintza'] = at(-0.28, 0.35);
-    pts['oinalde-mintza'] = at(-0.28, -0.1);
+  if (memb > 0 && tq > 0.95) {
+    const trace = (key: string, id: string, a: typeof TOP, b: typeof TOP, progress: number, radius: number, color: string) => {
+      const u = q(clamp01(progress), 48);
+      if (!u) return;
+      const x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u);
+      // Stagger the two paint surfaces slightly where their rounded ends meet at the apex.
+      const z = key === 'vest-m' ? TF - 0.002 : TF;
+      const face = prism(`co23-${key}`, [u], cap2(a[0], a[1], x, y, radius), TLO, THI, T_LEN - 0.01, z, 0.01);
+      // Automatic callouts also name every visible id in the narration. Expose the specific
+      // membrane once the tracing cursor has passed the dot, so the two never travel together.
+      const named = u >= 0.6;
+      put(key, named ? id : 'koklea-hodia', face, color, C23.cochleaDeep, { tissue: 'membrane', groups: named ? ['koklea-hodia'] : undefined });
+      if (named) pts[id] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z];
+      pts['mintza-trazua'] = [x, y, z];
+    };
+    trace('vest-m', 'bestibulu-mintza', TOP, APEX, 2 * memb, 0.035, '#ff91c8');
+    trace('bas-m', 'oinalde-mintza', APEX, BOT, 2 * memb - 1, 0.045, '#b7489b');
   }
   // The spiral ligament on the lateral side.
   const lig = clamp01(pose.lig);
@@ -235,9 +248,11 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   put('mal', 'mailua', prism('he23-mal', [...kC, ...kD], MAL, HLO, HHI, -H_LEN * 0.5, H_LEN, 0.01), oc(C23.archI), '#8a7d62', { groups: ['hezurtxoak'] });
   put('inc', 'ingudea', prism('he23-inc', kC, INC, HLO, HHI, -H_LEN * 0.5, H_LEN, 0.01), oc(C23.archI), '#8a7d62', { groups: ['hezurtxoak'] });
   put('sta', 'ointokia', prism('he23-sta', kC, STA, HLO, HHI, -H_LEN * 0.5, H_LEN, 0.01), oc(C23.archII), '#8a7d62', { groups: ['hezurtxoak'] });
-  pts['mailua'] = at(-2.72, 1.02);
-  pts['ingudea'] = at(-2.42, 1.02);
-  pts['ointokia'] = at(-1.85, 0.64);
+  pts['mailua'] = at(-2.72 + cx, 1.02);
+  pts['ingudea'] = at(-2.42 + cx, 1.02);
+  pts['ointokia'] = at(-1.85 + cx, 0.64);
+  pts['drum-centre'] = at(-3.15 + dx, 0.25);
+  pts['chain-joint'] = at(-2.1 + cx, 0.58);
   pts['hezurtxoak'] = pts['ingudea'];
   // The oval window's membrane, at the scala vestibuli's start.
   put('oval', 'leiho-obala', prism('he23-oval', kC, path2([[-1.52 + cx, SV_Y[0] + 0.04], [-1.52 + cx, SV_Y[1] - 0.04]], 0.03), HLO, HHI, -H_LEN, H_LEN, 0.01), C23.perilymph, C23.perilymphDeep, { tissue: 'membrane' });
@@ -269,10 +284,17 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   // The hair cells (the organ of Corti) along the basilar membrane, riding its wave.
   const HAIR = uni(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
     const x = -0.9 + i * 0.6;
-    return ell(x, DUCT_Y[0] + wave(x) + 0.075, 0.05, 0.05);
+    const y = DUCT_Y[0] + wave(x);
+    const shear = wave(x) * 0.62;
+    return uni(ell(x, y + 0.086, 0.05, 0.054),
+      ...[-1, 0, 1].map(j => cap2(x + j * 0.029, y + 0.12, x + j * 0.029 + shear, y + 0.185 + j * 0.012, 0.009)));
   }));
   put('hair', 'corti-erraia', prism('he23-hair', kW, HAIR, HLO, HHI, -H_LEN * 0.4, H_LEN + 0.02, 0.008), C23.hair, C23.hairDeep, { tissue: 'epithelium', groups: ['zelula-ziliatuak'] });
   pts['corti-erraia'] = at(0.9, DUCT_Y[0] + wave(0.9) + 0.08);
+  pts['basilar-rest'] = at(0.9, DUCT_Y[0]);
+  pts['basilar-now'] = at(0.9, DUCT_Y[0] + wave(0.9));
+  // Lower edge of the same ellipsoid drawn above (centre +0.086, radius 0.054).
+  pts['hair-base'] = at(0.9, DUCT_Y[0] + wave(0.9) + 0.032);
 
   // The spiral ganglion below, fibres up to the hair cells, the cochlear nerve on.
   const nerve = clamp01(pose.nerve);
@@ -281,14 +303,14 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   pts['gongoil-kiribila'] = G;
   for (let i = 0; i < 4; i++) {
     const x = -0.3 + i * 0.6;
-    put(`fib${i}`, 'gongoil-kiribila', vessel(L([[x, DUCT_Y[0] - 0.05, HF], [lerp(x, G[0], 0.5), -0.98, HF], [lerp(x, G[0], 0.85), G[1] + 0.12, HF]], 10), { r0: 0.018, r1: 0.022, sides: 6, n: 10 }), C23.cochNerve, C23.cochNerveDeep, { tissue: 'nerve' });
+    const start = at(x, DUCT_Y[0] + wave(x) + 0.032);
+    put(`fib${i}`, 'gongoil-kiribila', vessel(L([start, [lerp(x, G[0], 0.5), -0.98, HF], [lerp(x, G[0], 0.85), G[1] + 0.12, HF]], 10), { r0: 0.018, r1: 0.022, sides: 6, n: 10 }), C23.cochNerve, C23.cochNerveDeep, { tissue: 'nerve' });
   }
   const NERVE = L([[G[0] + 0.4, G[1], HF], [2.6, -1.6, HF], [4.4, -1.65, HF]], 12);
   put('nerve', 'nerbio-koklearra', vessel(NERVE, { r0: 0.06, r1: 0.07, sides: 10, n: 12 }), C23.cochNerve, C23.cochNerveDeep, { tissue: 'nerve' });
   pts['nerbio-koklearra'] = [3.4, -1.62, HF + 0.04];
 
-  // The flows: sound in the meatus, perilymph pushed along the scala vestibuli and back by the scala tympani,
-  // endolymph rocking in the duct, signals to the ganglion and on.
+  // Distinguish oscillating fluid from travelling pressure and neural signals.
   const sound = clamp01(pose.sound);
   if (sound > 0.01) {
     const r = vesselRouteOf(L([[-5.6, 0.25, 0.05], [-3.25, 0.25, 0.05]], 10));
@@ -300,7 +322,7 @@ export function hearModel(pose: HearPose, o: HearOpts) {
   }
   if (peri > 0.01) {
     const r = vesselRouteOf(L([[-1.4, 0.62, HF - 0.1], [1.0, 0.62, HF - 0.1], [3.75, 0.6, HF - 0.1], [3.82, 0.0, HF - 0.1], [3.75, -0.5, HF - 0.1], [1.0, -0.48, HF - 0.1], [-1.4, -0.48, HF - 0.1]], 40));
-    items.push({ key: 'peri', id: 'perilinfa', mesh: drop(0.06), color: '#e8c840', deep: C23.perilymphDeep, tissue: 'membrane', stream: { route: r, phase: t * (1.2 / routeLength(r)), grow: peri, ...cellsOf(22, 0.06) } });
+    items.push({ key: 'peri', id: 'perilinfa', mesh: drop(0.05), color: '#ffefac', deep: C23.perilymphDeep, tissue: 'membrane', stream: { route: r, phase: 0.013 * sh * peri, grow: peri, ...cellsOf(22, 0) } });
   }
   const endo = clamp01(pose.endo);
   if (endo > 0.01) {
@@ -308,7 +330,7 @@ export function hearModel(pose: HearPose, o: HearOpts) {
     items.push({ key: 'endo', id: 'endolinfa', mesh: drop(0.045), color: '#5fb8e8', deep: C23.endolymphDeep, tissue: 'membrane', stream: { route: r, phase: 0.04 * sh * endo, grow: endo, ...cellsOf(16, 0.02) } });
   }
   if (nerve > 0.01) {
-    const r = vesselRouteOf(L([[0.9, DUCT_Y[0] - 0.05, HF + 0.02], [G[0], G[1] + 0.1, HF + 0.02], [G[0] + 0.4, G[1], HF + 0.02], [2.6, -1.6, HF + 0.02], [4.4, -1.65, HF + 0.02]], 30));
+    const r = vesselRouteOf(L([pts['hair-base'], [G[0], G[1] + 0.1, HF + 0.02], [G[0] + 0.4, G[1], HF + 0.02], [2.6, -1.6, HF + 0.02], [4.4, -1.65, HF + 0.02]], 30));
     items.push({ key: 'signal', id: 'nerbio-koklearra', mesh: drop(0.05), color: '#fff2b0', deep: C23.cochNerveDeep, tissue: 'nerve', stream: { route: r, phase: t * (1.4 / routeLength(r)), grow: nerve, ...cellsOf(6, 0.0) } });
   }
   return { items, pts };

@@ -1,5 +1,6 @@
 'use client';
 
+import { MotionPath } from '@/components/kit/three/MotionPath';
 import { poseStage, type StageSpec } from '@/components/scenes/week14/common';
 import { COMMON7, CONT7, KEY7T, cam7 } from './Trunk3D';
 import { DC, DI0, diaphragmModel, type DiaPose } from './diaphragm-model';
@@ -35,6 +36,10 @@ const FIRST = { cam: cam7(-16, 44, 5.4, [0, 0.32, 0]), names: [{ id: 'septum-tra
 const MAKE: Spec = {
   ...COMMON7,
   S: S_MAKE,
+  over: (t, at, p, pts) => t >= S_MAKE[5] && t < S_MAKE[6] && p.mem > 0.01
+    ? ['memR', 'memL'].map(side => <MotionPath key={side} at={at}
+        points={[pts[side + '-wall'], pts[side + '-tip']]} color="#ffecab" />)
+    : null,
   pose: { ...DI0 },
   opts: {},
   caption: 'Enborra 3Dn, aurretik irekita eta goitik ikusita (dortsala goian)',
@@ -48,7 +53,7 @@ const MAKE: Spec = {
     {
       to: OPEN,
       run: [0.05, 0.4],
-      cam: cam7(18, 38, 5.5, [0, 0.26, 0]),
+      cam: cam7(-8, 56, 4.9, [0, 0.2, 0.02]),
       keyTitle: 'Barrunbeak',
       key: [KEY7T.hperi, KEY7T.perito, KEY7T.septum, KEY7T.canal],
       names: [

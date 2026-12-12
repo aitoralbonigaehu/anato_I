@@ -1,6 +1,7 @@
 'use client';
 
 import { studyKey } from '@/lib/study/storage-scope';
+import { supportsMotionStudy } from '@/lib/sim/process-study';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Orientation, PlaneKind } from '@/lib/sim/types';
@@ -156,13 +157,15 @@ export function Locator({
 
   // First time a plane is met: explain it once, but not over another window: it waits for it to close.
   useEffect(() => {
+    // Keep the first view of the section unobstructed. Its map still opens on demand.
+    if (viewKey.endsWith('/3d') && supportsMotionStudy(week)) return;
     if (hold || !['sagitala', 'zeharkakoa', 'koronala', 'dortsala'].includes(plane) || readSeen().includes(plane)) return;
     const on = window.setTimeout(() => {
       markSeen(plane);
       setOpen('auto');
     }, 400);
     return () => window.clearTimeout(on);
-  }, [plane, hold]);
+  }, [plane, hold, week, viewKey]);
   useEffect(() => {
     if (open !== 'auto') return;
     const off = window.setTimeout(() => setOpen(false), 8000);

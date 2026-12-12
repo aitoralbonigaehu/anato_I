@@ -346,12 +346,16 @@ export function gutModel(pose: GutPose, o: GutOpts = {}): GutModel {
   const apex = P(TH.apex, -1.0, 0);
   const duct = L([apex, add(apex, [0, -0.45, 0.95]), add(apex, [0, -1.05, 1.85])], 14);
   if (yolk > 0.01) {
+    const end = duct[duct.length - 1];
+    const yc = add(end, [0, -0.4, 0.55]);
+    const yr = 0.55;
+    // Seat the last ring inside the sac, independent of the shrinking rounded cap.
+    duct.push(add(yc, mul(norm(sub(end, yc)), 0.8 * yr)));
     const rd = lerp(0.19, 0.075, ss(0, 1, pose.narrow));
     const m = tubeOf(duct, (u) => rd * (1 + 0.6 * (1 - u) ** 3 * (1 - pose.narrow)), 14);
     items.push({ key: 'duct', id: 'hodi-onfalomesenterikoa', ...m, color: GC.yolk, deep: GC.yolkDeep, tissue: 'epithelium', opacity: yolk * fade('hodi-onfalomesenterikoa') });
     pts['hodi-onfalomesenterikoa'] = duct[7];
-    const yc = add(duct[duct.length - 1], [0, -0.4, 0.55]);
-    items.push({ key: 'yolk', id: 'bitelo-zaku-sekundarioa', ...blobParts({ center: yc, radii: [0.55, 0.6, 0.55], rings: 14, sides: 18 }), color: GC.yolk, deep: GC.yolkDeep, tissue: 'epithelium', opacity: 0.8 * yolk * fade('bitelo-zaku-sekundarioa') });
+    items.push({ key: 'yolk', id: 'bitelo-zaku-sekundarioa', ...blobParts({ center: yc, radii: [yr, 0.6, yr], rings: 14, sides: 18 }), color: GC.yolk, deep: GC.yolkDeep, tissue: 'epithelium', opacity: 0.8 * yolk * fade('bitelo-zaku-sekundarioa') });
     pts['bitelo-zaku-sekundarioa'] = add(yc, [0.35, 0.1, 0.3]);
     lines.duct = duct;
   }

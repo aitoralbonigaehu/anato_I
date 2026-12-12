@@ -4,6 +4,7 @@ import type { V3 } from '@/lib/three-d/math';
 import { FRONT19, KEY19, LEFT19, endPose, poseStage19, type StageSpec } from './common';
 import { NP0, neuralModel, type NeuralOpts, type NeuralPose } from './neural-model';
 import { SITE19B } from './sites-b';
+import { plateCuts } from './NeuralRims';
 
 /**
  * Topic 19, sections 4 and 6 (neural-model.ts): the neural plate folding into the tube, then the vesicles and the flexures.
@@ -21,6 +22,7 @@ const SIDEV = (dist = 8, y = 4.8, z = 0.4, yaw = 90, elev = 4) => LEFT19(dist, [
 export const S_PLATE = [0, 0.26, 0.5, 0.76] as const;
 const specPlate: StageSpec<NeuralPose, NeuralOpts> = {
   S: S_PLATE,
+  section: plateCuts,
   pose: { ...NP0 },
   opts: {},
   site: SITE19B.neural,
@@ -193,7 +195,7 @@ const specFive: StageSpec<NeuralPose, NeuralOpts> = {
       cam: SIDEV(6.5, 5.0, 0.8, 70, 10),
       fit: false,
       glide: 0.06,
-      dim: ['telentzefaloa', 'dientzefaloa', 'metentzefaloa', 'mielentzefaloa'],
+      dim: ['prosentzefaloa', 'mesentzefaloa', 'erronbentzefaloa', 'istmoa-entzefaloa'],
       names: [
         { id: 'telentzefaloa', from: 0.4 },
         { id: 'dientzefaloa', from: 0.5 },
@@ -255,6 +257,7 @@ export const Five19 = poseStage19(specFive, build);
 export const S_PLATE31 = [0, 0.26, 0.5, 0.76] as const;
 const specPlate31: StageSpec<NeuralPose, NeuralOpts> = {
   S: S_PLATE31,
+  section: plateCuts,
   pose: { ...NP0 },
   opts: {},
   site: SITE19B.neural,
@@ -307,14 +310,14 @@ const specPlate31: StageSpec<NeuralPose, NeuralOpts> = {
       glide: 0.05,
       dim: ['neuroporo-kaudala', 'neuroporo-kraneala'],
       names: [
-        { id: 'neuroporo-kaudala', text: 'Atzekoa: 25. eguna', sub: 'lehenago ixten da' },
-        { id: 'neuroporo-kraneala', text: 'Aurrekoa: 28. eguna', from: 0.4 },
+        { id: 'neuroporo-kraneala', text: 'Aurrekoa · 25. egun inguruan', sub: 'lehenik' },
+        { id: 'neuroporo-kaudala', text: 'Atzekoa · 27.–28. egun inguruan', from: 0.32 },
       ],
-      note: 'Atzeko neuroporoa 25. egunean ixten da eta aurrekoa 28. egunean: atzekoa arinago',
-      plainNote: 'Atzeko neuroporoa aurrekoa baino arinago ixten da',
+      note: 'Aurrekoa lehenik, atzekoa gero · 31. taldeko apunteetan ordena alderantziz ageri da',
+      plainNote: 'Aurrekoa lehenik, atzekoa gero · 31. taldeko apunteetan ordena alderantziz ageri da',
       plainNames: [
-        { id: 'neuroporo-kaudala', text: 'Atzekoa', sub: 'lehenago ixten da' },
-        { id: 'neuroporo-kraneala', text: 'Aurrekoa', from: 0.4 },
+        { id: 'neuroporo-kraneala', text: 'Aurrekoa', sub: 'lehenik' },
+        { id: 'neuroporo-kaudala', text: 'Atzekoa', from: 0.32 },
       ],
       warn: true,
     },

@@ -222,12 +222,12 @@ export function CourseFigureDeck() {
               ['denak', 'Denak', 'PDFetako irudi guztiak, dokumentuen ordenan'],
             ] as [Filter, string, string][]
           ).map(([k, label, title]) => (
-            <button key={k} className={filter === k ? 'is-on' : ''} title={title} onClick={() => (setFilter(k), setQueue(null), setShown(null), reset())}>
+            <button key={k} aria-pressed={filter === k} className={filter === k ? 'is-on' : ''} title={title} onClick={() => (setFilter(k), setQueue(null), setShown(null), reset())}>
               {label}
             </button>
           ))}
         </div>
-        <select className={d.select} value={doc} onChange={(e) => (setDoc(Number(e.target.value)), setQueue(null), setShown(null), reset())} aria-label="Dokumentua">
+        <select className={`study-select ${d.select}`} value={doc} onChange={(e) => (setDoc(Number(e.target.value)), setQueue(null), setShown(null), reset())} aria-label="Dokumentua">
           <option value={-1}>Dokumentu guztiak</option>
           {DATA.docs.map((x, i) => (
             <option key={i} value={i}>

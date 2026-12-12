@@ -25,6 +25,8 @@ export interface BonesPose {
   bone: number;
   /** Meckel degenerated (0..1); the plates close over where it was. */
   deg: number;
+  /** Resolution of the preserved dorsal end into the two first-arch ossicles. */
+  ossicles: number;
   /** Maxilla, zygomatic and the temporal's tympanic part (0..1). */
   maxBones: number;
   /** Reichert degenerated, its ends left as bones (0..1). */
@@ -49,7 +51,7 @@ export interface BonesPose {
   rings: number;
 }
 
-export const BONES0: BonesPose = { adult: 0, bone: 0, deg: 0, maxBones: 0, rdeg: 0, h2: 0, h3: 0, petrous: 0, n7: 0, n9: 0, stylo: 0, constr: 0, thyroid: 0, cricoid: 0, epi: 0, aryt: 0, rings: 0 };
+export const BONES0: BonesPose = { adult: 0, bone: 0, deg: 0, ossicles: 1, maxBones: 0, rdeg: 0, h2: 0, h3: 0, petrous: 0, n7: 0, n9: 0, stylo: 0, constr: 0, thyroid: 0, cricoid: 0, epi: 0, aryt: 0, rings: 0 };
 
 export interface BonesOpts {
   dim?: { ids: readonly string[]; k: number } | null;
@@ -196,6 +198,28 @@ const here = (kind: string, f: SDF, lo: V3, hi: V3, step: number): Parts => ({
 });
 const SQUAMA = () => here('squama2', squamaF, [0.3, 3.3, -2.2], [1.25, 5.1, 0.8], 0.03);
 const PETROUS = () => here('petrous', petrousF, [-0.35, 2.2, -3.15], [0.75, 3.8, -1.15], 0.045);
+// Local coordinates around each head. Sculpt once, including the processes, so the
+// handle and both limbs emerge from a single surface even at close range.
+const malleusField: SDF = (() => {
+  const head = ellipsoid([0, 0.025, -0.035], [0.178, 0.209, 0.23]);
+  const facet = ellipsoid([0.048, 0.094, -0.19], [0.117, 0.121, 0.141]);
+  const neck = capsule([0, 0, 0], [0.025, -0.254, 0.058], 0.13, 0.081);
+  const handle = capsule([0.025, -0.254, 0.058], [0.066, -0.663, -0.047], 0.087, 0.042);
+  const lateral = capsule([0.035, -0.245, 0.052], [0.156, -0.235, 0.126], 0.068, 0.033);
+  const anterior = capsule([0, -0.18, 0.068], [-0.008, -0.238, 0.328], 0.057, 0.023);
+  return (x, y, z) => smin(smin(smin(head(x, y, z), facet(x, y, z), 0.039), neck(x, y, z), 0.067),
+    smin(handle(x, y, z), Math.min(lateral(x, y, z), anterior(x, y, z)), 0.046), 0.04);
+})();
+const incusField: SDF = (() => {
+  const body = ellipsoid([0, -0.025, 0.04], [0.15, 0.176, 0.213]);
+  const short = capsule([0, 0.012, -0.04], [-0.024, -0.013, -0.353], 0.126, 0.035);
+  const long = capsule([0, -0.081, -0.018], [-0.082, -0.375, -0.273], 0.103, 0.046);
+  const tip = capsule([-0.082, -0.375, -0.273], [-0.19, -0.39, -0.34], 0.045, 0.054);
+  return (x, y, z) => smin(smin(body(x, y, z), short(x, y, z), 0.059),
+    smin(long(x, y, z), tip(x, y, z), 0.03), 0.052);
+})();
+const MALLEUS = () => here('malleus', malleusField, [-0.225, -0.75, -0.38], [0.23, 0.28, 0.4], 0.029);
+const INCUS = () => here('incus', incusField, [-0.29, -0.62, -0.43], [0.2, 0.205, 0.295], 0.029);
 /** A sculpted part grown from its centre (0..1) and carried by `d`. */
 const grown = (p: Parts, c: V3, k: number, d: V3, slot: string): Parts => {
   const f = (q: V3): V3 => [c[0] + (q[0] - c[0]) * k + d[0], c[1] + (q[1] - c[1]) * k + d[1], c[2] + (q[2] - c[2]) * k + d[2]];
@@ -262,8 +286,12 @@ export function bonesModel(pose: BonesPose, o: BonesOpts = {}) {
   // ———— arch I ————
   const mLine = meckelAxis(pose.adult);
   const ear: V3 = [-0.1 * a, -0.1 * a, -0.18 * a];
-  const malleus: V3 = add([0.64, 3.42, -1.45], ear);
-  const incus: V3 = add([0.72, 3.55, -2.0], ear);
+  // Keep the superior end registered to the ear as the jaw descends. Only
+  // the shaft follows the mandibular model during its earlier regression.
+  const end = add(MECKEL_E[0], ear);
+  const resolve = clamp01(pose.ossicles);
+  const malleus = add(end, mix3([0.02, 0.08, -0.06], [0.02, 0.17, -0.1], resolve));
+  const incus = add(end, mix3([0.065, 0.155, -0.39], [0.1, 0.3, -0.65], resolve));
   const stapes: V3 = add([0.5, 3.0, -2.42], ear);
   const cartilage = meckelCartilage(mLine, deg);
   if (cartilage) items.push({ key: 'meckel', id: 'meckel-kartilagoa', ...cartilage, color: ARCH.i, deep: darker(ARCH.i), tissue: 'cartilage', opacity: fade('meckel-kartilagoa') });
@@ -313,15 +341,26 @@ export function bonesModel(pose: BonesPose, o: BonesOpts = {}) {
   }
   pts['arkaitza'] = add(petC, [0.1, -0.32, -0.55]);
 
-  // The ossicles: drawn large enough to read (the notes' figure does the same).
+  // Notes 2.2.1: the shaft disappears, the superior condensation persists.
+  // Both outlines unfold here, without bringing back the mandibular shaft.
   const iC = ARCH.i, iiC = ARCH.ii;
-  ball('malleus-head', 'mailua', malleus, [0.2, 0.25, 0.2], boneOf(iC));
-  vess('malleus-neck', 'mailua', [malleus, add(malleus, [0.03, -0.3, 0.12]), add(malleus, [0.03, -0.56, 0.16])], boneOf(iC), { r0: 0.09, r1: 0.05, sides: 10, n: 10 });
-  ball('incus-body', 'ingudea', incus, [0.18, 0.21, 0.19], boneOf(iC));
-  vess('incus-long', 'ingudea', [add(incus, [0, -0.05, 0]), add(incus, [-0.05, -0.34, -0.14]), add(stapes, [0.03, 0.16, 0.08])], boneOf(iC), { r0: 0.08, r1: 0.05, sides: 10, n: 10 });
-  vess('incus-short', 'ingudea', [incus, add(incus, [0, 0.08, -0.34])], boneOf(iC), { r0: 0.08, r1: 0.04, sides: 10, n: 8 });
-  pts['mailua'] = add(malleus, [0.15, 0.02, 0.02]);
-  pts['ingudea'] = add(incus, [0.12, 0.02, 0]);
+  const remnant = 1 - ss(0.06, 0.86, resolve);
+  if (remnant > 0.01) {
+    const bridge = [end, malleus, mix3(malleus, incus, 0.55), incus];
+    vess('meckel-upper', 'meckel-kartilagoa', bridge, iC,
+      { r0: 0.222 * remnant, r1: 0.163 * remnant, sides: 20, n: 18 }, 1,
+      { tissue: 'cartilage' });
+    if (!cartilage) pts['meckel-kartilagoa'] = bridge[2];
+  }
+  if (resolve > 0.01) {
+    const k = lerp(0.2, 1, resolve);
+    const color = mixHex(iC, boneOf(iC), resolve);
+    const tissue = resolve < 0.6 ? 'cartilage' : 'bone';
+    put('malleus-head', 'mailua', grown(MALLEUS(), [0, 0, 0], k, malleus, 'malleus'), color, 1, { tissue });
+    put('incus-body', 'ingudea', grown(INCUS(), [0, 0, 0], k, incus, 'incus'), color, 1, { tissue });
+  }
+  pts['mailua'] = add(malleus, [0.165, 0.02, -0.03]);
+  pts['ingudea'] = add(incus, [0.143, -0.02, 0.03]);
 
   // ———— arch II ————
   const rLine = curve3(mixLine(REICHERT_E, REICHERT_A, a), 30);

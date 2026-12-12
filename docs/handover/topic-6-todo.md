@@ -1,6 +1,36 @@
 # Topic 6 (fetua eta karena): upgrade to-do
 
-Session of 2026-11-30. The brief arrived at 19:45, with a hard stop at 20:00. **No code changed in this session.**
+## State on 2026-12-07 — READ THIS FIRST
+
+`karena-aterminoa` opens on a 3D term placenta (item 1 of "Next" below, done): `components/scenes/week6/placenta-model.ts`
+and `Placenta3D.tsx`. The camera turns from the fetal face (amnion, cord, chorionic vessels) to the maternal face
+(cotyledons). The circulation beats (about 0.4–0.6) go to the existing 2D view and 0.6 pins `3d` again. Looked at on
+shots; 92–114 fps in the 3D stretches on the production build, ready in about 5 s.
+
+Later on 2026-12-07, items 2 and 3 done on one model (`womb-model.ts`, `Womb3D.tsx`, site `womb6`, continuity `umetokia-6`):
+
+- `biloxka-askeak` opens on `Sac3D` (figs p3/p4b): the chorionic sac in the uterine wall with villi all round, stems that
+  branch, free villi whose wall thins from month 4, spiral arteries and venous return; close-ups of the villi.
+- `korion-hostotsua` opens on `Womb3D` (fig p5 A → B): the same sac later in time, cut in half. Frondosum vs laeve, the three
+  deciduae, then the sac grows, the capsularis thins and the laeve meets the parietal decidua (one movement, A → B).
+- Two steps more than the stage has beats (`S_CHORION`), at the end. Guard: `tests/topic6-womb.test.ts`.
+- Seen at 1440, 1024×768 and 768×1024, mid-motion too.
+
+"Karenaren zirkulazioa" (2D) — still open. `PlacentaSection` is now memoised (with a constant `arrowCots`), so React no
+longer rebuilds its hundreds of paths every frame; the look is unchanged. Measured again on the production build, but the
+machine was busy with other agents' builds and shots, so the numbers are noisy: 25–82 fps with 20–42 frames over 50 ms,
+against 106 fps / 3 for the static `aurpegiak` view on the same run. Long animation frames are only 1–2 a second, so it is
+not script. A/B in one run (DOM changed in the page): without the slab mask 87 fps with 1 frame over 50 ms; the same
+mask as a pre-blurred image, or the blood dots paused, did not help clearly. So the cost is repainting the slab under the
+feathered mask `m-slab` (a blur filter, `components/kit/Defs.tsx`) each time the blood dots move. A fix that keeps the
+look needs the feather drawn once (a kit change: e.g. the slab feather as a separate layer), not owned by topic 6.
+Measure on an idle machine first.
+
+Still open: item 4 (p6a slab in 3D) and item 5.
+
+## Session of 2026-11-30
+
+The brief arrived at 19:45, with a hard stop at 20:00. **No code changed in this session.**
 `content/weeks/week6*.ts` and `components/scenes/week6/**` are unmodified, so they compile as they did before.
 Earlier topic-6 work is in `docs/handover/topics-1-6.md`, under "What landed in topic 6" and "Topic 6 items still open".
 

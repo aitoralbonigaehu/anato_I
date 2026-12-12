@@ -6,6 +6,7 @@ import { imageId } from '@/content/pool-keys';
 import { useFullPool } from '@/components/shell/usePool';
 import { nameOf } from '@/content/registry';
 import type { BoardTable, Check, Lesson } from '@/lib/klasea/types';
+import { order } from '@/lib/sim/question-order';
 import styles from './klasea.module.css';
 
 /**
@@ -14,22 +15,6 @@ import styles from './klasea.module.css';
  * checks are pool questions; "Zer da hau?" counts for the structure's image competence; order and fill
  * only mark the chunk as one to review.
  */
-
-/** A fixed shuffle per check (the right option is written first in the script). */
-function order(n: number, seed: string): number[] {
-  let h = 2166136261;
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const idx = [...Array(n).keys()];
-  for (let i = n - 1; i > 0; i -= 1) {
-    // murmur3's finaliser: every bit of the seed reaches the pick
-    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-    h ^= h >>> 16;
-    const j = (h >>> 0) % (i + 1);
-    [idx[i], idx[j]] = [idx[j], idx[i]];
-  }
-  return idx;
-}
 
 export interface CheckProps {
   check: Check;

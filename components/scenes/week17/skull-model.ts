@@ -385,6 +385,8 @@ const fontDefs = () => {
   return out;
 };
 const FONTS = fontDefs();
+// The comparison uses the same boundary samples as the visible membrane.
+const fontRims = FONTS.map(f => loopOf(f.ctrl, 56).map(q => norm(q)));
 
 // ———————————————————————————— shells on the head ————————————————————————————
 
@@ -473,7 +475,8 @@ function sutureMesh(s: SutureDef, k: Closing, width: number, coarse: boolean): M
 /** A fontanelle's own membrane: as big as the gap between its bones, tucked under their edges. */
 function fontMesh(f: (typeof FONTS)[number], k: Closing, coarse: boolean): Mesh {
   const n = coarse ? 16 : 56;
-  let o = loopOf(f.ctrl, n).map((q) => warp(norm(q), k));
+  const rim = coarse ? loopOf(f.ctrl, n).map(q => norm(q)) : fontRims[FONTS.indexOf(f)];
+  let o = rim.map(q => warp(q, k));
   if (!ccw(o, f.c)) o = o.reverse();
   const rings = coarse ? 2 : 6;
   return grid(rings, n, (u, v) => {
@@ -944,6 +947,18 @@ const moulded = (k: number, d: V3): M4 => {
   m[14] = d[2] * k;
   return m;
 };
+export function fontanelleComparison(which: 'af' | 'pf', pose: SkullPose) {
+  const i = FONTS.findIndex(f => f.which === which);
+  const k = { af: q2(pose.afClose, STEP_C), pf: q2(pose.pfClose, STEP_C), side: q2(pose.sideClose, STEP_C) };
+  const edge = (closing: Closing) => fontRims[i].map(q =>
+    onHead(norm(mix3(FONTS[i].c, warp(q, closing), 1.03)), MEM_OFF * 0.55));
+  return {
+    matrix: moulded(pose.mould, [0, 0, 0]),
+    initial: edge({ ...k, [which]: 0 }),
+    current: k[which] >= 0.97 ? [] : edge(k),
+  };
+}
+
 const shifted = (d: V3): M4 => {
   const m = identity();
   m[12] = d[0];

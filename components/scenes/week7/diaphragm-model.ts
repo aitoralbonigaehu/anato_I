@@ -280,12 +280,17 @@ export function diaphragmModel(pose: DiaPose, opts: TrunkOpts = {}) {
   add('septum', 'septum-transversum', cachedMesh('di-sept', K, () => sheet(SEPT[0], SEPT[1], { rows: 14, y, h: lerp(0.06, 0.04, dome), cut, edge: 0.8 })), mixHex(TC.septum, DC.muscle, nat), 'mesenchyme', young);
   if (s.mem > 0.01)
     // A crescent from the wall: its free edge comes in until it meets the mesenchyme and the septum's back edge.
-    for (const [name, sides] of [['memR', MEM.r], ['memL', MEM.l]] as const)
+    for (const [name, sides] of [['memR', MEM.r], ['memL', MEM.l]] as const) {
+      const k = 0.06 + 0.94 * s.mem;
+      const i = Math.floor(sides[0].length / 2);
+      const w = sides[0][i], target = sides[1][i];
+      pts[name + '-wall'] = up(...w);
+      pts[name + '-tip'] = up(lerp(w[0], target[0], k), lerp(w[1], target[1], k));
       add(name, 'mintz-pleuroperitonealak', cachedMesh(`di-${name}`, [...K, s.mem], () => {
-        const k = 0.06 + 0.94 * s.mem;
         const free = sides[0].map((w, i) => [lerp(w[0], sides[1][i][0], k), lerp(w[1], sides[1][i][1], k)] as P2);
         return sheet(sides[0], free, { rows: 10, y, h: lerp(0.046, 0.034, dome), cut: cut + 0.001, edge: 0.6 });
       }), mixHex(DC.mem, DC.muscle, nat), 'membrane', { ...young, groups: ['erreten-perikardioperitonealak'] });
+    }
   if (band > 0.005) {
     const inner = WALL_R.map((q, i) => {
       const w = towards(q, 0.012 + 0.135 * band), t = TEND_R[i];

@@ -229,9 +229,9 @@ export const Vagus17 = withBrain(poseStage17<NervePose, NerveOpts>(
         dim: ['bagoa', 'bihotza', 'birikak', 'urdaila', 'gibela', 'tarteko-hestea', 'hestegorria'],
         names: [
           { id: 'bagoa', text: 'Nerbio bagoa', sub: 'parasinpatiko nagusia' },
-          { id: 'bihotza' },
-          { id: 'birikak' },
-          { id: 'hestegorria' },
+          { id: 'bihotza', from: 0.26 },
+          { id: 'birikak', from: 0.26 },
+          { id: 'hestegorria', from: 0.18 },
           { id: 'urdaila', sub: 'aurreko hestea', from: 0.52 },
           { id: 'gibela', sub: 'aurreko hestea', from: 0.52 },
           { id: 'tarteko-hestea', sub: 'tarteko hestea', from: 0.52 },

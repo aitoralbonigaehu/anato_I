@@ -5,6 +5,10 @@ import { createContext, useContext } from 'react';
 export type QuizFlash = { id: string; ok: boolean } | null;
 
 export interface SceneContextValue {
+  /** While scrubbing a single process, hold the step's camera on its subject. */
+  studyMotion?: boolean;
+  /** Scene time held by the reference camera while anatomy is scrubbed. */
+  studyInterval?: readonly [number, number];
   selected: string | null;
   hovered: string | null;
   /** Structures highlighted by the active narrative beat. */
@@ -76,6 +80,8 @@ export interface LabelScale {
   k: number;
   left: boolean;
   right: boolean;
+  /** Safe horizontal gutter beside the 1000-unit image, in scene units. */
+  gutter?: number;
   /** Top of the named camera keys over the frame (frame units), when they are shown there. */
   keysTop?: number;
   /** Their left edge (frame units). */
@@ -181,7 +187,12 @@ export class LabelCollector {
   private listener: () => void = () => {};
   /** Bumped whenever a name's props change; `drawn` is the version the label layer last drew. */
   version = 0;
-  drawn = 0;
+  private drawn = 0;
+  /** Take the names and acknowledge exactly the version used for this layout. */
+  readForLayout() {
+    this.drawn = this.version;
+    return [...this.entries];
+  }
   put(key: string, e: LabelEntry) {
     const was = this.entries.get(key);
     if (!was || !sameEntry(was, e)) this.version++;

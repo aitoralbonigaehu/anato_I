@@ -1,7 +1,8 @@
 'use client';
 
-import { Note, type SceneProps } from '@/components/kit';
-import { seg } from '@/lib/sim/anim';
+import { Note, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath } from '@/components/kit/three/MotionPath';
+import { lin, seg } from '@/lib/sim/anim';
 import type { V3 } from '@/lib/three-d/math';
 import { AP0, leftOrigins, type ArtPose } from './arteries3d';
 import { ArtView, ColourKey, ORIGIN_KEY, Trail, cameraAt, orbit, vis, type CalloutSpec } from './common';
@@ -28,7 +29,7 @@ export function ArchSystem3D({ t }: SceneProps) {
   const grow = (k: number) => seg(t, S2[2] + 0.015 + k * 0.035, S2[2] + 0.05 + k * 0.035);
   const fuse = seg(t, S2[3] + 0.03, S2[3] + 0.14);
   const pose: ArtPose = { ...AP0, grow: g6(a1, grow(0), grow(1), grow(2), grow(3) * 0.8, grow(4)), fuse, is7: 0, pulm: 0 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(8, 10, 14, [0, 0.55, 0.2], [30, 0])],
     // Low enough for the heart the step names (the truncus it leaves from), the first arch still on top.
     [S2[1], orbit(48, 8, 12.5, [0, 1.5, 0.1], [30, 0])],
@@ -95,7 +96,7 @@ export function Day27_3D({ t }: SceneProps) {
   const g6_ = 0.3 + 0.7 * seg(t, S3[5] + 0.01, S3[5] + 0.06);
   const pulm = seg(t, S3[5] + 0.06, S3[5] + 0.13);
   const pose: ArtPose = { ...AP0, grow: g6(1, 1, 0.75 + 0.25 * seg(t, S3[3], S3[3] + 0.05), g4, g5 * 0.8, g6_), gone1, gone2, cranGone: gone2, gone5, pulm, is7: 0 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(70, 8, 11.5, [0, 2.2, 0.1], [30, 0])],
     // The first pair between the truncus and the dorsal aorta (as the step says): both ends in the frame.
     [S3[1], orbit(62, 12, 10, [0, 2.4, 0.2], [30, 0])],
@@ -166,7 +167,7 @@ export function Day29_3D({ t }: SceneProps) {
   const gone5 = seg(t, S4[1] + 0.11, S4[1] + 0.16);
   const split = seg(t, S4[2] + 0.03, S4[2] + 0.13);
   const pose: ArtPose = { ...DAY29, grow: g6(1, 1, 1, 1, g5 * 0.8, 1), gone5, size34, split };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(64, 10, 9.5, [0, 3.2, 0.1], [30, 0])],
     [S4[1], orbit(40, 8, 10.5, [0, 1.9, 0.2], [30, 0])],
     [S4[2], orbit(14, 6, 10.5, [0, 0.4, 0.6], [30, 0])],
@@ -234,7 +235,7 @@ export function ThirdArch3D({ t }: SceneProps) {
   const gone2 = seg(t, S5[1] + 0.03, S5[1] + 0.1);
   const eca = seg(t, S5[5] + 0.02, S5[5] + 0.1);
   const pose: ArtPose = { ...AP0, grow: g6(1, 1, 1, 1, 0, 1), gone1, gone2, cranGone: gone2, gone5: 1, eca, split: 1, is7: 0, pulm: 1 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(60, 12, 8.5, [0, 3.4, 0.2], [30, 0])],
     [S5[1], orbit(62, 10, 8.5, [0, 3.0, 0.2], [30, 0])],
     [S5[2], orbit(8, 10, 10, [0, 2.4, 0.3], [30, 0]), 0.05],
@@ -298,7 +299,7 @@ export function FourthArch3D({ t }: SceneProps) {
   const g5 = seg(t, S6[5] - 0.02, S6[5] + 0.02);
   const gone5 = seg(t, S6[5] + 0.05, S6[5] + 0.11);
   const pose: ArtPose = { ...LATE, grow: g6(1, 1, 1, 1, Math.max(g5, 0) * 0.8, 1), gone5: t < S6[5] - 0.02 ? 1 : gone5 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(10, 10, 10.5, [0, 1.3, 0.2], [30, 0])],
     [S6[1], orbit(55, 10, 9, [0.3, 1.4, 0.1], [30, 0])],
     [S6[2], orbit(80, 6, 10, [0.3, 0.9, -0.2], [30, 0])],
@@ -358,11 +359,17 @@ export function FourthArch3D({ t }: SceneProps) {
 
 export const S7 = [0, 0.22, 0.46, 0.7] as const;
 
+// Show the first cell at the pulmonary trunk when study starts and the full trail when it stops.
+const ductusFlow = (t: number, from: number, to: number, end: number) => ({
+  phase: t * 24, show: 0, ductus: vis(t, from - 0.02, end, 0.02), ductusProgress: lin(t, from, to),
+});
+
 export function SixthArch3D({ t }: SceneProps) {
   const pulm = seg(t, 0.04, 0.14);
   const r6dist = seg(t, S7[3] + 0.04, S7[3] + 0.13);
   const pose: ArtPose = { ...LATE, pulm, r6dist };
-  const camera = cameraAt(t, [
+  const { studyInterval, studyMotion, numberOf } = useScene();
+  const camera = cameraAt(studyInterval?.[1] ?? t, [
     [0, orbit(14, 12, 9.5, [0, 0.5, 0.3], [30, 0])],
     [S7[1], orbit(58, 12, 8.5, [0.3, 0.6, 0.2], [30, 0])],
     [S7[2], orbit(84, 6, 9, [0.4, 0.8, -0.1], [30, 0])],
@@ -382,12 +389,19 @@ export function SixthArch3D({ t }: SceneProps) {
   return (
     <ArtView
       pose={pose}
-      opts={{ heart: 0.6, lungs: 1, ghosts: 1, flow: { phase: t * 24, show: 0, ductus: vis(t, S7[2] + 0.05, S7[3]) } }}
+      opts={{ heart: 0.6, lungs: 1, ghosts: 1, flow: ductusFlow(t, 0.51, 0.66, S7[3]) }}
       camera={camera}
       names={names}
       caption="5.–7. asteak · 6. arkuak eta birika arteriak"
-      over={() => (
+      over={(at, _, pts) => (
         <>
+          {studyMotion && !numberOf && <>
+            {['R', 'L'].map(side => pts[`pulm-tip-${side}`] && (
+              <MotionPath key={side} at={at} points={[pts[`pulm-tip-${side}`]]}
+                color="#ffe298" opacity={vis(t, 0.04, S7[1])} track />
+            ))}
+            <MotionPath at={at} points={[pts['seigarren-distala-R']]} color="#ffe298" opacity={vis(t, S7[3]) * (1 - r6dist)} track />
+          </>}
           <ColourKey items={ORIGIN_KEY} show={1} />
           <Note x={500} y={612} tone="accent" show={vis(t, 0, S7[1])}>
             6. arkuak: hasieratik adartxoak (hasierako birika arteriak) · eskuinean eta ezkerrean desberdin
@@ -420,7 +434,7 @@ export function OtherChanges3D({ t }: SceneProps) {
   const again = seg(t, S8[4] + 0.06, S8[4] + 0.15);
   const descend = t < S8[4] ? d1 : 1 - back + again * back;
   const pose: ArtPose = { ...LATE, r6dist: 1, ductCar, rLow, descend };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(18, 10, 11.5, [0, 1.5, 0.1], [30, 0])],
     [S8[1], orbit(62, 8, 9.5, [0, 2.2, -0.1], [30, 0])],
     [S8[2], orbit(-58, 6, 12, [0, 0.0, -0.4], [30, 0]), 0.06],
@@ -493,7 +507,7 @@ export function Nerves3D({ t }: SceneProps) {
   const ligament = seg(t, S9[6] + 0.02, S9[6] + 0.06);
   const descend = seg(t, S9[6] + 0.05, S9[6] + 0.11);
   const pose: ArtPose = { ...LATE, grow: g6(1, 1, 1, 1, 0.8, 1), gone5, r6dist, rHook, ligament, descend, ductCar: descend, rLow: descend };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(30, 8, 15, [0, 1.6, 0.0], [30, 0])],
     // Turned only a little: from farther round, the aortic sac's horns hide the larynx.
     [S9[1], orbit(20, 10, 10.5, [0, 1.6, 0.1], [30, 0])],
@@ -521,7 +535,7 @@ export function Nerves3D({ t }: SceneProps) {
   return (
     <ArtView
       pose={pose}
-      opts={{ heart: 0.5, pharynx: 0.6, lungs: 0.4, ghosts: 0.6, vagus: 1, superior: sup, recurrent: rec, flow: { phase: t * 24, show: 0, ductus: vis(t, S9[5] + 0.03, S9[6]) } }}
+      opts={{ heart: 0.5, pharynx: 0.6, lungs: 0.4, ghosts: 0.6, vagus: 1, superior: sup, recurrent: rec, flow: ductusFlow(t, 0.75, 0.83, S9[6]) }}
       camera={camera}
       names={names}
       caption={descend < 0.5 ? '5.–7. asteak · nerbio bagoa eta haren adar laringeoak' : 'Jaio ondoren · bi nerbio atzerakariak'}

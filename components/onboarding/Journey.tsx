@@ -3,10 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { openAccount, useAccount } from '@/components/account/account';
-import { BrandMark } from '@/components/shell/icons';
+import { BrandMark, IconChevron, IconNext, IconPrev, IconRestart } from '@/components/shell/icons';
 import { structures, weeks } from '@/content/registry';
 import { AppFrame } from './AppFrame';
-import { ERA_MAP, KIMU_QUESTION, PLATE_FIGURE, framePlate, playScene, runFullscreen, runKimu, runPlate, runSchemes, type Cursor } from './demo-runs';
+import { ERA_MAP, KIMU_QUESTION, preparePlate, framePlate, playScene, runFullscreen, runKimu, runPlate, runSchemes, type Cursor } from './demo-runs';
 import Show, { type Place } from './show/Show';
 import ReleaseFilm, { type PalateState } from './ReleaseFilm';
 import s from './journey.module.css';
@@ -49,23 +49,23 @@ const STOPS: Stop[] = [
     eyebrow: 'Enbriologian barrena',
     title: 'Hitzetatik',
     italic: 'formara.',
-    body: 'Enbrioia ez da orrialde bat: hazi, tolestu eta biratu egiten da, hiru dimentsiotan. EnbrioAtlasek zure apunteak hartzen ditu eta bizia ematen die, urratsez urrats.',
-    next: 'Hasi bidaia',
+    body: 'Ikusi nola aldatzen den enbrioia urratsez urrats. Jarraitu gida edo aukeratu zuzenean landu nahi duzun gaia.',
+    next: 'Hasi gida',
   },
   {
-    name: 'Arazoa',
-    eyebrow: 'Arazoa',
+    name: 'Apunteak',
+    eyebrow: 'Apunteak',
     title: 'Apunteak ez',
     italic: 'dira mugitzen.',
-    body: 'Enbriologia mugimendua da: hastapenak hurbildu, tolestu eta fusionatu egiten dira. Apunteek, ordea, hitzak eta irudi lauak dituzte, eta gainerakoa zure buruan eraiki behar duzu: zer dagoen zeren atzean, zer mugitzen den eta noiz. Hor galtzen gara gehienok.',
-    next: 'Ikusi irtenbidea',
+    body: 'Begiratu hiru irudiei. Zer mugitzen da batetik bestera? Simulagailuan mugimendua eten, atzera egin eta beste angelu batetik ikus dezakezu.',
+    next: 'Ikusi simulagailua',
   },
   {
     name: 'Simulagailua',
-    eyebrow: 'Irtenbidea',
+    eyebrow: 'Simulagailua',
     title: 'Apunteak,',
     italic: 'bizirik.',
-    body: 'Hau ez da bideo bat: benetako simulagailua da, 17. gaiaren lehen urratsa. Apunteetako esaldi bakoitza urrats bat da, eta urrats bakoitzak bere eszena du: aipatzen den egitura pizten da, eta mugitzen dena zure aurrean mugitzen da.',
+    body: 'Probatu 17. gaiko lehen urratsa. Esaldian aipatzen den egitura argituko da ereduan.',
     next: 'Ezagutu Kimu',
     app: 'sim',
   },
@@ -74,17 +74,17 @@ const STOPS: Stop[] = [
     eyebrow: 'Kimu',
     title: 'Galdetu,',
     italic: 'eta ikusi.',
-    body: 'Zalantza bat? Idatzi zure hitzekin. Kimuk zure apunteetan bilatzen du erantzuna, gaia eta atala aipatzen ditu, eta botoi bakar batekin simulagailuan non ikusten den erakusten dizu.',
-    key: 'simulagailuan non ikusten den erakusten dizu',
+    body: 'Idatzi galdera bat. Kimuk apunteetan bilatuko du erantzuna eta simulagailuko urratsera eramango zaitu.',
+    key: 'simulagailuko urratsera',
     next: 'Ezagutu Belortzioak',
     app: 'sim',
   },
   {
     name: 'Belortzioak',
     eyebrow: 'Belortzioak',
-    title: 'Pasa sagua,',
-    italic: 'eta pizten da.',
-    body: 'Ikasgaiko irudiak, izen guztiekin. Pasa sagua izen baten gainetik: egitura hori bakarrik pizten da, osorik, eta gainerakoa itzali egiten da. Gero estali izenak eta galdetu zeure buruari: Zer da? Non dago?',
+    title: 'Izenetik',
+    italic: 'egiturara.',
+    body: 'Aukeratu izen bat irudian eta dagokion egitura argituko da. Gero, estali izenak eta saiatu egitura bakoitza identifikatzen.',
     next: 'Ezagutu Eratorriak',
     app: 'bel',
   },
@@ -93,7 +93,7 @@ const STOPS: Stop[] = [
     eyebrow: 'Eratorriak',
     title: 'Jatorritik',
     italic: 'eratorrira.',
-    body: 'Gai bakoitza eskema batean, apunteen ordenan: hastapen bakoitzetik geziak, eta gezi bakoitzaren gainean zer gertatzen den. Pasa sagua egitura baten gainetik, eta hortik eratortzen den guztia pizten da, azken eratorriraino. Gero, Landu: galderak bi noranzkoetan, zeure burua probatzeko.',
+    body: 'Jarraitu geziei egitura bakoitzaren jatorria ikusteko. Landu atalean bi noranzkoetan egin ditzakezu ariketak.',
     next: 'Eta gehiago',
     app: 'era',
   },
@@ -102,7 +102,7 @@ const STOPS: Stop[] = [
     eyebrow: 'Dena leku batean',
     title: 'Ikasgai osoa,',
     italic: 'hiru dimentsiotan.',
-    body: 'Gai guztiak, zure apunteekin bat eginda: eredu zainduak, izen bakoitza bere egituran, eta ikuspegi batetik bestera zu galdu gabe bidaiatzen duen kamera. Euskaraz, hasieratik bukaeraraino.',
+    body: 'Aukeratu gaia, begiratu apunteak eta praktikatu irudiekin. Aurrerapena atalean ikusiko duzu zer geratzen zaizun berrikusteko.',
     next: 'Hasi',
   },
   {
@@ -110,7 +110,7 @@ const STOPS: Stop[] = [
     eyebrow: 'Zure ikasketa',
     title: 'Orain,',
     italic: 'zure txanda.',
-    body: 'Hasi 17. gaitik, burua eta lepoa ulertzeko lehen urratsetik, edo aukeratu zurea. Ordenagailuan edo tabletan erabiltzea gomendatzen dizut: pantaila handian eredua eta apunteak batera ikusten dira.',
+    body: 'Hasi 17. gaiko burua eta lepoa lantzen edo aukeratu beste gai bat aurkibidean.',
     next: 'Hasi ikasten',
   },
 ];
@@ -204,19 +204,32 @@ function CountUp({ n, delay }: { n: number; delay: number }) {
   return <dd ref={el} aria-label={String(n)} />;
 }
 
-function Mosaic() {
+function Mosaic({ onPick }: { onPick: (topic: number) => void }) {
   return (
     <div className={s.mosaic} data-camera-target>
       {POSTERS.map((p, i) => (
-        <figure key={p.n} className={s.poster} style={vars({ '--d': i })}>
+        <button key={p.n} type="button" className={s.poster} style={vars({ '--d': i })}
+          onClick={() => onPick(p.n)} title={p.title} aria-label={`Ireki ${p.n}. gaia · ${p.title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/topic-shots/${p.n}.webp`} alt="" width={640} height={410} />
-          <figcaption>
-            <b>{p.n}.</b> {p.title}
-          </figcaption>
-        </figure>
+          <span><b>{p.n}.</b> {p.title}</span>
+        </button>
       ))}
     </div>
+  );
+}
+
+// Contours carry the two colours of the film into the live lessons.
+function Currents() {
+  return (
+    <svg className={s.currents} aria-hidden="true" viewBox="0 0 1200 800" preserveAspectRatio="none" fill="none">
+      {Array.from({ length: 19 }, (_, i) => (
+        <g key={i} opacity={.13 + i * .013} strokeWidth={i === 18 ? 1.4 : .65}>
+          <path stroke="#6bd3ea" d={`M-20 ${620 + i * 6} C480 ${945 - i * 11} 630 ${320 + i * 16} 1240 ${692 + i * 4}`} />
+          <path stroke="#ffa463" d={`M380 -10 C790 ${72 + i * 15} 1010 ${400 - i * 17} 1230 ${119 + i * 5}`} />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -255,8 +268,12 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
   const noPalate = useRef<PalateState | null>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const [fromFilm] = useState(opening);
-  const [live, setLive] = useState(false);
+  const [embryoLive, setEmbryoLive] = useState(false);
+  const [pointsLive, setPointsLive] = useState(false);
+  const live = step === 0 ? (filmV2 ? embryoLive : pointsLive) : step === STOPS.length - 1 && pointsLive;
+  const [calm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [showHint, setShowHint] = useState(false);
+  const [landmark, setLandmark] = useState(0);
   const touched = useRef(false);
   const acc = useAccount();
   const router = useRouter();
@@ -325,14 +342,17 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
     };
   }, []);
   useEffect(() => {
-    if (opening) return;
+    if (opening) {
+      dialog.current?.querySelector<HTMLElement>('#release-title')?.focus({ preventScroll: true });
+      return;
+    }
     heading.current?.focus({ preventScroll: true });
     scroll.current?.scrollTo(0, 0);
   }, [step, opening]);
 
   // Simulagailua: the scene plays by itself; then the pointer shows its full screen (the frame takes the screen).
   useEffect(() => {
-    if (step !== 2 || !simReady || simYours) return;
+    if (calm || step !== 2 || !simReady || simYours) return;
     const win = sim.current?.contentWindow;
     if (!win) return;
     let alive = true;
@@ -368,17 +388,34 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       win.document.removeEventListener('pointerdown', mine, true);
       win.document.removeEventListener('keydown', mine, true);
     };
-  }, [step, simReady, simYours]);
-  /** A real full screen of the live simulator (the student's own press allows it); Esc comes back. */
+  }, [step, simReady, simYours, calm]);
+  function closeExpanded() {
+    setExpanded(false);
+    setCursor(null);
+    setSimYours(true);
+    heading.current?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    const doc = sim.current?.contentDocument;
+    if (!expanded || !doc) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeExpanded();
+    };
+    doc.addEventListener('keydown', escape, true);
+    return () => doc.removeEventListener('keydown', escape, true);
+  }, [expanded]);
+
   function tryFullscreen() {
     setExpanded(false);
     const f = sim.current;
-    if (f?.requestFullscreen) void f.requestFullscreen().then(() => f.focus()).catch(() => {});
+    setSimYours(true);
+    if (f?.requestFullscreen) void f.requestFullscreen().then(() => f.focus()).catch(() => setExpanded(true));
+    else setExpanded(true);
   }
 
   // Kimu: a question typed into the real Kimu, its answer, and its "take me there". A touch hands over.
   useEffect(() => {
-    if (step !== 3 || !simReady) return;
+    if (step !== 3 || !simReady || (calm && !kimuRun)) return;
     const win = sim.current?.contentWindow;
     if (!win) return;
     let alive = true;
@@ -406,11 +443,11 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       win.document.removeEventListener('pointerdown', mine, true);
       win.document.removeEventListener('keydown', mine, true);
     };
-  }, [step, simReady, kimuRun]);
+  }, [step, simReady, kimuRun, calm]);
 
   // Belortzioak: the pointer goes from name to name; the student's own pointer takes over.
   useEffect(() => {
-    if (step !== 4 || !belReady || belYours) return;
+    if (calm || step !== 4 || !belReady || belYours) return;
     const win = bel.current?.contentWindow;
     if (!win) return;
     let alive = true;
@@ -435,11 +472,11 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       win.document.removeEventListener('pointermove', mine, true);
       win.document.removeEventListener('pointerdown', mine, true);
     };
-  }, [step, belReady, belYours]);
+  }, [step, belReady, belYours, calm]);
 
   // Eratorriak: the pointer follows the mind map's arrows, then "Landu" asks a question and shows its answer.
   useEffect(() => {
-    if (step !== 5 || !eraReady || eraYours) return;
+    if (calm || step !== 5 || !eraReady || eraYours) return;
     const win = era.current?.contentWindow;
     if (!win) return;
     let alive = true;
@@ -464,7 +501,7 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       win.document.removeEventListener('pointermove', mine, true);
       win.document.removeEventListener('pointerdown', mine, true);
     };
-  }, [step, eraReady, eraYours]);
+  }, [step, eraReady, eraYours, calm]);
 
   function go(i: number) {
     if (i < 0 || i >= STOPS.length) return;
@@ -474,6 +511,8 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       setTravelling(false);
       return;
     }
+    setExpanded(false);
+    setCursor(null);
     setDirection(i > step ? 1 : -1);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTravelling(false);
@@ -483,7 +522,7 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       transfer.current = window.setTimeout(() => {
         setTravelling(false);
         setStep(i);
-      }, 620);
+      }, 320);
     }
   }
   function leave(after?: () => void) {
@@ -506,6 +545,15 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
   }
 
   const app = stop.app;
+  function chooseTopic() {
+    leave(() => {
+      // Wait until the modal has restored the home page's scroll position.
+      requestAnimationFrame(() => {
+        window.location.hash = 'gaiak';
+        document.getElementById('gaiak')?.scrollIntoView({ block: 'start' });
+      });
+    });
+  }
 
   return (
     <dialog
@@ -516,36 +564,24 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
       onCancel={(e) => {
         e.preventDefault();
         if (opening) onFilmEnd();
-        else if (expanded) setSimYours(true);
+        else if (expanded) closeExpanded();
         else leave();
       }}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (opening) {
-          if (
-            e.key !== 'Tab' &&
-            !e.altKey &&
-            !e.metaKey &&
-            !e.ctrlKey &&
-            !['Shift', 'Control', 'Meta', 'Alt'].includes(e.key) &&
-            !(e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' '))
-          ) {
-            e.preventDefault();
-            onFilmEnd();
-          }
-          return;
-        }
-        if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (opening) return;
+        if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          go(step + (e.key === 'ArrowRight' ? 1 : -1));
+          go(toward + (e.key === 'ArrowRight' ? 1 : -1));
         }
       }}
     >
       {filmV2 && (
         <ReleaseFilm
-          onLive={setLive}
-          focus={0}
+          onLive={setEmbryoLive}
+          onExit={() => leave()}
+          focus={step === 0 && !opening && !travelling ? landmark : 0}
           palate={noPalate}
           opening={opening}
           step={CUE[step]}
@@ -555,21 +591,22 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
           turn={turn}
         />
       )}
-      {/* With the v2 film, the points (the last stop's skull) load once the first stop is still: never under the film. */}
-      {(!filmV2 || (!opening && (step !== 0 || settled === 0))) && (
+      {/* The second renderer is only needed for the closing skull in the standard tour. */}
+      {(!filmV2 || (!opening && (last || toward === DENA || toward === DENA + 1))) && (
         <Show
           opening={opening && !filmV2}
           hidden={filmV2 && places[step] === 'rest' && places[destination ?? step] === 'rest'}
           place={places[step]}
           toward={places[destination ?? step]}
           onFinish={onFilmEnd}
-          onLive={setLive}
+          onLive={setPointsLive}
           art={art}
           shell={shell}
           turn={turn}
         />
       )}
       <div ref={shell} className={s.shell} data-stop={step} data-cinema={fromFilm && step === 0} data-opening={opening} data-live={live} inert={opening}>
+        {step > 0 && !opening && <Currents />}
         <header className={s.head}>
           <span className={s.brand}>
             <BrandMark size={27} />
@@ -578,6 +615,11 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
             </span>
           </span>
           <span className={s.headRule} aria-hidden="true" />
+          {step === 0 && !calm && (
+            <button type="button" className={s.replay} onClick={onReplayFilm} aria-label="Ikusi sarrera" title="Ikusi sarrera">
+              <IconRestart size={16} /><span>Ikusi sarrera</span>
+            </button>
+          )}
           <button className={s.skip} onClick={() => leave()}>
             Saltatu <span aria-hidden="true">×</span>
           </button>
@@ -593,7 +635,7 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                 <span className={s.line}>{stop.title}</span>
                 <br /> <em className={s.line}>{stop.italic}</em>
               </h2>
-              <p className={s.lead}>{lead(stop)}</p>
+              <p className={s.lead}>{!home && (step === 0 || last) ? (last ? 'Itxi gida eta jarraitu ikasten utzi duzun tokian.' : 'Ezagutu tresnak urratsez urrats edo aukeratu atal bat beheko menuan.') : lead(stop)}</p>
               {step === 2 && (
                 <ul className={s.points}>
                   {SIM_POINTS.map((p) => (
@@ -621,7 +663,7 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                   ))}
                 </ol>
               )}
-              {step === 4 && <p className={s.hint}>{belYours ? 'Zure txanda: pasa sagua izenen gainetik, edo irudiaren gainetik.' : 'Begira: sagua izen batera doa, eta egitura hori bakarrik pizten da.'}</p>}
+              {step === 4 && <p className={s.hint}>{belYours || calm ? 'Probatu zuk ere. Sakatu izen bat irudian.' : 'Begiratu nola argitzen den aukeratutako egitura.'}</p>}
               {step === 5 && (
                 <ol className={s.phases} aria-live="polite">
                   {ERA_STEPS.map((p, i) => (
@@ -676,16 +718,18 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                   {last && home ? 'Ireki 17. gaia' : stop.next} <span aria-hidden="true">→</span>
                 </button>
                 {step === 0 && (
-                  <button className={s.subtle} onClick={onReplayFilm}>Ikusi sarrera</button>
+                  <button className={s.subtle} onClick={home ? chooseTopic : () => leave()}>
+                    {home ? 'Aukeratu gaia' : 'Itzuli ikastera'}
+                  </button>
                 )}
                 {step === 2 && (
                   <button className={s.subtle} onClick={tryFullscreen} disabled={!simReady}>
                     Probatu pantaila osoan <span aria-hidden="true">⤢</span>
                   </button>
                 )}
-                {step === 3 && (kimuPhase >= 4 || kimuYours) && (
+                {step === 3 && (kimuPhase >= 4 || kimuYours || (calm && !kimuRun)) && (
                   <button className={s.subtle} onClick={() => setKimuRun((r) => r + 1)}>
-                    Ikusi berriro
+                    {calm && !kimuRun ? 'Ikusi adibidea' : 'Ikusi berriro'}
                   </button>
                 )}
                 {step === 4 && belYours && (
@@ -705,12 +749,11 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                   </button>
                 )}
                 {last && home && (
-                  <button className={s.subtle} onClick={() => leave()}>
-                    Hasierara
+                  <button className={s.subtle} onClick={chooseTopic}>
+                    Aukeratu gaia
                   </button>
                 )}
               </div>}
-              {step === 0 && <p className={s.phoneAdvice}>Ikasteko, erabili tableta edo ordenagailua ahal baduzu. Mugikorrean zaila da xehetasunak bereiztea.</p>}
             </div>
             <div className={s.art}>
               <div ref={art} className={app ? s.slot : s.stage} data-art={step} data-art-slot {...(app ? { 'data-frame-slot': '' } : {})}>
@@ -758,9 +801,19 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                   </button>
                 )}
                 {step === 1 && <NotesPage />}
-                {step === DENA && <Mosaic />}
+                {step === DENA && <Mosaic onPick={(n) => leave(() => router.push(`/astea/${n}`))} />}
                 {step === DENA + 1 && !live && <Devices />}
               </div>
+              {step === 0 && live && filmV2 && (
+                <div className={s.landmarks} role="group" aria-label="Nabarmendu egitura">
+                  {['Enbrioia', 'Somitak', 'Bihotza'].map((name, i) => (
+                    <button key={name} type="button" aria-pressed={landmark === i} onClick={() => {
+                      setLandmark(i);
+                      turn.current = { yaw: 0, pitch: -.1 };
+                    }}>{name}</button>
+                  ))}
+                </div>
+              )}
               {(step === 0 || (last && live)) && (
                 <p className={s.figCaption}>
                   <span>{step === 0 ? '01. IRUDIA' : '17. GAIA'}</span>
@@ -802,7 +855,7 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
                 onScale={(k) => {
                   scale.current.bel = k;
                 }}
-                isReady={(d) => d.querySelectorAll('button[class*="name"]').length > 3 && !!d.querySelector(PLATE_FIGURE)}
+                isReady={preparePlate}
                 onReady={() => {
                   if (bel.current?.contentWindow) framePlate(bel.current.contentWindow);
                   setBelReady(true);
@@ -838,12 +891,12 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
             <span>
               <kbd>Esc</kbd> irteteko
             </span>
-            <button type="button" onClick={() => setSimYours(true)}>
+            <button type="button" onClick={closeExpanded}>
               Itxi
             </button>
           </div>
         )}
-        <footer className={s.footer}>
+        <footer className={s.footer} style={vars({ '--progress': (step + 1) / STOPS.length })}>
           <nav className={s.rail} aria-label="Bidaiaren etapak">
             {STOPS.map((item, i) => (
               <button key={item.name} onClick={() => go(i)} aria-current={step === i ? 'step' : undefined} aria-label={i + 1 + '. ' + item.name} data-past={i < step}>
@@ -852,15 +905,21 @@ export default function Journey({ opening, onFilmEnd, onReplayFilm, onClose, hom
               </button>
             ))}
           </nav>
+          <label className={s.stopMenu}>
+            <select aria-label="Aukeratu gida-atala" value={toward} onChange={(e) => go(Number(e.target.value))}>
+              {STOPS.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}
+            </select>
+            <IconChevron size={15} />
+          </label>
           <div className={s.pager}>
-            <button onClick={() => go(step - 1)} disabled={step === 0} aria-label="Aurreko etapa">
-              ←
+            <button onClick={() => go(toward - 1)} disabled={toward === 0} aria-label="Aurreko etapa">
+              <IconPrev size={18} />
             </button>
             <span>
               0{step + 1} <b>/</b> 0{STOPS.length}
             </span>
-            <button onClick={() => go(step + 1)} disabled={last} aria-label="Hurrengo etapa">
-              →
+            <button onClick={() => go(toward + 1)} disabled={toward === STOPS.length - 1} aria-label="Hurrengo etapa">
+              <IconNext size={18} />
             </button>
           </div>
         </footer>

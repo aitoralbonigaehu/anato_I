@@ -132,10 +132,12 @@ export interface ForePose {
   pancD: number;
   pancV: number;
   pancRot: number;
-  /** The pancreas named by parts (head, body, tail; uncinate process). */
+  /** Read the fused pancreas from head to tail, without extending the bud. */
   pancParts: number;
   /** The pancreatic ducts (pancreas see-through). */
   ducts: number;
+  /** Follow the accessory branch on the already fused pancreas. */
+  accessoryTrace: number;
   /** Abdominal context: posterior wall, aorta, inferior vena cava, kidneys. */
   abdomen: number;
   /** Transverse colon and small intestine (context of the omentum). */
@@ -151,7 +153,7 @@ export interface ForePose {
 export const FP0: ForePose = {
   thorax: 0, oeso: 1, musc: 0, dil: 1, rotL: 0, grow: 0, curv: 0, rotAP: 0, axisL: 0, axisAP: 0, meso: 0, bursa: 0, spleen: 0, omentum: 0, omFuse: 0,
   vmeso: 0, lesser: 0, edge: 0, duod: 0, duodRot: 0, fuse: 0, duodParts: 0, origin: 0, liver: 1, falc: 0, round: 0, coron: 0, gall: 0,
-  pancD: 0, pancV: 0, pancRot: 0, pancParts: 0, ducts: 0, abdomen: 1, bowel: 0, front: 0, islets: 0, veil: 0,
+  pancD: 0, pancV: 0, pancRot: 0, pancParts: 0, ducts: 0, accessoryTrace: 0, abdomen: 1, bowel: 0, front: 0, islets: 0, veil: 0,
 };
 
 /** The adult-like end of part 1: every rotation and fusion done. */
@@ -162,6 +164,8 @@ export const FP_DONE: ForePose = {
 
 export interface ForeOpts {
   dim?: { ids: readonly string[]; k: number } | null;
+  /** Stage 12 opens with a location reference, independent of the embryo's growth. */
+  liverOverview?: number;
   /** See-through liver (to show what lies behind it). */
   liverGlass?: number;
   /** Everything above the stomach faint (the top view of the bursa). */
@@ -224,6 +228,22 @@ const ST_LEN = 0.72;
 const HIGH = (p: ForePose) => (1 - clamp01(p.oeso)) * 0.8;
 /** Rotation 2's final angle (the long axis ends oblique: upper left → lower right). */
 const AP_ANGLE = (-52 * Math.PI) / 180;
+
+/** Keep the same two pieces of wall, or the two ends of the stomach, in view throughout a turn. */
+export function stomachTrails(pose: ForePose, longitudinal: boolean): [V3[], V3[]] {
+  const paths: [V3[], V3[]] = [[], []];
+  for (let i = 0; i <= 16; i++) {
+    const p = longitudinal ? { ...pose, rotL: pose.rotL * i / 16 } : { ...pose, rotAP: pose.rotAP * i / 16 };
+    const f = stomachFrame(p);
+    for (const j of [0, 1]) {
+      const local = longitudinal
+        ? stomachLocal(p, 0.5, (j - 0.5) * Math.PI, 0.82)
+        : stomachAxis(p, j);
+      paths[j].push(f.at(local));
+    }
+  }
+  return paths;
+}
 
 /** The stomach's placement: local (x left, y along the axis from the pylorus up to the cardia, z ventral) → world. */
 function stomachFrame(p: ForePose) {
@@ -331,6 +351,35 @@ export function duodenumLine(p: ForePose) {
     return [q[0], q[1], lerp(q[2], -0.92, w)];
   });
   return L([end, ...keys.slice(1)], N_LOOP);
+}
+
+function pancreaticAxis(dl: V3[], width = 1) {
+  // Start at the dorsal wall and let the growing head carry the axis out with it.
+  const root = add(dl[Math.round(N_LOOP * 0.3)], mul([0.05, 0.05, -0.15], lerp(0.6, 1, width)));
+  return L([root, [lerp(root[0], -0.2, 0.6), 0.12, -0.86], [0.35, 0.22, -0.9], [0.9, 0.38, -0.88], [1.22, 0.6, -0.82]], 40);
+}
+
+/** Use the same axis fractions as the head, body and tail mesh cuts. */
+export function pancreaticGuide(pose: ForePose) {
+  const axis = pancreaticAxis(duodenumLine(pose));
+  const tip = clamp01(pose.pancParts) * (axis.length - 1);
+  const i = Math.floor(tip);
+  const points = axis.slice(0, i + 1);
+  if (tip > i) points.push(lerp3(axis[i], axis[i + 1], tip - i));
+  return points;
+}
+
+/** Both the fixed tubes and the projected teaching trace follow these centre lines. */
+export function pancreaticDucts(dl: V3[], path = pancreaticAxis(dl)) {
+  const ventralC = add(path[0], [-0.06, -0.3, -0.04]);
+  const major = dl[Math.round(N_LOOP * 0.38)];
+  const minor = dl[Math.round(N_LOOP * 0.3)];
+  const wir = L([path[path.length - 3], path[28], path[16], path[8], mix3(path[4], ventralC, 0.6), ventralC, major], 30);
+  // The shared control point lies halfway between samples 14 and 15. Keep the original label anchors.
+  const fork = wir.length / 2;
+  wir.splice(fork, 0, path[8]);
+  const san = L([path[8], path[4], mix3(path[2], minor, 0.5), minor], 10);
+  return { wir, san, fork };
 }
 
 /** The jejunum beyond the duodenojejunal flexure: a few loops in front (context, intraperitoneal). */
@@ -684,38 +733,42 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
 
   // ———— the liver: a bud of the distal foregut branching into the septum transversum, then the organ ————
   const lv = clamp01(pose.liver);
+  const overview = ss(0.7, 1, o.liverOverview ?? 0);
   const hilum: V3 = [-0.42, 0.74, 0.02];
   const liverC: V3 = [-0.6, 1.02, 0.28];
   const glass = clamp01(o.liverGlass ?? 0);
   {
-    const sep = 1 - ss(0.88, 1, lv);
+    const sep = (1 - overview) * (1 - ss(0.88, 1, lv));
     if (sep > 0.01) {
       items.push({ key: 'septum', id: 'septum-transversum', ...blobParts({ center: [-0.2, 1.12 + HIGH(pose), 0.55], radii: [1.3, 0.36, 0.6], rings: 12, sides: 18 }), color: FC.septum, deep: FC.septumDeep, tissue: 'mesenchyme', opacity: 0.38 * sep * fade('septum-transversum', undefined, 0.7), thin: 0.5, outline: false });
       pts['septum-transversum'] = [0.55, 1.2 + HIGH(pose), 0.75];
     }
     // The bud and its branches (adarkatu) while the liver is young.
-    const bud = 1 - ss(0.75, 1, lv);
+    const grow = ss(0, 0.3, lv);
+    const bud = ss(0, 0.06, grow) * (1 - ss(0.75, 1, lv));
     const root = du > 0.01 ? mix3(D1end, papilla, 0.6) : F.at([0, -ST_LEN - 0.12, 0.1]);
-    if (bud > 0.01 && lv < 0.999) {
-      const grow = ss(0, 0.3, lv);
+    if (bud > 0.01) {
       const tip = lerp3(root, [-0.35, 1.0, 0.3], grow);
       const stem = L([root, mix3(root, tip, 0.5), tip], 10);
-      items.push({ key: 'livbud', id: 'gibel-hastapena', ...tubeOf(stem, () => 0.07, 12), color: FC.endo, deep: FC.endoDeep, tissue: 'epithelium', opacity: bud * solid('gibel-hastapena') });
+      const radius = lerp(0.035, 0.07, ss(0, 0.18, grow));
+      const swelling = 0.035 * (1 - ss(0.12, 0.2, lv));
+      items.push({ key: 'livbud', id: 'gibel-hastapena', ...tubeOf(stem, u => radius + swelling * ss(0.58, 1, u), 12), color: FC.endo, deep: FC.endoDeep, tissue: 'epithelium', opacity: bud * solid('gibel-hastapena') });
       pts['gibel-hastapena'] = stem[6];
       const br = ss(0.2, 0.55, lv);
       if (br > 0.01) {
         const dirs: V3[] = [[-0.7, 0.15, 0.2], [-0.4, 0.25, 0.5], [0.2, 0.2, 0.45], [-0.6, 0.05, -0.25], [0.35, 0.1, 0.05], [-0.9, -0.05, 0.4]];
         dirs.forEach((d, i) => {
           const end = add(tip, mul(d, br));
-          const midp = add(mix3(tip, end, 0.5), [0, 0.06 * (i % 2 ? 1 : -1), 0]);
-          items.push({ key: `lb${i}`, id: 'gibel-hastapena', ...tubeOf(L([tip, midp, end], 8), (u) => 0.045 * (1 - 0.5 * u), 10), color: FC.endo, deep: FC.endoDeep, tissue: 'epithelium', opacity: bud * solid('gibel-hastapena') });
+          const midp = add(mix3(tip, end, 0.5), [0, 0.06 * br * (i % 2 ? 1 : -1), 0]);
+          const width = 0.045 * Math.sqrt(ss(0, 0.2, br));
+          items.push({ key: `lb${i}`, id: 'gibel-hastapena', ...tubeOf(L([tip, midp, end], 8), (u) => width * (1 - 0.5 * u), 10), color: FC.endo, deep: FC.endoDeep, tissue: 'epithelium', opacity: bud * solid('gibel-hastapena') });
         });
       }
     }
-    const s = ss(0.35, 1, lv);
+    const s = overview > 0 ? 1 : ss(0.35, 1, lv);
     if (s > 0.01) {
       // Opaque, unless a stage looks through it (`liverGlass`): then, as before, see-through and fainter still when unlit.
-      const op = lerp(1, fade('gibela', ['errai-peritoneoa'], 0.75), ss(0, 0.3, glass)) * (1 - 0.65 * glass) * (1 - 0.9 * top);
+      const op = (overview || 1) * lerp(1, fade('gibela', ['errai-peritoneoa'], 0.75), ss(0, 0.3, glass)) * (1 - 0.65 * glass) * (1 - 0.9 * top);
       items.push({ key: 'liver', id: 'gibela', groups: ['errai-peritoneoa'], ...blobParts({ center: liverC, radii: [1.02 * s, 0.5 * s, 0.76 * s], rings: 22, sides: 28, shape: LIVER_SHAPE }, 'liver14'), color: FC.liver, deep: FC.liverDeep, tissue: 'epithelium', opacity: op });
       pts['gibela'] = add(liverC, [-0.45 * s, 0.05, 0.55 * s]);
     }
@@ -724,24 +777,28 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
   // ———— the bile ducts and the gallbladder ————
   const ga = clamp01(pose.gall);
   const J = du > 0.01 ? lerp3(hilum, D1end, 0.62) : hilum;
-  if (du > 0.01 && lv > 0.6) {
+  let ventralOrigin = papilla;
+  if (du > 0.01 && (lv > 0.6 || overview > 0)) {
     const hep = L([hilum, mix3(hilum, J, 0.5), J], 8);
-    const bileOp = Math.max(ga, ss(0.6, 0.85, lv) * 0.85, clamp01(pose.edge));
+    const bileOp = overview || Math.max(ga, ss(0.6, 0.85, lv) * 0.85, clamp01(pose.edge));
     items.push({ key: 'hepduct', id: 'gibel-hodia', ...tubeOf(hep, () => 0.035, 10), color: FC.bile, deep: darker(FC.bile), tissue: 'epithelium', opacity: bileOp * solid('gibel-hodia') });
     pts['gibel-hodia'] = hep[4];
     const cbd = L([J, add(mix3(J, papilla, 0.5), [-0.12, 0, -0.05]), papilla], 10);
+    // The last exposed stretch before the duct enters the duodenal wall.
+    ventralOrigin = mix3(cbd[6], cbd[7], 0.5);
     items.push({ key: 'cbd', id: 'koledokoa', ...tubeOf(cbd, () => 0.04, 10), color: FC.bile, deep: darker(FC.bile), tissue: 'epithelium', opacity: bileOp * solid('koledokoa') });
     pts['koledokoa'] = cbd[5];
     if (ga > 0.01) {
       const gb: V3 = [-0.28, 0.6, 0.56];
-      const cys = L([J, mix3(J, gb, 0.5), lerp3(J, gb, ss(0, 0.6, ga))], 8);
-      items.push({ key: 'cystic', id: 'hodi-zistikoa', ...tubeOf(cys, () => 0.03, 10), color: FC.bile, deep: darker(FC.bile), tissue: 'epithelium', opacity: ga * solid('hodi-zistikoa') });
+      const tip = lerp3(J, gb, ss(0, 0.72, ga));
+      const cys = L([J, mix3(J, tip, 0.5), tip], 8);
+      items.push({ key: 'cystic', id: 'hodi-zistikoa', ...tubeOf(cys, () => 0.03, 10), color: FC.bile, deep: darker(FC.bile), tissue: 'epithelium', opacity: ss(0.01, 0.18, ga) * solid('hodi-zistikoa') });
       pts['hodi-zistikoa'] = cys[3];
-      const gs = ss(0.3, 1, ga);
+      const gs = ss(0.06, 1, ga);
       if (gs > 0.01) {
         const dir = norm(sub(gb, J));
-        items.push({ key: 'gall', id: 'behazun-xixkua', ...blobParts({ center: add(gb, mul(dir, 0.12 * gs)), radii: [0.13 * gs, 0.13 * gs, 0.26 * gs], axes: [norm(cross(cross(dir, [0, 1, 0]), dir)), norm(cross(dir, [0, 1, 0])), dir] /* right-handed: a1 × a2 = dir */, rings: 12, sides: 16 }), color: FC.gall, deep: darker(FC.gall), tissue: 'epithelium', opacity: solid('behazun-xixkua') });
-        pts['behazun-xixkua'] = add(gb, mul(dir, 0.18 * gs));
+        items.push({ key: 'gall', id: 'behazun-xixkua', ...blobParts({ center: add(tip, mul(dir, 0.12 * gs)), radii: [0.13 * gs, 0.13 * gs, 0.26 * gs], axes: [norm(cross(cross(dir, [0, 1, 0]), dir)), norm(cross(dir, [0, 1, 0])), dir] /* right-handed: a1 × a2 = dir */, rings: 12, sides: 16 }), color: FC.gall, deep: darker(FC.gall), tissue: 'epithelium', opacity: solid('behazun-xixkua') });
+        pts['behazun-xixkua'] = add(tip, mul(dir, 0.18 * gs));
       }
     }
   }
@@ -834,15 +891,34 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
   const pd = clamp01(pose.pancD);
   const pv = clamp01(pose.pancV);
   if (du > 0.01 && (pd > 0.01 || pv > 0.01)) {
-    const named = clamp01(pose.pancParts) > 0.5;
+    const scan = clamp01(pose.pancParts);
+    const named = scan > 0;
+    // Keep the bud colours. Light each region as the reading guide passes,
+    // with the ventral contribution highlighted together with the head.
+    const highlight = (color: string, a: number, b: number) => {
+      if (!named || scan === 1) return color;
+      const k = ss(a, a + 0.08, scan) * (1 - ss(b - 0.08, b, scan));
+      return mixHex(color, '#fff5df', 0.42 * k);
+    };
     const ductK = clamp01(pose.ducts);
     const glassP = 1 - 0.55 * ductK;
-    const root = add(dl[Math.round(N_LOOP * 0.3)], [0.05, 0.05, -0.15]);
-    const path = L([root, [lerp(root[0], -0.2, 0.6), 0.12, -0.86], [0.35, 0.22, -0.9], [0.9, 0.38, -0.88], [1.22, 0.6, -0.82]], 40);
+    const width = Math.sqrt(ss(0, 0.22, pd));
+    const path = pancreaticAxis(dl, width);
+    const root = path[0];
     if (pd > 0.01) {
-      const n = Math.max(3, Math.round(path.length * pd));
+      // Move the tip continuously between samples. A whole extra ring used to pop in at each tick.
+      const tip = pd * (path.length - 1);
+      const n = Math.ceil(tip) + 1;
       const shown = path.slice(0, n);
-      const rad = (i: number) => lerp(0.17, 0.1, i / (path.length - 1));
+      shown[n - 1] = lerp3(path[n - 2], path[n - 1], tip - (n - 2));
+      // Broad head, narrower neck and a gently lobulated, tapering tail (class figures 16–17).
+      const rad = (i: number) => {
+        const x = i / (path.length - 1);
+        const neck = 0.055 * Math.exp(-(((x - 0.25) / 0.09) ** 2));
+        const body = 0.04 * Math.sin(Math.PI * x);
+        const tipCap = 1 - 0.52 * ss(0.88, 1, x);
+        return (lerp(0.19, 0.08, x) + body - neck) * tipCap * (1 + 0.065 * Math.sin(52 * x));
+      };
       const cuts: [string, number, number][] = named ? [['area-burua', 0, 0.22], ['area-gorputza', 0.22, 0.66], ['area-buztana', 0.66, 1]] : [['arearen-atzeko-hastapena', 0, 1]];
       for (const [id, a, b] of cuts) {
         const i0 = Math.round(a * (path.length - 1));
@@ -850,39 +926,39 @@ export function foreModel(pose: ForePose, o: ForeOpts = {}): ForeModel {
         if (i1 - i0 < 1) continue;
         const seg = shown.slice(Math.max(0, i0 - 1), i1 + 1);
         const groups = named ? ['area', 'arearen-atzeko-hastapena'] : undefined;
-        items.push({ key: `pd-${id}`, id, groups, ...tubeOf(seg, (u) => rad(lerp(i0, i1, u)), 16), color: FC.pancD, deep: darker(FC.pancD), tissue: 'epithelium', opacity: pd * glassP * solid(id, groups) });
+        items.push({ key: `pd-${id}`, id, groups, ...tubeOf(seg, (u) => width * rad(lerp(i0, Math.min(i1, tip), u)), 16), color: highlight(FC.pancD, a, b), deep: darker(FC.pancD), tissue: 'epithelium', opacity: glassP * solid(id, groups) });
         pts[id] = add(seg[Math.round(seg.length / 2)], [0, 0.04, 0.12]);
       }
       // Named parts: the dorsal bud's dot sits in the body, which comes from it alone.
       pts['arearen-atzeko-hastapena'] = add(shown[Math.round(shown.length * (named ? 0.55 : 0.5))], [0, 0.05, 0.12]);
-      pts['area'] = add(path[Math.round(path.length * 0.45)], [0, 0.05, 0.13]);
+      pts['area'] = add(shown[Math.round((n - 1) * 0.45)], [0, 0.05 * width, 0.13 * width]);
     }
     if (pv > 0.01) {
-      const al = Math.PI * clamp01(pose.pancRot);
+      const turn = clamp01(pose.pancRot);
+      const al = Math.PI * turn;
       const side: V3 = [-Math.sin(al), -0.1, Math.cos(al)];
-      // Budding from the start of the common bile duct, beside the papilla.
-      const base = papilla;
+      // Grow out of the duct surface, then swing around the papilla with the duodenum.
+      const base = lerp3(ventralOrigin, papilla, ss(0, 0.6, turn));
       const fusedPos: V3 = add(root, [-0.06, -0.3, -0.04]);
-      const free = add(base, mul(side, 0.2));
-      const c = lerp3(free, fusedPos, ss(0.75, 1, clamp01(pose.pancRot)));
+      const free = add(base, mul(side, 0.035 + 0.135 * pv));
+      const c = lerp3(free, fusedPos, ss(0.75, 1, turn));
+      pts['ventral-centre'] = c;
       const id = named ? 'apofisi-untziformea' : 'arearen-aurreko-hastapena';
       const groups = named ? ['area', 'area-burua', 'arearen-aurreko-hastapena'] : undefined;
-      items.push({ key: 'pv', id, groups, ...blobParts({ center: c, radii: [0.17 * pv, 0.2 * pv, 0.15 * pv], rings: 12, sides: 16 }), color: FC.pancV, deep: darker(FC.pancV), tissue: 'epithelium', opacity: glassP * solid(id, groups) });
-      pts[id] = add(c, [0, -0.05, 0.12]);
-      if (!named) pts['arearen-aurreko-hastapena'] = add(c, [0, 0, 0.12]);
+      const color = highlight(FC.pancV, 0, 0.22);
+      items.push({ key: 'pv', id, groups, ...blobParts({ center: c, radii: [0.17 * pv, 0.2 * pv, 0.15 * pv], rings: 12, sides: 16 }), color, deep: darker(FC.pancV), tissue: 'epithelium', opacity: glassP * solid(id, groups) });
+      pts['arearen-aurreko-hastapena'] = add(c, lerp3([0, 0, 0.12 * pv], [-0.1, -0.12, 0], ss(0.5, 0.8, turn)));
       // The hook (gakoa) of the uncinate process, behind the superior mesenteric vessels.
       if (named) {
         const hook = L([c, add(c, [0.22, -0.12, -0.05]), add(c, [0.38, -0.06, -0.12])], 8);
-        items.push({ key: 'hook', id: 'apofisi-untziformea', groups, ...tubeOf(hook, (u) => 0.1 * (1 - 0.5 * u), 12), color: FC.pancV, deep: darker(FC.pancV), tissue: 'epithelium', opacity: glassP * solid(id, groups) });
+        pts[id] = hook[6];
+        items.push({ key: 'hook', id: 'apofisi-untziformea', groups, ...tubeOf(hook, (u) => 0.1 * (1 - 0.5 * u), 12), color, deep: darker(FC.pancV), tissue: 'epithelium', opacity: glassP * solid(id, groups) });
       }
     }
     // The ducts: main (Wirsung) = the dorsal duct's distal part + the ventral duct, with the common bile duct on
     // the major papilla; accessory (Santorini) = the dorsal duct's proximal part, to the minor papilla.
     if (ductK > 0.01 && pd > 0.5) {
-      const ventralC = add(root, [-0.06, -0.3, -0.04]);
-      const wir = L([path[path.length - 3], path[28], path[16], path[8], mix3(path[4], ventralC, 0.6), ventralC, papilla], 30);
-      const minor = dl[Math.round(N_LOOP * 0.3)];
-      const san = L([path[8], path[4], mix3(path[2], minor, 0.5), minor], 10);
+      const { wir, san } = pancreaticDucts(dl, path);
       items.push({ key: 'wirsung', id: 'wirsung-hodia', ...tubeOf(wir, () => 0.03, 10), color: FC.duct, deep: darker(FC.duct), tissue: 'epithelium', opacity: ductK * solid('wirsung-hodia') });
       items.push({ key: 'santorini', id: 'santorini-hodia', ...tubeOf(san, () => 0.022, 10), color: '#fff8dc', deep: darker('#fff8dc'), tissue: 'epithelium', opacity: ductK * solid('santorini-hodia') });
       pts['wirsung-hodia'] = wir[10];

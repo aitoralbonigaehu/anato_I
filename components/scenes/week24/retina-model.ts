@@ -59,6 +59,13 @@ const CHO: [number, number] = [-1.42, -1.12];
 const PIG: [number, number] = [-1.12, -0.98];
 const ROW = (n: number, a: number, b: number) => Array.from({ length: n }, (_, i) => lerp(a, b, (i + 0.5) / n));
 const COLS = ROW(9, V0 + 0.05, V1 - 0.05);
+export const SIGNAL_COLOR = '#63f1c7';
+// Follow a single cone from the vitreous side to its outer segment, then
+// reverse direction along the bipolar cell and the ganglion cell's axon.
+const LIGHT_LINE: [number, number][] = [[1.12, 0.17], [0.8, 0.12], [0, 0.09], [-0.75, 0.085]];
+const SIGNAL_LINE: [number, number][] = [[-0.75, 0.085], [-0.42, 0.085], [-0.29, 0.085], [-0.22, 0], [0.02, 0], [0.32, 0.02], [0.48, 0], [0.56, 0], [0.66, -0.04], [0.71, V0 + 0.05]];
+export const incidentLight = LIGHT_LINE.map(([u, v]) => P(u, v, 0.4));
+export const retinalSignal = SIGNAL_LINE.map(([u, v]) => P(u, v, 0.4));
 
 export function retinaModel(pose: RetinaPose, o: RetinaOpts) {
   const items: Item3[] = [];
@@ -130,7 +137,7 @@ export function retinaModel(pose: RetinaPose, o: RetinaOpts) {
           // A cone: wide base tapering towards the pigment layer.
           CONES[(i / 2) % 3].push(cap2(-0.52, vv, lerp(-0.52, -0.92, g), vv, 0.055, 0.02));
         } else RODS.push(cap2(-0.5, vv, lerp(-0.5, -0.97, g), vv, 0.026, 0.026));
-        NUC.push(circ(-0.42, vv, 0.045));
+        NUC.push(circ(-0.42, vv, 0.045), cap2(-0.53, vv, -0.31, vv, 0.014), circ(-0.31, vv, 0.025));
       }
     });
     put('rods', 'bastoiak', slab(`rods${photo}`, [], uni(...RODS), 0.008, 0.025), C24.rod, '#3a4250', { tissue: 'neural', groups: ['foto-hartzaileak'] });
@@ -151,7 +158,8 @@ export function retinaModel(pose: RetinaPose, o: RetinaOpts) {
     const g = ss(0, 1, diff);
     const BIP: F2[] = [], GAN: F2[] = [], DEAD: F2[] = [];
     COLS.forEach((v, i) => {
-      BIP.push(circ(0.02, v, 0.06), path2([[-0.38, v - 0.03], [0.02, v], [0.32, v + 0.02]], 0.014));
+      BIP.push(circ(0.02, v, 0.06), path2([[-0.22, v], [0.02, v], [0.32, v + 0.02]], 0.014),
+        ...[-1, 1].map(s => cap2(-0.22, v, -0.265, v + s * 0.085, 0.012)));
       const cell = uni(circ(0.48, v, 0.09), cap2(0.48, v, 0.36, v + 0.02, 0.018));
       (lostCols.has(i) ? DEAD : GAN).push(cell);
     });
@@ -179,7 +187,9 @@ export function retinaModel(pose: RetinaPose, o: RetinaOpts) {
   pts['gorputz-beirakara'] = P(1.1, 1.05);
 
   // Light from the vitreous to the photoreceptors; the signal back to the ganglion cells and along their axons.
-  const light = clamp01(pose.light);
+  // Fade the incoming rays once the response starts so that the two
+  // directions can be compared without travelling particles crossing.
+  const light = clamp01(pose.light) * (1 - ss(0, 0.12, pose.signal));
   if (light > 0.01) {
     // The rays held still too (the flat picture has no stream): thin lines on the cut face.
     const RAYS = uni(...[COLS[2], COLS[6]].map((v) => path2([[1.4, v + 0.3], [0.8, v + 0.1], [-0.1, v], [-0.75, v - 0.06]], 0.022)));
@@ -192,12 +202,8 @@ export function retinaModel(pose: RetinaPose, o: RetinaOpts) {
   }
   const signal = clamp01(pose.signal);
   if (signal > 0.01) {
-    const v = COLS[4];
-    const route = vesselRouteOf(curve3([P(-0.7, v + 0.085, 0.45), P(-0.42, v + 0.05, 0.45), P(0.02, v, 0.45), P(0.42, v, 0.45), P(0.62, v - 0.05, 0.45), P(0.7, v - 0.4, 0.45), P(0.72, V0 + 0.05, 0.45)], 24));
-    items.push({ key: 'signal', id: 'informazioa', mesh: cachedBlob({ center: [0, 0, 0], radii: [0.04, 0.04, 0.04], rings: 6, sides: 8 }), color: '#ffcf4a', deep: '#7a5a00', tissue: 'membrane', stream: { route, phase: pose.flow * (1.0 / routeLength(route)), grow: signal, ...cellsOf(5, 0) } });
-    const SIG = path2([[-0.7, v + 0.085], [-0.42, v + 0.05], [0.02, v], [0.42, v], [0.62, v - 0.05], [0.7, v - 0.4], [0.72, V0 + 0.05]], 0.022);
-    put('sig', 'informazioa', slab('sig', [], SIG, 0.008, 0.045), '#ffcf4a', '#7a5a00', { tissue: 'membrane', opacity: 0.6 * signal });
-    pts['informazioa'] = P(0.22, v);
+    put('sig', 'informazioa', slab('sig', [], path2(SIGNAL_LINE, 0.022), 0.008, 0.045), SIGNAL_COLOR, '#146955', { tissue: 'membrane', opacity: 0.6 * signal });
+    pts['informazioa'] = P(0.22, 0);
   }
   return { items, pts };
 }

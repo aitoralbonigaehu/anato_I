@@ -98,11 +98,12 @@ function centre(flex: number): { p: V3[]; t: V3[]; n: V3[] } {
 /** How far each section is folded, given the plate's fold and the zip (closing from the middle, cranial end first). */
 function foldAt(s: number, fold: number, zip: number): number {
   const fromMid = Math.abs(s - 0.5) * 2;
-  // The cranial half zips a little faster than the caudal (4/p3/s4: the anterior neuropore closes on day 25, the
-  // posterior on day 27/28).
-  const reach = zip * (s < 0.5 ? 0.98 : 1.12);
-  const closed = ss(fromMid - 0.12, fromMid, reach * 1.08);
-  return Math.min(1, fold * (0.9 + 0.1 * closed) + 0.1 * closed);
+  // Even the first row needs time to bring its lips together. Both ends are
+  // still open at zip 0.62, then the cranial neuropore closes before the caudal.
+  const duration = 0.18;
+  const finish = lerp(duration, s < 0.5 ? 0.98 : 0.8, fromMid);
+  const closure = ss(finish - duration, finish, zip);
+  return lerp(0.9 * fold, 1, closure);
 }
 
 /** The ribbon's mid-line in its own plane: arc position u (−1..1 of the half-width w), fold f; x across, y up (dorsal). */
@@ -117,6 +118,20 @@ function ribbon(u: number, w: number, f: number, side: number): [number, number]
 }
 
 const NU = 140, NA = 48;
+const snap = (x: number) => Math.round(x * 40) / 40;
+const snapZip = (x: number) => Math.round(x * 160) / 160;
+
+/** One lip to the floor, read on the very same rows as the mesh. The
+ * section is drawn in radii so narrow tips remain legible on a tablet. */
+export function neuralRim(pose: NeuralPose, s: 0 | 0.5 | 1) {
+  const f = foldAt(s, snap(pose.fold), snapZip(pose.zip));
+  const { r, side } = radius(s, snap(pose.three), snap(pose.five));
+  const line = Array.from({ length: NA / 2 + 1 }, (_, j) => {
+    const [x, y] = ribbon(j / (NA / 2), Math.PI * r, f, side);
+    return [x / r, y / r] as const;
+  });
+  return { line, closed: f === 1 };
+}
 type Sheet = { pos: Float32Array; nrm: Float32Array; uv: Float32Array; off: number };
 /** The tube's two faces (outer, inner) over the whole (s, u) grid: computed once per pose, shared by every part. */
 function sheets(pose: NeuralPose): { outer: Sheet; inner: Sheet } {
@@ -184,39 +199,40 @@ function partOf(sh: Sheet, part: (s: number, u: number) => boolean): Mesh {
   return { pos, nrm, uv: sh.uv, idx: new Uint32Array(idx) };
 }
 
-/** Which vesicle a station belongs to (by s), for ids and colours. */
-function regionOf(s: number, three: number, five: number): { id: string; color: string } {
-  if (s < 0.62) return { id: 'ornomuina', color: C19.tube };
-  if (five > 0.5) {
-    if (s < 0.705) return { id: 'mielentzefaloa', color: C19.miel };
-    if (s < 0.765) return { id: 'metentzefaloa', color: C19.met };
-    if (s < 0.795) return { id: 'istmoa-entzefaloa', color: mixHex(C19.mes, C19.met, 0.5) };
-    if (s < 0.865) return { id: 'mesentzefaloa', color: C19.mes };
-    if (s < 0.925) return { id: 'dientzefaloa', color: C19.dien };
-    return { id: 'telentzefaloa', color: C19.tel };
+/** Split the surface as the division begins. Daughters retain the parent's selection group and initial colour. */
+function regionOf(s: number, three: number, five: number): string {
+  if (s < 0.62) return 'ornomuina';
+  if (five > 0) {
+    if (s < 0.705) return 'mielentzefaloa';
+    if (s < 0.775) return 'metentzefaloa';
+    if (s < 0.795) return 'istmoa-entzefaloa';
+    if (s < 0.865) return 'mesentzefaloa';
+    if (s < 0.925) return 'dientzefaloa';
+    return 'telentzefaloa';
   }
   if (three > 0.3) {
-    if (s < 0.775) return { id: 'erronbentzefaloa', color: C19.rhomb };
-    if (s < 0.865) return { id: 'mesentzefaloa', color: C19.mes };
-    return { id: 'prosentzefaloa', color: C19.pros };
+    if (s < 0.775) return 'erronbentzefaloa';
+    if (s < 0.865) return 'mesentzefaloa';
+    return 'prosentzefaloa';
   }
-  return { id: 'hodi-neurala', color: C19.tube };
+  return 'hodi-neurala';
 }
 
 const memo = new Map<string, Record<string, Parts>>();
 export function neuralModel(pose: NeuralPose, o: NeuralOpts = {}) {
-  const q = (x: number) => Math.round(x * 40) / 40;
-  const P: NeuralPose = { fold: q(pose.fold), zip: q(pose.zip), three: q(pose.three), five: q(pose.five), flex: q(pose.flex), tint: pose.tint };
+  const P: NeuralPose = { fold: snap(pose.fold), zip: snapZip(pose.zip), three: snap(pose.three), five: snap(pose.five), flex: snap(pose.flex), tint: pose.tint };
   const key = [P.fold, P.zip, P.three, P.five, P.flex].join(',');
   let parts = memo.get(key);
   if (!parts) {
-    if (memo.size > 120) memo.clear();
+    // Two complete vertex sheets per pose. Keep recent drags without an
+    // ever-growing cache or a full flush when the slider turns around.
+    if (memo.size >= 16) memo.delete(memo.keys().next().value!);
     parts = {};
     const groups = new Map<string, (s: number, u: number) => boolean>();
     const crestEdge = (u: number) => Math.abs(u) > 0.86;
     const ids = new Set<string>();
-    for (let i = 0; i < 50; i++) ids.add(regionOf(i / 50, P.three, P.five).id);
-    for (const id of ids) groups.set(id, (s, u) => regionOf(s, P.three, P.five).id === id && !(crestEdge(u) && P.zip < 0.999 && foldAt(s, P.fold, P.zip) < 0.995));
+    for (let i = 0; i < 50; i++) ids.add(regionOf(i / 50, P.three, P.five));
+    for (const id of ids) groups.set(id, (s, u) => regionOf(s, P.three, P.five) === id && !(crestEdge(u) && P.zip < 0.999 && foldAt(s, P.fold, P.zip) < 0.995));
     groups.set('gandor-neurala', (s, u) => crestEdge(u) && P.zip < 0.999 && foldAt(s, P.fold, P.zip) < 0.995);
     const sh = sheets(P);
     for (const [id, fn] of groups) {
@@ -236,11 +252,11 @@ export function neuralModel(pose: NeuralPose, o: NeuralOpts = {}) {
   const flexAt: Record<string, string[]> = {};
   if (P.flex > 0.05)
     for (const [fid, s] of [['tolespen-zefalikoa', AT.mes], ['tolespen-zerbikala', 0.64], ['zubi-tolespena', 0.72]] as const)
-      (flexAt[regionOf(s, P.three, P.five).id] ??= []).push(fid);
+      (flexAt[regionOf(s, P.three, P.five)] ??= []).push(fid);
   for (const [name, p] of Object.entries(parts)) {
     const [id, side] = name.split(':');
     if (!p.mesh.idx.length) continue;
-    const reg = { color: id === 'gandor-neurala' ? C19.crest : mixHex(C19.tube, colorOf(id), tint) };
+    const reg = { color: id === 'gandor-neurala' ? C19.crest : mixHex(C19.tube, colorOf(id, pose.five), tint) };
     const groups = id === 'gandor-neurala' ? ['tolesdura-neuralak'] : ['hodi-neurala', 'plaka-neurala', 'tolesdura-neuralak', 'neuroporo-kraneala', 'neuroporo-kaudala', ...(['telentzefaloa', 'dientzefaloa'].includes(id) ? ['prosentzefaloa'] : []), ...(['metentzefaloa', 'mielentzefaloa'].includes(id) ? ['erronbentzefaloa'] : []), ...(id === 'ornomuina' ? [] : ['entzefaloa']), ...(flexAt[id] ?? [])];
     const off = !!dim && !lit(id, groups);
     const color = side === 'i' ? mixHex(reg.color, '#1a2550', 0.35) : reg.color;
@@ -279,7 +295,7 @@ export function neuralModel(pose: NeuralPose, o: NeuralOpts = {}) {
   return { items, pts };
 }
 
-function colorOf(id: string): string {
+function colorOf(id: string, five: number): string {
   const m: Record<string, string> = {
     ornomuina: C19.tube,
     'hodi-neurala': C19.tube,
@@ -292,7 +308,10 @@ function colorOf(id: string): string {
     metentzefaloa: C19.met,
     mielentzefaloa: C19.miel,
   };
-  return m[id] ?? C19.tube;
+  const color = m[id] ?? C19.tube;
+  if (id === 'telentzefaloa' || id === 'dientzefaloa') return mixHex(C19.pros, color, five);
+  if (id === 'metentzefaloa' || id === 'mielentzefaloa') return mixHex(C19.rhomb, color, five);
+  return color;
 }
 
 /** The diencephalon's place in the model at the five-vesicle pose with the flexures (sites-b.ts ties it to the thalamus). */

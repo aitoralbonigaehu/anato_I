@@ -1,6 +1,7 @@
 'use client';
 
-import { Note, type SceneProps } from '@/components/kit';
+import { Note, useScene, type SceneProps } from '@/components/kit';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import type { At3 } from '@/components/kit/three/Stage3D';
 import { ModelView, cameraAt, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { ColourKey } from '@/components/scenes/week12/common';
@@ -71,8 +72,8 @@ export interface Flow {
   sat: number;
   n?: number;
   speed?: number;
-  /** When in the step the flow starts (0..1). */
-  from?: number;
+  /** Fraction of the step, or wait for the vessel to finish growing. */
+  from?: number | 'joined';
 }
 
 export interface Step {
@@ -89,6 +90,8 @@ export interface Step {
   /** Only these ids or groups at full strength; the other veins see-through. */
   dim?: string[];
   flows?: Flow[];
+  /** Vessel route to follow when several streams share the frame. */
+  trace?: number;
   /** Small numbers or words at model points (intercostal spaces, the notes' figure letters). */
   marks?: { p: V3 | string; text: string; dx?: number; dy?: number }[];
   caption?: string;
@@ -159,6 +162,7 @@ export function poseAt(spec: Pick<StageSpec, 'S' | 'pose' | 'opts' | 'steps' | '
 export function veinStage(spec: StageSpec) {
   const { S, steps } = spec;
   function Scene({ t }: SceneProps) {
+    const interval = useScene().studyInterval;
     const i = stepAt(S, t);
     const st = steps[i];
     const { pose, opts, x } = poseAt(spec, t);
@@ -173,20 +177,30 @@ export function veinStage(spec: StageSpec) {
     const lines = { ...m.lines, ...(ex?.lines ?? {}) };
     const items = [...m.items, ...(ex?.items ?? [])];
     const pts = { ...m.pts, ...(ex?.pts ?? {}) };
+    const paths: V3[][] = [];
     // Blood: each step's flows, fading in and out with the step.
     steps.forEach((s, k) => {
       if (!s.flows) return;
       const a = S[k];
       const b = S[k + 1] ?? 2;
       s.flows.forEach((f, j) => {
-        const show = Math.min(seg(t, a + (f.from ?? 0.05) * span(k), a + ((f.from ?? 0.05) + 0.12) * span(k)), 1 - seg(t, b - 0.02, b));
+        const from = f.from === 'joined' ? (s.run?.[1] ?? 0.7) : (f.from ?? 0.05);
+        const start = a + from * span(k);
+        const show = Math.min(seg(t, start, start + 0.12 * span(k)), 1 - seg(t, b - 0.02, b));
         if (show <= 0.01) return;
         const r = route(...f.path.map((key) => (key.startsWith('-') ? rev(lines[key.slice(1)]) : lines[key])));
+        if (interval && i === k && j === (st.trace ?? 0) && r.length > 1) {
+          // Use the actual vessel centreline, in the same direction as
+          // the blood cells. Limit the trail to the moving tip.
+          const begin = f.from === 'joined' ? Math.max(interval[0], start) : interval[0];
+          const progress = (t - begin) / (interval[1] - begin);
+          paths.push(travelled(r, progress).slice(-12));
+        }
         const n = spec.cellGap && !(f.n && f.n <= 6) ? Math.max(4, Math.min(60, Math.round(routeLength(vesselRouteOf(r)) / spec.cellGap))) : (f.n ?? 14);
         items.push(...bloodCells(`${k}-${j}`, r, t * 60 * (f.speed ?? 1), show, f.sat, n));
       });
     });
-    const camera = cameraAt(
+    const camera = interval ? st.cam : cameraAt(
       t,
       steps.map((s, k) => (s.glide ? ([S[k], s.cam, s.glide] as const) : ([S[k], s.cam] as const))),
     );
@@ -211,9 +225,10 @@ export function veinStage(spec: StageSpec) {
         caption={st.caption ?? spec.caption}
         over={(at) => (
           <>
+            {paths.map((points, k) => <MotionPath key={k} at={at} points={points} color="#ffdf89" track />)}
             {key && <ColourKey items={[...key]} show={1} title={spec.keyTitle ?? (key === ORIGIN_KEY13.blood ? 'Kolorea = odola' : 'Kolorea = jatorria')} />}
             {steps.map((s, k) =>
-              s.note ? (
+              s.note && !interval ? (
                 // The step's sentence under the picture (stepped aside while the Eskema column holds it).
                 <Note key={`n${k}`} x={500} y={612} tone={s.warn ? 'warn' : 'accent'} show={vis2(t, S[k], S[k + 1] ?? 2)} className="step-note">
                   {s.note}

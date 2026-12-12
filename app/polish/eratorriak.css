@@ -154,3 +154,20 @@
   font-family: var(--font-ui);
   font-weight: 400;
 }
+
+@media (max-width: 720px) {
+  .mg-parts { flex-direction: column; align-items: stretch; gap: 6px; border-bottom: 0; }
+  .mg-parts > div { flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .mg-parts button { flex: 1; padding-inline: 5px; font-size: 13.5px; text-wrap: balance; }
+  .mg-parts .mg-room {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding-inline: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .mg-room span { color: var(--warm); }
+}

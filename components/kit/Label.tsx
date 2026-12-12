@@ -227,7 +227,10 @@ export function LabelDraw({ id, x, y, ax, ay, align, show = 1, text, sub, small,
   const inPane = useContext(PaneContext);
   const name = text ?? ctx.nameOf(id);
   const review = useReviewLabel(id, name, show > 0.02);
-  if (ctx.numberOf) return show > 0.5 && !inPane ? <NumberDraw {...{ id, x, y, ax, ay, align, small, span, text }} /> : null;
+  if (ctx.numberOf) {
+    if (ctx.studyMotion && ctx.named && !ctx.focus.includes(id) && !ctx.named(id)) return null;
+    return show > 0.5 && !inPane ? <NumberDraw {...{ id, x, y, ax, ay, align, small, span, text }} /> : null;
+  }
   if (!ctx.showLabels || ctx.quiz || show <= 0.02 || inPane) return null;
   const state = partState(ctx, id);
   // Not named yet (progressive names): the slot is kept, so names already shown never move when it comes.

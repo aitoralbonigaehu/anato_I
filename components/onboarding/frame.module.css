@@ -1,0 +1,76 @@
+.bar.bar {
+  background: linear-gradient(115deg, #362822, #211b1e 54%, #182123);
+  box-shadow: inset 0 1px 0 #fff1;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: clamp(10px, 3%, 24px);
+  background-position: center;
+  background-size: cover;
+  isolation: isolate;
+}
+
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 33%, #16121615, #1410139c 95%),
+    linear-gradient(transparent 25%, #120f11bd);
+}
+
+.status {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #211b1bd9;
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffc69547;
+  border-radius: 16px;
+  box-shadow: 0 6px 26px #100a0866;
+  color: var(--cream);
+  text-align: center;
+  font-size: 13px;
+}
+
+.track {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: #714937;
+  overflow: hidden;
+}
+
+.track::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--warm), #ffeacf, transparent);
+  animation: gleam 1.65s ease-in-out infinite;
+}
+
+@keyframes gleam {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.status button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid #ffd9b4;
+  border-radius: 99px;
+  background: #f6d4ad;
+  color: #281c16;
+}
+
+.status button:hover { background: #ffe4c5; }

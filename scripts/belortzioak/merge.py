@@ -16,11 +16,13 @@ import numpy as np
 sys.stdout.reconfigure(encoding="utf-8")
 # Base first: the copy with the widest frame, so the others' points land inside it.
 GROUPS = {
-    "f-sagitala": ["p06", "p08", "p19"],
+    # p29 includes a second drawing of the neural tube to the left of the section.
+    "f-sagitala": ["p29", "p06", "p08", "p19"],
     "f-1": ["p07", "p18"],
-    "f-2": ["p09", "p10", "p11", "p15", "p20"],
-    "f-3": ["p12", "p13", "p14", "p16", "p21", "p22"],
+    "f-2": ["p09", "p10", "p11", "p15", "p20", "p24", "p33"],
+    "f-3": ["p12", "p13", "p14", "p16", "p21", "p22", "p25", "p35"],
     "f-birika": ["p23", "p17"],
+    "f-nerbio": ["p30", "p31", "p32"],
 }
 SIDE = 1400
 
@@ -50,6 +52,7 @@ def similarity(a, b):
 
 
 def main():
+    cv2.setNumThreads(2)
     repo = os.getcwd()
     sift = cv2.SIFT_create(8000)
     out = {}

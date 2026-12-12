@@ -736,7 +736,8 @@ export function VillusThinning({ t, reduced }: SceneProps) {
   const push = easeInOut(seg(t, 0.5, 0.52));
   const rv = (k: number) => seg(t, 0.52 + (k - 1) * 0.012, 0.532 + (k - 1) * 0.012);
   const fourDone = seg(t, 0.568, 0.576);
-  const thin = seg(t, 0.578, 0.62);
+  const thinStart = 0.578, thinEnd = 0.62;
+  const thin = seg(t, thinStart, thinEnd);
   const g = barrierGeo(thin);
   // The camera stays on the month-3 wall: the capillary is seen moving up under the thinned surface.
   const z = barrierCam(barrierGeo(0), push);
@@ -795,11 +796,10 @@ export function VillusThinning({ t, reduced }: SceneProps) {
       <Note x={870} y={578} size={12}>
         Muga lodiera
       </Note>
-      <Note x={500} y={606} show={1 - seg(t, 0.58, 0.6)}>
-        3. hilabetea: lau geruza
-      </Note>
-      <Note x={500} y={606} tone="accent" show={seg(t, 0.604, 0.622)}>
-        4. hilabetetik aurrera: bi geruza (endotelioa + sinzitiotrofoblastoa)
+      <Note x={500} y={606} tone="accent" size={16}>
+        {t < thinStart ? 'Adar bera, berriro handituta · 3. hilabetea · Lau geruza'
+          : t < thinEnd ? '4. hilabetetik aurrera · Muga mehetzen ari da'
+          : 'Bi geruza · Endotelioa eta sinzitiotrofoblastoa'}
       </Note>
     </g>
   );

@@ -91,6 +91,23 @@ const TREE: Branch[] = branchTree({
 });
 const parentOf = new Map<Branch, Branch>();
 for (const b of TREE) for (const k of b.kids) parentOf.set(k, b);
+const capRadius = [0.17, 0.13, 0.075, 0.065];
+const branches = capRadius.map((_, gen) => TREE.filter(b => b.gen === gen).map(b => ({
+  line: b.line,
+  s: arcLengths(b.line),
+  inherited: gen === 0 ? capRadius[0] : capRadius[gen - 1] / Math.cbrt(parentOf.get(b)!.kids.length),
+})));
+
+// Each daughter starts inside the old cap and carries its share out along the same arc as its duct.
+function tipCaps(gen: number, growth: number) {
+  return branches[gen].map(({ line, s, inherited }) => {
+    const r = lerp(inherited, capRadius[gen], ss(0, 0.45, growth));
+    const at = s[s.length - 1] * growth;
+    const tip = pointAt(line, s, at);
+    const d = norm(sub(tip, pointAt(line, s, Math.max(0, at - 0.05))));
+    return blobParts({ center: add(tip, mul(d, r * 0.35)), radii: [r, r, r], rings: 7, sides: 9 });
+  });
+}
 
 /** From a branch back to the funnel (for the urine). */
 const pathHome = (b: Branch): V3[] => {
@@ -156,10 +173,11 @@ export function kidneyModel(pose: KidneyPose, o: KidneyOpts = {}) {
   // ———— branching: major calyces → minor calyces → collecting tubules (one item per generation) ————
   const g0 = clamp01(pose.major);
   // In one step the minor calyces branch first, then two generations of collecting tubules grow out of their ends.
-  const g1 = ss(0, 0.6, pose.minor);
+  // Finish each parent before its daughters emerge from its end.
+  const g1 = ss(0, 0.4, pose.minor);
   const col = clamp01(pose.coll);
-  const g2 = ss(0.4, 0.75, col);
-  const g3 = ss(0.68, 1, col);
+  const g2 = ss(0.4, 0.7, col);
+  const g3 = ss(0.7, 1, col);
   const look = { ampulla: 0.7, cups: { 0: 0.45, 1: 0.9 }, flare: 0.55 };
   put('major', 'kaliza-nagusiak', treeGeneration(TREE, 0, g0, look), UC.bud, 1, BUD);
   put('minor', 'kaliza-txikiak', treeGeneration(TREE, 1, g1, look), UC.bud, 1, BUD);
@@ -167,25 +185,16 @@ export function kidneyModel(pose: KidneyPose, o: KidneyOpts = {}) {
   // Names at the growing tips (not where they will end).
   if (g0 > 0.04) pts['kaliza-nagusiak'] = add(tipsOf(TREE, 0, g0)[0], [0.1, 0.1, 0.18]);
   if (g1 > 0.04) pts['kaliza-txikiak'] = add(tipsOf(TREE, 1, g1)[4], [0.08, 0.08, 0.15]);
-  if (g2 > 0.04) pts['hodi-biltzaileak'] = add(tipsOf(TREE, g3 > 0.3 ? 3 : 2, g3 > 0.3 ? g3 : g2)[g3 > 0.3 ? 6 : 3], [0, 0.05, 0.12]);
+  if (g2 > 0.04) pts['hodi-biltzaileak'] = add(mix3(tipsOf(TREE, 2, g2)[3], tipsOf(TREE, 3, g3)[6], ss(0, 0.2, g3)), [0, 0.05, 0.12]);
 
-  // The cap mesenchyme: blastema gathered round every growing tip (where the nephrons will form), riding on the
-  // tips of the newest generation and staying on the last one.
-  const front = g3 > 0.01 ? 3 : g2 > 0.01 ? 2 : g1 > 0.01 ? 1 : g0 > 0.01 ? 0 : -1;
-  if (front >= 0) {
-    const gf = [g0, g1, g2, g3][front];
-    const capR = [0.17, 0.13, 0.075, 0.065][front] * ss(0.05, 0.4, gf);
-    const caps = TREE.filter((b) => b.gen === front).map((b) => {
-      const s = arcLengths(b.line);
-      const at = s[s.length - 1] * gf;
-      const p = pointAt(b.line, s, at);
-      const d = norm(sub(p, pointAt(b.line, s, Math.max(0, at - 0.05))));
-      return blobParts({ center: add(p, mul(d, capR * 0.35)), radii: [capR, capR, capR], rings: 7, sides: 9 });
-    });
-    // Never faded with the unlit structures: what the tubules grow into stays in sight.
-    const capParts = mergeParts(caps);
-    if (capParts) items.push({ key: 'caps', id: 'blastema-metanefrikoa', ...capParts, color: UC.blast, deep: UC.blastDeep, tissue: 'mesenchyme', opacity: 0.62, groups: ['blastema-metanefrikoa', 'sistema-iraizlea'], thin: 0.7, outline: false });
-  }
+  // Keep the parent visible until its daughters have emerged. One merged draw per active generation.
+  const growth = [g0, g1, g2, g3];
+  growth.forEach((g, gen) => {
+    const visible = ss(0, gen === 0 ? 0.4 : 0.24, g) * (1 - ss(0, 0.24, growth[gen + 1] ?? 0));
+    if (visible <= 0.001) return;
+    const capParts = mergeParts(tipCaps(gen, g));
+    if (capParts) items.push({ key: `caps${gen}`, id: 'blastema-metanefrikoa', ...capParts, color: UC.blast, deep: UC.blastDeep, tissue: 'mesenchyme', opacity: 0.62 * visible, groups: ['blastema-metanefrikoa', 'sistema-iraizlea'], thin: 0.7, outline: false });
+  });
 
   // ———— urine: drops from the collecting tubules out through the calyces, pelvis and ureter ————
   if (pose.urine > 0.01) {

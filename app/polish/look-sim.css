@@ -174,8 +174,8 @@
   }
 }
 
-/* A long step scrolls inside the dock: its last visible line fades while more lies below, so the cut reads
-   as "more", and clears once the end is reached. A card that does not scroll has no timeline and no fade. */
+/* Keep the hint inside the bottom padding. Hidden step sizers can make the stack scroll
+   by a few pixels even when the visible text and the Gehiago button fit exactly. */
 @property --cap-fade {
   syntax: '<length>';
   inherits: false;
@@ -184,10 +184,10 @@
 
 @keyframes cap-fade {
   from {
-    --cap-fade: 34px;
+    --cap-fade: 8px;
   }
   96% {
-    --cap-fade: 34px;
+    --cap-fade: 8px;
   }
   to {
     --cap-fade: 0px;

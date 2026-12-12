@@ -31,8 +31,10 @@ const bez = (a: Pt, b: Pt, c: Pt, d: Pt, u: number): Pt => {
 export function UmbilicalHernia({ t }: SceneProps) {
   const week = weekAt(t);
   // The loops go out into the cord in the hernia step and come back in the return step.
-  const out = Math.min(seg(t, EXIT[0], EXIT[1]), 1 - seg(t, BACK[0], BACK[1])); // loops in the cord
-  const grow = seg(t, 0.72, 0.83); // the abdominal cavity enlarges
+  const goOut = seg(t, ...EXIT);
+  const goIn = seg(t, ...BACK);
+  const out = goOut * (1 - goIn);
+  const grow = seg(t, 0.72, BACK[1]); // the abdominal cavity enlarges
   const rx = lerp(168, 222, grow);
   const ry = lerp(150, 188, grow);
   const wall = 30;
@@ -142,7 +144,7 @@ export function UmbilicalHernia({ t }: SceneProps) {
       <Part id="barrunbe-abdominala">
         <ellipse cx={C[0]} cy={C[1]} rx={rx} ry={ry} fill="url(#hn-cav)" stroke="#e8a996" strokeWidth={1.5} strokeOpacity={0.5} />
       </Part>
-      {out > 0.02 && (
+      {out > 0 && (
         <Part id="zilbor-ernia-fisiologikoa" show={out}>
           {/* Extension of the cavity into the proximal cord, holding the loops. */}
           <path d={coelomD} fill="#2c1418" />
@@ -175,7 +177,15 @@ export function UmbilicalHernia({ t }: SceneProps) {
         </g>
       </Part>
 
-      {/* Direction of the process: out along the cord, then back into the enlarged cavity. */}
+      {/* Two lips of the cut ring, leaving the passage clear as the wall grows. */}
+      <g transform={`translate(${R[0]} ${R[1]}) rotate(${Math.atan2(-26, 150) * 180 / Math.PI})`} pointerEvents="none">
+        {[-1, 1].map((s) => (
+          <g key={s} transform={`translate(0 ${s * halfW(0)})`} strokeLinecap="round">
+            <path d="M-10 0 H10" stroke="#351f22" strokeWidth={8} />
+            <path d="M-10 0 H10" stroke="#ffe0a6" strokeWidth={4} />
+          </g>
+        ))}
+      </g>
       {(() => {
         // Beside the cord on its lower side, clear of the bulge at its widest (and of the names above it).
         const side = (u: number): Pt => {
@@ -183,12 +193,11 @@ export function UmbilicalHernia({ t }: SceneProps) {
           const o = 25 + 34 + 26;
           return [p[0] - n[0] * o, p[1] - n[1] * o];
         };
-        const goOut = seg(t, EXIT[0], EXIT[0] + 0.07);
-        const goIn = seg(t, BACK[0], BACK[0] + 0.07);
+        const abdomen: Pt = [R[0] + 78, R[1] + 61];
         return (
           <>
-            <Arrow from={side(0.03)} to={side(0.4)} bend={-0.05} color="#ffb86b" width={3.6} progress={goOut} show={1 - seg(t, 0.71, 0.74)} />
-            <Arrow from={side(0.4)} to={side(0.03)} bend={0.05} color="#8fb4f7" width={3.6} progress={goIn} show={1 - seg(t, 0.85, 0.88)} />
+            <Arrow from={abdomen} to={side(0.4)} bend={-0.05} color="#ffb86b" width={3.6} progress={goOut} show={1 - seg(t, 0.71, BACK[0])} />
+            <Arrow from={side(0.4)} to={abdomen} bend={0.05} color="#8fb4f7" width={3.6} progress={goIn} show={1 - seg(t, BACK[1], 0.86)} />
           </>
         );
       })()}
@@ -207,8 +216,8 @@ export function UmbilicalHernia({ t }: SceneProps) {
       <Note x={610} y={60} show={seg(t, 0.62, 0.66) * (1 - seg(t, 0.74, 0.76))}>
         Heste lakioek ez daukate lekurik barrunbe abdominalean → zilborrestera sartzen dira
       </Note>
-      <Note x={610} y={36} tone="accent" show={seg(t, 0.78, 0.82)}>
-        12. astea: barrunbea handiagoa, goragunea desagertu da
+      <Note x={610} y={36} tone="accent" size={16} show={seg(t, BACK[0], 0.76)}>
+        {t < BACK[1] ? 'Lakioak zilbor-eraztunetik sabelera itzultzen ari dira' : '12. astea · Lakioak barruan daude eta goragunea desagertu da'}
       </Note>
       {/* Weeks 6 → 12: when the loops are out in the cord. */}
       <g pointerEvents="none">
@@ -232,7 +241,7 @@ export function UmbilicalHernia({ t }: SceneProps) {
           );
         })()}
       </g>
-      <AgeHud value={Math.floor(week + 0.001)} unit=". astea" caption="Adina" />
+      <AgeHud value={Math.floor(week)} unit=". astea" caption="Adina" />
     </g>
   );
 }

@@ -121,6 +121,9 @@ function setPref(key: string, on: boolean) {
 
 const FOCUS_KEY = 'enbrioatlas:apunteak-fokua';
 const FOLD_KEY = 'enbrioatlas:apunteak-aurkibidea-tolestuta';
+const READING_KEY = 'enbrioatlas:apunteak-irakurketa';
+export const useReadingMode = () => usePref(READING_KEY);
+export const setReadingMode = (on: boolean) => setPref(READING_KEY, on);
 export const useFocusMode = () => usePref(FOCUS_KEY);
 export const setFocusMode = (on: boolean) => setPref(FOCUS_KEY, on);
 export const useRailFolded = () => usePref(FOLD_KEY);

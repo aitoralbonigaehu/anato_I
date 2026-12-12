@@ -150,8 +150,8 @@ export const Respiratory3D = gutStage({
       names: [
         { id: 'faringe-hestea', small: true },
         { id: 'aurreko-hestea', sub: 'arnas hastapena → gibel hastapena' },
-        { ...MID, sub: 'gibel hastapena → zeharkako kolonaren 2/3' },
-        { id: 'atzeko-hestea', sub: 'kolonaren 2/3 → kloaka mintza' },
+        { ...MID, sub: 'gibel hastapena → zeharkako kolonaren 2/3', from: 0.34 },
+        { id: 'atzeko-hestea', sub: 'kolonaren 2/3 → kloaka mintza', from: 0.38 },
         { id: 'arnas-hastapena', p: 'st-resp', small: true, from: 0.2 },
         { id: 'gibel-hastapena', p: 'st-liver', small: true, from: 0.3 },
       ],

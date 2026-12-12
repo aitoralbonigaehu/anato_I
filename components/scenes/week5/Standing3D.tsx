@@ -3,7 +3,6 @@
 import type { SceneProps } from '@/components/kit';
 import { Loading3D } from '@/components/kit/three/Stage3D';
 import { orbit, poseStage } from '@/components/scenes/week14/common';
-import type { V3 } from '@/lib/three-d/math';
 import { useGeoReady } from '@/lib/three-d/offthread';
 import { link } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
@@ -13,12 +12,10 @@ import { SP0, STAND5, STAND_WEEKS, spoken, standModel, type StandOpts, type Stan
  * Topic 5, the notes' figure of the body's proportions (9, 12, 16 and 38 weeks at one height, on a grid of quarters).
  * The steps of the stage light the bodies they speak of; the other ones stay in their places, dulled.
  */
-const cam = (yaw: number, elev: number, dist: number, target: V3 = [0, 0, 0]) => orbit(yaw, elev, dist, target, [0, 0]);
-const C0: V3 = [-0.3, 0, 0];
+// A frontal camera keeps all four rulers at the same scale while the light moves.
+const front = orbit(0, 0, 18.2, [-0.3, 0, 0], [0, 0]);
 /** Short enough to stand beside the row, never on it. */
 const HEAD = { id: 'buruaren-tamaina', text: 'Burua', sub: 'tamaina erlatiboa' } as const;
-/** The share of the height that the head takes, over the bodies it belongs to (the notes' ½ → ⅓ → ¼). */
-const SHARE: [number[], string][] = [[[0], '½'], [[1, 2], '⅓'], [[3], '¼']];
 
 const View = poseStage<StandPose, StandOpts>(
   {
@@ -33,31 +30,32 @@ const View = poseStage<StandPose, StandOpts>(
     opts: {},
     caption: 'Gorputzaren proportzioak altuera berean (apunteetako irudia), laurdenetan zatituta',
     steps: [
-      { cam: cam(-9, 3, 18.2, C0), names: [{ ...HEAD, from: 0 }], note: 'Altuera berean jarrita, proportzioak baino ez dira aldatzen' },
-      { to: { who: 0, one: 1 }, run: [0, 0.2], cam: cam(-14, 3, 17.4, C0), names: [HEAD, { id: 'vertex-orpo-luzera', from: 0 }], note: '9. astea: burua luzeraren ia erdia' },
-      { to: { who: 1.5, one: 1 }, run: [0, 0.2], cam: cam(4, 3, 17.4, C0), names: [HEAD], note: '12. eta 16. asteetan buruaren zatia herenera jaisten doa' },
-      { to: { who: 3, one: 1 }, run: [0, 0.25], cam: cam(13, 3, 17.4, C0), names: [HEAD], note: '38. astea: burua laurdena; hankak, ia beste bi laurden' },
-      { to: { who: 3, one: 0 }, run: [0, 0.6], cam: cam(-5, 3, 18.2, C0), names: [HEAD, { id: 'vertex-orpo-luzera' }], note: 'Buruaren zatia: ½ → ⅓ → ¼' },
+      { cam: front, names: [{ ...HEAD, from: 0 }], note: 'Altuera berean jarrita, proportzioak baino ez dira aldatzen' },
+      { to: { who: 0, one: 1 }, run: [0, 0.2], cam: front, names: [HEAD, { id: 'vertex-orpo-luzera', from: 0 }], note: '9. astea · Burua vertex–orpo luzeraren ia erdia da' },
+      { to: { who: 1.5, one: 1 }, run: [0, 0.2], cam: front, names: [HEAD], note: 'Buruaren zatia txikitzen doa. 5. hilabetean, luzeraren herena da' },
+      { to: { who: 3, one: 1 }, run: [0, 0.25], cam: front, names: [HEAD], note: 'Jaioberrian, burua vertex–orpo luzeraren laurdena da' },
+      { to: { who: 3, one: 0 }, run: [0, 0.6], cam: front, names: [HEAD, { id: 'vertex-orpo-luzera' }], note: '3. hilabetean ia ½ → 5. hilabetean ⅓ → jaiotzean ¼' },
     ],
-    over: (_t, at, pose) => {
-      const { pts } = standModel(pose);
+    over: (_t, at, pose, pts) => {
       return (
         <g pointerEvents="none" textAnchor="middle">
           {STAND_WEEKS.map((w, i) => {
-            const q = at(pts[`heel${w}`]);
+            const heel = at(pts[`heel${w}`]);
+            const vertex = at(pts[`w${w}`]);
+            // The one-third reference is for month five, not for the two middle weeks.
+            const fraction = i === 0 ? '½' : i === 3 ? '¼' : null;
             return (
-              <text key={w} x={q.x} y={q.y + 27} fontSize={15} fontWeight={600} fill="#f1eee8" opacity={0.45 + 0.55 * spoken(pose, i)}>{`${w}. astea`}</text>
+              <g key={w} opacity={0.68 + 0.32 * spoken(pose, i)}>
+                <text x={heel.x} y={heel.y + 27} fontSize={17} fontWeight={600} fill="#f1eee8">{`${w}. astea`}</text>
+                {fraction && (
+                  <text x={vertex.x} y={vertex.y - 13} fontSize={16} fontWeight={650} fill="#ffb86b">
+                    burua ≈<tspan fontSize={26} fontWeight={700} dx={5}>{fraction}</tspan>
+                  </text>
+                )}
+              </g>
             );
-        })}
-        {SHARE.map(([of, text]) => {
-          const q = of.map((i) => at(pts[`w${STAND_WEEKS[i]}`]));
-          return (
-            <text key={text} x={q.reduce((a, b) => a + b.x, 0) / q.length} y={q.reduce((a, b) => a + b.y, 0) / q.length - 13} fontSize={15} fontWeight={650} fill="#ffb86b" opacity={0.4 + 0.6 * spoken(pose, of[0])}>
-              burua ≈<tspan fontSize={25} fontWeight={700} dx={5}>{text}</tspan>
-            </text>
-          );
-        })}
-      </g>
+          })}
+        </g>
       );
     },
   },

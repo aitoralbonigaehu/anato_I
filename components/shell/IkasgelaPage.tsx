@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { DECK_WEEKS } from '@/content/apunteak';
 import { useEffect, type ReactNode } from 'react';
 import { getWeek } from '@/content/registry';
 import { MIGRATIONS } from '@/content/migrations';
@@ -60,7 +59,7 @@ export function IkasgelaPage({ week }: { week: number }) {
         <div className="ik-links">
           <Link href={`/eratorriak#gaia-${week}`}>Taulak eta eskemak →</Link>
           <Link href={`/astea/${week}`}>Simulagailua →</Link>
-          {DECK_WEEKS.includes(week) && <Link href={`/apunteak/${week}`}>Apunte bisualak →</Link>}
+          <Link href={`/apunteak/${week}`}>Apunte bisualak →</Link>
           {week >= 15 && <Link href={`/irudiak/gaia/${week}`}>Irudi-eskema →</Link>}
         </div>
       </header>

@@ -2,7 +2,9 @@
 
 import { ModelView, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import type { At3 } from '@/components/kit/three/Stage3D';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { useLabelScale } from '@/components/kit/context';
+import { useScene } from '@/components/kit';
 import type { Camera3, V3 } from '@/lib/three-d/math';
 import type { Item3 } from '@/lib/three-d/scene';
 import { AC, arteryModel, type ArtOpts, type ArtPose } from './arteries3d';
@@ -28,7 +30,7 @@ export function ArtView({
   opts: ArtOpts;
   camera: Camera3;
   names: CalloutSpec[];
-  over?: (at: At3, asked: number) => React.ReactNode;
+  over?: (at: At3, asked: number, pts: Record<string, V3>) => React.ReactNode;
   caption?: string;
   right?: [number, number];
   /** More of the same frame (the descending aorta's branches). */
@@ -36,7 +38,16 @@ export function ArtView({
 }) {
   const m = arteryModel(pose, opts);
   const model = extra ? { items: [...m.items, ...extra.items], pts: { ...m.pts, ...extra.pts } } : m;
-  return <ModelView model={model} continuity={CONT} camera={camera} names={names} over={over} caption={caption} right={right} />;
+  const { numberOf, studyMotion } = useScene();
+  const flow = opts.flow;
+  return <ModelView model={model} continuity={CONT} camera={camera} names={names} caption={caption} right={right}
+    over={(at, asked) => <>
+      {!numberOf && m.lines.ductus && flow?.ductusProgress != null && (
+        <MotionPath at={at} points={travelled(m.lines.ductus, flow.ductusProgress)}
+          color="#ffe298" opacity={flow.ductus} track={studyMotion} />
+      )}
+      {over?.(at, asked, model.pts)}
+    </>} />;
 }
 
 /** The colour key: each colour is where a piece comes from (the notes' Langman figure). */
@@ -62,7 +73,8 @@ const MAX_ROW = 340;
  */
 export function ColourKey({ items, show, title = 'Kolorea = jatorria', y = 22 }: { items: { color: string; text: string }[]; show: number; title?: string; y?: number }) {
   const { chrome, k } = useLabelScale();
-  if (show <= 0.02) return null;
+  const { numberOf } = useScene();
+  if (numberOf || show <= 0.02) return null;
   // Grown with the names on a small frame (a tablet), so it stays as readable as they are.
   const s = Math.min(1.35, Math.max(1, k));
   const end = (ry: number) => Math.min(840, ...(chrome ?? []).filter((b) => b.x1 > 450 && b.y0 < ry + (ROW * s) / 2 && b.y1 > ry - (ROW * s) / 2).map((b) => b.x0 - 12));

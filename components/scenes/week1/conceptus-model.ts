@@ -1,7 +1,7 @@
 import { add, cross, dot, len, mix3, mul, norm, sub, type M4, type V3 } from '@/lib/three-d/math';
 import { blob, curve3, grid, merge, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
-import { partition } from '@/lib/three-d/sdf';
+import { partition, smin, surfaceMesh } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { C } from '@/lib/sim/palette';
@@ -25,7 +25,8 @@ import { C } from '@/lib/sim/palette';
  * front half of the conceptus is cut away by the plane z = 0 when `cut` is 1, and the wall block is cut by the
  * same plane, so the section reads as the notes' figures.
  *
- * Cells are one static unit sphere each placed by a matrix: nothing is rebuilt while they divide and move.
+ * The section is made in cell-local coordinates. Changing the coat, the lighting or the position of the
+ * conceptus doesn't rebuild the cells or change the exposed faces.
  */
 
 export interface ConceptusPose {
@@ -219,9 +220,14 @@ const OUTER: boolean[] = (() => {
   return M32.pos.map((p, i) => ds[i] > cut + (p[1] > 0 ? -0.02 : 0.03));
 })();
 
+// The same two daughters stay visible as the cut opens and expose the two
+// populations. Follow their actual positions until the final division ends.
+const cortexCell = M32.pos.findIndex((p, i) => OUTER[i] && p[0] < -0.35 && Math.abs(p[2]) < 0.1);
+const coreCell = M32.pos.findIndex((p, i) => !OUTER[i] && Math.abs(p[2]) < 0.1);
+
 /** The outer cells' places on the blastocyst's wall: evenly spread directions, each cell to the nearest free one. */
 const TILE_DIRS: V3[] = (() => {
-  const outer = M32.pos.filter((_, i) => OUTER[i]);
+  const outer = M32.pos.filter((_, i) => OUTER[i]).map(norm);
   const n = outer.length;
   const fib: V3[] = Array.from({ length: n }, (_, k) => {
     const y = 1 - (2 * (k + 0.5)) / n;
@@ -230,8 +236,7 @@ const TILE_DIRS: V3[] = (() => {
     return [r * Math.cos(a), y, r * Math.sin(a)];
   });
   const free = fib.map(() => true);
-  return outer.map((p) => {
-    const d = norm(p);
+  const targets = outer.map((d) => {
     let best = 0, bd = -2;
     fib.forEach((f, k) => {
       if (free[k] && dot(f, d) > bd) {
@@ -242,6 +247,19 @@ const TILE_DIRS: V3[] = (() => {
     free[best] = false;
     return fib[best];
   });
+  // Nearest-free alone can send the last cells across the entire lumen.
+  // Swap destinations when that shortens the pair's angular journeys.
+  const cost = (i: number, j: number) => (1 - dot(outer[i], targets[j])) ** 2;
+  for (let pass = 0; pass < n; pass++) {
+    let changed = false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (cost(i, j) + cost(j, i) >= cost(i, i) + cost(j, j)) continue;
+      [targets[i], targets[j]] = [targets[j], targets[i]];
+      changed = true;
+    }
+    if (!changed) break;
+  }
+  return targets;
 })();
 const TILE_R = (2.15 * BLAST_R) / Math.sqrt(TILE_DIRS.length);
 
@@ -281,7 +299,7 @@ const ICM_TARGET: V3[] = (() => {
   return p;
 })();
 
-/** Small fluid spaces between the morula's cells (where three or more meet). */
+/** Intercellular gaps close enough to open on the equatorial section. */
 const POCKETS: V3[] = (() => {
   const out: V3[] = [];
   const P = M32.pos;
@@ -290,17 +308,93 @@ const POCKETS: V3[] = (() => {
       const d = len(sub(P[i], P[j]));
       if (d > 2.1 * M32.r || d < 1.5 * M32.r) continue;
       const m = mix3(P[i], P[j], 0.5);
-      if (len(m) > 0.62 || m[1] > 0.3) continue;
+      if (len(m) > 0.62 || m[1] > 0.3 || Math.abs(m[2]) > 0.115) continue;
       if (out.some((q) => len(sub(q, m)) < 0.3)) continue;
-      out.push(m);
+      out.push([m[0] * 0.93, m[1] * 0.93, 0]);
     }
   return out;
 })();
+
+// A single field for the liquid on the cut. The spaces expand at their
+// contacts, join across the intervening gaps and lose the internal boundaries.
+// Keep the sampling bounds small; the final enlargement uses only the matrix.
+const FLUID_UNIT = 0.4;
+function fluidSection(fluid: number) {
+  const phase = Math.min(0.75, Math.round(ss(0.5, 0.94, fluid) * 36) / 36);
+  const joined = ss(0.32, 0.75, phase);
+  const centre: V3 = [0, -0.12, 0];
+  const radius = 0.128 + 0.19 * phase;
+  const pockets = POCKETS.map(p => mix3(p, centre, phase));
+  const mesh = cachedMesh('w1-fluid-cut', [phase], () => {
+    const field = (x: number, y: number, z: number) => {
+      let d = 2;
+      for (const p of pockets) {
+        const dx = x - p[0], dy = y - p[1];
+        d = smin(d, Math.sqrt(dx * dx + dy * dy + z * z) - radius, 0.085);
+      }
+      // The merged section follows the lower wall and leaves the upper
+      // pole for the embryoblast. Its final size comes from the same wall.
+      const top = y > 0 ? y / lerp(0.59, 1, ss(0.22, 0.7, Math.abs(x) / FLUID_UNIT)) : y;
+      return lerp(d, Math.sqrt(x * x + top * top + z * z) - FLUID_UNIT, joined);
+    };
+    return surfaceMesh(field, [-0.72, -0.72, -0.48], [0.72, 0.54, 0.48], [0.05, 0.05, 0.096]);
+  });
+  const label = pockets.reduce((a, b) => Math.abs(a[0]) < Math.abs(b[0]) ? a : b);
+  return { mesh, label: mix3(label, [0, -0.08, 0], joined), radius: lerp(radius, FLUID_UNIT, joined) };
+}
 
 // ———————————————————————————— meshes (built once) ————————————————————————————
 
 /** A unit sphere (placed and sized by each item's matrix). */
 const UNIT = (fine: boolean) => cachedMesh('w1-unit', [fine ? 1 : 0], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: fine ? 20 : 8, sides: fine ? 28 : 12 }));
+
+// Flatten each contacting face at the plane between neighbouring nuclei.
+// The unit meshes follow the same matrices as the cells and can be reused.
+function packedCell(generation: number, index: number) {
+  return cachedMesh('w1-packed', [generation, index], () => {
+    const { r, pos } = GENS[generation];
+    const centre = pos[index];
+    const faces = pos.filter((_, j) => j !== index).map(p => {
+      const d = sub(p, centre);
+      return { normal: norm(d), gap: (len(d) * 0.5 - 0.004) / r };
+    });
+    const room = CELL_IN ** 2 - dot(centre, centre);
+    return blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 18, sides: 24, shape: d => {
+      const b = dot(centre, d);
+      let radius = Math.min(1.09, (Math.sqrt(b * b + room) - b) / r);
+      for (const face of faces) {
+        const towards = dot(face.normal, d);
+        if (towards > 0) radius = Math.min(radius, face.gap / towards);
+      }
+      return radius;
+    } });
+  });
+}
+
+/** Both halves start as one continuous cortex. The furrow tightens around the
+ * equator perpendicular to the actual division axis, then the daughters round off. */
+function dividingCell(n: number, j: number, progress: number) {
+  const mother = GENS[n], next = GENS[n + 1];
+  const left = next.pos[2 * j], right = next.pos[2 * j + 1];
+  const axis = norm(sub(right, left));
+  const u = norm(cross(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [0, 0, 1]));
+  const v = cross(axis, u);
+  const mid = mix3(mother.pos[j], mix3(left, right, 0.5), progress);
+  const half = len(sub(right, left)) * 0.5;
+  const pinch = ss(0.1, 0.92, progress);
+  return cachedMesh('w1-furrow', [n, j, progress], () =>
+    grid(32, 24, (s, t) => {
+      const a = (2 * s - 1) * Math.PI / 2;
+      const b = t * Math.PI * 2;
+      const x = Math.abs(Math.sin(a));
+      const along = Math.sign(a) * x * lerp(mother.r, half + next.r, progress);
+      const h = x * (half + next.r) - half;
+      const lobe = Math.sqrt(Math.max(0, next.r ** 2 - h * h));
+      const radius = lerp(mother.r * Math.cos(a), lobe, pinch);
+      return add(mid, add(mul(axis, along), add(mul(u, radius * Math.cos(b)), mul(v, radius * Math.sin(b)))));
+    }, add(mid, mul(u, -4))),
+  );
+}
 
 /** A matrix placing the unit sphere: centre, three axes and their radii. */
 function placeM(c: V3, axes: readonly [V3, V3, V3], r: V3): M4 {
@@ -327,6 +421,71 @@ function frameOf(d: V3): [V3, V3, V3] {
 
 const q = (x: number, s = 100) => Math.round(x * s) / s;
 
+// Contact planes in units of the compacted cell. Keep a narrow cleft between
+// neighbours. The exposed cortex stays rounded where it has no neighbour.
+function contacts(pos: V3[], r: number, squeeze: number) {
+  return pos.map((p, i) => pos.flatMap((other, j) => {
+    const d = sub(other, p);
+    const gap = (len(d) * squeeze * 0.5 - 0.003) / r;
+    return j === i || gap >= 1 ? [] : [{ normal: norm(d), gap }];
+  }));
+}
+const CONTACTS = [
+  contacts(GENS[4].pos, GENS[4].r * 1.15, 0.93),
+  contacts(M32.pos, M32.r * 1.15, 0.93),
+  contacts(ICM_TARGET, ICM_R, 1),
+];
+const CELL_SIDES = 20, CORTEX_RINGS = 12, FACE_RINGS = 4;
+const CELL_ARC = Array.from({ length: CELL_SIDES + 1 }, (_, i) => {
+  const a = i * Math.PI * 2 / CELL_SIDES;
+  return [Math.cos(a), -Math.sin(a)];
+});
+
+// In the unit ball the world section has normal Mᵀ·Z, even for an oblique,
+// flattening trophoblast cell. Sweep the cortex up to that latitude, then
+// return to the axis along the section. Picking uses the very same surface.
+function sectionCell(pack: number, index: number, pressure: number, h: number, normal: V3) {
+  if (h >= 1 && !pressure) return UNIT(true);
+  return cachedMesh('w1-cell-section', [pack, index, pressure, h, ...normal], () => {
+    const faces = CONTACTS[pack][index];
+    const [x, z, y] = frameOf(normal);
+    // A shallow bevel towards the membrane keeps adjacent cut faces distinct
+    // as cells slide past one another. Only the centre reaches the plane.
+    const bevel = 0.075 * (1 - h * h);
+    const angle = Math.acos(bevel - h);
+    const edge = Math.sin(angle);
+    const rings = CORTEX_RINGS + (h < 1 ? FACE_RINGS : 0);
+    const section = Array.from({ length: rings + 1 }, (_, t) => {
+      if (t < CORTEX_RINGS) return [Math.sin(angle * t / CORTEX_RINGS), -Math.cos(angle * t / CORTEX_RINGS)];
+      const ratio = (rings - t) / FACE_RINGS;
+      return [edge * ratio, h - bevel * ratio ** 2];
+    });
+    // Project towards a point inside the retained half. Near tangency a
+    // contact may pass the axis, so stop just short of that axis.
+    const seed = Math.min(0, h);
+    return grid(CELL_SIDES, rings, (u, v) => {
+      const [cos, sin] = CELL_ARC[Math.round(u * CELL_SIDES)];
+      const [radius, depth] = section[Math.round(v * rings)];
+      const dx = radius * cos, dy = radius * sin;
+      const p: V3 = [
+        dx * x[0] + dy * y[0] + depth * z[0],
+        dx * x[1] + dy * y[1] + depth * z[1],
+        dx * x[2] + dy * y[2] + depth * z[2],
+      ];
+      if (!pressure) return p;
+      let scale = 1;
+      for (const { normal: n, gap } of faces) {
+        const distance = dot(n, p);
+        const origin = seed * n[2];
+        if (distance <= gap || distance <= origin) continue;
+        scale = Math.min(scale, Math.max(0.005, gap - origin) / (distance - origin));
+      }
+      const k = lerp(1, scale, pressure);
+      return [p[0] * k, p[1] * k, lerp(seed, p[2], k)];
+    });
+  });
+}
+
 /**
  * A spherical shell (outer radius `ro`, inner `ri`) with its front cut away by the plane z = `zc` (zc ≥ ro: whole).
  * `bumps`: the outer surface domed over each of these directions (the flattened cells of an epithelium), with
@@ -346,27 +505,65 @@ function shell(key: string, ro: number, ri: number, zc: number, bumps: readonly 
     // Domed in a cell's middle, a groove where two meet.
     return 1 - amp + amp * Math.min(1, (m1 - m2) * 9) ** 0.5;
   };
-  const sph = (r: number, th: number, ph: number, b = false): V3 => {
+  // Both sides of the trophoblast follow the same tile boundaries. The
+  // opposing relief is shallower on the cavity side, preserving wall thickness.
+  const relief = bumps && zc === 0;
+  const sph = (r: number, th: number, ph: number, side = 0): V3 => {
     const d: V3 = [Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph), -Math.cos(th)];
-    const k = b ? bump(d) : 1;
+    const k = side ? 1 + side * (bump(d) - 1) : 1;
     return mul(d, r * k);
   };
-  const bk = bumps ? 1 : 0;
-  const outer = cachedMesh(`${key}-out`, [q(ro), q(zc), bk, q(amp), fine ? 1 : 0], () => grid(nu, nv, (u, v) => sph(ro, v * tm, u * Math.PI * 2, true), mul(sph(ro, tm * 0.5, Math.PI, false), 4)));
-  const inner = cachedMesh(`${key}-in`, [q(ri), q(zc), fine ? 1 : 0], () => grid(nu, nv, (u, v) => sph(ri, v * tmi, u * Math.PI * 2), [0, 0, 0]));
+  const innerSide = relief ? -0.8 : 0;
+  // The outside and its selectable poles can remain cached while the
+  // inner boundary moves. The cut lip alone depends on both radii.
+  const outer = cachedMesh(`${key}-out`, [relief ? ro : q(ro), q(zc), amp, nu], () => grid(nu, nv, (u, v) => sph(ro, v * tm, u * Math.PI * 2, 1), mul(sph(ro, tm * 0.5, Math.PI), 4)));
+  const inner = cachedMesh(`${key}-in`, [relief ? ri : q(ri), q(zc), innerSide, amp, nu], () => grid(nu, nv, (u, v) => sph(ri, v * tmi, u * Math.PI * 2, innerSide), [0, 0, 0]));
   const whole = zc >= ro - 1e-3;
   const rim = whole
     ? null
-    : cachedMesh(`${key}-rim`, [q(ro), q(ri), q(zc), fine ? 1 : 0], () => {
+    : cachedMesh(`${key}-rim`, [relief ? ro : q(ro), relief ? ri : q(ri), q(zc), amp, nu], () => {
         const ao = Math.sqrt(Math.max(0, ro * ro - zc * zc));
         const ai = Math.sqrt(Math.max(0, ri * ri - zc * zc));
-        return grid(nu, 1, (u, v) => {
+        // Set the broad part of the lip slightly behind the rounded cells.
+        // Both margins still meet their respective surfaces on the plane.
+        const recess = relief ? Math.max(0, ro - ri - TROPH_T) * 0.24 : 0;
+        return grid(nu, recess > 1e-5 ? 4 : 1, (u, v) => {
           const a = u * Math.PI * 2;
+          if (relief) {
+            const p = mix3(sph(ri, tmi, a, innerSide), sph(ro, tm, a, 1), v);
+            return [p[0], p[1], p[2] - recess * 4 * v * (1 - v)];
+          }
           const r = lerp(ai, ao, v);
           return [r * Math.cos(a), r * Math.sin(a), zc];
         }, [0, 0, zc + 10]);
       });
   return { outer, inner, rim };
+}
+
+/**
+ * W1 §4.4 p3 s2: the morula loses its coat before the first fluid pockets.
+ * The lateral opening is a visual convention. Keep the cells and section
+ * plane fixed and retreat the coat from the right, away from the pole axis.
+ * Polar angle runs from -x to +x, azimuth spans the retained back half.
+ */
+function openingZona(loss: number) {
+  const progress = q(loss, 180);
+  const angle = Math.PI * (1 - 0.8 * progress);
+  const point = (u: number, v: number, r: number): V3 => {
+    const theta = angle * u, phi = Math.PI * v;
+    const radius = r * Math.sin(theta);
+    return [-r * Math.cos(theta), radius * Math.cos(phi), -radius * Math.sin(phi)];
+  };
+  const skin = (key: string, r: number, facing: V3) =>
+    cachedMesh(key, [progress], () => grid(36, 32, (u, v) => point(u, v, r), facing));
+  const outer = skin('w1-open-out', ZONA_OUT, point(0.5, 0.5, 3));
+  const inner = skin('w1-open-in', ZONA_IN, [0, 0, 0]);
+  // Both cut edges and the free lip share their vertices with the two skins.
+  const rim = cachedMesh('w1-open-rim', [progress], () => merge([
+    ...[0, 1].map(v => grid(36, 1, (u, t) => point(u, v, lerp(ZONA_IN, ZONA_OUT, t)), [0, 0, 1])),
+    grid(32, 1, (v, t) => point(1, v, lerp(ZONA_IN, ZONA_OUT, t)), [2, 0, 0]),
+  ]));
+  return { outer, inner, rim, label: point(0.36, 1, (ZONA_IN + ZONA_OUT) / 2) };
 }
 
 /** One shell split by angle from +y: the embryonic cap, the abembryonic cap and the rest. */
@@ -520,7 +717,6 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   const lit = (id: string, groups?: readonly string[]) => !dim || dim.k <= 0.001 || dim.ids.includes(id) || (groups ?? []).some((g) => dim.ids.includes(g));
   // Solids keep their opacity (the stage greys what is not lit); only see-through parts fade further.
   const fade = (id: string, groups?: readonly string[]) => (lit(id, groups) ? 1 : 1 - 0.55 * dim!.k);
-  const solid = () => 1;
 
   const gen = Math.max(0, Math.min(5, pose.gen));
   const blast = clamp01(pose.blast);
@@ -530,6 +726,14 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   const wall = clamp01(pose.wall);
   // The blastocyst swells a little once the zona is gone; the cut plane goes from in front of it to its middle.
   const R = lerp(CELL_IN, BLAST_R, blast);
+  // The outer cells are already in contact as fluid enters. Their common
+  // surface swells with them, then thins as they spread into the epithelium.
+  const move = ss(0, 0.7, blast);
+  const spread = ss(0.36, 0.85, blast);
+  const wallRadius = lerp(0.66, R, move);
+  const wallScale = wallRadius / BLAST_R;
+  const lining = lerp(0.85 * BLAST_R, BLAST_R - TROPH_T, spread);
+  const lumen = lining * wallScale;
   const zc = lerp(1.2, 0, ss(0, 1, cut));
   // Where the conceptus is: under the wall, rising to it, then pressed into it.
   const cy = lerp(0, WALL_Y - R - 0.01, ss(0, 1, pose.rise)) + 0.3 * implant;
@@ -546,16 +750,35 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   const sphereItem = (key: string, id: string, groups: string[] | undefined, c: V3, r: number | V3, axes: readonly [V3, V3, V3], color: string, deep: string, extra: Partial<Item3> = {}) => {
     const rr: V3 = typeof r === 'number' ? [r, r, r] : r;
     const op = extra.opacity === undefined ? 1 : extra.opacity * fade(id, groups);
-    items.push({ key, id, groups: [...(groups ?? []), 'kontzeptua'], mesh: fine, hit: coarse, matrix: placeM(at(c), axes, rr), color, deep, tissue: 'epithelium', ...extra, opacity: op });
+    const mesh = Math.max(...rr) < 0.09 ? coarse : fine;
+    items.push({ key, id, groups: [...(groups ?? []), 'kontzeptua'], mesh, hit: coarse, matrix: placeM(at(c), axes, rr), color, deep, tissue: 'epithelium', ...extra, opacity: op });
   };
 
   // ———— the cells ————
   // The cells' identity as the story goes: the zygote, the blastomeres, the morula's cells, then the two masses.
   const compact = clamp01(pose.compact);
+  // The narration can mention the morula while the model still shows eight
+  // loose blastomeres. Do not offer it as a recognisable part that early.
+  const morula = compact >= 0.6 && gen >= 3.6;
   const mass = clamp01(pose.mass);
   const cellColour = (outer: boolean) => mixHex(CC.cell, outer ? CC.troph : CC.embryo, 0.85 * mass);
   const cellDeep = (outer: boolean) => mixHex(CC.cellDeep, outer ? CC.trophDeep : CC.embryoDeep, 0.85 * mass);
   const visibleCell = (c: V3, r: number) => c[2] - r * 0.25 < zc;
+  const nuclei = new Map<string, { groups: string[]; slices: V3[] }>();
+  const compactCell = (key: string, id: string, groups: string[], outer: boolean, centre: V3,
+    radii: V3, axes: typeof AX, pack: number, index: number, pressure: number, nuclearScale: number) => {
+    const z: V3 = [axes[0][2] * radii[0], axes[1][2] * radii[1], axes[2][2] * radii[2]];
+    const h = Math.min(1, (zc - centre[2]) / len(z));
+    if (h <= -1) return;
+    const mesh = sectionCell(pack, index, pressure, h, axes === AX ? AX[2] : norm(z));
+    sphereItem(key, id, groups, centre, radii, axes, cellColour(outer), cellDeep(outer), { mesh, hit: mesh });
+    // Same nuclear proportion as in cleavage. Only show a profile if the
+    // plane really crosses the nucleus. It narrows to zero at tangency.
+    const radiusSquared = (0.29 * nuclearScale) ** 2 - h * h;
+    if (radiusSquared <= 0) return;
+    if (!nuclei.has(id)) nuclei.set(id, { groups, slices: [] });
+    nuclei.get(id)!.slices.push([centre[0], centre[1], radii[0] * Math.sqrt(radiusSquared)]);
+  };
   const nCut = Math.floor(gen + 1e-6);
   if (nCut < 5 || blast <= 0.001) {
     // Cleavage (or the morula before the fluid comes): generation n dividing into n + 1.
@@ -567,18 +790,45 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     G.pos.forEach((p, j) => {
       // Not all cells divide at once: each starts a little after the one before.
       const delay = n === 0 ? 0 : hash(j + n * 40) * 0.35;
-      const e = K ? ss(delay, delay + 0.65, f) : 0;
+      const e = K ? ss(delay, n === 0 ? 0.92 : delay + 0.65, f) : 0;
+      // The class cleavage plate shows the nucleus through the cytoplasm.
+      // Fade the mother's nuclear envelope before showing the daughters' own.
+      const translucency = (1 - ss(3, 4, gen)) * (1 - ck);
+      if (translucency > 0) {
+        const nucleus = (c: V3, r: number, amount: number, i: number) => {
+          if (amount * translucency < 0.01) return;
+          // Keep the nucleus in the depth pass. Two transparent objects with
+          // the same centre sort inconsistently when the learner orbits them.
+          sphereItem(`blast-nucleus-${n}-${j}-${i}`, 'blastomeroak', morula ? ['morula'] : [], c, r * 0.29 * Math.sqrt(amount * translucency), AX,
+            '#925575', '#401a38', { mesh: coarse, calm: true, outline: false });
+        };
+        if (n > 0) nucleus(p, G.r, 1 - ss(0, 0.25, e), 0);
+        if (K && e > 0.68) for (const k of [0, 1]) {
+          nucleus(mix3(p, K.pos[2 * j + k], e), K.r, ss(0.68, 0.96, e), k + 1);
+        }
+      }
+      if (n < 3 && e > 0.001 && e < 0.999 && !cut && !compact) {
+        items.push({
+          key: `furrow-${n}-${j}`, id: 'blastomeroak', groups: ['kontzeptua'],
+          mesh: dividingCell(n, j, e), matrix: placeM(at([0, 0, 0]), AX, [1, 1, 1]),
+          color: CC.cell, deep: CC.cellDeep, tissue: 'epithelium',
+          opacity: 1 - translucency * 0.31, thin: 0.35, calm: true,
+        });
+        return;
+      }
       const kids = K && e > 0.001 ? [2 * j, 2 * j + 1] : [-1];
       for (const c of kids) {
         const pos = c < 0 ? p : mix3(p, K!.pos[c], e);
         const r = (c < 0 ? G.r : lerp(G.r, K!.r, e)) * (1 + 0.15 * compact);
         const centre = mul(pos, squeeze);
-        if (!visibleCell(centre, r)) continue;
+        const generation = c < 0 ? n : n + 1;
+        const packed = generation >= 4 && compact > 0;
+        if (!packed && !visibleCell(centre, r)) continue;
         const idx = c < 0 ? j : c;
         const isZyg = n === 0 && c < 0;
-        const outer = n === 5 ? OUTER[idx] : true;
+        const outer = n === 5 || (n === 4 && c >= 0) ? OUTER[idx] : true;
         const id = isZyg ? eggId : mass > 0.5 ? (outer ? 'trofoblastoa' : 'enbrioblastoa') : 'blastomeroak';
-        const groups = isZyg ? ['zigotoa', 'ernalkuntza'] : ['blastomeroak', 'morula'];
+        const groups = isZyg ? ['zigotoa', 'ernalkuntza'] : morula ? ['blastomeroak', 'morula'] : ['blastomeroak'];
         if (isZyg && zc < r - 1e-3) {
           // Cut through its middle (fertilization): the back half and the cytoplasm's face, where the nuclei show.
           const S = shell('w1-oocyte', r, 0.004, zc, null, 0, true);
@@ -587,27 +837,46 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
           if (S.rim) items.push({ key: 'oocyte-face', id, groups: [...groups, 'kontzeptua'], mesh: S.rim, matrix: m, color: CC.oocyteFace, deep: CC.cellDeep, tissue: 'epithelium', opacity: 1, outline: false, calm: true });
           continue;
         }
-        sphereItem(`cell-${n}-${idx}${c < 0 ? 'p' : ''}`, id, groups, centre, r, AX, cellColour(outer), cellDeep(outer), isZyg ? { opacity: lerp(1, 0.7, clamp01(pose.pronuclei)), thin: 0.35 } : {});
+        if (packed) {
+          if (generation === 5 && mass > 0.5 && idx === (outer ? cortexCell : coreCell)) {
+            pts[id] = at([centre[0] + (outer ? -1 : 1) * r * 0.45, centre[1], Math.min(zc, centre[2] + r * 0.89)]);
+          }
+          // Release the mother's contacts, then let each daughter acquire
+          // its own neighbours once the division has separated their centres.
+          const forming = c < 0 ? 1 : ss(0.35, 1, e);
+          const previous = c >= 0 && n === 4 && e < 0.35;
+          compactCell(`cell-${n}-${idx}${c < 0 ? 'p' : ''}`, id, groups, outer, centre, [r, r, r], AX,
+            previous ? 0 : generation - 4, previous ? j : idx,
+            compact * (previous ? 1 - ss(0, 0.35, e) : forming), forming);
+          continue;
+        }
+        const shellOpacity = isZyg ? lerp(1, 0.7, clamp01(pose.pronuclei)) : 1 - 0.31 * translucency;
+        const surface: Partial<Item3> = shellOpacity < 1 ? { opacity: shellOpacity, thin: 0.35, calm: true } : {};
+        if (generation >= 1 && generation <= 3) {
+          surface.mesh = packedCell(generation, idx);
+          surface.hit = surface.mesh;
+        }
+        sphereItem(`cell-${n}-${idx}${c < 0 ? 'p' : ''}`, id, groups, centre, r, AX, cellColour(outer), cellDeep(outer), surface);
       }
     });
     if (gen < 0.6) {
       pts[eggId] = ck > 0.5 ? at([0.4, -0.16, zc + 0.004]) : [-0.48, 0.5 + cy, 0.5];
     }
-    // Name points on a cell at the front left (the blastomeres, the morula).
-    const front = (gen < 5 ? GENS[Math.min(5, Math.round(gen))] : M32).pos.reduce((a, b) => (b[2] - 0.5 * b[0] > a[2] - 0.5 * a[0] ? b : a));
-    const fr = (gen < 5 ? GENS[Math.min(5, Math.round(gen))] : M32).r;
-    pts['blastomeroak'] = at(add(mul(front, squeeze), mul(norm([-0.4, 0.3, 1]), fr * 0.6)));
-    pts['morula'] = pts['blastomeroak'];
-    if (n === 5) {
-      // The two masses, on cells the cut shows.
-      const o = M32.pos.findIndex((p, i) => OUTER[i] && p[0] > 0.35 && Math.abs(p[2]) < 0.35);
-      const i = M32.pos.findIndex((p, k) => !OUTER[k] && p[2] < 0.1 && p[0] < 0.1);
-      if (o >= 0) pts['trofoblastoa'] = at(mul(M32.pos[o], squeeze * 1.02));
-      if (i >= 0) pts['enbrioblastoa'] = at(add(mul(M32.pos[i], squeeze), [0, 0, M32.r * 0.6]));
-    }
+    // On the section, point to a retained cell on the exposed side, never
+    // to the front half removed by the cut or to the retreating coat.
+    const generation = GENS[Math.min(5, Math.round(gen))];
+    const section = n === 5 && cut === 1;
+    const fr = generation.r * (section ? 1 + 0.15 * compact : 1);
+    const candidates = section ? generation.pos.filter(p => visibleCell(mul(p, squeeze), fr)) : generation.pos;
+    const score = (p: V3) => p[2] + (section ? 0.65 : -0.5) * p[0];
+    const front = candidates.reduce((a, b) => score(b) > score(a) ? b : a);
+    const edgeZ = Math.min(fr, zc - front[2] * squeeze);
+    pts['blastomeroak'] = at(add(mul(front, squeeze), section
+      ? [Math.sqrt(fr ** 2 - edgeZ ** 2), 0, edgeZ]
+      : mul(norm([-0.4, 0.3, 1]), fr * 0.6)));
+    if (morula) pts['morula'] = pts['blastomeroak'];
   } else {
     // Morula → blastocyst: the outer cells go out to the wall and flatten into it; the inner ones gather at the pole.
-    const move = ss(0, 0.7, blast);
     const sink = ss(0.55, 0.95, blast);
     const r0 = M32.r * (1 + 0.15 * compact);
     let k = 0, m = 0;
@@ -615,31 +884,44 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
       const p = mul(p0, 1 - 0.07 * compact);
       if (OUTER[i]) {
         const d = TILE_DIRS[k++];
-        const target = mul(d, R - TROPH_T);
-        const c = mix3(p, target, move);
-        const fr = frameOf(d);
+        // Move along the envelope. A straight chord would detach cells
+        // from the wall and carry them through the expanding fluid.
+        const radial = norm(mix3(norm(p), d, move));
+        // As the cell widens its tangent edges project beyond the curved
+        // wall. Seat it half a wall thickness deeper until it merges.
+        const seat = 0.5 * TROPH_T * ss(0.35, 0.85, move) * (1 - sink);
+        const c = mul(radial, lerp(len(p), (wallRadius + lumen) * 0.5, ss(0, 0.35, move)) - seat);
+        const fr = frameOf(radial);
         // Radii along (tangent, radial, tangent): a ball → a flat tile, which then sinks into the wall.
         // Flat tiles curve away from a sphere's surface at their edges: they shrink as they sink, and are gone
         // once the epithelium has taken them in.
         const rad = lerp(r0, TROPH_T * 0.9, ss(0.35, 1, move)) * (1 - 0.8 * sink);
         // Out to the wall as round cells first, flattened only once they are there.
-        const tan = lerp(r0, TILE_R * 0.86, ss(0.55, 1, move)) * (1 - 0.55 * sink);
-        if (sink > 0.97 || rad < 0.01 || !visibleCell(c, tan * 0.6)) return;
-        sphereItem(`tile-${i}`, 'trofoblastoa', ['blastozistoa', 'blastomeroak'], c, [tan, rad, tan], fr, cellColour(true), cellDeep(true));
+        const tan = lerp(r0, TILE_R * 0.86, ss(0.35, 1, move)) * (1 - 0.55 * sink);
+        if (sink > 0.97 || rad < 0.01) return;
+        const rounded = 1 - ss(0, 0.35, move);
+        compactCell(`tile-${i}`, 'trofoblastoa', ['blastozistoa', 'blastomeroak'], true,
+          c, [tan, rad, tan], move <= 0.35 ? AX : fr, 1, i, rounded * compact, rounded);
       } else {
         const target = ICM_TARGET[m++];
         const c = mix3(p, target, move);
         const r = lerp(r0, ICM_R, move);
-        if (!visibleCell(c, r)) return;
-        sphereItem(`icm-${i}`, 'enbrioblastoa', ['blastozistoa', 'mutur-enbrionarioa', 'blastomeroak'], c, r, AX, cellColour(false), cellDeep(false));
+        const gathering = move > 0.5;
+        compactCell(`icm-${i}`, 'enbrioblastoa', ['blastozistoa', 'mutur-enbrionarioa', 'blastomeroak'], false,
+          c, [r, r, r], AX, gathering ? 2 : 1, gathering ? m - 1 : i,
+          gathering ? ss(0.65, 1, move) : compact * (1 - ss(0, 0.35, move)), 1);
       }
     });
     // The trophoblast: one cobbled epithelium the tiles sink into (domed over each cell, a groove between).
-    if (sink > 0.01) {
-      const S = shell('w1-troph', R, R - TROPH_T * lerp(0.2, 1, sink), zc, TILE_DIRS, 0.03 * sink);
+    const coverage = ss(0, 0.18, blast);
+    if (coverage > 0.001) {
+      // Reuse a unit wall during expansion. Only flattening changes its
+      // profile, independently of the size and position of the conceptus.
+      const S = shell('w1-troph', BLAST_R, lining, zc / wallScale, TILE_DIRS, 0.03);
       const C3 = capsOf(S.outer, 'troph-out');
+      const matrix = sphereM([0, cy, 0], wallScale);
       const add3 = (key: string, mesh: Mesh, id: string, groups: string[], deep: string = CC.trophDeep) =>
-        items.push({ key, id, groups: [...groups, 'kontzeptua'], mesh, matrix: placeM([0, cy, 0], AX, [1, 1, 1]), color: cellColour(true), deep, tissue: 'epithelium', opacity: solid() });
+        items.push({ key, id, groups: [...groups, 'kontzeptua'], mesh, matrix, color: cellColour(true), deep, tissue: 'epithelium', opacity: coverage, outline: coverage >= 1 });
       add3('troph-top', C3.top, 'trofoblastoa', implant > 0.05 ? ['blastozistoa', 'mutur-enbrionarioa', 'habiratzea'] : ['blastozistoa', 'mutur-enbrionarioa']);
       add3('troph-mid', C3.mid, 'trofoblastoa', ['blastozistoa']);
       add3('troph-bottom', C3.bottom, 'trofoblastoa', ['blastozistoa', 'mutur-anenbrionarioa']);
@@ -659,13 +941,23 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
       }
     }
     // Name points: the trophoblast on the cut rim at the right, the embryoblast's middle, the poles.
-    const ra = Math.sqrt(Math.max(0, R * R - zc * zc)) - TROPH_T * 0.5;
+    const ra = Math.sqrt(Math.max(0, ((wallRadius + lumen) * 0.5) ** 2 - zc * zc));
     pts['trofoblastoa'] = at([ra * 0.94, -ra * 0.34, zc + 0.005]);
     pts['blastozistoa'] = at([-ra * 0.7, -ra * 0.72, zc + 0.005]);
-    const icm = ICM_TARGET.reduce((a, b) => (b[2] > a[2] ? b : a));
-    pts['enbrioblastoa'] = at(mix3(mul(ICM_TARGET[0], 1), icm, 0.5));
+    const icm = ICM_TARGET[0];
+    pts['enbrioblastoa'] = at([icm[0] + ICM_R * 0.45, icm[1], Math.min(zc, icm[2] + ICM_R * 0.89)]);
     pts['mutur-enbrionarioa'] = at([-0.36, R - TROPH_T * 0.5, Math.max(-0.2, zc - 0.25)]);
     pts['mutur-anenbrionarioa'] = at([0.28, -(R - TROPH_T * 0.5), Math.max(-0.2, zc - 0.25)]);
+  }
+
+  // Batch profiles by selectable mass. No separate objects for individual nuclei.
+  for (const [id, { groups, slices }] of nuclei) {
+    const mesh = cachedMesh('w1-nuclear-profiles', [zc, ...slices.flat()], () => merge(slices.map(([x, y, r]) =>
+      blob({ center: [x, y, zc], radii: [r, r, r * 0.24], rings: 6, sides: 16 }))));
+    const outer = id === 'trofoblastoa';
+    items.push({ key: `profiles-${id}`, id, groups: [...groups, 'kontzeptua'], mesh,
+      matrix: sphereM(at([0, 0, 0]), 1), tissue: 'epithelium', outline: false,
+      color: mixHex(cellDeep(outer), cellColour(outer), 0.36), deep: darker(cellDeep(outer), 0.26) });
   }
 
   // ———— the pronuclei (the male one is the sperm's head, come in) and the polar bodies ————
@@ -818,6 +1110,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     // The acrosome breaks open at the zona; its inner membrane stays on the head until the membranes fuse.
     const acro = 1 - 0.75 * ss(1.04, 1.55, e) - 0.25 * ss(2.0, 2.4, e);
     const H = winHead ?? mul(WIN, OOCYTE_R + 0.06);
+    pts['sperm-head'] = at(H);
     const tail = 1 - ss(2.05, 2.7, e);
     sperm('win', ['ernalkuntza', ...(e < 1.02 ? ['kapazitazioa'] : [])], H, mul(WIN, -1), acro, swim * 3 + e * 4, tail, e < 2 || acro > 0.02);
     if (acro > 0.05) pts['akrosoma'] = at(add(add(H, mul(WIN, -0.05)), [0, 0, 0.03]));
@@ -839,46 +1132,68 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     if (e >= 1.9) pts['ernalkuntza'] = at(add(mul(WIN, OOCYTE_R), [0, 0, 0.03]));
   }
 
-  // ———— the zona pellucida (a see-through shell; it thins and goes when the blastocyst is in the uterus) ————
+  // ———— the zona pellucida ————
   if (zonaK > 0.01) {
-    const t = lerp(0.015, ZONA_OUT - ZONA_IN, zonaK);
-    const ro = lerp(BLAST_R + 0.03, ZONA_OUT, zonaK);
-    const S = shell('w1-zona', ro, ro - t, zc, null, 0, true);
-    const fz = clamp01(pose.sperm);
-    const zo = 0.34 * zonaK;
+    const loss = 1 - zonaK;
+    const opening = loss > 0 && zc === 0 ? openingZona(loss) : null;
+    const S = opening ?? shell('w1-zona', ZONA_OUT, ZONA_IN, zc, null, 0, true);
+    // Let the opening reach the widest section before pulling the remnant clear.
+    const dx = opening ? -0.42 * ss(0.62, 0.86, loss) : 0;
+    const fz = Math.max(clamp01(pose.sperm), 0.64 * (1 - ss(4, 5, gen)) * (1 - ck));
+    const zo = 0.34 * ss(0, 0.14, zonaK);
     const zcol = mixHex(CC.zona, CC.zonaFert, fz);
-    const base = { id: 'mintz-peluzidoa', groups: ['kontzeptua'], matrix: placeM([0, cy, 0], AX, [1, 1, 1]), color: zcol, deep: darker(zcol, 0.45), tissue: 'membrane' as const, thin: 0.6, outline: zonaK > 0.6, calm: fz > 0.5 };
+    const base = { id: 'mintz-peluzidoa', groups: ['kontzeptua'], matrix: placeM([dx, cy, 0], AX, [1, 1, 1]), color: zcol, deep: darker(zcol, 0.45), tissue: 'membrane' as const, thin: 0.6, outline: zonaK > 0.14, calm: fz > 0.5 };
     items.push({ key: 'zona-out', mesh: S.outer, ...base, opacity: lerp(zo, 0.42, fz) * fade('mintz-peluzidoa') });
     items.push({ key: 'zona-in', mesh: S.inner, ...base, opacity: lerp(zo * 0.6, 0.3, fz) * fade('mintz-peluzidoa'), outline: false });
     if (S.rim) items.push({ key: 'zona-rim', mesh: S.rim, ...base, opacity: Math.min(1, lerp(zo * 1.8, 0.95, fz)) * fade('mintz-peluzidoa'), outline: false });
-    // Low on the right; beside the winning sperm while it crosses (the close-ups frame only that).
+    // At the cut, follow the remaining coat. During fertilization stay beside the sperm.
     const crossing = clamp01(pose.sperm) > 0.01 && pose.enter > 0.6 && pose.enter < 2.3 && pose.cortical < 0.05;
-    const a = crossing ? Math.atan2(WIN[1], WIN[0]) - 0.32 : -Math.PI * 0.27;
-    pts['mintz-peluzidoa'] = at(zc < ro ? [Math.cos(a) * (ro - t / 2), Math.sin(a) * (ro - t / 2), zc + 0.004] : [0.62 * ro, -0.62 * ro, 0.47 * ro]);
+    const a = crossing ? Math.atan2(WIN[1], WIN[0]) - 0.32 : -Math.PI * (wall > 0 ? 0.64 : 0.27);
+    const mid = (ZONA_IN + ZONA_OUT) / 2;
+    pts['mintz-peluzidoa'] = opening ? at(add(opening.label, [dx, 0, 0.004]))
+      : at(zc < ZONA_OUT ? [Math.cos(a) * mid, Math.sin(a) * mid, zc + 0.004] : [0.62, -0.62, 0.47]);
   }
 
   // ———— the fluid: small spaces between the cells that swell and fuse into the blastocoel ————
   const fl = clamp01(pose.fluid);
   if (fl > 0.01) {
-    const fuse = ss(0.5, 1, fl);
-    const swell = ss(0, 0.5, fl);
-    const centre: V3 = [0, -0.12, 0];
-    POCKETS.forEach((p, k) => {
-      const c = mix3(p, centre, fuse * 0.8);
-      const r = lerp(0.02, 0.13, swell) * (1 + 0.6 * fuse) * (1 - ss(0.75, 1, fl));
-      if (r < 0.01 || !visibleCell(c, r)) return;
-      sphereItem(`pocket-${k}`, 'blastozelea', ['blastozistoa'], c, r, AX, CC.fluid, darker(CC.fluid, 0.4), { opacity: 0.75, tissue: 'membrane', outline: false, thin: 0.5 });
-    });
     // One cavity grows out of them as they fuse; once the cells are out at the wall it fills the blastocyst.
     const cav = ss(0.55, 1, fl);
     if (cav > 0.01) {
-      const ri = lerp(0.2, R - TROPH_T - 0.01, Math.max(cav * 0.55, ss(0, 0.8, blast)));
+      const offset = 0.08 * (1 - blast);
+      const ri = lerp(0.2, lumen - offset - 0.01, Math.max(cav * 0.55, ss(0, 0.8, blast)));
       const S = shell('w1-cavity', ri, ri * 0.999, zc, null, 0, false);
-      items.push({ key: 'cavity', id: 'blastozelea', groups: ['blastozistoa', 'kontzeptua'], mesh: S.inner, hit: S.inner, matrix: placeM([0, cy - 0.08 * (1 - blast), 0], AX, [1, 1, 1]), color: CC.fluid, deep: darker(CC.fluid, 0.4), tissue: 'membrane', opacity: 0.28 * cav * fade('blastozelea', ['blastozistoa']), outline: false, thin: 0.5 });
+      items.push({ key: 'cavity', id: 'blastozelea', groups: ['blastozistoa', 'kontzeptua'], mesh: S.inner, hit: S.inner, matrix: placeM([0, cy - offset, 0], AX, [1, 1, 1]), color: CC.fluid, deep: darker(CC.fluid, 0.4), tissue: 'membrane', opacity: 0.28 * cav * fade('blastozelea', ['blastozistoa']), outline: false, thin: 0.5 });
       pts['blastozelea'] = at([0.12, -0.22, Math.min(zc - 0.4 * ri, -0.15)]);
-    } else if (POCKETS.length) {
-      const p = POCKETS.reduce((a, b) => (b[2] > a[2] ? b : a));
-      pts['blastozelea'] = at(p);
+    }
+    if (ck > 0.95 && fl <= 0.5 && POCKETS.length) {
+      // Separate spaces only need scaled instances; no surface extraction
+      // during the initial fill or on entry to the lesson.
+      const r = 0.043 + 0.085 * ss(0, 0.5, fl);
+      POCKETS.forEach(([x, y], i) => {
+        sphereItem(`pocket-${i}`, 'blastozelea', ['blastozistoa'], [x, y, 0.025], [r, r, 0.64 * r], AX,
+          '#87d7f0', '#305f9e', { mesh: coarse, opacity: 0.9 * ss(0.01, 0.12, fl), tissue: 'membrane', outline: false, thin: 0.5 });
+      });
+      const label = POCKETS.reduce((a, b) => Math.abs(a[0]) < Math.abs(b[0]) ? a : b);
+      pts['blastozelea'] = at([label[0], label[1], 0.025 + r * 0.64]);
+    } else if (ck > 0.95 && blast < 0.87 && POCKETS.length) {
+      const { mesh, label, radius } = fluidSection(fl);
+      // Spread underneath the embryoblast to meet the inner wall. Flatten
+      // the exposed liquid at the cut rather than leaving a ball in the lumen.
+      const fill = ss(0.665, 0.79, fl);
+      const extent = lerp(1, lumen / FLUID_UNIT, fill);
+      const scale: V3 = [extent, extent, lerp(0.64, 0.12, fill)];
+      const shift: V3 = [0, 0, 0.025];
+      const show = 1 - ss(0.64, 0.87, blast);
+      items.push({
+        key: 'fluid-section', id: 'blastozelea', groups: ['blastozistoa', 'kontzeptua'],
+        mesh, matrix: placeM(at(shift), AX, scale),
+        color: '#87d7f0', deep: '#305f9e', tissue: 'membrane',
+        opacity: 0.9 * show * fade('blastozelea', ['blastozistoa']), outline: false, thin: 0.5,
+      });
+      if (show > 0.05 || !pts['blastozelea']) {
+        pts['blastozelea'] = at(add(shift, [label[0] * scale[0], label[1] * scale[1], radius * scale[2]]));
+      }
     }
   }
 

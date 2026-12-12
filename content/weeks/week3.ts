@@ -395,7 +395,7 @@ const stagesA: StageDef[] = [
       {
         at: 0.31, notes: ['w3/1/p5/s6'],
         idea: 'Epiblastoko zelulak ildorantz hurbiltzen dira.',
-        text: 'Epiblastoa ugaltzen da eta zelulak alboetatik erdiko lerrorantz lerratzen dira. Ildora iristen direnek botila-itxura hartzen dute: goiko muturra estutu eta gorputza behera doa. Zuriz inguratutako zelulen arrastoak jatorria eta helmuga lotzen ditu.',
+        text: 'Epiblastoa ugaltzen da eta zelulak alboetatik erdiko lerrorantz lerratzen dira. Ildora iristen direnek botila-itxura hartzen dute: goiko muturra estutu eta gorputza behera doa. Jarraitu puntu zuridun zelulei jatorritik helmugaraino.',
         key: 'Jatorria: epiblastoa. Sarrera: ildo primitiboa.',
         recall: ['ildo-primitiboa'],
         focus: ['epiblastoa', 'ildo-primitiboa'],
@@ -451,7 +451,7 @@ const stagesA: StageDef[] = [
       {
         at: 0.78, notes: ['w3/1/p10/s1'],
         idea: 'Azalean geratzen diren epiblastoko zelulek ektodermoa eratuko dute.',
-        text: 'Inbaginatzen ez diren zelulak goiko aldean geratzen dira. Haiek ere erdirantz mugitu dira (ikus arrastoa), baina ez dira sartu: geruza horri orain ektodermoa deritzo.',
+        text: 'Erdialdera hurbildu arren, zelula hauek ez dira inbaginatu. Begiratu ildoaren bi alboetako goiko ilara urdinari. Azalean geratu den geruza hori ektodermoa da.',
         more: 'Ektodermotik nerbio-sistema (plaka neurala → hodi neurala, gandor neurala) eta azaleko ektodermoa (epidermisa) sortuko dira 4. astean.',
         key: 'Inbaginatu gabe epiblastoan geratzen direnak → ektodermoa.',
         recall: ['epiblastoa'],
