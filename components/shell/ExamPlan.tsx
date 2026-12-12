@@ -8,6 +8,8 @@ import { QuestionBank, rows, Tree } from './ExamAnalysis';
 import shared from './exam-analysis.module.css';
 import s from './exam-plan.module.css';
 import { ExamReview, useExamProgress } from './ExamReview';
+import { PhotoTrail } from './ExamPhotoTrail';
+import { byNumber, ordered } from '@/lib/exam-photos';
 import review from './exam-review.module.css';
 
 const tasks = [
@@ -147,9 +149,21 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
   </div>;
 }
 
-export function ExamPlan() {
+const sections = ['errepasoa','loturak','analisia'];
+export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const { progress, save, temporary } = useExamProgress();
-  const [mode, switchMode] = useState(0);
+  const [mode, setMode] = useState(Math.max(0,sections.indexOf(section??'')));
+  const [gallery, focus] = useState(ordered.find(c=>c.id===group)?.id);
+  function switchMode(i:number, example?:string) {
+    const url=new URL(window.location.href);
+    url.hash='';
+    if(i===0)url.searchParams.delete('atala');
+    else url.searchParams.set('atala',sections[i]);
+    if(example)url.searchParams.set('multzoa',example);
+    else url.searchParams.delete('multzoa');
+    window.history.replaceState(null,'',url);
+    focus(example);setMode(i);window.scrollTo(0,0);
+  }
   const [images, setImages] = useState(false);
   const [filter, setFilter] = useState(0);
   const selected = rows[(progress.cursor ?? 14)-1]?.topic ?? 14;
@@ -174,12 +188,14 @@ export function ExamPlan() {
     <main className={shared.main + ' ' + s.main}>
       <div className={s.top}>
         <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Azterketa</h1></div>
-        <div className={review.mode}>{['Azken errepasoa','Analisia'].map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>switchMode(i)}>{m}</button>)}</div>
+        <div className={review.mode}>{['Azken errepasoa','Irudiak + testa','Analisia'].map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>switchMode(i)}>{m}</button>)}</div>
         <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link prefetch={false} href={analysis}>Iturriak eta maiztasunak →</Link><Link prefetch={false} href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
       </div>
       {mode===0 ? <ExamReview topic={selected} select={select} marks={progress.marks} temporary={temporary}
         mark={(n,value,next)=>save({cursor:next,marks:{...progress.marks,[n]:value}})}
-        analyse={image=>{setImages(image);setFilter(0);open(0);switchMode(1);window.scrollTo(0,0);}}/> : <>
+        photos={()=>{const list=byNumber[selected-1].cards; switchMode(1,(list.find(c=>c.topics[0]===selected)??list[0]).id);}}
+        analyse={image=>{setImages(image);setFilter(0);open(0);switchMode(2);}}/> : mode===1?
+          <PhotoTrail topic={selected} initial={gallery} openTopic={n=>{select(n);switchMode(0);}}/> : <>
       <div className={s.tools}>
         <div className={s.switcher}>{['Testa','Irudiak'].map((m,i) =>
           <button key={m} aria-pressed={images === !!i} onClick={() => { setImages(!!i); open(0); }}>{m}</button>)}</div>

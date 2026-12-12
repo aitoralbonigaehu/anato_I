@@ -9,7 +9,7 @@ import { ExamBoard } from './ExamBoard';
 import s from './exam-review.module.css';
 
 const ordinary = examReport(false,0);
-const photos = examReport(true,0);
+const photoReport = examReport(true,0);
 const key = 'enbrioatlas:azterketa:azkena:v1';
 type Progress = { cursor?: number; marks: Record<number, 'again'|'ok'> };
 const fallback = '{"marks":{}}';
@@ -48,8 +48,8 @@ const schedule = [6,12,22,0,-1];
 const routes = ['6 gai','12 gai','22 gai','1 → 22','Berriro'];
 const byTopic = new Map(items.map(item=>[item.topic,item]));
 const methods = ['Azterketetan','Eratorriak','Galdera-bankua'];
-type Props = { topic: number; select: (n:number)=>void; marks: Progress['marks']; mark: (n:number,value:'again'|'ok',next:number)=>void; analyse: (images:boolean)=>void; temporary:boolean };
-export function ExamReview({topic,select,marks,mark,analyse,temporary}:Props) {
+type Props = { topic: number; select: (n:number)=>void; marks: Progress['marks']; mark: (n:number,value:'again'|'ok',next:number)=>void; analyse: (images:boolean)=>void; temporary:boolean; photos:()=>void };
+export function ExamReview({topic,select,marks,mark,analyse,temporary,photos}:Props) {
   const [path,route] = useState(2);
   const [recall,hide] = useState(false);
   const [shown,show] = useState(0);
@@ -64,7 +64,7 @@ export function ExamReview({topic,select,marks,mark,analyse,temporary}:Props) {
   const row = rows[topic-1];
   const figure = row.figures.find(f=>f.code===item.figure) ?? row.figures[0];
   const test = ordinary.items[topic-1];
-  const images = photos.items[topic-1];
+  const images = photoReport.items[topic-1];
   const covered = recall && shown!==topic;
   const mastered=order.filter(q=>marks[q.topic]==='ok').length;
   function go(n:number, jump=false) {
@@ -111,6 +111,7 @@ export function ExamReview({topic,select,marks,mark,analyse,temporary}:Props) {
           <div className={s.evidence}>
             <button onClick={()=>analyse(false)}><b>{test.hits}/{ordinary.cols.length}</b> ohikotan · {test.questions.length} galdera</button>
             <button onClick={()=>analyse(true)}><b>{images.questions.length}</b> irudi-aipamen ↗</button>
+            <button onClick={photos}><b>Lotu irudiekin →</b></button>
           </div>
           <h3>{item.cue}</h3>
           {covered ? <div className={s.think}>
