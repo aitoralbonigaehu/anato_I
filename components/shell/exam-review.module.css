@@ -98,6 +98,8 @@
   .big .svg { min-width:640px; max-height:none; }
 }
 @media(max-width:560px) {
+  .mode,.nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; width:100%; border-radius:17px; }
+  .mode.mode button,.review .nav button { padding:8px 4px; font-size:.84rem; border-radius:13px; }
   .review .routeButtons button { font-size:.81rem; padding:7px 8px; }
   .routes { gap:5px; }
   .routes>span { display:none; }

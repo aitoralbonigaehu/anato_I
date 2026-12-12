@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { asCall, bankById, byNumber, caseFigures, evidenceFor, groupNames, linkTypes, ordered, patterns, photoCalls, photoCount, photographicLinks, photosById, testsById, usedSources, usedTests, type PhotoCard } from '@/lib/exam-photos';
+import { FamilyPractice } from './ExamChoice';
 import { CourseFigure, ExamBoard, type ExamFigure } from './ExamBoard';
 import { confirmedPair } from '@/lib/exam-photos';
 import s from './photo-trail.module.css';
@@ -89,6 +90,7 @@ export function Transfer({card,onTopic}:{card:PhotoCard;onTopic:(n:number)=>void
         {link.bank.map(n=>{
           const b=bankById.get(n)!;
           return <details key={n}><summary>#{String(n).padStart(3,'0')} {b.name}{b.w.length>0?' · Wuolah '+b.w.join(', '):''}</summary>
+            <FamilyPractice id={n}/>
             {b.variants.map((v,j)=><div key={j} className={s.original}><b>{n}.{j+1} · {v.source}</b>
               {v.options.map((o,k)=><p key={k}>{o}</p>)}</div>)}
           </details>;

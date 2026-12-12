@@ -1,0 +1,643 @@
+[
+  {
+    "topic": 1,
+    "title": "Morulatik blastozistora",
+    "lead": "6. egunean blastozistoak mintz peluzidoa galdu du. Enbrioblastoa, trofoblastoa eta blastozelea bereizten dira oraindik.",
+    "trap": "Bi egun edo bi toki nahastea da arriskua. Ernalkuntza anpuluan gertatzen da eta habiratzea endometrioan hasten da.",
+    "keys": [
+      {
+        "cue": "Zer falta zaio 6. eguneko blastozistoari?",
+        "answer": "Mintz peluzidoa.",
+        "why": "Umetokiko barrunbean sartzean estalkia galtzen du. Horrela, trofoblastoak endometrioa zuzenean uki dezake.",
+        "anchors": [
+          "w1/4.4/p3",
+          "w1/4.5/p4"
+        ],
+        "exams": [
+          "A1",
+          "C1"
+        ],
+        "bank": [
+          "2.1c"
+        ]
+      },
+      {
+        "cue": "Nola bereizten dira morula eta blastozistoa?",
+        "answer": "Morula trinkoa da. Blastozistoak blastozelea dauka.",
+        "why": "3. egunean morulak masusta itxura du. 4.–5. egunetan likidoz betetako hutsuneak elkartzen dira.",
+        "anchors": [
+          "w1/4.3/p3",
+          "w1/4.4/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein dira blastozistoaren bi zelula-masak?",
+        "answer": "Trofoblastoa kanpoan eta enbrioblastoa polo batean.",
+        "why": "Barrunbea blastozelea da. Ez da hirugarren zelula-masa bat.",
+        "anchors": [
+          "w1/4.4/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer handitzen da segmentazioan?",
+        "answer": "Blastomeroen kopurua.",
+        "why": "Zatiketa mitotiko bakoitzean zelulak txikiagoak dira. Multzo osoaren tamaina antzekoa da.",
+        "anchors": [
+          "w1/4.3/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Non gertatzen dira ernalkuntza eta habiratzea?",
+        "answer": "Tronparen anpuluan eta umetokiko endometrioan, hurrenez hurren.",
+        "why": "Anpulua zabala da eta istmoa estua. Habiratzean, enbrioblastoaren ondoko trofoblastoa sartzen da lehenik endometrioan.",
+        "anchors": [
+          "w1/4.2/p3",
+          "w1/4.5/p4"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Noiz amaitzen du obozito sekundarioak II. meiosia?",
+        "answer": "Ernalkuntza gertatzean.",
+        "why": "II. metafasean geldituta dago ordura arte. Bankuko lotura da. Apunteek gametogenesiaren atala azterketatik kanpo markatzen dute.",
+        "anchors": [
+          "w1/3.2/p17"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 2,
+        "label": "Zer bihurtzen da enbrioblastoa?",
+        "why": "Polo bateko zelula multzoa bi geruzatan bereizten da. Lotu epiblastoa amniosarekin eta hipoblastoa bitelo-zakuarekin."
+      },
+      {
+        "to": 6,
+        "label": "Trofoblastoa berriz agertuko da",
+        "why": "Kanpoko geruzatik abiatu eta jarraitu biloxkaraino. Han aurkituko duzu amaren odolarekin kontaktuan dagoen geruza."
+      }
+    ]
+  },
+  {
+    "topic": 2,
+    "title": "Diskoaren bi aldeak",
+    "lead": "Epiblastoak amnios-barrunbearen zorua eratzen du. Hipoblastoa, berriz, bitelo-zakuaren sabaian dago.",
+    "trap": "Bi orriko diskoa, amniosa eta bitelo-zakua bigarren astekoak dira. Lerro primitiboa, notokorda eta biloxka sekundarioak gero datoz.",
+    "keys": [
+      {
+        "cue": "Zein egitura ez dago oraindik 2. astean?",
+        "answer": "Notokorda eta lerro primitiboa 3. astekoak dira.",
+        "why": "Aukera-multzoaren arabera erantzuna aldatzen da. Egiaztatu egitura bakoitzaren astea, batez ere enuntziatuak EZ esaten badu.",
+        "anchors": [
+          "w2/1/p13",
+          "w3/1/p5",
+          "w3/2/p8"
+        ],
+        "exams": [
+          "A2",
+          "D10"
+        ],
+        "bank": [
+          "5.1e",
+          "5.2e",
+          "5.3b",
+          "5.4b"
+        ]
+      },
+      {
+        "cue": "Nola orientatu 8. eguneko diskoa?",
+        "answer": "Epiblastoa dortsalean eta hipoblastoa bentralean.",
+        "why": "Epiblastoaren aldean amnios-barrunbea agertzen da. Hipoblastoko zelulak txikiagoak eta kubikoak dira.",
+        "anchors": [
+          "w2/1/p11",
+          "w2/1/p12",
+          "w2/1/p14",
+          "w3/0/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zerk mugatzen du hasierako bitelo-zakua?",
+        "answer": "Hipoblastoak eta Heuserren mintzak.",
+        "why": "9. egunean blastozelea estaltzean barrunbe exozelomikoa edo hasierako bitelo-zakua agertzen da. Bilatu amniosaren aurkako aldean.",
+        "anchors": [
+          "w2/2/p6"
+        ],
+        "exams": [
+          "#E6",
+          "#F5"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein trofoblastotan agertzen dira lakuak?",
+        "answer": "Kanpoko sinzitiotrofoblastoan.",
+        "why": "Zitotrofoblastoak zelula indibidualak ditu. 11.–12. egunetan lakuak elkartu eta amaren odola sartzen da.",
+        "anchors": [
+          "w2/1/p8",
+          "w2/1/p9",
+          "w2/2/p5",
+          "w2/3/p5"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Non irekitzen da korion-barrunbea?",
+        "answer": "Enbrioiz kanpoko mesodermoan.",
+        "why": "Enbrioiz kanpoko zeloma izen bera da. Finkapen-pedikuluak diskoa eta korion-plaka lotuta mantentzen ditu.",
+        "anchors": [
+          "w2/3/p7",
+          "w2/4/p5"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer gehitzen da 13. egunean?",
+        "answer": "Biloxka primarioak eta bigarren mailako bitelo-zakua.",
+        "why": "Biloxka primarioaren erdian zitotrofoblastoa dago. Mesodermoa eta odol-hodiak hurrengo astean sartuko dira.",
+        "anchors": [
+          "w2/4/p4",
+          "w2/4/p5",
+          "w3/4/p5"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 3,
+        "label": "Bi orritik hirura",
+        "why": "Epiblastoko zelulek hipoblastoa ordezkatzen dute. Horregatik, behin betiko endodermoaren jatorria epiblastoa da."
+      },
+      {
+        "to": 7,
+        "label": "Bi zelomak bereizi",
+        "why": "Korion-barrunbea diskotik kanpo dago. Gorputz-barrunbeak sortuko dituen espazioa, aldiz, alboko mesodermoaren barruan irekitzen da."
+      }
+    ]
+  },
+  {
+    "topic": 3,
+    "title": "Epiblastoa abiapuntu",
+    "lead": "Hiru ernetze-orriak epiblastotik sortzen dira. Zelulak nora mugitzen diren jakinda, zein geruza osatuko duten ondoriozta dezakezu.",
+    "trap": "Endodermoak hipoblastoaren lekua hartzen du. Lekua eta zelulen jatorria bereizi.",
+    "keys": [
+      {
+        "cue": "Nola sortzen da behin betiko endodermoa?",
+        "answer": "Epiblastoko lehen zelula migratzaileek hipoblastoa ordezkatzen dute.",
+        "why": "Gastrulazioa 3. astean gertatzen da, enbrioi-aroaren hasieran. Lerro primitiboa diskoaren alde kaudalean agertzen da.",
+        "anchors": [
+          "w3/1/p5",
+          "w3/1/p8",
+          "w5/1/p2"
+        ],
+        "exams": [
+          "A3",
+          "F1"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Non kokatzen da enbrioi barruko mesodermoa?",
+        "answer": "Ektodermoaren eta endodermoaren artean.",
+        "why": "Epiblastotik dator. Diskoaren ertzetan kanpoko mesodermoarekin jarraitzen du. Mintz orofaringeoan eta kloaka-mintzean bi orriak zuzenean ukitzen dira.",
+        "anchors": [
+          "w3/1/p9",
+          "w3/1/p14",
+          "w3/1/p16"
+        ],
+        "exams": [
+          "D17"
+        ],
+        "bank": [
+          "8.1d"
+        ]
+      },
+      {
+        "cue": "Zer gertatzen da gainazalean gelditzen diren zelulekin?",
+        "answer": "Ektodermoa eratzen dute.",
+        "why": "Hipoblastoa ez da ektodermoaren aitzindaria. Gainazaleko epiblastoko zelulak ez dira ildoan barrena sartzen.",
+        "anchors": [
+          "w3/1/p10",
+          "w3/1/p12"
+        ],
+        "exams": [
+          "B5"
+        ],
+        "bank": [
+          "9.1d"
+        ]
+      },
+      {
+        "cue": "Zer lotura dago mesodermoaren eta giltzurrunaren artean?",
+        "answer": "Giltzurrunaren aitzindariak bitarteko mesodermotik datoz.",
+        "why": "Galdera alderantzikatzeko, parekatu paraxiala somitekin eta albokoa paretako eta erraietako orriekin.",
+        "anchors": [
+          "w15/1/p3",
+          "w7/1/p4",
+          "w4/3.1/p3"
+        ],
+        "exams": [
+          "D18"
+        ],
+        "bank": [
+          "12.1a"
+        ]
+      },
+      {
+        "cue": "Zer eragiten du notokordak gaineko ektodermoan?",
+        "answer": "Plaka neuralaren eraketa induzitzen du plaka prekordalarekin batera.",
+        "why": "Notokorda ardatzean dago. Hodi neurala gaineko ektodermotik eratzen da. Bereizi induzitzailea eta sortzen den egitura.",
+        "anchors": [
+          "w3/2/p8",
+          "w4/2/p3"
+        ],
+        "exams": [],
+        "bank": [
+          "7.1d"
+        ]
+      },
+      {
+        "cue": "Nola sailkatu biloxka baten ebakia?",
+        "answer": "Primarioan zitotrofoblastoa, sekundarioan mesodermoa eta tertziarioan odol-hodiak agertzen dira erdian.",
+        "why": "Amaren odola biloxken artean dabil eta fetuarena barruko kapilarretan. Ezker-eskuin begiratu ordez, hasi erdigunetik.",
+        "anchors": [
+          "w2/4/p4",
+          "w3/4/p5",
+          "w3/4/p6",
+          "w3/4/p9"
+        ],
+        "exams": [
+          "#F9"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Nola bereizi plaka, zorroa eta zeloma?",
+        "answer": "Korion-plaka fetuaren aldean dago. Kanpoko zorro zitotrofoblastikoak biloxkak endometrioari finkatzen dizkio.",
+        "why": "Zeloma hutsune bat da. Enbrioi barrukoa alboko mesodermoaren bi orrien artean ikusiko duzu.",
+        "anchors": [
+          "w3/4/p8",
+          "w3/4/p10",
+          "w7/1/p5"
+        ],
+        "exams": [
+          "#D7",
+          "#D8",
+          "#D16"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 6,
+        "label": "Biloxkaren barrutik kanpora",
+        "why": "Kapilarretik amaren odolera bidean zeharkatu behar diren geruzak dira karena-muga. Hilabetearekin aldatu egiten dira."
+      },
+      {
+        "to": 19,
+        "label": "Notokordatik nerbio-sistemara",
+        "why": "Plaka neuralaren erditik hodia osatzen da. Ertzetako zelula batzuek, berriz, gandor neurala osatu eta migratzen dute."
+      }
+    ]
+  },
+  {
+    "topic": 4,
+    "title": "Bi tolespen, bi kausa",
+    "lead": "Somiten hazkundeak diskoaren alboak hurbiltzen ditu. Nerbio-sistemaren luzetarako hazkundeak, berriz, burua eta isatsa tolesten ditu.",
+    "trap": "Begiratu lehenik ebakiaren planoari. Bi tolespenak batera gertatzen dira eta antzeko aukerak erabiltzen dituzte.",
+    "keys": [
+      {
+        "cue": "Zerk eragiten du zeharkako tolespena?",
+        "answer": "Somiten hazkundeak.",
+        "why": "Ezkerreko eta eskuineko ertzak erdira hurbiltzen dira. Endokardio-hodiak elkartzen dituen mugimendua ere bada.",
+        "anchors": [
+          "w4/1/p4",
+          "w10/1/p10"
+        ],
+        "exams": [
+          "C11",
+          "D6"
+        ],
+        "bank": [
+          "13.1a",
+          "13.2b"
+        ]
+      },
+      {
+        "cue": "Zerk eragiten du tolespen zefalokaudala?",
+        "answer": "Nerbio-sistema zentralaren luzetarako hazkundeak.",
+        "why": "Ebaki sagitalean, polo zefalikoa eta kaudala elkarrengana makurtzen dira. Eremu kardiogenikoa aldez aldatzen ikusten da.",
+        "anchors": [
+          "w4/1/p5",
+          "w10/1/p9"
+        ],
+        "exams": [
+          "A4"
+        ],
+        "bank": [
+          "15.2c"
+        ]
+      },
+      {
+        "cue": "Zenbat somita bikote sortzen dira?",
+        "answer": "42–44 bikote. Burutik behera, 4 · 8 · 12 · 5 · 5 · 8–10.",
+        "why": "4 okzipital, 8 zerbikal, 12 toraziko, 5 lunbar, 5 sakro eta 8–10 kokzigeo. Lehen okzipitala eta azken kokzigeoetako batzuk desagertzen dira.",
+        "anchors": [
+          "w4/3.1/p4",
+          "w4/3.1/p5",
+          "w4/3.1/p6",
+          "w4/3.1/p7",
+          "w4/3.1/p8",
+          "w4/3.1/p9",
+          "w4/3.1/p10",
+          "w4/3.1/p12"
+        ],
+        "exams": [
+          "A5",
+          "D11"
+        ],
+        "bank": [
+          "6.1b"
+        ]
+      },
+      {
+        "cue": "Zer sortzen da somitako hiru eremuetatik?",
+        "answer": "Esklerotomatik hezur-osagaiak, miotomatik muskuluak eta dermatomatik bizkarreko dermisa.",
+        "why": "Esklerotomako zelulek notokorda eta hodi neurala inguratzen dituzte. Epidermisa azaleko ektodermotik dator.",
+        "anchors": [
+          "w4/3.1/p16",
+          "w4/3.1/p17",
+          "w4/3.1/p18",
+          "w5/1/p6"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein neuroporo ixten da lehenago?",
+        "answer": "Aurrekoa, 25. egunerako. Atzekoa 28. egunerako, apunteen arabera.",
+        "why": "Bi muturrek amnios-barrunbearekin komunikatzen dute behin-behinean. Lotu aurrekoa alde kranealarekin.",
+        "anchors": [
+          "w4/2/p5"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer dago lehen hilabetearen amaieran?",
+        "answer": "Somitak, hodi neurala, hestea eta gorputz-adarren lehen hasikinak.",
+        "why": "Hasikinak ikusteak ez du esan nahi adarrak osatuta daudenik. Hatzak eta segmentuak geroago bereizten dira.",
+        "anchors": [
+          "w5/1/p5",
+          "w5/1/p12",
+          "w5/1/p16"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 10,
+        "label": "Tolespena eta bihotz-hodia",
+        "why": "Zeharkako tolespenak bi endokardio-hodiak elkartzen ditu. Zefalokaudalak, aldiz, bihotz-eremuaren kokapena aldatzen du."
+      },
+      {
+        "to": 8,
+        "label": "Somitatik ornora",
+        "why": "Esklerotomaren bi erdiak ez dira orno berean geratzen. Jarraitu erdi bakoitza ondoko segmenturaino."
+      }
+    ]
+  },
+  {
+    "topic": 5,
+    "title": "Adina kanpoko itxuratik",
+    "lead": "3.–8. asteetan organoen oinarriak eratzen dira. 9. astetik aurrera fetu-aroan gaude. Adarra ikustean, begiratu hasikina, pala edo segmentuak diren.",
+    "trap": "Astea identifikatzeko erabili bi aztarna. Hasikinen maila eta forma bat datozenean errazago bereizten dira elkarren ondoko aldiak.",
+    "keys": [
+      {
+        "cue": "Noiz igarotzen da enbrioia fetu izatera?",
+        "answer": "8. astea amaitzean. 9. astetik aurrera fetu-aroa da.",
+        "why": "Organogenesiaren aldi nagusia 3. astean hasten da. Aroaren amaiera eta hurrengoaren hasiera muga beraren bi aldeak dira.",
+        "anchors": [
+          "w5/1/p2",
+          "w5/2/p2"
+        ],
+        "exams": [
+          "F7"
+        ],
+        "bank": [
+          "17.1c",
+          "18.1e"
+        ]
+      },
+      {
+        "cue": "Noiz ikusten dira gorputz-adarren hasikinak?",
+        "answer": "4. astearen amaieraren eta 5.aren hasieraren inguruan. Goikoak lehenik.",
+        "why": "28. egunaren inguruko irudietan bilatu goiko hasikina bihotzaren atzean. Behekoa 2–3 egun geroago agertzen da gerrialdean.",
+        "anchors": [
+          "w5/1/p4",
+          "w5/1/p12"
+        ],
+        "exams": [
+          "E4"
+        ],
+        "bank": [
+          "19.1b"
+        ]
+      },
+      {
+        "cue": "Nola ezagutu 28. egun inguruko enbrioia?",
+        "answer": "Bizkarraldean somita bikoteak eta lepoaldean faringe-arkuak bereizten dira.",
+        "why": "28 bikote inguru daude. Ez erabili 42–44ko kopuru osoa irudi honen adina kalkulatzeko.",
+        "anchors": [
+          "w5/1/p5",
+          "w5/1/p7"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer bereizten da 42. egunean?",
+        "answer": "Lehen ertzadurak zati proximala eta distala banatzen ditu.",
+        "why": "Zati distala lautu egiten da. Hatzetako izpiak eta haien arteko ildoak bilatu bertan.",
+        "anchors": [
+          "w5/1/p15",
+          "w5/1/p16"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer gehitzen du bigarren ertzadurak?",
+        "answer": "48. egun inguruan hiru segmentu bereiz daitezke.",
+        "why": "Goiko adarrean besoa, besaurrea eta eskua dira. Behekoan izterra, berna eta oina.",
+        "anchors": [
+          "w5/1/p18"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nondik zenbatzen dira 38 edo 40 asteak?",
+        "answer": "Ernalkuntzatik 38 aste eta azken hilekoaren hasieratik 40.",
+        "why": "Aldea bi astekoa da. Egunetara pasatuta 266 eta 280 dira, hurrenez hurren.",
+        "anchors": [
+          "w5/2/p7",
+          "w5/2/p8"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 4,
+        "label": "Adina somitekin lotu",
+        "why": "20. egun inguruan lehen bikotea agertzen da. 28. eguneko kopurua eta guztira sortzen dena desberdinak dira."
+      },
+      {
+        "to": 6,
+        "label": "Bi erloju, haurdunaldi bera",
+        "why": "Galderek 280 egunei buruz hitz egiten dutenean, bilatu «azken hilekoaren hasieratik» jartzen duen aukera."
+      }
+    ]
+  },
+  {
+    "topic": 6,
+    "title": "Korionaren bi aurpegiak",
+    "lead": "Biloxkak mantentzen dituen korion hostotsuak karenaren fetu-atala osatzen du. Biloxkak galtzen dituen korion leuna amniosarekin elkartzen da.",
+    "trap": "«Mintza» eta «trukea» bereizi. Geruzak galdetzen badituzte, bilatu hilabetea erantzun aurretik.",
+    "keys": [
+      {
+        "cue": "Zein korionek eratzen du mintz amniokorionikoa?",
+        "answer": "Korion leunak, amniosarekin fusionatzean.",
+        "why": "Mutur anenbrionarioan biloxkak desagertzen dira. Amnios-barrunbea handitzean, amniosak eta korion leunak elkar ukitzen dute.",
+        "anchors": [
+          "w6/2/p7",
+          "w6/2/p14"
+        ],
+        "exams": [
+          "B4",
+          "C13",
+          "E3",
+          "#E4"
+        ],
+        "bank": [
+          "20.1a",
+          "20.2a"
+        ]
+      },
+      {
+        "cue": "Zer elkartzen da karenaren truke-eremuan?",
+        "answer": "Korion hostotsua fetuaren aldean eta dezidua basala amaren aldean.",
+        "why": "Bila ezazu biloxka ugari duen aldea. Dezidua kapsularra korion leunaren ondoan dago eta paretakoak gainerako umetoki-pareta estaltzen du.",
+        "anchors": [
+          "w6/2/p4",
+          "w6/2/p10",
+          "w6/2/p11",
+          "w6/2/p12"
+        ],
+        "exams": [
+          "#D5",
+          "#D6",
+          "#F6"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein dira hasierako lau geruzak fetutik amarengana?",
+        "answer": "Kapilarraren endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa.",
+        "why": "Biloxkaren erdigunean hasi. Ehun konektiboa enbrioiz kanpoko mesodermotik dator. Azken geruzak amaren odola ukitzen du.",
+        "anchors": [
+          "w6/1.1/p3",
+          "w6/1.1/p4",
+          "w6/1.1/p5",
+          "w6/1.1/p6",
+          "w6/1.1/p7"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein bi zelula-geruza nabarmentzen dira 5. hilabetean?",
+        "answer": "Fetuaren kapilarren endotelioa eta sinzitiotrofoblastoa.",
+        "why": "4. hilabetetik aurrera biloxka askeetako muga mehetzen da. Trukea errazten da, bi odol-zirkulazioak bereizita mantenduz.",
+        "anchors": [
+          "w6/1.4/p4",
+          "w6/1.4/p5",
+          "w6/1/p6"
+        ],
+        "exams": [
+          "A6",
+          "D12"
+        ],
+        "bank": [
+          "21.1c",
+          "27.1a"
+        ]
+      },
+      {
+        "cue": "Zer dago hasierako zilbor-eraztunean?",
+        "answer": "Finkapen-pedikulua, hodi bitelinoa eta bi zelomen arteko komunikazioa.",
+        "why": "Zilborreko hodiak eta alantoidea pedikuluan doaz. Heste-lakioak geroago irteten dira aldi baterako.",
+        "anchors": [
+          "w6/4/p4",
+          "w6/4/p5",
+          "w6/4/p6",
+          "w6/4/p9"
+        ],
+        "exams": [
+          "B3"
+        ],
+        "bank": [
+          "23.2b"
+        ]
+      },
+      {
+        "cue": "Nondik zenbatuta dira 280 egun?",
+        "answer": "Azken hilekoaren lehen egunetik.",
+        "why": "Ernalkuntzatik hasita 266 egun dira. Aukera berean kopurua eta abiapuntua egiaztatu.",
+        "anchors": [
+          "w5/2/p7",
+          "w5/2/p8"
+        ],
+        "exams": [
+          "B2",
+          "F2"
+        ],
+        "bank": [
+          "22.1a",
+          "22.3a"
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "to": 3,
+        "label": "Zer dago biloxkaren barruan?",
+        "why": "Biloxka tertziarioan fetuaren hodiak daude. Biloxken arteko espazioan amaren odola aurkituko duzu."
+      },
+      {
+        "to": 13,
+        "label": "Jarraitu zilbor-zaina",
+        "why": "Karenatik datorren odol oxigenatuaren zati bat hodi benosoan barrena doa beheko kabara. Bi arteriek odola karenara itzultzen dute."
+      }
+    ]
+  }
+]

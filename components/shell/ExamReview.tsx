@@ -5,6 +5,7 @@ import { studyKey } from '@/lib/study/storage-scope';
 import items from '@/content/azterketa/first.json';
 import { examReport, short } from '@/lib/exam-report';
 import { rows, QuestionBank, Tree } from './ExamAnalysis';
+import { ExamKeys } from './ExamKeys';
 import { ExamBoard } from './ExamBoard';
 import s from './exam-review.module.css';
 
@@ -47,9 +48,9 @@ const byNumber = [...items].sort((a,b)=>a.topic-b.topic);
 const schedule = [6,12,22,0,-1];
 const routes = ['6 gai','12 gai','22 gai','1 → 22','Berriro'];
 const byTopic = new Map(items.map(item=>[item.topic,item]));
-const methods = ['Azterketetan','Eratorriak','Galdera-bankua'];
-type Props = { topic: number; select: (n:number)=>void; marks: Progress['marks']; mark: (n:number,value:'again'|'ok',next:number)=>void; analyse: (images:boolean)=>void; temporary:boolean; photos:()=>void };
-export function ExamReview({topic,select,marks,mark,analyse,temporary,photos}:Props) {
+const methods = ['Gakoak','Azterketetan','Eratorriak','Galdera-bankua'];
+type Props = { practice:()=>void; openPhoto:(id:string)=>void; topic: number; select: (n:number)=>void; marks: Progress['marks']; mark: (n:number,value:'again'|'ok',next:number)=>void; analyse: (images:boolean)=>void; temporary:boolean; photos:()=>void };
+export function ExamReview({practice,openPhoto,topic,select,marks,mark,analyse,temporary,photos}:Props) {
   const [path,route] = useState(2);
   const [recall,hide] = useState(false);
   const [shown,show] = useState(0);
@@ -136,7 +137,7 @@ export function ExamReview({topic,select,marks,mark,analyse,temporary,photos}:Pr
     </div>
     <div className={s.sub}>
       <div className={s.nav}>{methods.map((m,i)=><button key={m} aria-pressed={section===i} onClick={()=>view(i)}>{m}</button>)}</div>
-      {section===0 ? <div className={s.facts}>
+      {section===0 ? <ExamKeys key={topic} topic={topic} openPhoto={openPhoto} practice={practice} go={n=>{route(3);track([]);go(n,true);}}/> : section===1 ? <div className={s.facts}>
         <div><h3>Testa · {test.hits < 2?'Lagin txikia':'Ohikoak'}</h3><p>{row.test}</p>
           {test.questions.map(q=><div key={q.id}><b>{short[q.index]} · {q.id}</b> {q.original}</div>)}
         </div>
@@ -145,7 +146,7 @@ export function ExamReview({topic,select,marks,mark,analyse,temporary,photos}:Pr
           <h3>Enuntziatua aldatzen bada</h3><p>{row.tip}</p>
           <button onClick={()=>analyse(false)}>Deialdiak alderatu →</button>
         </div>
-      </div>:section===1?<Tree key={topic} row={row}/>:<QuestionBank key={topic} topic={topic}/>}
+      </div>:section===2?<Tree key={topic} row={row}/>:<QuestionBank key={topic} topic={topic}/>}
     </div>
     <section id="gaiak" className={s.index}>
       <div className={s.row}><h2>Gai guztiak</h2><span>{mastered}/{order.length} bide honetan</span></div>

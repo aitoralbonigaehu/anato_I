@@ -1,0 +1,705 @@
+[
+  {
+    "topic": 12,
+    "title": "Aortaren adarrak eta aldeak",
+    "lead": "Egin bi marrazki. Lehenengoan III., IV. eta VI. arkuak eta bi nerbio atzekariak. Bigarrenean sabeleko hiru adarrak.",
+    "trap": "III. arkuak karotidak ematen ditu. IV. eta VI. arkuetan aldea aldatu ahala eratorria ere aldatzen da.",
+    "keys": [
+      {
+        "cue": "Zein arteriaren azpitik igarotzen da eskuineko nerbio laringeo atzekaria?",
+        "answer": "Eskuineko arteria subklabioaren hasieraren azpitik.",
+        "why": "Eskuineko VI. arkuaren urrutiko zatia desagertzean begizta gorago geratzen da. IV. arkuaren eratorrira iristen da.",
+        "anchors": [
+          "w12/2.4/p11",
+          "w12/2.4/p13"
+        ],
+        "exams": [
+          "D1"
+        ],
+        "bank": [
+          "50.1a",
+          "50.2a"
+        ]
+      },
+      {
+        "cue": "Eta ezkerrekoa?",
+        "answer": "Aortaren makoaren azpitik, lotailu arteriosoaren ondoan.",
+        "why": "Ezkerreko VI. arkuaren atal distala hodi arterioso gisa mantentzen da fetuan eta lotailu bihurtzen da ondoren. Begiratu galderak fetua ala heldua zehazten duen.",
+        "anchors": [
+          "w12/2.4/p10",
+          "w12/2.4/p14"
+        ],
+        "exams": [
+          "C2"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer dator hirugarren arkutik?",
+        "answer": "Karotida komuna eta barneko karotidaren hasierako zatia.",
+        "why": "Kanpoko karotida kimu gisa agertzen da. Irudian jarraitu komuna bitan banatzen den tokiraino.",
+        "anchors": [
+          "w12/2.3.2/p4",
+          "w12/2.3.2/p6"
+        ],
+        "exams": [
+          "#D9"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Ezkerreko eta eskuineko IV. arkuek gauza bera ematen dute?",
+        "answer": "Ezkerrekoak makoaren zati bat eta eskuinekoak eskuineko subklabioaren hasiera.",
+        "why": "Makoaren zatia ezkerreko karotida komunaren eta ezkerreko subklabioaren artean dago. Ezkerreko subklabioa VII. segmentu arteko arteriatik dator.",
+        "anchors": [
+          "w12/2.3.2/p9",
+          "w12/2.3.2/p10",
+          "w12/2.4/p13"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer lotzen du hodi arteriosoak?",
+        "answer": "Ezkerreko birika-arteria eta aorta.",
+        "why": "VI. arkuen hurbileko zatiek birika-arterien eraketan parte hartzen dute. Ezkerreko atal distalak osatzen du hodia.",
+        "anchors": [
+          "w12/2.3.4/p3",
+          "w12/2.3.4/p5",
+          "w12/2.3.4/p6"
+        ],
+        "exams": [
+          "#D10"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Non bilatu enbor brakiozefalikoa?",
+        "answer": "Aortaren makoaren lehen adarrean. Zaku aortikoaren eskuineko luzapenetik dator.",
+        "why": "Eskuineko karotida komuna eta eskuineko subklabioa ematen ditu. D15eko kopia ez da nahikoa aukera zehatza baieztatzeko.",
+        "anchors": [
+          "w12/2.2.2/p8",
+          "w12/2.3.4/p11"
+        ],
+        "exams": [
+          "D15",
+          "#F8"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein iliakori lotzen zaio zilbor-arteria?",
+        "answer": "Barneko iliakoari.",
+        "why": "Zilbor-arteriak aorta dortsalarekin zuen lehen lotura uzten du. Kanpoko iliakoak femoral gisa jarraitzen du.",
+        "anchors": [
+          "w12/2.6/p3",
+          "w12/2.6/p4",
+          "w12/2.6/p5"
+        ],
+        "exams": [
+          "D16",
+          "F6"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Aortaren zein adar aztertu sabelean?",
+        "answer": "Enbor zeliakoa, goiko mesenterikoa eta beheko mesenterikoa, goitik behera.",
+        "why": "Aurreko, bitarteko eta atzeko hestearekin lotu, hurrenez hurren. Ez ikasi gezia irudiaren altueraren arabera soilik.",
+        "anchors": [
+          "w12/2.5.1/p6",
+          "w12/2.5.1/p7",
+          "w12/2.5.1/p8"
+        ],
+        "exams": [
+          "#D4",
+          "#E3"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 14,
+        "label": "Arteria eta biraketa",
+        "why": "Goiko mesenterikoak irrigatzen duen bitarteko hestea haren inguruan biratzen da."
+      },
+      {
+        "to": 17,
+        "label": "Nerbioaren begizta",
+        "why": "VI. arkuaren nerbioa X.aren adar atzekaria da. Arterien aldaketek bi aldeen asimetria azaltzen dute."
+      }
+    ]
+  },
+  {
+    "topic": 13,
+    "title": "Bena kaba eta hiru itxierak",
+    "lead": "Azterketarako, lotu beheko kabaren atal bakoitza jatorriari. Ondoren alderatu bi hodi eta zilbor-zaina.",
+    "trap": "Benosoa gibelean bilatu. Arteriosoa birika-arteriaren eta aortaren artean.",
+    "keys": [
+      {
+        "cue": "Zer lotzen du hodi benosoak garapenean?",
+        "answer": "Ezkerreko zilbor-zaina eta eskuineko hodi hepatokardiakoa.",
+        "why": "Horrela karenatik datorren odolaren zati batek gibeleko sarearen zatirik handiena saihesten du eta beheko kabara iristen da.",
+        "anchors": [
+          "w13/2.2/p6",
+          "w13/2.2/p7",
+          "w13/4.1.1/p3"
+        ],
+        "exams": [
+          "C10"
+        ],
+        "bank": [
+          "56.1c"
+        ]
+      },
+      {
+        "cue": "Nola identifikatu porta zaina?",
+        "answer": "Duodeno inguruko bitelo-zainen saretik garatzen da eta gibelera sartzen da.",
+        "why": "Jarraitu mesenterioaren eta barearen aldeko sarrerak. Ez nahastu gibeletik kabara doazen zainekin.",
+        "anchors": [
+          "w13/2.1.1/p7",
+          "w13/2.1.2/p3",
+          "w13/2.1.2/p6"
+        ],
+        "exams": [
+          "#E2"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Nondik dator beheko kabaren gibel-segmentua?",
+        "answer": "Eskuineko hodi hepatokardiakotik.",
+        "why": "Zain bitelinoen eta gibeleko sinusoideen irteerarekin lotu. Giltzurrun-segmentuko aukera desberdina da.",
+        "anchors": [
+          "w13/2.1.1/p5"
+        ],
+        "exams": [],
+        "bank": [
+          "55.1d"
+        ]
+      },
+      {
+        "cue": "Eskuineko kardinal azpiko zainak zer ematen du apunteen sailkapenean?",
+        "answer": "Beheko kabaren giltzurrun-segmentua.",
+        "why": "13. gaiko 3.1 eskemaren arabera erantzun. Bi kardinal azpikoen arteko anastomosiak, berriz, ezkerreko giltzurrun-zaina ematen du.",
+        "anchors": [
+          "w13/3.1/p6",
+          "w13/3.1/p8"
+        ],
+        "exams": [
+          "C3",
+          "E8"
+        ],
+        "bank": [
+          "60.1c",
+          "64.1e"
+        ]
+      },
+      {
+        "cue": "Eta beheko kabaren segmentu sakrokardinala?",
+        "answer": "Eskuineko zain sakrokardinalaren hurbileko zatia.",
+        "why": "Urrutiko atala eskuineko iliako primitiboarekin lotzen da. Bi aldeetako anastomosiak ezkerreko iliako primitiboa ematen du.",
+        "anchors": [
+          "w13/3.1/p9",
+          "w13/3.1/p10",
+          "w13/3.1/p11"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zerk eratzen du ezkerreko zain brakiozefalikoa?",
+        "answer": "Aurreko bi zain kardinalen arteko anastomosiak.",
+        "why": "Ezkerreko odola eskuinerantz eramateko komunikazioa da. Ez da arteriaren jatorri bera.",
+        "anchors": [
+          "w13/3.2/p4",
+          "w13/3.2/p5"
+        ],
+        "exams": [
+          "F14"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Non irekitzen da azigos zaina?",
+        "answer": "Goiko kaba zainean.",
+        "why": "Eskuineko aldean gora egin eta makoa osatzen du. Ez da beheko kabaren segmentua.",
+        "anchors": [
+          "w13/2.3.1/p5"
+        ],
+        "exams": [
+          "B8"
+        ],
+        "bank": [
+          "58.1a"
+        ]
+      },
+      {
+        "cue": "Zer geratzen da fetuko hiru bideak ixtean?",
+        "answer": "Ezkerreko zilbor-zaina → gibelaren lotailu biribila. Hodi benosoa → zain-lotailua. Hodi arteriosoa → lotailu arteriosoa.",
+        "why": "Zilbor-arterien mutur distalek bi lotailu medial ematen dituzte. Hurbileko zatia maskuriaren goiko arteriekin lotuta mantentzen da.",
+        "anchors": [
+          "w13/4.2/p5",
+          "w13/4.2/p6",
+          "w13/4.2/p8",
+          "w13/4.2/p9",
+          "w13/4.2/p10"
+        ],
+        "exams": [
+          "E9"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer gertatzen da lehen arnasketarekin?",
+        "answer": "Ezkerreko aurikulako presioak eskuinekoa gainditzen du eta zulo obalaren balbula ixten da.",
+        "why": "Ezkerreko zilbor-zaina eta hodi benosoa zilbor-arteriak baino pixka bat geroago ixten dira. Lotailuaren eraketa anatomikoa ez da lehen arnasaldiko aldaketa bera.",
+        "anchors": [
+          "w13/4.2/p7",
+          "w13/4.2/p10",
+          "w11/2.2/p7"
+        ],
+        "exams": [
+          "B6",
+          "F8"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 11,
+        "label": "Zulo obala",
+        "why": "Aurikulen arteko presio-aldaketari esker ulertzen da zein trenkadak egiten duen balbularena."
+      },
+      {
+        "to": 14,
+        "label": "Gibeleko bi lotailuak",
+        "why": "Zilbor-zainaren arrastoa eta hodi benosoarena bi egitura desberdin dira. Ez nahastu epiploi txikiarekin."
+      }
+    ]
+  },
+  {
+    "topic": 14,
+    "title": "Peritoneoa eta heste-lakioa",
+    "lead": "Marraztu kolonaren laukia. Bereizi atzean finkatzen diren bi alboak eta mesoa mantentzen duten bi zatiak. Gero kokatu barea.",
+    "trap": "Galderaren lehen hitzak begiratu. Barrukoa, atzekoa eta kanpokoa ez dira erantzun bera. Arearen eta duodenoaren zatia zehaztu.",
+    "keys": [
+      {
+        "cue": "Zer mantentzen da peritoneo barruan?",
+        "answer": "Urdaila, barea, jejunoa, ileona, zeharkako kolona eta sigma, besteak beste.",
+        "why": "Zeharkako kolonak mesoa du bi jatorri enbriologiko izan arren. Sigmak ere mesoa gordetzen du.",
+        "anchors": [
+          "w14/3.2/p7",
+          "w14/3.2/p11",
+          "w14/4.4/p9",
+          "w14/5/p10"
+        ],
+        "exams": [
+          "A11",
+          "D3",
+          "E12"
+        ],
+        "bank": [
+          "73.2d",
+          "73.3e"
+        ]
+      },
+      {
+        "cue": "Zein geratzen dira atzean edo kanpoan?",
+        "answer": "Goranzko eta beheranzko kolonak, duodenoaren II–IV. zatiak eta arearen zatirik handiena atzeko sekundarioak dira.",
+        "why": "Apunteek duodenoaren bulboa barruan kokatzen dute. Arearen buztana salbuespena da. Ondestea peritoneo kanpokotzat sailkatzen dute.",
+        "anchors": [
+          "w14/3.3/p11",
+          "w14/3.6/p19",
+          "w14/4.4/p8",
+          "w14/5/p9",
+          "w14/5/p11"
+        ],
+        "exams": [
+          "B10",
+          "C5"
+        ],
+        "bank": [
+          "68.1b"
+        ]
+      },
+      {
+        "cue": "Zer eratzen du aurreko mesogastrioak?",
+        "answer": "Epiploi txikia eta igitai-formako lotailua.",
+        "why": "Gibela, urdaila eta aurreko pareta kokatu. Epiploi txikian lotailu gastrohepatikoa eta hepatoduodenala bereizten dira.",
+        "anchors": [
+          "w14/3.2/p14",
+          "w14/3.4/p15"
+        ],
+        "exams": [
+          "A12",
+          "C6"
+        ],
+        "bank": [
+          "71.1e"
+        ]
+      },
+      {
+        "cue": "Atzeko mesogastrioaren hiru eratorri?",
+        "answer": "Epiploi handia, lotailu gastroesplenikoa eta lotailu esplenoerrenala.",
+        "why": "Barearen alde batetik urdaileraino joanez gero gastroesplenikoa da. Atzeko paretara edo giltzurrun aldera joanez gero esplenoerrenala.",
+        "anchors": [
+          "w14/3.2/p11",
+          "w14/3.2/p13"
+        ],
+        "exams": [
+          "D4",
+          "#E13"
+        ],
+        "bank": [
+          "67.2d",
+          "67.3b"
+        ]
+      },
+      {
+        "cue": "Non dago poltsa omentala?",
+        "answer": "Urdailaren atzean. Ezkerreko muturrean barea eta haren lotailuak daude.",
+        "why": "Eskuinean epiploi txikiaren ertz librearen atzetik dago sarrera, Winslowren hiatoa. Bereizi ezkerreko horma eta eskuineko sarrera.",
+        "anchors": [
+          "w14/3.2/p8",
+          "w14/3.2/p11",
+          "w14/3.2/p14"
+        ],
+        "exams": [
+          "F4",
+          "#F7"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zerekin fusionatzen da epiploi handiaren atzeko aldea?",
+        "answer": "Zeharkako kolonaren errai-peritoneoarekin eta haren mesoarekin.",
+        "why": "Galderak fusioa eskatzen du. Jatorria eskatuz gero, erantzuna atzeko mesogastrioa da.",
+        "anchors": [
+          "w14/3.2/p8"
+        ],
+        "exams": [
+          "E11"
+        ],
+        "bank": [
+          "78.1b"
+        ]
+      },
+      {
+        "cue": "Zein da heste-lakioaren biraketa?",
+        "answer": "Goiko arteria mesenterikoaren inguruan 270°, aurretik ikusita erlojuaren kontrako noranzkoan.",
+        "why": "Kanpora ateratzean 90° eta itzultzean beste 180°. Ez nahastu urdailaren biraketarekin.",
+        "anchors": [
+          "w14/4.1/p9",
+          "w14/4.1/p10",
+          "w14/4.1/p11",
+          "w14/4.1/p12"
+        ],
+        "exams": [
+          "B11"
+        ],
+        "bank": [
+          "72.1e"
+        ]
+      },
+      {
+        "cue": "Zer ematen du adar kaudalak eta zer itzultzen da azkenik?",
+        "answer": "Ileonaren amaiera, itsua, apendizea, goranzko kolona eta zeharkakoaren hurbileko bi herenak. Itsuaren hasikina itzultzen da azkenik.",
+        "why": "Itsua hasieran gorago dago eta ondoren jaisten da. Zeharkako kolonaren azken herena atzeko hestetik dator.",
+        "anchors": [
+          "w14/4.1/p7",
+          "w14/4.2/p6",
+          "w14/4.2/p7",
+          "w14/5/p3"
+        ],
+        "exams": [
+          "E10",
+          "F3"
+        ],
+        "bank": [
+          "77.1a"
+        ]
+      },
+      {
+        "cue": "Bereizi arearen bi hasikinak.",
+        "answer": "Dortsalak buruaren goiko aldea, gorputza eta buztana ematen ditu. Bentralak buruaren beheko aldea eta gakoa.",
+        "why": "Duodenoaren biraketarekin hasikin bentrala atzera doa eta dortsalarekin elkartzen da. Koledokoa duodenoraino jarraitu.",
+        "anchors": [
+          "w14/3.6/p7",
+          "w14/3.6/p8",
+          "w14/3.6/p9",
+          "w14/3.6/p10",
+          "w14/3.2/p14"
+        ],
+        "exams": [
+          "C12",
+          "#D13",
+          "#E12"
+        ],
+        "bank": [
+          "69.1c"
+        ]
+      },
+      {
+        "cue": "Hodi laringotrakeala non eratzen da?",
+        "answer": "Aurreko hestearen pareta bentraleko ebaginazioan.",
+        "why": "Arnas-bidea aurrean geratzen da eta hestegorria atzean. Adarkadura birika-hasikinetarantz jarraitu.",
+        "anchors": [
+          "w14/2.1/p8",
+          "w14/2.1/p9"
+        ],
+        "exams": [
+          "#D14"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer bereizten du kloakaren trenkadak?",
+        "answer": "Aurreko sinu urogenitala eta atzeko uzki-ondesteko hodia.",
+        "why": "Atzeko hesteak uzki-hodiaren hurbileko zatia ematen du. Bereizi hurbileko eta urrutiko zatiak.",
+        "anchors": [
+          "w14/5/p12",
+          "w14/5/p14",
+          "w15/2.2/p5"
+        ],
+        "exams": [
+          "#F2"
+        ],
+        "bank": [
+          "70.1c"
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "to": 12,
+        "label": "Hiru odol-hornidura",
+        "why": "Enbor zeliakoa, goiko mesenterikoa eta beheko mesenterikoa aurreko, bitarteko eta atzeko hesteari dagozkie."
+      },
+      {
+        "to": 15,
+        "label": "Kloakaren bi irteerak",
+        "why": "Sinu urogenitalari jarraitu maskuriraino eta bereizi alantoidearen arrastoa."
+      }
+    ]
+  },
+  {
+    "topic": 15,
+    "title": "Biltzen duena eta iragazten duena",
+    "lead": "Bi jatorri eta elkargune bat ikasi. Nefronaren urrutiko hodixkaren eta hodi biltzailearen arteko muga aurkitu.",
+    "trap": "Ureterra eta uretra bereizi. Lehenengoa giltzurrunetik maskurira doa eta bigarrena maskuritik kanpora.",
+    "keys": [
+      {
+        "cue": "Zein bi osagai ditu gandor urogenitalak?",
+        "answer": "Alboko gernu-gandorra eta barnealdeko gonada-gandorra.",
+        "why": "Mesonefrosa gernu-osagaian garatzen da. Bereizi bi osagai horiek eta metanefrosaren bi hasikinak.",
+        "anchors": [
+          "w15/1.2/p6",
+          "w15/1.2/p7",
+          "w15/1.2/p8",
+          "w15/1.2/p9"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nondik irteten da ureter-kimua eta zer sortzen du?",
+        "answer": "Hodi mesonefrikoaren alde kaudaletik. Ureterra, giltzurrun-pelbisa, kalizak eta hodi biltzaileak sortzen ditu.",
+        "why": "Hodi nagusiak eta haren adarrek gernua biltzen dute. Hodia ureterra dela egiaztatzeko, jarraitu maskuriraino.",
+        "anchors": [
+          "w15/1.3/p4",
+          "w15/1.3/p7",
+          "w15/1.3/p8"
+        ],
+        "exams": [
+          "#D3",
+          "#F3"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer sortzen du blastema metanefrikoak?",
+        "answer": "Metanefrosaren atal iraizlea, nefronaren epitelioa.",
+        "why": "Bowmannen kapsula, hurbileko hodixka, Henleren lakioa eta urrutiko hodixka lerro berekoak dira. Hodi biltzailea beste jatorrikoa da.",
+        "anchors": [
+          "w15/1.3/p5",
+          "w15/1.3/p14",
+          "w15/1.3/p15"
+        ],
+        "exams": [
+          "C9",
+          "E13",
+          "F11",
+          "#D2"
+        ],
+        "bank": [
+          "80.1d",
+          "80.2a"
+        ]
+      },
+      {
+        "cue": "Zerk osatzen du giltzurrun-korpuskulua?",
+        "answer": "Glomeruluak eta Bowmannen kapsulak.",
+        "why": "Kapilar-bola eta hura inguratzen duen kapsula bereizi. Kapsula osagaietako bat da.",
+        "anchors": [
+          "w15/1.3/p15"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nondik dator maskuria?",
+        "answer": "Sinu urogenitalaren goiko zati zabaletik.",
+        "why": "Apunteek epitelioaren gehiengo endodermikoa eta trigonoaren eraketako ekarpen mesodermikoa bereizten dituzte. Ez zabaldu araua maskuri osoaren ehun guztietara.",
+        "anchors": [
+          "w15/2.2/p4",
+          "w15/2.2/p6",
+          "w15/2.3/p7",
+          "w15/2.3/p8"
+        ],
+        "exams": [
+          "A17"
+        ],
+        "bank": [
+          "84.1b"
+        ]
+      },
+      {
+        "cue": "Alantoidearen zer geratzen da?",
+        "answer": "Urakoa, erdiko zilbor-lotailu bihurtzen dena.",
+        "why": "Erdian bakarra dago. Bi aldamenetako zilbor-lotailu medialak zilbor-arterien hondarrak dira.",
+        "anchors": [
+          "w15/2.2/p7",
+          "w13/4.2/p5"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 16,
+        "label": "Wolff hodiaren bi zereginak",
+        "why": "Ureter-kimua haren muturretik sortzen da. Hodi mesonefrikoak berak bide genitalaren zatiak ematen ditu."
+      },
+      {
+        "to": 14,
+        "label": "Atzeko hestearen bukaera",
+        "why": "Kloakan elkartzen diren bideak trenkatu eta ondestea eta sinu urogenitala banatzen dira."
+      }
+    ]
+  },
+  {
+    "topic": 16,
+    "title": "Hodia, hodixka edo kordoia?",
+    "lead": "Izenaren amaierak jatorria aldatzen du. Hasi Wolff eta Müller bereizten, gero gehitu hodixka eferenteak eta barrabil-kordoiak.",
+    "trap": "Medialak eta alboetakoak ez dira gauza bera. Bankuko 095. fitxan ezpain handien jatorria zuzendu da.",
+    "keys": [
+      {
+        "cue": "Zer ematen du Wolff hodiak gizonezkoan?",
+        "answer": "Epididimoaren hodia, deferentea, semen-xixkua eta eiakulazio-hodia.",
+        "why": "Deferenteak epididimoaren jarraipena egiten du. Semen-xixkua hodiaren muturreko kimua da.",
+        "anchors": [
+          "w16/3.2/p5",
+          "w16/3.2/p6",
+          "w16/3.2/p7",
+          "w16/3.2.1/p2"
+        ],
+        "exams": [
+          "B16",
+          "C4",
+          "D2",
+          "#E14"
+        ],
+        "bank": [
+          "89.1b"
+        ]
+      },
+      {
+        "cue": "Eta hodixka eferenteak?",
+        "answer": "Mesonefrosaren hodixka epigenitaletatik datoz.",
+        "why": "Barrabil-sarea epididimoarekin lotzen dute. Hodi mesonefrikoa eta mesonefrosaren hodixkak bereizi.",
+        "anchors": [
+          "w16/3.2/p3",
+          "w16/3.2/p5"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer ematen dute Müller hodiek?",
+        "answer": "Utero-hodiak, umetokiaren gorputza eta umetoki-lepoa.",
+        "why": "Goiko atal pareak tronpak dira. Beheko atalek bat egiten dute eta umetokiaren hasikina osatzen dute.",
+        "anchors": [
+          "w16/3.4/p5",
+          "w16/3.4/p6",
+          "w16/3.4/p15"
+        ],
+        "exams": [
+          "F18",
+          "#F12"
+        ],
+        "bank": [
+          "91.2c",
+          "98.1d"
+        ]
+      },
+      {
+        "cue": "Noiz kanalizatzen dira barrabil-kordoiak?",
+        "answer": "Pubertaroan. Hodixka seminiferoak eratzen dira.",
+        "why": "Aurretik kordoi trinkoak dira. Ez datoz Wolff hoditik. Bereizi barrabil-sarea eta hodixka eferenteak ere.",
+        "anchors": [
+          "w16/3.1/p10",
+          "w16/3.2/p3"
+        ],
+        "exams": [
+          "E14"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer gertatzen da obarioko hasierako sexu-kordoiekin?",
+        "answer": "Muinean sartu eta endekatu egiten dira.",
+        "why": "Bigarren belaunaldi bat agertzen da kortexean. Ez erabili barrabileko kanalizazioa obarioaren garapena azaltzeko.",
+        "anchors": [
+          "w16/3.3/p4",
+          "w16/3.4/p4"
+        ],
+        "exams": [
+          "B17"
+        ],
+        "bank": [
+          "92.1d"
+        ]
+      },
+      {
+        "cue": "Tolespen medialek eta alboko goraguneek zer ematen dute?",
+        "answer": "Tolespen urogenitalek ezpain txikiak eratzen dituzte. Alboko goragune ezpain-eskrotalek ezpain handiak edo eskrotoa.",
+        "why": "Hasi erdiko ildotik eta joan kanporantz. Galderak tolespena ala goragunea esan duen egiaztatu.",
+        "anchors": [
+          "w16/6.1/p4"
+        ],
+        "exams": [
+          "A16"
+        ],
+        "bank": [
+          "93.1d"
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "to": 15,
+        "label": "Hodi mesonefrikoa",
+        "why": "Garapenean ureter-kimua ateratzen zaio. Bereizi sistema biltzailea eta gizonezkoan mantentzen den hodi genitala."
+      },
+      {
+        "to": 14,
+        "label": "Sinu urogenitala",
+        "why": "Kloakaren alde bentraletik datorren eremua kanpoko genitalekin lotzen da."
+      }
+    ]
+  }
+]

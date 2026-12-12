@@ -1,0 +1,686 @@
+[
+  {
+    "id": 42,
+    "versions": [
+      1,
+      2
+    ],
+    "note": "Bi kopiek konoaren eratorri orokorra eta eskuineko adibidea batera ematen dituzte. Aldaera bakoitzean bat bakarrik dago.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Atal bulbarraren erdiko zatitik, zer garatzen da?",
+        "options": [
+          "Ezkerreko bentrikuluaren zati trabekulatua",
+          "Eskuineko aurikularen zati leuna",
+          "Sinu koronarioa",
+          "Bi bentrikuluetako irteera leunak",
+          "Aurikulen arteko trenkada"
+        ],
+        "correct": 3,
+        "why": "Erdiko zatia arteria-konoa da. Irteera leunak ematen ditu bi aldeetan.",
+        "anchors": [
+          "w10/3.1/p5"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Atal bulbarraren erdiko zatitik, zer garatzen da?",
+        "options": [
+          "Eskuineko bentrikuluaren zati trabekulatua",
+          "Eskuineko bentrikuluaren infundibulua",
+          "Ezkerreko bentrikuluaren zati trabekulatua",
+          "Sinu koronarioa",
+          "Ezkerreko aurikularen zati leuna"
+        ],
+        "correct": 1,
+        "why": "Infundibulua eskuineko irteera leuna da. Trabekulatutako eskuineko zatia bulboaren hurbileko zatitik dator.",
+        "anchors": [
+          "w10/3.1/p4",
+          "w10/3.1/p5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "versions": [
+      1
+    ],
+    "note": "«Aorta dortsaletatik» aukerak tarteko urratsa ezkutatzen du. Apunteetako 2.6 atalaren arabera zehaztu da.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Arteria iliako primitiboari buruz, zein da zuzena?",
+        "options": [
+          "Seigarren arku aortikotik dator.",
+          "Zaku aortikoaren eskuineko luzapena da.",
+          "Hasierako birika-arteriatik dator.",
+          "Gerriko V. segmentu arteko arteriatik sortzen da.",
+          "Arteria bitelinoaren izen berria da."
+        ],
+        "correct": 3,
+        "why": "Aorta dortsalaren adarren artean, gerriko bosgarren segmentu arteko arteria da apunteek zehazten duten jatorria.",
+        "anchors": [
+          "w12/2.6/p3"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Arteria iliakoari buruz, zein da zuzena?",
+        "options": [
+          "Kanpoko iliakoa enbor zeliakoarekin elkartzen da.",
+          "Barneko iliakoa zilbor-arteriarekin konektatzen da.",
+          "Barneko iliakoa seigarren arku aortikotik dator.",
+          "Barneko iliakoak karotida komuna eratzen du.",
+          "Kanpoko iliakoak hodi arteriosoa ematen du."
+        ],
+        "correct": 1,
+        "why": "Zilbor-arteriak hasierako konexioa galtzen du eta barneko iliakoarekin lotzen da. Kanpokoak femoral gisa jarraitzen du.",
+        "anchors": [
+          "w12/2.6/p4",
+          "w12/2.6/p5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "versions": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "note": "Bereizi lehen arnasaldiko aldaketa funtzionala eta ondorengo eraldaketa anatomikoa. Lau kopiek ordena aldatzen dute.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zer EZ da espero lehen arnasaldien ondorioz?",
+        "options": [
+          "Birikak zabaltzea",
+          "Biriketara odol gehiago iristea",
+          "Ezkerreko aurikulara odol gehiago itzultzea",
+          "Eskuineko aurikulako presioa ezkerrekoa baino handiagoa bihurtzea",
+          "Septum primuma secundumaren kontra estutzea"
+        ],
+        "correct": 3,
+        "why": "Biriketatik itzultzen den odola handitzean ezkerreko aurikulako presioa nagusitzen da eta zulo obala funtzionalki ixten da.",
+        "anchors": [
+          "w11/2.2/p7"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zer EZ da gertatzen lehen arnasaldiarekin batera?",
+        "options": [
+          "Biriketako aireztapena hastea",
+          "Hodi arteriosoa erabat lotailu zuntzutsu bihurtzea",
+          "Biriketako erresistentzia baskularra jaistea",
+          "Birika-zirkulazioko fluxua handitzea",
+          "Ezkerreko aurikulako presioa handitzen hastea"
+        ],
+        "correct": 1,
+        "why": "Hodia ixtea eta lotailu bihurtzea ez dira gauza bera. Apunteek lotailuaren eraketa ondorengo hilabeteetan kokatzen dute.",
+        "anchors": [
+          "w13/4.2/p10",
+          "w11/2.2/p7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "versions": [
+      1
+    ],
+    "note": "Jatorrizko galderan goranzko kolona, ondestea eta area batera zeuden. Arearen burua zehaztu da buztanaren salbuespena saihesteko.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zein EZ da peritoneo barruko egitura?",
+        "options": [
+          "Urdaila",
+          "Goranzko kolona",
+          "Barea",
+          "Kolon sigmoideoa",
+          "Zeharkako kolona"
+        ],
+        "correct": 1,
+        "why": "Goranzko kolona atzeko paretari finkatzen zaio. Zeharkako kolonak eta sigmak, berriz, mesoa gordetzen dute.",
+        "anchors": [
+          "w14/4.4/p8",
+          "w14/4.4/p9",
+          "w14/5/p10"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zein EZ da peritoneo barruko egitura?",
+        "options": [
+          "Jejunoa",
+          "Urdaila",
+          "Ileona",
+          "Barea",
+          "Ondestea"
+        ],
+        "correct": 4,
+        "why": "14. gaiaren sailkapenean ondestea peritoneo kanpoko egitura da. Ez nahastu aurretik datorren sigmarekin.",
+        "anchors": [
+          "w14/5/p10",
+          "w14/5/p11"
+        ]
+      },
+      {
+        "letter": "C",
+        "cue": "Zein EZ da peritoneo barruko egitura?",
+        "options": [
+          "Kolon itsua",
+          "Barea",
+          "Arearen burua",
+          "Zeharkako kolona",
+          "Urdaila"
+        ],
+        "correct": 2,
+        "why": "Duodenoaren biraketa eta atzeko mesoaren fusioa direla eta, arearen zatirik handiena atzean geratzen da. Buztana salbuespena da.",
+        "anchors": [
+          "w14/3.6/p19"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "versions": [
+      1,
+      4,
+      5
+    ],
+    "note": "Epiploi handia eta lotailu gastroesplenikoa batera ageri dira. Gastrolienala eta gastroesplenikoa lotailu beraren bi izen dira.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Mesogastrio dortsaletik zer garatzen da?",
+        "options": [
+          "Igitai-formako lotailua",
+          "Gibelaren lotailu biribila",
+          "Epiploi txikia",
+          "Lotailu gastroesplenikoa edo gastrolienala",
+          "Lotailu hepatoduodenala"
+        ],
+        "correct": 3,
+        "why": "Barearen eta urdailaren arteko lotailua atzeko mesogastrioaren eratorria da. Aurrekoak epiploi txikia eta igitai-formako lotailua ematen ditu.",
+        "anchors": [
+          "w14/3.2/p11",
+          "w14/3.2/p14"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Mesogastrio dortsaletik zer garatzen da?",
+        "options": [
+          "Epiploi txikia",
+          "Epiploi handia",
+          "Igitai-formako lotailua",
+          "Lotailu gastrohepatikoa",
+          "Lotailu hepatoduodenala"
+        ],
+        "correct": 1,
+        "why": "Urdaila biratzean atzeko mesogastrioa ezkerrerantz eta beherantz luzatzen da. Luzapenak epiploi handia sortzen du.",
+        "anchors": [
+          "w14/3.2/p13",
+          "w14/3.2/p14"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "versions": [
+      1
+    ],
+    "note": "Lehen kopiak lau organo intraperitoneal eskaintzen ditu. Lau aldaera hauek enuntziatu bera dute, eta bakoitzean bakarra dago barruan.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zein da peritoneo barruko egitura?",
+        "options": [
+          "Goranzko kolona",
+          "Beheranzko kolona",
+          "Duodenoaren hirugarren zatia",
+          "Zeharkako kolona",
+          "Eskuineko giltzurruna"
+        ],
+        "correct": 3,
+        "why": "Zeharkako kolona mesokolonetik zintzilik dago eta errai-peritoneoz inguratuta dago.",
+        "anchors": [
+          "w14/4.4/p9"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zein da peritoneo barruko egitura?",
+        "options": [
+          "Arearen burua",
+          "Barea",
+          "Duodenoaren hirugarren zatia",
+          "Eskuineko giltzurruna",
+          "Beheranzko kolona"
+        ],
+        "correct": 1,
+        "why": "Barea atzeko mesogastrioan garatzen da. Errai-peritoneoak inguratzen du.",
+        "anchors": [
+          "w14/3.2/p11"
+        ]
+      },
+      {
+        "letter": "C",
+        "cue": "Zein da peritoneo barruko egitura?",
+        "options": [
+          "Goranzko kolona",
+          "Beheko kaba zaina",
+          "Ezkerreko giltzurruna",
+          "Duodenoaren hirugarren zatia",
+          "Urdaila"
+        ],
+        "correct": 4,
+        "why": "Urdaila errai-peritoneoz inguratuta dago. Duodenoaren hirugarren zatia, aldiz, atzeko paretari finkatzen zaio.",
+        "anchors": [
+          "w14/3.2/p7",
+          "w14/3.3/p11"
+        ]
+      },
+      {
+        "letter": "D",
+        "cue": "Zein da peritoneo barruko egitura?",
+        "options": [
+          "Ondestea",
+          "Goranzko kolona",
+          "Kolon sigmoideoa",
+          "Beheranzko kolona",
+          "Arearen burua"
+        ],
+        "correct": 2,
+        "why": "Sigmak mesoa gordetzen du. Ondestea peritoneo kanpokotzat sailkatzen dute apunteek.",
+        "anchors": [
+          "w14/5/p9",
+          "w14/5/p10",
+          "w14/5/p11"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "versions": [
+      1,
+      2
+    ],
+    "note": "Bi kopietan nefrona eta sistema iraizlea nahasten dira. Gandorraren aukeran gernu eta gonada osagaiak zehaztu dira, metanefrosaz egindako esaldi lausoa saihesteko.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Gernu-sistemari buruz, zein da zuzena?",
+        "options": [
+          "Gonada-gandorra alboko osagaia da.",
+          "Pronefrosa endodermikoa da.",
+          "Sistema biltzailea Müller hoditik dator.",
+          "Gandor urogenitalak gernu-osagaia eta gonada-osagaia ditu.",
+          "Maskuriaren epitelioa azaleko ektodermotik dator."
+        ],
+        "correct": 3,
+        "why": "Alboko osagaia gernu-gandorra da eta mediala gonada-gandorra. Ez ikasi zuzenean «metanefrosa eta gonada» ekuazioa.",
+        "anchors": [
+          "w15/1.2/p6",
+          "w15/1.2/p7",
+          "w15/1.2/p8"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Gernu-sistemari buruz, zein da zuzena?",
+        "options": [
+          "Nefrona ureter-kimutik sortzen da.",
+          "Nefronaren epitelioa blastema metanefrikotik sortzen da.",
+          "Ureterra Müller hoditik dator.",
+          "Hodi biltzaileak blastema metanefrikotik datoz.",
+          "Giltzurrun-pelbisa kloakaren endodermotik dator."
+        ],
+        "correct": 1,
+        "why": "Ureter-kimuak biltzeko sistema eratzen du. Blastema metanefrikoa nefronaren epitelioaren jatorria da.",
+        "anchors": [
+          "w15/1.3/p4",
+          "w15/1.3/p5"
+        ]
+      },
+      {
+        "letter": "C",
+        "cue": "Gernu-sistemari buruz, zein da zuzena?",
+        "options": [
+          "Kalizak sistema iraizlearen nefronak dira.",
+          "Hodi biltzailea Bowmannen kapsularen hasikina da.",
+          "Ureter-kimuak hodi paramesonefrikoa eratzen du.",
+          "Nefronaren hurbileko hodixka ureter-kimutik dator.",
+          "Metanefrosaren sistema iraizlea blastema metanefrikotik garatzen da."
+        ],
+        "correct": 4,
+        "why": "Aurreko aldaerako ideia bera da, sistema osoari aplikatuta. Ez zenbatu errepikapen historiko berri gisa.",
+        "anchors": [
+          "w15/1.3/p14"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "versions": [
+      1,
+      2
+    ],
+    "note": "Zuzenketa. Bigarren marka berdea ez dator bat 16. gaiko 6.1 atalarekin. Bigarren aldaeran esaldia zuzendu da. Jatorrizko bi aukerak ez dira biak zuzenak.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Sistema genitalari buruz, zein da zuzena?",
+        "options": [
+          "Gubernakulua urako bihurtzen da.",
+          "Emakumeetan bi Müller hodiak endekatzen dira.",
+          "Barrabil-kordoiak pubertaroan kanalizatzen dira.",
+          "Ezpain handiak tolespen urogenital medialetatik datoz.",
+          "Epididimoaren hodia Müller hoditik dator."
+        ],
+        "correct": 2,
+        "why": "Barrabil-kordoiak hasieran trinkoak dira. Pubertaroan barrunbea sortzen da eta hodixka seminiferoak eratzen dira.",
+        "anchors": [
+          "w16/3.1/p10"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Sistema genitalari buruz, zein da zuzena?",
+        "options": [
+          "Ezpain handiak alboko goragune ezpain-eskrotaletatik datoz.",
+          "Ezpain handiak tolespen urogenital medialetatik datoz.",
+          "Ezpain txikiak Müller hodietatik datoz.",
+          "Uteroa Wolff hoditik dator.",
+          "Gubernakulua urako bihurtzen da."
+        ],
+        "correct": 0,
+        "why": "Tolespen urogenital medialek ezpain txikiak ematen dituzte. Handiak alboko tolespen ezpain-eskrotaletatik datoz.",
+        "anchors": [
+          "w16/6.1/p4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "versions": [
+      1,
+      2,
+      3
+    ],
+    "note": "Bi lotura zuzen zeuden. Hirugarrenean «hipofisia» zehaztu egin da. Dientzefaloa neurohipofisiaren jatorria da, eta hipofisi osoak jatorri bikoitza dauka.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zein erlazio da zuzena?",
+        "options": [
+          "Mesentzefaloa — talamoa",
+          "Dientzefaloa — adenohipofisia",
+          "Erronbentzefaloa — hipofisia",
+          "Muineko alboko adarra toraxean — neurona sinpatikoen somak",
+          "Mielentzefaloa — garuntxoa"
+        ],
+        "correct": 3,
+        "why": "Muineko alde torakolunbarrean neurona sinpatiko preganglionarren somak alboko adarrean daude.",
+        "anchors": [
+          "w19/5/p17"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zein erlazio da zuzena?",
+        "options": [
+          "Metentzefaloa — talamoa",
+          "Mesentzefaloa — kolikuluak",
+          "Dientzefaloa — zubia",
+          "Mielentzefaloa — garuntxoa",
+          "Erronbentzefaloa — hipofisia"
+        ],
+        "correct": 1,
+        "why": "Goiko eta beheko kolikuluak mesentzefaloan daude. Lehenengoak ikusmenarekin lotzen dira eta bigarrenak entzumenarekin.",
+        "anchors": [
+          "w20/2.1.3/p3"
+        ]
+      },
+      {
+        "letter": "C",
+        "cue": "Zein erlazio da zuzena?",
+        "options": [
+          "Dientzefaloa — hipofisi osoa",
+          "Rathkeren poltsa — neurohipofisia",
+          "Erronbentzefaloa — hipofisia",
+          "Mesentzefaloa — talamoa",
+          "Dientzefaloaren infundibulua — neurohipofisia"
+        ],
+        "correct": 4,
+        "why": "Neurohipofisia infundibulutik dator. Adenohipofisia, berriz, Rathkeren poltsatik dator.",
+        "anchors": [
+          "w20/2.3.1/p3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "versions": [
+      2
+    ],
+    "note": "Bigarren kopian okerreko bi lotura daude. Aldaera bakoitzean akats bakarra utzi da.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Aukeratu erlazio OKERRA.",
+        "options": [
+          "III. arku faringeoa — timoa",
+          "I. poltsa faringeoa — tinpano-barrunbea",
+          "III. poltsa faringeoa — beheko paratiroideak",
+          "II. arkua — aurpegi-nerbioa",
+          "II. poltsa — amigdala palatinoaren epitelioa"
+        ],
+        "correct": 0,
+        "why": "Timoa III. poltsaren atal bentraletik dator. Zenbakia zuzena da, baina «arkua» hitza aldatu behar da.",
+        "anchors": [
+          "w18/1.1.3/p5"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Aukeratu erlazio OKERRA.",
+        "options": [
+          "I. poltsa faringeoa — tinpano-barrunbea",
+          "III. poltsa — timoa",
+          "II. arkua — aurpegi-nerbioa",
+          "Goiko ezpainaren erdialdea — luzapen maxilarra",
+          "II. poltsa — amigdala palatinoaren epitelioa"
+        ],
+        "correct": 3,
+        "why": "Sudur-luzapen medialek ematen dute goiko ezpainaren erdialdea. Luzapen maxilarrek alboak eratzen dituzte.",
+        "anchors": [
+          "w18/4.1/p10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "versions": [
+      1
+    ],
+    "note": "Bi akatsak 111. fitxan ere ageri dira, beste aukera batzuekin. Bankuko zenbakiak gorde dira.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zein erlazio da okerra?",
+        "options": [
+          "III. poltsa — timoa",
+          "Nerbio hipoglosoa — mihiko muskulu gehienak",
+          "I. arkua — mastekatzeko muskuluak",
+          "Goiko ezpainaren erdialdea — luzapen maxilarra",
+          "I. poltsa — entzumen-tronpa"
+        ],
+        "correct": 3,
+        "why": "Erdialdea sudur-luzapen medialekin lotu. Maxilar arteko segmentuak hasierako ahosabaia ere ematen du.",
+        "anchors": [
+          "w18/4.1/p10",
+          "w18/4.1/p14"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zein erlazio da okerra?",
+        "options": [
+          "Goiko ezpainaren erdialdea — sudur-luzapen medialak",
+          "III. arku faringeoa — timoa",
+          "Nerbio hipoglosoa — mihiko muskulu gehienak",
+          "I. arkua — mastekatzeko muskuluak",
+          "I. poltsa — entzumen-tronpa"
+        ],
+        "correct": 1,
+        "why": "Timoa hirugarren poltsaren eratorria da. Ez nahastu zenbaki bereko arkuarekin.",
+        "anchors": [
+          "w18/1.1.3/p5"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "versions": [
+      1
+    ],
+    "note": "Kopian bi izen ageri dira jatorri berarentzat. Bi sinonimoak bereizita landu daitezke. Galdera bakarra da.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Nondik garatzen da goiko ezpainaren erdiko zatia?",
+        "options": [
+          "Luzapen maxilarretatik",
+          "Baraila-luzapenetatik",
+          "Alboko sudur-luzapenetatik",
+          "Sudur-luzapen medialetatik",
+          "Bigarren arkuko kartilagotik"
+        ],
+        "correct": 3,
+        "why": "Erdiko sudur-luzapenek goiko ezpainaren erdialdea ematen dute. Albokoek sudur-hegalak ematen dituzte.",
+        "anchors": [
+          "w18/4.1/p10"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Nondik garatzen da goiko ezpainaren erdiko zatia?",
+        "options": [
+          "Alboko sudur-prozesuetatik",
+          "Barruko sudur-prozesuetatik",
+          "Masailezur-prozesu lateraletatik",
+          "Bigarren poltsa faringeotik",
+          "Baraila-prozesuetatik"
+        ],
+        "correct": 1,
+        "why": "«Barruko» eta «medial» terminoek hemen egitura bera adierazten dute. Ez aukeratu alboko luzapen maxilarra.",
+        "anchors": [
+          "w18/4.1/p10"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 137,
+    "versions": [
+      1
+    ],
+    "note": "Bi aukera bakarrik gorde dira eta biak okerrak dira. Praktikako gainerako loturak apunteetatik osatu dira.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Zein da erlazio OKERRA?",
+        "options": [
+          "Erraboila — mielentzefaloa",
+          "Garuntxoa — metentzefaloa",
+          "Zubia — metentzefaloa",
+          "Talamoa — mesentzefaloa",
+          "Hemisferioak — telentzefaloa"
+        ],
+        "correct": 3,
+        "why": "Talamoa dientzefalotik dator. Mesentzefaloan kolikuluak daude.",
+        "anchors": [
+          "w20/2.3/p4",
+          "w20/2.1.3/p3"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Zein da erlazio OKERRA?",
+        "options": [
+          "Talamoa — dientzefaloa",
+          "Garuntxoa — mielentzefaloa",
+          "Erraboila — mielentzefaloa",
+          "Zubia — metentzefaloa",
+          "Hemisferioak — telentzefaloa"
+        ],
+        "correct": 1,
+        "why": "Garuntxoa eta zubia metentzefalotik datoz. Mielentzefaloak erraboila ematen du.",
+        "anchors": [
+          "w20/2.1.2/p3",
+          "w20/2.2/p3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 155,
+    "versions": [
+      1
+    ],
+    "note": "Lehen astetik kanpoko bi prozesu ageri ziren. Aldi bakoitzean bat bakarra utzi da.",
+    "variants": [
+      {
+        "letter": "A",
+        "cue": "Apunteen kronologiaren arabera, zein EZ da lehen asteko gertaera?",
+        "options": [
+          "Zigotoaren segmentazioa",
+          "Morularen eraketa",
+          "Hipoblastoa eta epiblastoa bi orriko disko gisa antolatzea",
+          "Blastozistoaren eraketa",
+          "Habiratzearen hasiera"
+        ],
+        "correct": 2,
+        "why": "Bi orriko diskoa bigarren asteko antolaketa da. Habiratzea lehen astearen amaieran hasten da eta gero jarraitzen du.",
+        "anchors": [
+          "w2/1/p11",
+          "w2/1/p13",
+          "w1/4.3/p3"
+        ]
+      },
+      {
+        "letter": "B",
+        "cue": "Apunteen kronologiaren arabera, zein EZ da lehen asteko gertaera?",
+        "options": [
+          "Gorputz-adarren hasikinak agertzea",
+          "Morularen eraketa",
+          "Zigotoaren segmentazioa",
+          "Blastozistoaren eraketa",
+          "Habiratzearen hasiera"
+        ],
+        "correct": 0,
+        "why": "Gorputz-adarren hasikinak laugarren astearen amaieran hasten dira agertzen. Goikoak lehenik, behekoak gero.",
+        "anchors": [
+          "w5/1/p12",
+          "w1/4.3/p3"
+        ]
+      }
+    ]
+  }
+]

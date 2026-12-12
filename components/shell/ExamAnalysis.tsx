@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { FamilyPractice } from './ExamChoice';
 import { LandNav } from './LandNav';
 import topics from '@/content/exam-analysis.json';
 import bank from '@/content/exam-bank.json';
@@ -47,6 +48,7 @@ export function QuestionBank({ topic }: { topic: number }) {
         <summary>{group} · {section.length} fitxa · {wuolah.length} W</summary>
         {section.map(b => <details key={b.id}>
           <summary>{number(b.id)} · {b.name} {b.w.length > 0 && <small> · W {b.w.join(', ')}</small>}</summary>
+          <FamilyPractice key={String(onlyW)} id={b.id} onlyW={onlyW}/>
           {b.variants.map((v, i) => (!onlyW || v.source.includes('Wuolah')) && <div className={s.variant} key={i}>
             <strong>{number(b.id)}{b.variants.length > 1 ? '.' + (i + 1) : ''} {v.options.length < 5 ? ' · Kopia osatugabea' : ''}</strong>
             <small>{v.source}</small>
