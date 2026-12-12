@@ -7,6 +7,8 @@ import { calls, categories, examReport, short } from '@/lib/exam-report';
 import { QuestionBank, rows, Tree } from './ExamAnalysis';
 import shared from './exam-analysis.module.css';
 import s from './exam-plan.module.css';
+import { ExamReview, useExamProgress } from './ExamReview';
+import review from './exam-review.module.css';
 
 const tasks = [
   'Esan zer galdu duen blastozistoak 6. egunerako.',
@@ -146,9 +148,12 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
 }
 
 export function ExamPlan() {
+  const { progress, save, temporary } = useExamProgress();
+  const [mode, switchMode] = useState(0);
   const [images, setImages] = useState(false);
   const [filter, setFilter] = useState(0);
-  const [selected, select] = useState(1);
+  const selected = rows[(progress.cursor ?? 14)-1]?.topic ?? 14;
+  const select = (n: number) => save({ ...progress, cursor:n });
   const [done, finish] = useState<string[]>([]);
   const [tab, open] = useState(0);
   const report = examReport(images, filter);
@@ -169,8 +174,12 @@ export function ExamPlan() {
     <main className={shared.main + ' ' + s.main}>
       <div className={s.top}>
         <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Azterketa</h1></div>
-        <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link href={analysis}>Iturriak eta maiztasunak →</Link><Link href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
+        <div className={review.mode}>{['Azken errepasoa','Analisia'].map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>switchMode(i)}>{m}</button>)}</div>
+        <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link prefetch={false} href={analysis}>Iturriak eta maiztasunak →</Link><Link prefetch={false} href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
       </div>
+      {mode===0 ? <ExamReview topic={selected} select={select} marks={progress.marks} temporary={temporary}
+        mark={(n,value,next)=>save({cursor:next,marks:{...progress.marks,[n]:value}})}
+        analyse={image=>{setImages(image);setFilter(0);open(0);switchMode(1);window.scrollTo(0,0);}}/> : <>
       <div className={s.tools}>
         <div className={s.switcher}>{['Testa','Irudiak'].map((m,i) =>
           <button key={m} aria-pressed={images === !!i} onClick={() => { setImages(!!i); open(0); }}>{m}</button>)}</div>
@@ -247,6 +256,7 @@ export function ExamPlan() {
           <b>{r.questions.length}</b>
         </button>)}
       </section>
+      </>}
     </main>
   </div>;
 }
