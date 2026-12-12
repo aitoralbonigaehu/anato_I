@@ -841,13 +841,14 @@ export function Belortzioak() {
     return { review, queue, retried: [], options: optionsFor(p, itemOf(p, first.key)!), done: false, right: false, revealed: false, typed: '', picked: null, tap: null, ok: 0, n: 0, missed: [], total: queue.length };
   };
 
-  const startPlate = (kind: 'zer' | 'non', only?: Q[]) => {
+  const startPlate = (kind: 'zer' | 'non') => {
     setLegendFocus(null);
     setStudy(null);
     setMode(kind);
     setHovered(null);
     setPinned(null);
-    setQuiz(fresh(only ?? shuffle(shown.items).map((it) => ({ plate: shown.id, key: it.key, kind })), false));
+    const items = merged ? shown.items : shuffle(shown.items);
+    setQuiz(fresh(items.map((it) => ({ plate: shown.id, key: it.key, kind })), false));
   };
 
   const startReview = () => {
@@ -880,7 +881,14 @@ export function Belortzioak() {
     setQuiz(null);
     setHovered(null);
     setPinned(null);
-    setStudy(startStudy(retry ?? buildStudyQueue(items, cards, t)));
+    const queue = retry ?? buildStudyQueue(items, cards, t);
+    // Keep spaced selection, but visit the chosen structures in the fused legend's order.
+    if (merged && !retry) {
+      const selected = new Set(queue.map((ref) => ref.key));
+      setStudy(startStudy(items.filter((ref) => selected.has(ref.key))));
+    } else {
+      setStudy(startStudy(queue));
+    }
   };
 
   /** The student's verdict on the turned card: only the first try of a session moves its box. */
@@ -1237,12 +1245,13 @@ export function Belortzioak() {
                     {cover ? 'Erakutsi izenak' : 'Estali izenak'}
                   </button>
                 </div>
+                {merged && <p className="lab-keys">Talde bakoitzean, goitik behera eta ezkerretik eskuinera.</p>}
                 <ol ref={legend} key={shown.id} className={s.legend}>
                   {!visibleItems.length && <li className={s.noResults}>Ez dago bat datorren egiturarik.</li>}
                   {visibleItems.map((it, i) => {
                     const hidden = covered(it.key);
-                    // On a merged figure with every kind, the kinds head the list; within one kind, the legend's own headings.
-                    const headOf = (x: BelItem | undefined) => (merged && !shown.merge!.kind ? (x?.kind ? KIND.get(x.kind)!.title : undefined) : x?.group);
+                    // Spatial order can interleave the original copies' headings.
+                    const headOf = (x: BelItem | undefined) => (merged ? (x?.kind ? KIND.get(x.kind)!.title : undefined) : x?.group);
                     const head = headOf(it) && headOf(it) !== headOf(visibleItems[i - 1]) ? headOf(it) : null;
                     const b = cards[it.key]?.b ?? 0;
                     return (

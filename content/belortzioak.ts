@@ -998,6 +998,18 @@ const IDENTITY: Affine = [
   [0, 1, 0],
 ];
 
+/** Follow the focus points in the common drawing, before individual layers are reframed. */
+const inReadingOrder = (items: BelItem[]) => {
+  const rows: BelItem[][] = [];
+  for (const item of items.sort((a, b) => a.targets[0][1] - b.targets[0][1])) {
+    const row = rows.at(-1);
+    // Anchor to the top of each row so small offsets cannot chain down the figure.
+    if (!row || item.targets[0][1] - row[0].targets[0][1] > 0.015) rows.push([item]);
+    else row.push(item);
+  }
+  return rows.flatMap((row) => row.sort((a, b) => a.targets[0][0] - b.targets[0][0]));
+};
+
 export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
   const base = BEL_PLATES.find((p) => p.id === g.base)!;
   const pooled: BelItem[] = [];
@@ -1012,12 +1024,14 @@ export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
       pooled.push(moved);
     }
   }
-  const order = (k: BelKind) => BEL_KINDS.findIndex((x) => x.id === k);
-  pooled.sort((a, b) => order(a.kind!) - order(b.kind!));
+  const layers = BEL_KINDS.map(({ id: kind }) => ({
+    kind, items: inReadingOrder(pooled.filter((it) => it.kind === kind)),
+  })).filter(({ items }) => items.length);
   const t = MERGE_TITLES[id] ?? { title: id, sub: '' };
   const plateFor = (pid: string, kind: BelKind | null, items: BelItem[]): BelPlate => {
     // The figure shown is the copy coloured for that kind (the one most of its names come from).
-    const counts = new Map<string, number>();
+    // Break ties by source order, independent of the reading order.
+    const counts = new Map(Object.keys(g.members).map((pid) => [pid, 0]));
     for (const it of items) counts.set(it.from!, (counts.get(it.from!) ?? 0) + 1);
     const img = kind ? [...counts].sort((a, b) => b[1] - a[1])[0][0] : g.base;
     // One kind is shown in its own copy's frame (that copy filling the stage, the other copies' names
@@ -1037,10 +1051,11 @@ export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
     });
     return { id: pid, system: 'fusio', title: t.title, sub: t.sub, size: inOwn ? own.size : base.size, items: numbered, img, imgM: imgTransforms[img], imgTransforms, merge: { group: id, kind } };
   };
-  const kinds = BEL_KINDS.filter((k) => pooled.some((it) => it.kind === k.id)).map((k) => ({ kind: k.id, plate: plateFor(`${id}~${k.id}`, k.id, pooled.filter((it) => it.kind === k.id)) }));
+  const kinds = layers.map(({ kind, items }) => ({ kind, plate: plateFor(`${id}~${kind}`, kind, items) }));
+  const all = plateFor(id, null, layers.flatMap(({ items }) => items));
   const companionPlates = BEL_PLATES.filter((plate) =>
     plate.sub.startsWith(t.sub) && !Object.values(MERGE).some((other) => plate.id in other.members));
-  return { id, title: t.title, sub: t.sub, base: g.base, companionPlates, kinds, all: plateFor(id, null, pooled) };
+  return { id, title: t.title, sub: t.sub, base: g.base, companionPlates, kinds, all };
 });
 
 /** Every merged figure, each kind on its own. */

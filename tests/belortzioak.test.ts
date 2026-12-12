@@ -373,6 +373,20 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
     expect(kindOf('f-1', '1. aorta-arkua')).toBe('arteriak');
   });
 
+  it('numbers merged figures by focus point in the same reading order across layers', () => {
+    for (const { all, kinds } of BEL_MERGED) {
+      expect(all.items.map((it) => it.key)).toEqual(kinds.flatMap(({ plate }) => plate.items.map((it) => it.key)));
+      for (const plate of [all, ...kinds.map((k) => k.plate)]) {
+        expect(plate.items.map((it) => it.tag)).toEqual(plate.items.map((_, i) => String(i + 1)));
+      }
+    }
+    // The sagittal heart interleaves pages 6 and 8, keeping neighbouring copies together.
+    const heart = BEL_MERGED_PLATES.find((p) => p.id === 'f-sagitala~bihotza')!;
+    expect(heart.items.map((it) => it.key)).toEqual([
+      'p06:a', 'p06:b', 'p08:4', 'p08:2', 'p06:c', 'p08:3', 'p06:d', 'p08:5', 'p08:1',
+    ]);
+  });
+
   it('offers four distinct answers even on single-item layers, and accepts a repeated structure in either copy', () => {
     for (const plate of BEL_MERGED_PLATES) {
       for (const item of plate.items) {
