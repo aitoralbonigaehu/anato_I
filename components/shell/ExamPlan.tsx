@@ -154,7 +154,7 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
   </div>;
 }
 
-const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak'];
+const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak'];
 const imageSections=[1,4,5];
 export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const { progress, save, temporary } = useExamProgress();
@@ -172,7 +172,7 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
   }
   const [images, setImages] = useState(false);
   const [filter, setFilter] = useState(0);
-  const inTopic=[0,6,7,8].includes(mode);
+  const inTopic=mode===0||mode>=6;
   const linkedTopic=inTopic?rows.find(row=>gallery==='gaia-'+row.topic)?.topic:undefined;
   const selected = linkedTopic ?? rows[(progress.cursor ?? 1)-1]?.topic ?? 1;
   const linkTopic = (n:number)=>{
@@ -200,9 +200,9 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const analysis = '/irudiak/azterketa/analisia?gaia=' + selected + '&modua=' + (images ? 'irudiak' : 'testa');
   const caution = entry.hits < 2 ? 'Datu gutxi' : entry.counts[0]+entry.counts[1] > 0 ? 'Helburua errepikatu da' : 'Galdera aldatu da';
   const pictureList = active.figures.filter(f => f.exams.length || f.level === 1);
-  if(mode===0||mode===7||mode===8)return <div className="landing">
+  if(mode===0||mode>=7)return <div className="landing">
     {mode===0&&<LandNav current="analisia" examTopic={selected}/>}
-    <ExamStudy topic={selected} shortMode={mode===7} photosOnly={mode===8} marks={progress.marks} temporary={temporary}
+    <ExamStudy topic={selected} shortMode={mode===7} photosOnly={mode>=8} classMode={mode>=9?mode:undefined} marks={progress.marks} temporary={temporary}
       select={n=>{select(n);window.scrollTo({top:0,behavior:'instant'});}}
       change={(i,id)=>{save({...progress,cursor:selected});switchMode(i,id);}}
       mark={(n,value)=>save({cursor:n,marks:{...progress.marks,[n]:value}})}/>

@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia' | 'hamabost' | 'irudigakoak';
+export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia' | 'hamabost' | 'irudigakoak' | 'pistak' | 'transkripzioak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
@@ -15,6 +15,8 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: '22 gai, urratsez urrats ikasteko eta irudiekin praktikatzeko' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'analisia', href: '/azterketa', label: 'Azterketa', note: 'zer ikasi lehenik · testak, irudiak eta zuhaitzak' },
+  { id: 'transkripzioak', href: '/azterketa?atala=transkripzioak', label: 'Transkripzioak', note: '26 klase · azalpenak eta irudiak minutuz minutu', sub: true },
+  { id: 'pistak', href: '/azterketa?atala=pistak', label: 'Klaseko pistak', note: 'lehentasunezko geziak, transkripzioak eta analisia', sub: true },
   { id: 'hamabost', href: '/azterketa?atala=15min', label: 'Apunteak · 15 min', note: 'gaia zortzi urratsetan errepasatu', sub: true },
   { id: 'irudigakoak', href: '/azterketa?atala=irudiak', label: 'Irudi nagusiak', note: 'azterketarako irudi eta gezi hautatuak', sub: true },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
@@ -42,6 +44,31 @@ export function SimLink({ fallback, children, ...rest }: Omit<ComponentProps<typ
 export function StudyMenu({ current, examTopic }: { current?: string; examTopic?:number }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = menu.current;
+    if (!open || !panel || !box.current) return;
+    const trigger = box.current;
+    const view = window.visualViewport;
+    const fit = () => {
+      const bounds = trigger.getBoundingClientRect();
+      const mobile = window.matchMedia('(max-width: 820px)').matches;
+      const top = mobile ? 60 : bounds.bottom + 12;
+      const bottom = view ? view.height + view.offsetTop : window.innerHeight;
+      panel.style.maxHeight = Math.max(0, bottom - top - 16) + 'px';
+      const right = Math.max(-12, bounds.right - document.documentElement.clientWidth + 10);
+      panel.style.right = mobile ? '' : Math.min(right, bounds.right - panel.offsetWidth - 10) + 'px';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('scroll', fit, {passive:true});
+    view?.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.removeEventListener('scroll', fit);
+      view?.removeEventListener('resize', fit);
+    };
+  }, [open]);
   const at = ITEMS.find((i) => i.id === current);
   const here = !!at;
   useEffect(() => {
@@ -65,7 +92,7 @@ export function StudyMenu({ current, examTopic }: { current?: string; examTopic?
         {at && at.id !== 'ikasgela' && <em className="nav-menu-here">{at.label}</em>} <span aria-hidden>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="nav-menu-panel" role="menu">
+        <div className="nav-menu-panel" role="menu" ref={menu}>
           {/* On a phone the bar keeps only this menu: the site links and the simulator come first here. */}
           <SimLink role="menuitem" fallback="/astea/1" className="nav-menu-phone is-go" onClick={() => setOpen(false)}>
             <b>Ireki simulagailua</b>

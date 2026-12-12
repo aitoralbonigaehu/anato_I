@@ -7,7 +7,34 @@ const catalog=new Map(atlas.figures.map(f=>[f.code,f]));
 const groups=new Map(photographicLinks.map(c=>[c.id,c]));
 const custom=new Set(['E5','F4','E9']);
 const definitions=new Map(detail.map(row=>[row.id,row]));
-const pinBoards=plates.map(({code,group,spots,masks,replace})=>{
+// Additional class illustrations inferred from the lecture explanations.
+// Keep them separate from the historical photo deck and its completion count.
+const classPlates: typeof plates = [
+  {code:'04.07',group:'tolespena',replace:false,masks:[],spots:[
+    {name:'Aurreko hestea',x:25.4,y:36.7,refs:[]},
+    {name:'Atzeko hestea',x:77.8,y:45.4,refs:[]},
+  ]},
+  {code:'05.02',group:'adina',replace:false,masks:[],spots:[
+    {name:'Heste-lakioa zilborrestean',x:25.8,y:58.4,refs:[]},
+    {name:'Zilborrestea',x:32.6,y:54,refs:[]},
+  ]},
+  {code:'06.02',group:'koriona',replace:false,masks:[],spots:[
+    {name:'Hasierako zilbor-eraztuna',x:26.3,y:48.6,refs:[]},
+    {name:'Hodi onfalomesenterikoa',x:22.1,y:82,refs:[]},
+    {name:'Heste-lakioa',x:66.5,y:76.8,refs:[]},
+    {name:'Zilbor-zaina',x:78.5,y:90.2,refs:[]},
+  ]},
+  {code:'14.07',group:'digestioa',replace:false,masks:[[.075,.52,.155,.095],[.235,.84,.195,.123]],spots:[
+    {name:'Hodi koledokoa',x:39.2,y:66.4,refs:[]},
+    {name:'Arearen atzeko hasikina',x:69,y:51.2,refs:[]},
+    {name:'Arearen aurreko hasikina',x:38.1,y:75.2,refs:[]},
+  ]},
+  {code:'22.02',group:'begia',replace:false,masks:[],spots:[
+    {name:'Erretinaren erdiko arteria',x:89.2,y:51.4,refs:[]},
+    {name:'Arteria hialoidea',x:49.9,y:51.8,refs:[]},
+  ]},
+];
+const makeBoard=({code,group,spots,masks,replace}:typeof plates[number])=>{
   const original=custom.has(code)?photosById.get(code)!.figure:catalog.get(code)!;
   // Rectangles are normalized against the visible crop. Belortzioak point
   // annotations already come from the course's annotated, unlabelled images.
@@ -15,16 +42,20 @@ const pinBoards=plates.map(({code,group,spots,masks,replace})=>{
   const figure:PageFigure={...original,parts};
   const card=groups.get(group)!;
   return {code,figure,card,spots};
-});
+};
+const pinBoards=plates.map(makeBoard);
 
-export const pins=pinBoards.flatMap(board=>board.spots.map((point,index)=>{
+const boardPins=(board:ReturnType<typeof makeBoard>)=>board.spots.map((point,index)=>{
   const refs=point.refs.map(id=>photosById.get(id)!);
   const links=point.refs.map(id=>definitions.get(id)!);
   const tier=links.some(r=>r.core.length)?0:refs.length?1:2;
   return {...point,refs,links,tier,index,uid:board.code+'-'+index,board,topic:board.figure.topic};
-}));
+});
+export const pins=pinBoards.flatMap(boardPins);
 export type ExamPin=typeof pins[number];
 export const pinById=new Map(pins.map(pin=>[pin.uid,pin]));
+export const classPinById=new Map(pinById);
+for(const pin of classPlates.map(makeBoard).flatMap(boardPins)) classPinById.set(pin.uid,pin);
 export const pinForPhoto=new Map(pins.flatMap(pin=>pin.refs.map(ref=>[ref.id,pin] as const)));
 export const examPins=pins.filter(p=>p.refs.length);
 export const byStudyOrder=[...pins].sort((a,b)=>a.tier-b.tier);

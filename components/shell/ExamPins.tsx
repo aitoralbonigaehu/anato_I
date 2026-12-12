@@ -60,7 +60,7 @@ export function ExamPins({initial,openGroup,openRow,openTopic}:Props){
   const nearby=now?samePanel(now):[];
   const card=(result&&nearby.find(p=>p.uid===look))||now;
   const wrong=byStudyOrder.filter(p=>state.marks[p.uid]==='again');
-  const seen=Object.keys(state.marks).filter(id=>state.marks[id]==='ok');
+  const seen=Object.keys(state.marks).filter(id=>pinById.has(id)&&state.marks[id]==='ok');
   function write(next:Saved){
     persist(next);
     focus(undefined);

@@ -3,6 +3,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { stepMinutes, stepNames, studyTopics } from '@/lib/exam-study';
 import { photoSelections } from '@/lib/exam-priorities';
+import { classSelections, classClues } from '@/lib/exam-class-study';
+import type { LocalPassage } from '@/lib/local-class-transcript';
+import { ClassTranscript } from './ExamClassTranscript';
+import { Findings } from './ExamClassEvidence';
+import css from './exam-class.module.css';
 import { Wordmark } from './LandNav';
 import { StudyMenu } from './NavMenu';
 import { rows, Tree } from './ExamAnalysis';
@@ -18,6 +23,7 @@ type Actions={
   topic:number;
   shortMode:boolean;
   photosOnly:boolean;
+  classMode?:number;
   select:(n:number)=>void;
   change:Chapter['change'];
   marks:Record<number,Mark>;
@@ -142,9 +148,9 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
 
 function Index({actions:p}:{actions:Actions}){
   return <aside className={s.sidebar}>
-    <p>{p.photosOnly?'Irudi nagusiak · 1–22':'Azterketa · '+known(p)+'/22'}</p>
+    <p>{p.classMode?'Klaseko pistak · 1–22':p.photosOnly?'Irudi nagusiak · 1–22':'Azterketa · '+known(p)+'/22'}</p>
     {rows.map(r=><button key={r.topic} aria-current={p.topic===r.topic?'step':undefined} onClick={()=>p.select(r.topic)}>
-      <span>{num(r.topic)}</span><span>{r.title}</span><small>{p.photosOnly?photoSelections[r.topic-1].plates.length:p.marks[r.topic]==='ok'?'✓':p.marks[r.topic]==='again'?'↻':''}</small>
+      <span>{num(r.topic)}</span><span>{r.title}</span><small>{p.photosOnly?(p.classMode?classSelections:photoSelections)[r.topic-1].plates.length:p.marks[r.topic]==='ok'?'✓':p.marks[r.topic]==='again'?'↻':''}</small>
     </button>)}
   </aside>;
 }
@@ -168,6 +174,8 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
           </div>
         </details>
         <button className={s.openPhotos} onClick={()=>p.change(8,'gaia-'+t)}>Irudi nagusiak</button>
+        <button className={s.openPhotos} onClick={()=>p.change(9,'gaia-'+t)}>Klaseko pistak</button>
+        <button className={s.openPhotos} onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak</button>
         <button className={s.ink} onClick={()=>p.change(7,'gaia-'+t)}>Apunte bisualak · 15 min →</button>
       </div>
     </div>
@@ -196,6 +204,10 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
     <section id={anchors[2]} className={s.section}>
       <div className={s.eyebrow}>03 · Irudiak · {photoSelections[t-1].points.length} egitura</div>
       <h2>Zer ezagutu behar dut?</h2>
+      <div className={css.launch}>
+        <button onClick={()=>p.change(9,'gaia-'+t)}>Lehentasunezko irudiak →</button>
+        <button onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak eta irudiak →</button>
+      </div>
       <Priorities {...c}/>
     </section>
     <section id={anchors[3]} className={s.section}>
@@ -214,11 +226,12 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
 function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
   const u=c.unit;
   const t=u.topic;
-  const pick=photoSelections[t-1];
+  const pick=(p.classMode?classSelections:photoSelections)[t-1];
+  const [full,setFull]=useState<LocalPassage[]>([]);
   return <div className={s.album}>
     <header className={s.deckHead}>
       <Link href="/" aria-label="Hasiera"><Wordmark size={19}/></Link>
-      <div className={s.deckMenu}><StudyMenu current="irudigakoak" examTopic={p.topic}/></div>
+      <div className={s.deckMenu}><StudyMenu current={p.classMode===10?'transkripzioak':p.classMode?'pistak':'irudigakoak'} examTopic={p.topic}/></div>
       <Picker actions={p}/>
       <span className={s.meter}>{pick.plates.length} irudi · {pick.points.length} gezi</span>
       <button className={s.closeDeck} onClick={()=>p.change(0,'gaia-'+t)}>Azterketa ↗</button>
@@ -226,9 +239,15 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
     <div className={s.layout}>
       <Index actions={p}/>
       <main className={s.page} key={t}>
-        <div className={s.eyebrow}>Irudi nagusiak · {num(t)}. gaia · {pick.plates.length} irudi</div>
+        <div className={s.eyebrow}>{p.classMode?'Klaseko pistak':'Irudi nagusiak'} · {num(t)}. gaia · {pick.plates.length} irudi</div>
         <h1>{rows[t-1].title}</h1>
-        <Priorities {...c} standalone/>
+        {p.classMode?<nav className={css.tabs} aria-label="Klaseko pistak">
+          {['Lehentasunak','Transkripzioak','Analisia'].map((name,i)=><button key={name} onClick={()=>p.change(i+9,'gaia-'+t)}
+            aria-pressed={p.classMode===i+9}>{name}<small>{[pick.points.length+' gezi',classClues.filter(q=>q.topic===t).length+' ohar','Testa × irudiak'][i]}</small></button>)}
+        </nav>:<div className={css.launch}><button onClick={()=>p.change(9,'gaia-'+t)}>Klaseko pistak · Lehentasunak →</button>
+          <button onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak eta irudiak →</button></div>}
+        {p.classMode===10?<ClassTranscript topic={t} full={full} setFull={setFull}/>:p.classMode===11?<Findings unit={u}/>:
+          <Priorities {...c} key={p.classMode??8} standalone classOnly={p.classMode===9}/>}
         <div className={s.bar}>
           <button className={s.subtle} disabled={t===1} onClick={()=>p.select(t-1)}>← Aurreko gaia</button>
           <button className={s.openPhotos} onClick={()=>p.change(7,'gaia-'+t)}>15 min · Gaia errepasatu</button>
