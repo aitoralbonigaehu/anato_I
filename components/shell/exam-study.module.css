@@ -294,6 +294,13 @@
 .completed h3 {margin:8px 0 14px}
 .completed p {margin:8px 0 16px}
 :global(body):has(.deck) :global(.kimu-launch) {bottom:calc(86px + env(safe-area-inset-bottom))!important}
+:global(body):has(.study) :global(.kimu-cheer) {display:none}
+@media(max-width:640px) {
+  :global(body):has(.deck) :global(.kimu-launch) {bottom:calc(9px + env(safe-area-inset-bottom))!important;right:9px}
+  .deck .foot {padding-right:65px}
+  .album .deckHead {padding-right:64px}
+  :global(body):has(.album) :global(.kimu-launch) {top:5px!important;right:9px;bottom:auto!important}
+}
 @media(min-width:1250px){.album .viewer {grid-template-columns:minmax(0,1.56fr) minmax(0,1fr)}}
 @media(max-width:980px){
   .viewer {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:22px}

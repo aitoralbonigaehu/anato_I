@@ -38,14 +38,19 @@ function Diagram({ drawing, blind, open, toggle }: QuizProps & { drawing: ExamDr
   </>;
 }
 
-export function CourseFigure({ figure, blind, open, toggle, pin }: QuizProps & { figure: ExamFigure; pin?:{x:number;y:number} }) {
+export function CourseFigure({ figure, blind, open, toggle, pin, zoom=1 }: QuizProps & { figure: ExamFigure; pin?:{x:number;y:number};zoom?:number }) {
   const clip = useId();
   const [w,h]=figure.size;
   const [l,t,r,b]=figure.crop.length===4?figure.crop:[0,0,1,1];
   const cw=(r-l)*w,ch=(b-t)*h;
-  return <svg viewBox={[l*w,t*h,cw,ch].join(' ')} className={s.svg} role="group"
+  const factor=pin?Math.max(1,zoom):1;
+  const centered=(percent:number)=>Math.max(0,Math.min(1-1/factor,percent/100-.5/factor));
+  const x0=l*w+cw*centered(pin?.x??50);
+  const y0=t*h+ch*centered(pin?.y??50);
+  return <svg viewBox={[x0,y0,cw/factor,ch/factor].join(' ')} className={s.svg} role="group"
+    style={factor>1?{overflow:'hidden'}:undefined}
     aria-label={blind?(pin?'Identifikatu geziak seinalatzen duena':'Identifikatu estalitako egiturak'):figure.title}>
-    <defs><clipPath id={clip}><rect x={l*w} y={t*h} width={cw} height={ch}/></clipPath></defs>
+    <defs><clipPath id={clip}><rect x={x0} y={y0} width={cw/factor} height={ch/factor}/></clipPath></defs>
     <g clipPath={'url(#'+clip+')'}>
       <image href={figure.id===figure.page?'/belortzioak-irudiak/'+figure.id+'.webp':'/irudiak-pdf/'+figure.page+'.jpg'} width={w} height={h}/>
       {figure.id.endsWith('-xixkua')&&<>
@@ -62,7 +67,7 @@ export function CourseFigure({ figure, blind, open, toggle, pin }: QuizProps & {
           <text x={l*w+(x+a/2)*cw} y={t*h+(y+d/2)*ch} dominantBaseline="central" textAnchor="middle" fill="white"
             fontSize={Math.min(.8*d*ch,a*cw*.63,.033*cw)} fontWeight="bold">{i+1}</text>
         </g>)}
-      {pin&&<g transform={'translate('+(l*w+pin.x*cw/100)+' '+(t*h+pin.y*ch/100)+') scale('+Math.min(cw,ch)/300+') rotate('+(pin.x<50?pin.y<50?90:0:pin.y<50?180:270)+')'}
+      {pin&&<g transform={'translate('+(l*w+pin.x*cw/100)+' '+(t*h+pin.y*ch/100)+') scale('+Math.min(cw,ch)/(300*factor)+') rotate('+(pin.x<50?pin.y<50?90:0:pin.y<50?180:270)+')'}
         aria-hidden="true" fill="#db174b" stroke="white" strokeWidth="1.7" strokeLinejoin="round">
         <path d="M1.5 -1.5 L8 -18 L11 -13.6 L27 -29.6 L30.2 -26.4 L14 -10.4 L18 -8 Z"/>
         <circle r="2.1" strokeWidth=".85"/>

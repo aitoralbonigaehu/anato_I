@@ -66,6 +66,12 @@
 .image>div>svg { display:block; max-height:305px; width:100%; }
 .image .expand { position:absolute; right:6px; top:6px; width:34px; height:34px; display:grid; place-items:center; padding:5px; background:#fffefce8; color:#282620; border:1px solid #ccc9c8; border-radius:22px; }
 .expand svg { width:17px; height:17px; }
+.image .levels { display:flex; flex-shrink:0; gap:1px; align-items:center; justify-content:center; width:fit-content; padding:2px; margin:5px auto 0; border-radius:30px; background:#f4f3ef; color:#37352e; }
+.image .levels button { display:block; min-width:36px; border:0; padding:6px; background:transparent; color:inherit; border-radius:30px; font:600 12px/1.25 var(--font-mono),monospace; text-align:center; }
+.image .levels button[aria-pressed=true] { background:#173d35; color:white; }
+.image .levels button:hover { box-shadow:inset 0 0 0 1px #46876f; }
+.image .zoom .levels { margin:0 0 0 auto; }
+.image .zoom>div:first-child { flex-wrap:wrap; }
 .zoom { width:min(1130px,96vw); max-width:96vw; margin:auto; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:18px; color:inherit; }
 .zoom::backdrop { background:#151922ac; }
 .zoom>div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:9px; }
@@ -117,7 +123,10 @@
   .pinQuiz .image>div>svg { max-height:300px; }
   .modes { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .readout { grid-template-columns:1fr; gap:8px; }
-  .zoom>div>svg { min-width:680px; max-height:none; }
+  .zoom>div>svg { min-width:0; max-height:72dvh; }
+  .image .zoom>div:first-child {gap:6px; font-size:14px;}
+  .image .zoom>div:first-child>b {flex:1 1 124px;}
+  .image .zoom>div:first-child>button {white-space:nowrap; padding:6px; min-height:32px;}
 }
 @media(max-width:590px){
   .subjects { grid-template-columns:1fr; }

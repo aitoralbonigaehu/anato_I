@@ -31,7 +31,7 @@ const related: Record<number,string[]> = {
 };
 export const photoSelections=selections.map(t=>{
   const kept=t.items.filter(item=>item.index<5||related[t.topic]?.includes(item.uid));
-  const points=kept.map(item=>({...item,pin:item.pin!,level:item.index<5?0:1}));
+  const points=kept.map((item,index)=>({...item,index,pin:item.pin!,level:index<5?0:1}));
   const codes=Array.from(new Set(points.map(item=>item.pin.board.code)));
   const plates=codes.map(code=>{
     const targets=points.filter(p=>p.pin.board.code===code);
