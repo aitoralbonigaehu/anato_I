@@ -75,7 +75,6 @@ export function ExamClassGate({ children, onExit }: { children: ReactNode; onExi
       <button type="button" className={styles.back} onClick={onExit}>← Ikasgelara</button>
       <form className={styles.card} method="post" autoComplete="off" onSubmit={submit}>
         <h1 id="class-gate-title">Beste batzuk</h1>
-        <p>Sartu lau digituko kodea azterketak, irudiak eta klaseko transkripzioak ikusteko.</p>
         <label htmlFor="class-gate-code">Sarbide-kodea</label>
         <input ref={field} id="class-gate-code" type="password" autoComplete="off" inputMode="numeric"
           pattern="[0-9]{4}" required maxLength={4} readOnly={busy} aria-describedby="class-gate-error" />
