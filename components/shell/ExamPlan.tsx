@@ -158,7 +158,7 @@ const imageSections=[1,4,5];
 export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const { progress, save, temporary } = useExamProgress();
   const [mode, setMode] = useState(Math.max(0,sections.indexOf(section??'')));
-  const [gallery, focus] = useState(section&&['proba','gurutzaketak','geziak'].includes(section)?group:ordered.find(c=>c.id===group)?.id);
+  const [gallery, focus] = useState(section==='loturak'?ordered.find(c=>c.id===group)?.id:group);
   function switchMode(i:number, example?:string) {
     const url=new URL(window.location.href);
     url.hash='';
@@ -171,8 +171,18 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
   }
   const [images, setImages] = useState(false);
   const [filter, setFilter] = useState(0);
-  const selected = rows[(progress.cursor ?? 14)-1]?.topic ?? 14;
-  const select = (n: number) => save({ ...progress, cursor:n });
+  const linkedTopic=mode===0?rows.find(row=>gallery==='gaia-'+row.topic)?.topic:undefined;
+  const selected = linkedTopic ?? rows[(progress.cursor ?? 14)-1]?.topic ?? 14;
+  const linkTopic = (n:number)=>{
+    const url=new URL(window.location.href);
+    url.searchParams.set('multzoa','gaia-'+n);
+    window.history.replaceState(null,'',url);
+    focus('gaia-'+n);
+  };
+  const select = (n: number) => {
+    if(mode===0)linkTopic(n);
+    save({ ...progress, cursor:n });
+  };
   const [done, finish] = useState<string[]>([]);
   const [tab, open] = useState(0);
   const report = examReport(images, filter);
@@ -203,7 +213,7 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
         openTopic={n=>{select(n);switchMode(0);}}/>:mode===4?
         <ExamCross initial={gallery} openGroup={id=>switchMode(1,id)} practice={id=>switchMode(5,id)}/>:
       mode===0 ? <ExamReview practice={()=>switchMode(3,'gaia-'+selected)} openPhoto={id=>switchMode(1,id)} topic={selected} select={select} marks={progress.marks} temporary={temporary}
-        mark={(n,value,next)=>save({cursor:next,marks:{...progress.marks,[n]:value}})}
+        mark={(n,value,next)=>{linkTopic(next);save({cursor:next,marks:{...progress.marks,[n]:value}});}}
         photos={()=>{const list=byNumber[selected-1].cards; switchMode(1,(list.find(c=>c.topics[0]===selected)??list[0]).id);}}
         analyse={image=>{setImages(image);setFilter(0);open(0);switchMode(2);}}/> : mode===1?
           <PhotoTrail practice={id=>switchMode(5,id)} cross={id=>switchMode(4,id)} topic={selected} initial={gallery} openTopic={n=>{select(n);switchMode(0);}}/> : mode===3?

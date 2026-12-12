@@ -12,6 +12,19 @@
 .setup,.active,.columns { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:clamp(20px,4vw,58px); align-items:start; }
 .active,.columns { grid-template-columns:minmax(0,2.15fr) minmax(0,1fr); }
 .setup>*,.active>*,.columns>* { min-width:0; }
+.lookup { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-top:17px; }
+.lookup label { font-weight:600; }
+.lookup input { font:inherit; font-variant-numeric:tabular-nums; background:var(--wash); color:var(--text); width:87px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; }
+.visual { margin-top:14px; padding:13px 15px; border-radius:14px; background:var(--mist); }
+.visual summary { cursor:pointer; font-weight:650; color:var(--teal); }
+.visualBody { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:14px; padding-top:14px; }
+.visualBody h4 { margin:6px 0; font-size:1.08rem; }
+.visualBody p { font-size:.94rem; line-height:1.5; }
+.visualBody .tabs { margin-top:12px; }
+@media(max-width:680px){
+  .visualBody { grid-template-columns:minmax(0,1fr); }
+  .lookup label { flex-basis:100%; }
+}
 .meta,.ruler,.tabs,.pick,.advance,.keyIntro { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
 .meta { color:var(--muted); font-size:.88rem; font-weight:550; }
 .meta b { color:var(--accent); }

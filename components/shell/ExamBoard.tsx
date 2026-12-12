@@ -20,7 +20,7 @@ function Diagram({ drawing, blind, open, toggle }: QuizProps & { drawing: ExamDr
         const visible = !blind || open.includes(i);
         const lines = name.split('|');
         return <g key={i} className={s.hotspot} onClick={() => toggle(i)} tabIndex={0} role="button"
-          aria-label={visible ? name.replace('|',' ') + ' ezkutatu' : i+1 + '. izena erakutsi'}
+          aria-label={visible ? name.replaceAll('|',' ') + ' ezkutatu' : i+1 + '. izena erakutsi'}
           onKeyDown={e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(i);} }}>
           <path d={'M'+start+' '+y+' L'+(start+(left?10:-10))+' '+y+' L'+x2+' '+y2} fill="none" stroke="#525c60" strokeWidth="1.25" />
           <circle cx={x2} cy={y2} r="3.3" fill="#243332" stroke="white" strokeWidth="1.2"/>
@@ -34,7 +34,7 @@ function Diagram({ drawing, blind, open, toggle }: QuizProps & { drawing: ExamDr
         </g>;
       })}
     </svg>
-    <div className={s.legend}>{drawing.legend.map(([color,name])=><span key={name}><i style={{background:color}}/>{name}</span>)}</div>
+    <div className={s.legend} style={{ visibility: blind ? 'hidden' : 'visible' }}>{drawing.legend.map(([color,name])=><span key={name}><i style={{background:color}}/>{name}</span>)}</div>
   </>;
 }
 
@@ -73,11 +73,18 @@ export function CourseFigure({ figure, blind, open, toggle, pin }: QuizProps & {
 
 export function ExamBoard({ topic, figure, hidden }: { topic: number; figure: ExamFigure; hidden: boolean }) {
   const drawing = drawings[topic];
-  const [original, switchTo] = useState(!drawing);
+  const [view, switchTo] = useState(0);
   const [blind, cover] = useState(hidden);
   const [open, mark] = useState<number[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
-  const art = original?undefined:drawing;
+  const zoom = useRef<HTMLDivElement>(null);
+  function enlarge(){
+    dialog.current?.showModal();
+    const pane=zoom.current;
+    if(pane)pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;
+  }
+  const stages = drawing?.next ? [drawing, drawing.next] : drawing ? [drawing] : [];
+  const art = stages[view];
   const total = art?.labels.length ?? figure.parts.filter(p=>p[2]>0 && p[3]>0).length;
   function flip() {
     cover(!blind);
@@ -92,10 +99,15 @@ export function ExamBoard({ topic, figure, hidden }: { topic: number; figure: Ex
   const props = { blind, open, toggle };
   const display = () => art ? <Diagram {...props} drawing={art}/> : <CourseFigure figure={figure} {...props}/>;
   const action = () => <button onClick={flip}>{blind?'Izenak erakutsi':'Izenak ezkutatu'}</button>;
+  const picker = <div className={s.duo}>
+    {stages.map((stage, i) => <button key={i} onClick={()=>{switchTo(i);mark([]);}} aria-pressed={view===i}
+      title={blind ? undefined : stage.title}>{stages.length === 1 ? 'Eskema' : stage.step}</button>)}
+    <button onClick={()=>{switchTo(stages.length);mark([]);}} aria-pressed={!art}>Apuntea</button>
+  </div>;
   return <div className={s.board}>
     <div className={s.boardHead}>
-      {drawing ? <div className={s.duo}>{['Eskema','Apuntea'].map((l,i)=><button key={i} onClick={()=>{switchTo(!!i);mark([]);}} aria-pressed={original===!!i}>{l}</button>)}</div> : <b>Apuntea · {figure.code}</b>}
-      <div>{total>0&&action()}<button onClick={()=>dialog.current?.showModal()} aria-label="Irudia handitu" title="Handitu">
+      {drawing ? picker : <b>Apuntea · {figure.code}</b>}
+      <div>{total>0&&action()}<button onClick={enlarge} aria-label="Irudia handitu" title="Handitu">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
       </button></div>
     </div>
@@ -104,8 +116,10 @@ export function ExamBoard({ topic, figure, hidden }: { topic: number; figure: Ex
       <span>{art?.caption || figure.title}</span>}
       <Link prefetch={false} href={'/irudiak/azterketa?irudia='+figure.code}>Irudia landu ↗</Link></div>
     <dialog ref={dialog} className={s.dialog} aria-label="Irudi handitua">
-      <div className={s.boardHead}><b>{art?.title || (blind?figure.code:figure.title)}</b><div>{total>0&&action()}<button onClick={()=>dialog.current?.close()}>Itxi ×</button></div></div>
-      <div className={s.big}>{display()}</div>
+      <div className={s.boardHead}>{drawing?.next ? picker : <b>{blind?figure.code:art?.title || figure.title}</b>}<div>{total>0&&action()}<button onClick={()=>dialog.current?.close()}>Itxi ×</button></div></div>
+      <div className={s.panHint}>← Mugitu irudia alboetara →</div>
+      <div ref={zoom} tabIndex={0} role="region" aria-label="Irudi handitua" className={s.big}>{display()}</div>
+      {drawing?.next && !blind && <div className={s.caption}>{art?.caption || figure.title}</div>}
     </dialog>
   </div>;
 }

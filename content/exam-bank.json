@@ -102,7 +102,7 @@
         ]
       },
       {
-        "source": "Wuolah · 27. galdera · 1. partziala · datarik gabe · 1. partziala 26–27 · 1. partziala · aurreko deialdien bilduma ×3",
+        "source": "Wuolah · 27. galdera · 1. partziala · datarik gabe · 1. partziala 26–27 · 1. partziala · aurreko deialdien bilduma ×3 · 1. partziala 22–23",
         "options": [
           "a) Hipoblasto-geruza",
           "b) Hasierako bitelo zakua",
@@ -112,7 +112,7 @@
         ]
       },
       {
-        "source": "Ohikoa 21 · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 21 · Ohikoa 23–24",
         "options": [
           "a) Barrunbe korionikoa.",
           "b) Notokorda.",
@@ -143,7 +143,7 @@
     "group": "Somitak eta tolespenak",
     "variants": [
       {
-        "source": "Wuolah · 4. galdera · Ohikoa 21 · 1. partziala · aurreko deialdien bilduma · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 4. galdera · Ohikoa 21 · 1. partziala · aurreko deialdien bilduma · Ohikoa 23–24",
         "options": [
           "a) 3 okzipitak, 12 leposomita, 8 bizkarsomita, 5 gerrisomita, 8 errainsomita eta 5 kokzigeo.",
           "b) 4 okzipital, 8 leposomita, 12 bizkarsomita, 5 gerrisomita, 5 errainsomita eta 8-10 kokzigeo.",
@@ -185,7 +185,7 @@
     "group": "Notokorda eta geruza germinatiboak",
     "variants": [
       {
-        "source": "Wuolah · 32. galdera · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4",
+        "source": "Wuolah · 32. galdera · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4 · 1. partziala 22–23",
         "options": [
           "a) Bitelo-zakuarekin",
           "b) Amnios-barrunbearekin",
@@ -236,7 +236,7 @@
     "group": "Notokorda eta geruza germinatiboak",
     "variants": [
       {
-        "source": "Wuolah · 42. galdera",
+        "source": "Wuolah · 42. galdera · 1. partziala 22–23",
         "options": [
           "a) Epiblastotik eratorria da"
         ]
@@ -253,7 +253,7 @@
     "group": "Notokorda eta geruza germinatiboak",
     "variants": [
       {
-        "source": "Wuolah · 103. galdera",
+        "source": "Wuolah · 103. galdera · Ohikoa 23–24",
         "options": [
           "a) Epiblastotik eratorria da"
         ]
@@ -270,7 +270,7 @@
     "group": "Notokorda eta geruza germinatiboak",
     "variants": [
       {
-        "source": "Wuolah · 104. galdera · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 104. galdera · Ohikoa 23–24",
         "options": [
           "a) Giltzurruna",
           "b) Larruazaleko epidermisa",
@@ -291,7 +291,7 @@
     "group": "Somitak eta tolespenak",
     "variants": [
       {
-        "source": "Wuolah · 3. galdera · Ohikoa 23 · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 3. galdera · Ohikoa 23 · Ohikoa 23–24",
         "options": [
           "a) Somiten hazkuntzagatik.",
           "b) Buruezurraren hazkuntzagatik.",
@@ -322,7 +322,7 @@
     "group": "Lehen hilabeteko mugarriak",
     "variants": [
       {
-        "source": "Wuolah · 30. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4",
+        "source": "Wuolah · 30. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4 · 1. partziala 22–23",
         "options": [
           "a) Odol-hodiak",
           "b) Hestea",
@@ -527,7 +527,7 @@
     "group": "Iraupena eta zilbor-eraztuna",
     "variants": [
       {
-        "source": "Wuolah · 28. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×3",
+        "source": "Wuolah · 28. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×3 · 1. partziala 22–23 · 1. kontrola 25–26",
         "options": [
           "a) 280 egun azken hileko hasieratik",
           "b) 300 egun blastozistoaren habiratzeko unetik",
@@ -568,7 +568,7 @@
     "group": "Iraupena eta zilbor-eraztuna",
     "variants": [
       {
-        "source": "Wuolah · 29. galdera",
+        "source": "Wuolah · 29. galdera · 1. partziala 22–23",
         "options": [
           "a) Enbrioi barruko eta enbrio kanpoko zelomen arteko komunikazioa",
           "b) Hestearen lakioak",
@@ -648,7 +648,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Embrioiak hartzen du CO2 karenatik",
           "b) Umearen odola jariatzen du karenak",
@@ -669,7 +669,7 @@
     "group": "Koriona, karena eta trukea",
     "variants": [
       {
-        "source": "Wuolah · 176. galdera",
+        "source": "Wuolah · 176. galdera · 1. kontrola 25–26",
         "options": [
           "a) Enbrio barruko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa.",
           "b) Enbrio kanpoko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa."
@@ -716,7 +716,7 @@
         ]
       },
       {
-        "source": "Wuolah · 15. galdera",
+        "source": "Wuolah · 15. galdera · 2. partziala 24–25",
         "options": [
           "a) Hasierako perikardio barrunbea eta peritoneo barrunbearen artean"
         ]
@@ -743,7 +743,7 @@
         ]
       },
       {
-        "source": "Ohikoa 23 · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "source": "2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
         "options": [
           "a) Enbrioi barruko zelomaren goiko eta beheko atalen artean dago.",
           "b) Septum transversumaren aurreko aldean kokatzen da",
@@ -802,7 +802,7 @@
     "group": "Esfenoidearen hiru atalak",
     "variants": [
       {
-        "source": "Wuolah · 6. galdera · Ohikoa 23 · 2. partziala 22–23 · 2. partziala · datarik gabeko kopia",
+        "source": "Wuolah · 6. galdera · 2. partziala 22–23 · 2. partziala · datarik gabeko kopia",
         "options": [
           "a) Bigarren arku brankialaren kartilagotik",
           "b) Lepo somiten esklerotometatik",
@@ -833,7 +833,7 @@
     "group": "Tenporala eta okzipitala",
     "variants": [
       {
-        "source": "Wuolah · 18. galdera",
+        "source": "Wuolah · 18. galdera · 2. partziala 24–25",
         "options": [
           "a) Okzipitalaren orri basilarrarekin erlazionatuta dago"
         ]
@@ -903,7 +903,7 @@
     "group": "Tenporala eta okzipitala",
     "variants": [
       {
-        "source": "Wuolah · 96. galdera",
+        "source": "Wuolah · 96. galdera · Ohikoa 23–24",
         "options": [
           "a) Kapsula periotikoa"
         ]
@@ -941,7 +941,7 @@
     "group": "Esfenoidearen hiru atalak",
     "variants": [
       {
-        "source": "Wuolah · 177. galdera",
+        "source": "Wuolah · 177. galdera · 2. kontrola 25–26",
         "options": [
           "a) Hego tenporalaren kartilagotik"
         ]
@@ -987,7 +987,7 @@
     "group": "Muskuluen jatorria",
     "variants": [
       {
-        "source": "Wuolah · 178. galdera",
+        "source": "Wuolah · 178. galdera · 2. kontrola 25–26",
         "options": [
           "a) Begi-niniko muskuluak",
           "b) Abdomeneko aurreko paretako muskuluak",
@@ -1071,7 +1071,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Bentrikuluen Infundibuluak",
           "b) Ezkerreko bentrikuluaren atal trabekulatua",
@@ -1130,7 +1130,7 @@
     "group": "Aorta-arkuak",
     "variants": [
       {
-        "source": "Wuolah · 152. galdera",
+        "source": "Wuolah · 152. galdera · 2. partziala 19",
         "options": [
           "a) Sistema aortikoa bikoiztua mantentzen da bakarrik",
           "b) zaku aortikoa ezker bentrikularekin erlazionatuko d",
@@ -1149,7 +1149,7 @@
     "group": "Septumak eta zulo obala",
     "variants": [
       {
-        "source": "Wuolah · 158. galdera",
+        "source": "Wuolah · 158. galdera · 2. partziala 19",
         "options": [
           "a) septum sekundumean sortu",
           "b) komunikazio aurikulubentrikularra",
@@ -1215,7 +1215,7 @@
     "group": "Iliakoa eta zilbor-arteria",
     "variants": [
       {
-        "source": "Wuolah · 19. galdera",
+        "source": "Wuolah · 19. galdera · 2. partziala 24–25",
         "options": [
           "a) Konektatuta dago zilborreko arteriekin"
         ]
@@ -1263,7 +1263,7 @@
     "group": "Atzekariaren ibilbidea",
     "variants": [
       {
-        "source": "Wuolah · 57. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "source": "Wuolah · 57. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia · 2. partziala 24–25",
         "options": [
           "a) Eskuineko lepauztaipeko (subklabioa) arteria",
           "b) Aortaren makoa",
@@ -1273,7 +1273,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Eskuineko lepauztaipeko (subklabioa) arteria",
           "b) Aortaren makoa",
@@ -1316,7 +1316,7 @@
     "group": "Iliakoa eta zilbor-arteria",
     "variants": [
       {
-        "source": "Wuolah · 102. galdera · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 102. galdera · Ohikoa 23–24",
         "options": [
           "a) 6. arku aortikotik eratzen da",
           "b) Aorta dortsaletatik",
@@ -1335,7 +1335,7 @@
     "group": "Poltsak eta haien eratorriak",
     "variants": [
       {
-        "source": "Wuolah · 153. galdera",
+        "source": "Wuolah · 153. galdera · 2. partziala 19",
         "options": [
           "a) timoa",
           "b) goiko paratiroides",
@@ -1356,7 +1356,7 @@
     "group": "Aorta-arkuak",
     "variants": [
       {
-        "source": "Wuolah · 156. galdera",
+        "source": "Wuolah · 156. galdera · 2. partziala 19",
         "options": [
           "a) IV. arkutik aorta makoa sortuko da",
           "b) II. Arkutik karotida",
@@ -1398,7 +1398,7 @@
     "group": "Hodi benosoa, fetua eta jaiotza",
     "variants": [
       {
-        "source": "Wuolah · 45. galdera · Ohikoa 23 · 2. partziala 22–23 · 2. kontrola · datarik gabe",
+        "source": "Wuolah · 45. galdera · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala 24–25",
         "options": [
           "a) Eskuineko eta ezkerreko aurreko zain kardinalen artean",
           "b) Porta zainaren eta beheko zainaren artean",
@@ -1473,7 +1473,7 @@
         ]
       },
       {
-        "source": "Ohikoa 23 · 2. partziala 22–23",
+        "source": "2. partziala 22–23",
         "options": [
           "a) Birika arnasketa hasi.",
           "b) Lotailu arterioso eratu",
@@ -1645,7 +1645,7 @@
     "group": "Hodi benosoa, fetua eta jaiotza",
     "variants": [
       {
-        "source": "Wuolah · 160. galdera",
+        "source": "Wuolah · 160. galdera · 2. partziala 19",
         "options": [
           "a) Ezkerreko bena umbilikala",
           "b) ezkerreko hepatokardiakoa",
@@ -1741,7 +1741,7 @@
     "group": "Mesogastrioak eta lotailuak",
     "variants": [
       {
-        "source": "Wuolah · 16. galdera",
+        "source": "Wuolah · 16. galdera · 2. partziala 24–25",
         "options": [
           "a) Iguai itxurako lotailua (Lotailu faltziformea)",
           "b) Lotailu borobila",
@@ -1751,7 +1751,7 @@
         ]
       },
       {
-        "source": "Wuolah · 46. galdera · Ohikoa 23 · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "source": "Wuolah · 46. galdera · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
         "options": [
           "a) Lotailu faltziformea",
           "b) Mesenterioa",
@@ -1771,7 +1771,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Epiploi handia",
           "b) Epiploi txikia",
@@ -1810,7 +1810,7 @@
     "group": "Peritoneo barruan ala kanpoan",
     "variants": [
       {
-        "source": "Wuolah · 17. galdera",
+        "source": "Wuolah · 17. galdera · 2. partziala 24–25",
         "options": [
           "a) Zeharkako kolona",
           "b) Goranzko kolona",
@@ -1830,7 +1830,7 @@
         ]
       },
       {
-        "source": "Wuolah · 49. galdera · Ohikoa 23 · 2. partziala 22–23",
+        "source": "Wuolah · 49. galdera · 2. partziala 22–23",
         "options": [
           "a) Duodenoan 4.atala",
           "b) Iliona",
@@ -1870,7 +1870,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "3. partziala 23–24",
         "options": [
           "a) Barea",
           "b) Jejunoa",
@@ -2008,7 +2008,7 @@
     "group": "Peritoneo barruan ala kanpoan",
     "variants": [
       {
-        "source": "Wuolah · 94. galdera · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 94. galdera · Ohikoa 23–24",
         "options": [
           "a) Zeharkako kolona.",
           "b) Barea.",
@@ -2059,7 +2059,7 @@
     "group": "Heste-lakioa eta eratorriak",
     "variants": [
       {
-        "source": "Wuolah · 154. galdera",
+        "source": "Wuolah · 154. galdera · 2. partziala 19",
         "options": [
           "a) aurreko hestea eta heste faringeoa arnas bidearen hastapenean mugatuko da",
           "b) Esofagoa, heste faringeotik sortzen da",
@@ -2078,7 +2078,7 @@
     "group": "Mesogastrioak eta lotailuak",
     "variants": [
       {
-        "source": "Wuolah · 157. galdera",
+        "source": "Wuolah · 157. galdera · 2. partziala 19",
         "options": [
           "a) Epiploi nagusia - lotailu borobila",
           "b) Ezker unbilikala - lotailu benoso",
@@ -2098,7 +2098,7 @@
     "group": "Heste-lakioa eta eratorriak",
     "variants": [
       {
-        "source": "Wuolah · 159. galdera",
+        "source": "Wuolah · 159. galdera · 2. partziala 19",
         "options": [
           "a) Duodenoa aurreko eta erdiko hesteek sortzen da",
           "b) Asa kaudaletik sortuko dira heste meharreko egitura gehienak",
@@ -2426,7 +2426,7 @@
     "group": "Wolff eta Müller",
     "variants": [
       {
-        "source": "Wuolah · 62. galdera · Wuolah · 88. galdera · Wuolah · 93. galdera · Wuolah · 126. galdera · Wuolah · 144. galdera · Wuolah · 170. galdera · Ohikoa 23 · Ez-ohikoa 21 · Ohikoa / 3. partziala 23–24 · bilduma · 3. partziala · datarik gabeko bilduma ×3",
+        "source": "Wuolah · 62. galdera · Wuolah · 88. galdera · Wuolah · 93. galdera · Wuolah · 126. galdera · Wuolah · 144. galdera · Wuolah · 170. galdera · Ohikoa 23 · Ez-ohikoa 21 · Ohikoa 23–24 · 3. partziala · datarik gabeko bilduma ×3",
         "options": [
           "a) Uretra garatzen da.",
           "b) Hodi deferentea garatzen da.",
@@ -2447,7 +2447,7 @@
     "group": "Wolff eta Müller",
     "variants": [
       {
-        "source": "Wuolah · 68. galdera · 3. partziala · datarik gabeko bilduma",
+        "source": "Wuolah · 68. galdera · 3. partziala · datarik gabeko bilduma · 3. partziala 22–23",
         "options": [
           "a) uteroa eta tronpak",
           "b) obulua",
@@ -2509,7 +2509,7 @@
     "group": "Genitalak eta sexu-bereizketa",
     "variants": [
       {
-        "source": "Wuolah · 89. galdera · Wuolah · 171. galdera · 3. partziala · datarik gabeko bilduma ×2",
+        "source": "Wuolah · 89. galdera · Wuolah · 171. galdera · 3. partziala · datarik gabeko bilduma ×2 · Ez-ohikoa 21",
         "options": [
           "a) Umetokiaren beheko 1/3 sinu urogenitaletik garatzen da.",
           "b) Tolespen genitaletatik ezpain nagusiak eta eskrotoa garatzen dira.",
@@ -2670,7 +2670,7 @@
     "group": "Wolff eta Müller",
     "variants": [
       {
-        "source": "3. partziala · datarik gabeko bilduma",
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
         "options": [
           "a) Hodi paramesonefrikoa- uteroa eta utero tronpak",
           "b) Hodi mesonefrikoa- barrabil kordoiak"
@@ -2731,7 +2731,7 @@
     "group": "Sistema autonomoa eta bagoa",
     "variants": [
       {
-        "source": "3. partziala · datarik gabeko bilduma ×2 · Wuolah · 92. galdera · Wuolah · 174. galdera",
+        "source": "3. partziala · datarik gabeko bilduma ×2 · Wuolah · 92. galdera · Wuolah · 174. galdera · Ez-ohikoa 21",
         "options": [
           "a) Atal parasinpatikoaren 1. neuronak orno-muinaren T1-L2 eremuetan kokatzen dira.",
           "b) Atal sinpatikoa bikote kranialekin erlazionatzen da.",
@@ -2750,7 +2750,7 @@
     "group": "Wolff eta Müller",
     "variants": [
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "3. partziala 23–24",
         "options": [
           "a) Hodi paramesonefrikoa",
           "b) Sinu urogenitala"
@@ -2790,7 +2790,7 @@
     "group": "Arkuak eta nerbioak",
     "variants": [
       {
-        "source": "Wuolah · 64. galdera · Wuolah · 128. galdera",
+        "source": "Wuolah · 64. galdera · Wuolah · 128. galdera · 3. partziala 22–23",
         "options": [
           "a) Muskulu murtxikatzaileak - I. arku faringeoa",
           "b) Timoa - 5º arku faringeoa",
@@ -2907,7 +2907,7 @@
     "group": "Arkuak eta nerbioak",
     "variants": [
       {
-        "source": "Wuolah · 155. galdera",
+        "source": "Wuolah · 155. galdera · 2. partziala 19",
         "options": [
           "a) VII. Pare kraneala - 2.arku faringeoa",
           "b) III. Pare lraneala - 1.arku faringeoa",
@@ -3077,7 +3077,7 @@
     "group": "Poltsak eta haien eratorriak",
     "variants": [
       {
-        "source": "3. partziala · datarik gabeko bilduma",
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
         "options": [
           "a) Aho sabaiko amigdala",
           "b) Timoa",
@@ -3141,7 +3141,7 @@
         ]
       },
       {
-        "source": "Wuolah · 66. galdera · Wuolah · 130. galdera",
+        "source": "Wuolah · 66. galdera · Wuolah · 130. galdera · 3. partziala 22–23",
         "options": [
           "a) Barail prozesuetatik",
           "b) alboetako sudur prozesuetatik",
@@ -3159,10 +3159,12 @@
     "group": "Poltsak eta haien eratorriak",
     "variants": [
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) 2. faringe poltsa- aho sabaiko amigdala",
-          "b) 3. faringe poltsa- timoa"
+          "b) 3. faringe poltsa- timoa",
+          "c) 1. faringe poltsa- ingudea eta mailu hezurrak",
+          "d) 2. arku faringeoa - aurpegi nerbioa"
         ]
       }
     ]
@@ -3179,7 +3181,7 @@
     "group": "Mihia eta zentzumenak",
     "variants": [
       {
-        "source": "Wuolah · 22. galdera · Wuolah · 65. galdera · 3. partziala · datarik gabeko bilduma · Wuolah · 129. galdera",
+        "source": "Wuolah · 22. galdera · Wuolah · 65. galdera · 3. partziala · datarik gabeko bilduma · Wuolah · 129. galdera · 3. partziala 22–23 · 3. partziala 23–24",
         "options": [
           "a) Alboko mihi goraguneak",
           "b) Tuberkulu bakoitia",
@@ -3256,7 +3258,7 @@
         ]
       },
       {
-        "source": "Wuolah · 99. galdera · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 99. galdera · Ohikoa 23–24",
         "options": [
           "a) Zabaia plaka",
           "b) Zoru plaka",
@@ -3266,7 +3268,7 @@
         ]
       },
       {
-        "source": "Wuolah · 67. galdera · Wuolah · 131. galdera · 3. partziala · datarik gabeko bilduma",
+        "source": "Wuolah · 67. galdera · Wuolah · 131. galdera · 3. partziala · datarik gabeko bilduma · 3. partziala 22–23",
         "options": [
           "a) sabai plaka",
           "b) hegal plaka",
@@ -3346,7 +3348,7 @@
     "group": "Gandor neurala eta neurulazioa",
     "variants": [
       {
-        "source": "Wuolah · 40. galdera",
+        "source": "Wuolah · 40. galdera · 1. partziala 20",
         "options": [
           "a) Hodi neuralaren atzeko neuroporoa aurrekoa baino arinago ixten da.",
           "b) Somitek muskuluak sortzen dituzte",
@@ -3453,7 +3455,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Parasinpatikoa",
           "b) Sentsibilitate orokorra",
@@ -3663,7 +3665,7 @@
     "group": "Xixkuak, bentrikuluak eta hipofisia",
     "variants": [
       {
-        "source": "Wuolah · 97. galdera · Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Wuolah · 97. galdera · Ohikoa 23–24",
         "options": [
           "a) Talamoa - Mesentzefalo",
           "b) Garuntxoa - Mielentzefaloa"
@@ -3815,7 +3817,7 @@
         ]
       },
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "Ohikoa 23–24",
         "options": [
           "a) Corti errai koklea hodian dago",
           "b) Fotohartzailearen axoiak ikusmen nerbio osatzen dute",
@@ -3926,7 +3928,7 @@
     "group": "Ektodermoa, erretina eta hodiak",
     "variants": [
       {
-        "source": "Wuolah · 63. galdera · Wuolah · 127. galdera",
+        "source": "Wuolah · 63. galdera · Wuolah · 127. galdera · 3. partziala 22–23",
         "options": [
           "a) arteria hialoidea ildo koroidean kokatzen da.",
           "b) erretina ikusmen koparen barneko geruzatik sortu.",
@@ -4099,7 +4101,7 @@
     "group": "Xixkuak, bentrikuluak eta hipofisia",
     "variants": [
       {
-        "source": "3. partziala · datarik gabeko bilduma",
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
         "options": [
           "a) Hiposi-poltsa(Rathke)-adenohipofisa",
           "b) Telentzefaloa-garun-kortexa",
@@ -4132,7 +4134,7 @@
     "group": "Nefronak eta sistema biltzailea",
     "variants": [
       {
-        "source": "Ohikoa / 3. partziala 23–24 · bilduma",
+        "source": "3. partziala 23–24",
         "options": [
           "a) Blastema metanefrikoa"
         ]

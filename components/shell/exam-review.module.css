@@ -64,6 +64,12 @@
 .dialog::backdrop { background:#151922ac; }
 .dialog .svg { max-height:76dvh; }
 .big { margin-top:14px; overflow:auto; }
+.panHint { display:none; }
+@media(max-width:700px) {
+  .panHint { display:block; font-size:.8rem; color:var(--muted); text-align:center; margin-top:10px; }
+  .panHint+.big { margin-top:6px; }
+  .big .legend { position:sticky; left:0; }
+}
 .sub { margin-top:18px; padding:20px clamp(16px,2vw,32px); }
 .nav { gap:4px; margin-bottom:16px; }
 .facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }

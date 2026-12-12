@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react';
+import { extraDrawings } from './ExamDrawingExtra';
 
 // Labels sit outside the anatomy. Each leader ends on a specific part of the drawing.
 type Label = [side: 'l'|'r', y: number, xEnd: number, yEnd: number, text: string];
 export type ExamDrawing = {
   title: string; caption: string; labels: Label[]; picture: ReactNode;
   legend: [color: string, meaning: string][];
+  step?: string;
+  next?: ExamDrawing;
 };
 const mint = '#73b99d', dark = '#31795e', gold = '#e8a34e', rose = '#cb7077';
 const blue = '#7da8d3', ink = '#375876', sand = '#f6dfbd';
 const line = '#677574', light = '#f3f5f2';
 
 export const drawings: Partial<Record<number, ExamDrawing>> = {
+  ...extraDrawings,
   14: {
     title: 'Peritoneoarekiko kokapena',
     caption: 'Jarraitu kolonari. Alboko bi zatiak atzean finkatzen dira. Zeharkakoak eta sigmak mesoa gordetzen dute.',

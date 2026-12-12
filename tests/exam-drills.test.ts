@@ -41,6 +41,24 @@ test('each scored copy keeps all five original options in order, and ambiguous c
   }
 });
 
+test('all bank numbers and all transcriptions are traced, without adding points for incomplete copies',()=>{
+  expect(familyCount(allDrills)).toBe(bankById.size);
+  for(const [id,b] of bankById) {
+    const group=byFamily.get(id)!;
+    expect(group.length).toBeGreaterThan(0);
+    expect(new Set(group.flatMap(q=>q.versions)),String(id)).toEqual(new Set(b.variants.map((_,j)=>j+1)));
+    for(const q of group) {
+      expect(q.topic).toBe(b.topic);
+      expect(q.options.join(' ')).not.toMatch(/irakurgaitza|\?\?\?|Gai-esleipen/i);
+      for(const v of q.versions)expect(q.source).toContain(b.variants[v-1].source);
+    }
+  }
+  expect(byFamily.get(29)!.find(q=>q.versions.includes(3))!.versions).toContain(2);
+  expect(byFamily.get(68)).toHaveLength(7);
+  expect(drillById.get('19.1')!.cue).toContain('BEHEKO');
+  expect(byFamily.get(152)![0].cue).toContain('GOIKO');
+});
+
 test('all marked conflicts produce separately answerable variants and one point per number',()=>{
   expect(families.flatMap(f=>f.versions)).toHaveLength(24);
   expect(familyCount(adapted)).toBe(14);

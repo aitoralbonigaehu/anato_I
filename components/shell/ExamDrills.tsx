@@ -2,6 +2,10 @@
 import { useState, useSyncExternalStore } from 'react';
 import { studyKey } from '@/lib/study/storage-scope';
 import { adapted, allDrills, drillById, familyCount, familyResults, imageDrills, makeDeck, photoLinksFor, topicNames, type ReviewQuestion } from '@/lib/exam-drills';
+import { byFamily, originals } from '@/lib/exam-drills';
+import { asCall } from '@/lib/exam-photos';
+import { pinForPhoto } from '@/lib/exam-locations';
+import { ExamPinReview } from './ExamPinReview';
 import { ChoiceCard } from './ExamChoice';
 import s from './exam-drills.module.css';
 
@@ -49,7 +53,9 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
   const wrong=fromIds(log.wrong);
   const history=fromIds(log.seen);
   const focused=topicDecks.find(u=>initial==='gaia-'+u.topic);
-  const [topic,choose]=useState(focused?.topic??14);
+  const [number,lookup]=useState(initial?.match(/^fitxa-(\d+)$/)?.[1]??'');
+  const family=byFamily.get(+number);
+  const [topic,choose]=useState(focused?.topic??family?.[0]?.topic??14);
   const group=topicDecks[topic-1];
   function save(next:Log) {
     try {
@@ -73,6 +79,10 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
   const q=session&&items[session.index];
   const errors=items.filter(o=>session&&o.uid in session.picks&&session.picks[o.uid]!==o.correct);
   const picked=q&&session?.picks[q.uid];
+  const linked=q?photoLinksFor(q.id):[];
+  const link=linked.find(c=>c.refs.some(id=>pinForPhoto.has(id)));
+  const ref=link?.refs.find(id=>pinForPhoto.has(id));
+  const pin=ref?pinForPhoto.get(ref):undefined;
   function select(index:number){
     if(!q||!session||picked!==undefined)return;
     const keep=log.wrong.filter(id=>id!==q.uid);
@@ -85,7 +95,7 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
     <div id="ariketa" className={s.run}>
       {menu||!session?<div className={s.setup}>
         <div>
-          <div className={s.meta}><b>Testa · 5 aukera</b><span>{familyCount(allDrills)} galdera · {allDrills.length} ariketa</span></div>
+          <div className={s.meta}><b>Testa · 5 aukera</b><span>{familyCount(allDrills)} fitxa · {allDrills.length} ariketa</span></div>
           <h2>{focused&&group===focused?group.title:'Zenbat egin nahi dituzu?'}</h2>
           {live&&<button className={s.resume} onClick={()=>{showMenu(false);jump();}}>Jarraitu · {session.name} · {session.index+1}/{items.length} →</button>}
           <div className={s.pick}>
@@ -99,6 +109,14 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
               <b>{m.name} →</b>{m.text}
             </button>)}
           </div>
+          <form className={s.lookup} onSubmit={event=>{event.preventDefault();if(family)start('Fitxa '+family[0].label.split('.')[0],family);}}>
+            <label htmlFor="fitxa">Bankuko zenbakia</label>
+            <input id="fitxa" type="text" inputMode="numeric" maxLength={3} placeholder={'1–'+byFamily.size}
+              value={number} onChange={event=>lookup(event.target.value.replace(/\D/g,''))}/>
+            <button type="submit" disabled={!family}>{family?'Egin · '+family.length+' →':'Bilatu →'}</button>
+          </form>
+          {number&&!family&&<small>Idatzi 1etik {byFamily.size}ra arteko zenbakia.</small>}
+          <small>{originals.length} ariketak bankuko bost aukerak gordetzen dituzte. Beste {allDrills.length-originals.length} ariketak moldatuta daude. Fitxa bateko aldaerek puntu bakarra balio dute.</small>
           <small>{live?'Beste proba bat hastean, unekoa ordeztuko da. Akatsak gordeko dira.':'Itzuli laburretan egin gabeko aldaerei ematen zaie lehentasuna.'}</small>
         </div>
         <aside className={s.score}>
@@ -115,6 +133,7 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
             <button onClick={()=>showMenu(true)}>Eten eta gorde</button></div>
           <progress aria-label="Erantzundakoak" max={items.length} value={Object.keys(session.picks).length}/>
           <ChoiceCard key={q.uid} q={q} picked={picked} answer={select}/>
+          {picked!==undefined&&pin&&ref&&link&&<ExamPinReview key={'pin-'+q.uid} pin={pin} context={asCall(ref)} hint={link.spot} expanded={session.name==='Iruditik testera'}/>}
           {picked!==undefined&&<div className={s.advance}>
             <button className={s.action} onClick={()=>{save({...log,session:{...session,index:session.index+1}});jump();}}>
               {session.index+1<items.length?'Hurrengoa →':'Emaitzak ikusi →'}
@@ -128,7 +147,7 @@ export function ExamDrills({initial,openTopic,openPhoto}:Props){
           <div className={s.dots}>{items.map(o=><i key={o.uid} data-status={o.uid in session.picks?(session.picks[o.uid]===o.correct?'yes':'no'):o===q?'now':''}/>)}</div>
           {picked===undefined?<small>Irakurri enuntziatua osorik. «Okerra» edo «EZ» agertzen bada, bilatu salbuespena.</small>:<>
             <button onClick={()=>openTopic(q.topic)}>{q.topic}. gaia errepasatu →</button>
-            {photoLinksFor(q.id).map(c=><button key={c.id} onClick={()=>openPhoto(c.id)}>Irudia · {c.title} →</button>)}
+            {linked.map(c=><button key={c.id} onClick={()=>openPhoto(c.id)}>Irudia · {c.title} →</button>)}
             <small>Proba gordeta dago. Itzuli hona jarraitzeko.</small>
           </>}
         </aside>

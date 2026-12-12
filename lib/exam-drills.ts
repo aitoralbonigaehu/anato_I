@@ -2,6 +2,7 @@ import early from '@/content/azterketa/hasiera.json';
 import support from '@/content/azterketa/euskarria.json';
 import organs from '@/content/azterketa/organoak.json';
 import head from '@/content/azterketa/burua.json';
+import more from '@/content/azterketa/practice.json';
 import split from '@/content/azterketa/variants.json';
 import priority from '@/content/azterketa/first.json';
 import { bankById, photographicLinks } from './exam-photos';
@@ -14,7 +15,7 @@ export type ReviewQuestion = {
   correct:number; why:string; anchors:string[]; source:string; versions:number[]; adapted:boolean; note:string;
 };
 export const formatId = (id:number)=>String(id).padStart(3,'0');
-export const originals:ReviewQuestion[] = lessons.flatMap(unit=>unit.keys.flatMap(key=>key.bank.map(ref=>{
+const keyed:ReviewQuestion[] = lessons.flatMap(unit=>unit.keys.flatMap(key=>key.bank.map(ref=>{
   const [,num,variant,letter]=ref.match(/^(\d+)\.(\d+)([abcde])$/)!;
   const b=bankById.get(+num)!;
   const q=b.variants[+variant-1];
@@ -29,7 +30,42 @@ export const adapted:ReviewQuestion[] = split.flatMap(family=>{
     ...v, id:b.id, uid:b.id+'.'+v.letter, label:formatId(b.id)+'.'+v.letter, topic:b.topic, source, versions:family.versions, adapted:true,note:family.note,
   }));
 });
-export const allDrills=[...adapted,...originals];
+// A line wrap, a missing final answer or two options pasted into the same
+// line do not produce a new exercise. The raw transcripts remain in the bank.
+const companion:Record<string,number[]> = {
+  '9.1':[2], '28.1':[2], '29.2':[3], '31.1':[2], '43.2':[3], '56.1':[3,4], '60.2':[3],
+  '64.1':[2,3], '70.2':[3], '78.2':[3], '92.1':[2], '117.2':[3,4],
+};
+const sourcesFor=(id:number,versions:number[])=>{
+  const b=bankById.get(id)!;
+  return [...new Set(versions.map(i=>b.variants[i-1].source))].join(' / ');
+};
+// A reviewed explanation or a more precise practice cue replaces the prior
+// scored copy. Keep the existing uid when a saved answer still has that key.
+const replacements=new Set(more.map(v=>v.id+'.'+v.versions[0]));
+const retained=keyed.filter(q=>!replacements.has(q.uid));
+const keyedIds=new Set(keyed.map(q=>q.uid));
+const extension:ReviewQuestion[]=more.map(v=>{
+  const b=bankById.get(v.id)!;
+  const n=v.versions[0];
+  const q=b.variants[n-1];
+  const isNew=!!v.cue;
+  const suffix=(isNew?'.M':'.')+n;
+  return {
+    id:b.id,uid:keyedIds.has(b.id+'.'+n)?b.id+'.'+n:b.id+suffix,label:formatId(b.id)+(isNew||b.variants.length>1?suffix:''),topic:b.topic,
+    cue:v.cue??b.name,options:v.options??q.options.map(o=>o.replace(/^[a-e]\)\s*/i,'')),correct:v.correct,
+    why:v.why,anchors:v.anchors,source:sourcesFor(b.id,v.versions),versions:v.versions,adapted:isNew,note:v.note??'',
+  };
+});
+export const originals=[...retained,...extension.filter(q=>!q.adapted)].map(q=>{
+  const copies=companion[q.uid];
+  if(!copies)return q;
+  const versions=[...q.versions,...copies];
+  return {...q,versions,source:sourcesFor(q.id,versions),
+    note:'Bost aukerak '+versions[0]+'. kopiatik hartu dira. Antzeko transkripzioak eta zatiak ere fitxa berean daude.'};
+});
+export const completed=extension.filter(q=>q.adapted);
+export const allDrills=[...adapted,...originals,...completed];
 export const drillById=new Map(allDrills.map(q=>[q.uid,q]));
 export const byFamily=new Map([...bankById.keys()].map(id=>[id,allDrills.filter(q=>q.id===id)]));
 export const familyCount=(items:ReviewQuestion[])=>new Set(items.map(item=>item.id)).size;
