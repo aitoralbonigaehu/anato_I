@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { LandNav } from './LandNav';
+import { calls, categories, examReport, short } from '@/lib/exam-report';
 import { QuestionBank, rows, Tree } from './ExamAnalysis';
 import shared from './exam-analysis.module.css';
 import s from './exam-plan.module.css';
@@ -31,123 +32,221 @@ const tasks = [
   'Kokatu koklea-hodia eta Cortiren organoa. Azaldu tinpano-mintzaren geruzak.',
   'Bereizi kristalinoa eta erretina. Errepasatu III, IV eta VI nerbioak.',
 ];
-const names = ['O 21','E 21','O 23','O 23–24','O 25–26','E 25–26'];
-const routes = ['Errepikatua', 'Aldakorra', 'Datu gutxi'];
 const formats = ['Ohikoak', 'Guztiak', 'Ez-ohikoak'];
+const tabs = ['Konparatu', 'Taula', 'Zuhaitza', 'Galdera-bankua', 'Irudiak'];
+const number = (n: number) => n.toFixed(2).replace('.', ',');
+const padded = (n: number) => String(n).padStart(2, '0');
+const code = (id: string) => id.replace('#','');
+const study = '/irudiak/azterketa?irudia=';
+const details = [
+  'Enuntziatuak bat datoz eta galderaren edukia egiaztatu da. Aukerak alda daitezke.',
+  'Beste hitz batzuekin edo beste norabide batean gauza bera eskatzen dute.',
+  'Atala bera da, baina egitura, aldea edo eskatutako erlazioa aldatu da.',
+  'Ez da antzeko beste kasurik identifikatu hautatutako deialdietan.',
+];
+type Report = ReturnType<typeof examReport>;
+type Entry = Report['items'][number];
+
+function Overview({ report, photos, current, choose }: {
+  report: Report; photos: boolean; current: number; choose: (n: number) => void;
+}) {
+  const [view, switchView] = useState(0);
+  const matrix = view === 1;
+  const [hover, peek] = useState(0);
+  const { cols, counts, total, items } = report;
+  const max = Math.max(1,...items.map(r => r.questions.length));
+  const names = categories(photos);
+  const shown = items[(hover || current)-1];
+  const pct = Math.round(100*(total-counts[3])/total);
+  const target = rows[shown.topic-1];
+  return <section className={s.overview}>
+    <div className={s.plot}>
+      <div className={s.bar}>
+        <h2>{photos ? 'Irudiak' : 'Testa'} <span>· {total} {photos ? 'aipamen' : 'galdera'}</span></h2>
+        <div className={s.switcher}>{['Loturak','Deialdiak','Aurrekariak'].map((m,i) =>
+          <button key={m} aria-pressed={view === i} onClick={() => switchView(i)}>{m}</button>)}</div>
+      </div>
+      {view === 2 ? <div className={s.timeline}>
+        <p>Deialdi bakoitza aurrekoekin bakarrik alderatuta</p>
+        {report.timeline.map((r,i) => <div key={r.index}>
+          <b>{short[r.index]}</b>
+          {i === 0 ? <span>Lehen lagina · {r.total}</span> :
+            <span className={s.stripe}>{r.counts.map((n,k) => n > 0 && <i key={k} data-cat={k} title={names[k]+' · '+n} style={{flex:n}}>{n}</i>)}</span>}
+          <strong>{i ? (r.total-r.counts[3])+'/'+r.total : '—'}</strong>
+        </div>)}
+        <small>Grisez, hautatutako aurreko deialdietan aurrekaririk aurkitu ez zaien kasuak.</small>
+      </div> : <>
+      <div className={s.chart} data-matrix={matrix} onMouseLeave={() => peek(0)}>
+        {matrix && <div className={s.axis}>{cols.map(i => <small key={i}>{short[i]}</small>)}</div>}
+        {items.map(r => <button key={r.topic} aria-pressed={current === r.topic} onClick={() => choose(r.topic)}
+          onMouseEnter={() => peek(r.topic)} onFocus={() => peek(r.topic)} onBlur={() => peek(0)}
+          aria-label={r.topic + '. ' + rows[r.topic-1].title + ' · ' + r.questions.length}>
+          {matrix ? <div className={s.blocks}>{r.history.map((n,i) => <i key={i} data-heat={Math.min(3,n)} title={calls[cols[i]]}>{n || '·'}</i>)}</div>
+          : <div className={s.stack}>
+            <strong>{r.questions.length || '·'}</strong>
+            {r.counts.map((n,i) => n > 0 && <i key={i} data-cat={i} style={{height: (n/max)*75+'%'}} />)}
+          </div>}
+          <span>{r.topic}</span>
+        </button>)}
+      </div>
+      <div className={s.caption}><b>{padded(shown.topic)} · {target.title}</b><span>{shown.hits}/{cols.length} deialdi</span>
+        <span>{shown.questions.length} {photos ? 'aipamen' : 'galdera'}</span></div></>}
+    </div>
+    <div className={s.split}>
+      <div className={s.bar}><h2>Antzekotasuna</h2><span>{cols.length} deialdi</span></div>
+      <div className={s.ring}>
+        <svg viewBox="0 0 100 100" aria-label="Beste deialdi bateko lotura dutenak" role="img">
+          {counts.map((n,i) => {
+            const start = counts.slice(0,i).reduce((a,b) => a+b,0)/total*100;
+            return n > 0 && <circle key={i} cx="50" cy="50" r="42" pathLength="100" fill="none" strokeWidth="11"
+              transform="rotate(-90 50 50)" strokeDasharray={Math.max(.15,n/total*100-.6)+' 100'} strokeDashoffset={-start} data-cat={i} />;
+          })}
+          <text x="50" y="52" textAnchor="middle">{cols.length > 1 ? '%'+pct : '—'}</text>
+          <text x="50" y="65" textAnchor="middle">lotuta</text>
+        </svg>
+        <div>{names.map((name,i) => <div key={i} className={s.key} title={details[i]}><i data-cat={i}/>{name}<b>{counts[i]}</b></div>)}</div>
+      </div>
+      <p>{cols.length > 1 ? <><b>{report.prior}/{total-report.timeline[0].total}</b> · aurrekaria dutenak, lehen deialdia kenduta.</> : 'Deialdi bakarra dago. Ezin da errepikapena neurtu.'}</p>
+      <details><summary>Nola zenbatu da?</summary>
+        <p>Grafikoak beste deialdi batekin lotura duten kasuak biltzen ditu, zaharrak eta berriak. Bakoitza behin zenbatzen da, antzekotasun handieneko taldean. Aurrekariak zenbatzean aurreko datak soilik erabili dira.</p>
+        <p>{photos ? 'Izenak eta egiturak alderatu dira. Ezin da ziurtatu irudi bera denik.' : 'Enuntziatuen testua eta esanahia alderatu dira. «Zuzena aukeratu» bezalako esaldi orokorretan aukerak ere aztertu dira.'}</p>
+        <p>Testuak osatugabeak izan daitezke. Wuolah eta partzialak praktikatzeko erabili dira. Ehunekoa lagin honi dagokio.</p>
+      </details>
+    </div>
+  </section>;
+}
+
+function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
+  const [choice, set] = useState('');
+  const [other, compare] = useState('');
+  const qs = entry.questions;
+  const q = qs.find(t => t.id === choice) ?? [...qs].sort((a,b) => a.category-b.category || b.index-a.index)[0];
+  const alt = q?.pairs.find(v => v.id === other) ?? q?.pairs[0];
+  if (!q) return <p>Ez dago jasotako galderarik hautaketa honetan. Joan taulara edo zuhaitzera oinarrizko erlazioak lantzeko.</p>;
+  const labels = categories(photos);
+  return <div>
+    <div className={s.chips}>{qs.map(t => <button key={t.id} data-type={t.category} aria-pressed={t.id === q.id}
+      title={t.text} onClick={() => {set(t.id); compare('');}}><i data-cat={t.category}/>{code(t.id)}</button>)}</div>
+    <div className={s.pair} data-single={!alt}>
+      {[q,alt].map((v,i) => v && <section key={v.id}>
+        <div className={s.bar}><b>{calls[v.index]} · {code(v.id)}</b>
+          {i === 1 && q.pairs.length>1 && <select aria-label="Konparatu beste honekin" value={v.id} onChange={e => compare(e.target.value)}>
+            {q.pairs.map(b => <option key={b.id} value={b.id}>{code(b.id)} · {short[b.index]}</option>)}
+          </select>}
+        </div>
+        <h4>{v.original}</h4>
+        {v.code ? <Link href={study+v.code}>Irudia landu · {v.code} →</Link> : <p>{v.text}</p>}
+      </section>)}
+    </div>
+    <div className={s.reason}>
+      <b><i data-cat={alt?.category ?? 3}/>{labels[alt?.category ?? 3]}</b>
+      {alt?.note ?? (alt ? (photos ? alt.label + '. ' + ['Izen bera jaso da. Irudia aldatu egin daiteke.', 'Egitura bera beste une edo ikuspegi batean.', 'Eremu bereko beste egitura bat seinalatu da.'][alt.category] : alt.label + '. ' + details[alt.category]) : details[3])}
+    </div>
+  </div>;
+}
 
 export function ExamPlan() {
   const [images, setImages] = useState(false);
   const [filter, setFilter] = useState(0);
-  const [size, setSize] = useState(5);
-  const [selected, select] = useState(0);
+  const [selected, select] = useState(1);
   const [done, finish] = useState<string[]>([]);
-  const [table, display] = useState(false);
-  const cols = names.map((_, i) => i).filter(i => (!images || i >= 3) && (filter === 1 || (filter === 0 ? i !== 1 && i !== 5 : i === 1 || i === 5)));
-  const plan = rows.map(r => {
-    const list = (images ? r.pictures : r.tests).filter(q => cols.includes(q.index));
-    const ids = new Set(list.map(q => q.id));
-    const hits = new Set(list.map(q => q.index)).size;
-    const patterns = r.patterns.map(p => {
-      const refs = p.refs.filter(id => ids.has(id));
-      return { ...p, refs, n: new Set(refs.map(id => id.replace('#','')[0])).size };
-    }).filter(p => p.n > 1).sort((a,b) => b.n - a.n || Number(b.same) - Number(a.same));
-    const exact = patterns.find(p => p.same);
-    const top = patterns[0];
-    const kind = hits < 2 ? 2 : exact ? 0 : 1;
-    return { ...r, hits, list, top, exact, kind, key: (images ? 'p' : 't') + r.topic };
-  }).sort((a,b) => b.hits - a.hits || (b.top?.n ?? 0) - (a.top?.n ?? 0) || b.list.length - a.list.length || a.kind - b.kind);
-  const batch = plan.slice(0, size);
-  const active = batch.find(p => p.topic === selected) ?? batch[0];
-  const index = batch.indexOf(active);
-  const count = batch.filter(p => done.includes(p.key)).length;
-  const total = plan.reduce((sum, p) => sum + p.list.length, 0);
-  const included = batch.reduce((sum, p) => sum + p.list.length, 0);
-  const change = (n: number) => {
+  const [tab, open] = useState(0);
+  const report = examReport(images, filter);
+  const { cols, items } = report;
+  const entry = items[selected-1];
+  const active = rows[selected-1];
+  const key = (images ? 'p' : 't') + selected;
+  const change = (n: number, jump = true) => {
     select(n);
-    document.getElementById('landu')?.scrollIntoView({ block: 'start' });
+    if (jump) document.getElementById('landu')?.scrollIntoView({ block: 'start' });
   };
-  const practice = '/irudiak/azterketa?irudia=';
-  const analysis = '/irudiak/azterketa/analisia?gaia=' + active.topic + '&modua=' + (images ? 'irudiak' : 'testa');
+  const names = categories(images);
+  const analysis = '/irudiak/azterketa/analisia?gaia=' + selected + '&modua=' + (images ? 'irudiak' : 'testa');
+  const caution = entry.hits < 2 ? 'Datu gutxi' : entry.counts[0]+entry.counts[1] > 0 ? 'Helburua errepikatu da' : 'Galdera aldatu da';
+  const pictureList = active.figures.filter(f => f.exams.length || f.level === 1);
   return <div className="landing">
     <LandNav current="analisia" />
-    <main className={shared.main}>
-      <div className={shared.bar}>
-        <h1 className={s.title}>Azterketa</h1>
-        <div className={shared.tabs}><Link href="/irudiak/azterketa">Irudiak praktikatu</Link> · <Link href={analysis}>Analisi osoa →</Link></div>
+    <main className={shared.main + ' ' + s.main}>
+      <div className={s.top}>
+        <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Azterketa</h1></div>
+        <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link href={analysis}>Iturriak eta maiztasunak →</Link><Link href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
       </div>
       <div className={s.tools}>
-        <div className={shared.tabs}>{['Testa','Irudiak'].map((m,i) =>
-          <button key={m} aria-pressed={images === !!i} onClick={() => { setImages(!!i); select(0); }}>{m}</button>)}</div>
-        <select aria-label="Deialdiak" value={filter} onChange={e => { setFilter(+e.target.value); select(0); }}>
-          {formats.map((f,i) => <option value={i} key={f}>{f}</option>)}
-        </select>
-        <div className={shared.tabs}>{[5,10,22].map(n => <button key={n} aria-pressed={size === n} onClick={() => { setSize(n); select(0); }}>{n} gai</button>)}</div>
+        <div className={s.switcher}>{['Testa','Irudiak'].map((m,i) =>
+          <button key={m} aria-pressed={images === !!i} onClick={() => { setImages(!!i); open(0); }}>{m}</button>)}</div>
+        <div className={s.filters}>{formats.map((f,i) => <button key={f} aria-pressed={filter===i} onClick={() => setFilter(i)}>{f}</button>)}</div>
+        <span>{cols.map(i => short[i]).join('   ·   ')}</span>
       </div>
-      <div className={s.overview}>
-        <div><small>{formats[filter].toUpperCase()}  /  {cols.length} DEIALDI</small>
-          <h2>{included} / {total} {images ? 'aipamen' : 'galdera'}</h2>
-          <div className={s.meter}><i style={{width: included/total*100+'%'}} /></div>
-          <p>Hautatutako {size} gaietan bildu da laginaren %{Math.round(included/total*100)}. Kopia batzuk osatugabeak dira.</p></div>
-        <div><small>LEHEN URRATSA  /  {plan[0].topic}. GAIA</small>
-          <p>{images ? plan[0].photos : tasks[plan[0].topic - 1]}</p>
-          <button onClick={() => change(plan[0].topic)}>Hortik hasi →</button></div>
-        <div><small>KONTUZ  /  {count} GAI LANDUTA</small>
-          <p>{cols.length < 2 ? 'Deialdi bakarra dago. Ezin da errepikapenik ondorioztatu.' : 'Gaia maiz agertu arren, galdera alda daiteke. Gai aldakorretan, landu zuhaitz osoa eta egin kontrako bidea ere.'}</p>
-          <details><summary>Nola ordenatu dira?</summary>
-            <p>Lehenik, zenbat deialditan agertu den gaia. Berdinketan, kontzeptu nagusiaren maiztasuna eta galdera kopurua. Wuolah eta partzialak praktikatzeko dira. Ehunekoa iraganeko banaketa da.</p></details></div>
-      </div>
-      <div className={s.columns}>
-        <section className={s.rank} id="plana">
-          <div className={shared.bar}><h3>Ikasteko ordena</h3><span>{count} / {batch.length}</span></div>
-          <div className={s.cap}><span>Gaia</span><span>Deialdiak</span><span>{images ? 'Irudiak' : 'Galderak'}</span></div>
-          {batch.map(p => <button className={s.line} key={p.topic} aria-pressed={p === active} onClick={() => change(p.topic)}>
-            <span><b>{done.includes(p.key) ? '✓ ' : ''}{p.topic}. {p.title}</b>
-              <em data-state={p.kind}>{routes[p.kind]}</em>
-              {p.top && <small className={s.concept}>{p.top.name} · {p.top.n}/{cols.length}</small>}
-            </span>
-            <span>{p.hits}/{cols.length}<span className={s.dots}>{cols.map(i => <i key={i} title={names[i]} data-lit={p.list.some(q => q.index === i)} />)}</span></span>
-            <strong>{p.list.length}</strong>
-          </button>)}
-          <small>{cols.map(i => names[i]).join('  ·  ')}. Markak deialdiaren araberakoak dira.</small>
-          {size < 22 && <button className={s.more} onClick={() => setSize(22)}>22 gaiak ikusi ↓</button>}
-          <p><small>«Errepikatua» agertzen da gutxienez bi deialditan helburu bera aurkitu denean. «Aldakorra» denean gaia errepikatu da, baina helburua aldatu da. Lagin txikiak ez du garrantzi txikia esan nahi.</small></p>
-        </section>
-        <article className={s.card} id="landu">
-          <div className={shared.bar}><b>{index+1} / {size}  ·  {routes[active.kind]}</b><a href="#plana">Ordena ↑</a></div>
-          <h2>{active.topic}. {active.title}</h2>
-          <p className={shared.insight}><strong>{active.kind === 2 ? 'Oinarria ziurtatu' : active.kind === 1 ? 'Aukerak aldatzen dira' : 'Hau ondo jakin'}</strong>
-            {images ? active.photos : tasks[active.topic-1]}</p>
-          <div className={s.signal}>
-            {active.top ? <><b>{active.top.n}/{cols.length}</b><div>{active.top.name}<small>{active.top.same ? 'Helburu bera' : 'Antzeko kontzeptua'} · {active.top.refs.map(id => id.replace('#','')).join(' · ')}</small></div></> :
-              <p>{active.hits < 2 ? 'Ez dago nahikoa datu galdera bera errepikatzen dela esateko.' : 'Gaia errepikatu da. Ez dugu kontzeptu nagusi bera identifikatu bi deialditan.'}</p>}
+      <Overview report={report} photos={images} current={selected} choose={n => change(n,false)} />
+      <article className={s.detail} id="landu">
+        <div className={s.bar}>
+          <div className={s.pager}><button aria-label="Aurreko gaia" disabled={selected===1} onClick={() => change(selected-1)}>←</button>
+            <select aria-label="Gaia" value={selected} onChange={e => change(+e.target.value,false)}>
+              {rows.map(r => <option key={r.topic} value={r.topic}>{r.topic}. {r.title}</option>)}
+            </select>
+            <button aria-label="Hurrengo gaia" disabled={selected===22} onClick={() => change(selected+1)}>→</button></div>
+          <span>{done.filter(k => k.startsWith(key[0])).length}/22 gai landuta</span>
+        </div>
+        <div className={s.focus}>
+          <div>
+            <p className={s.kicker}>{selected}. gaia · {caution}</p>
+            <h2>{active.root}</h2>
+            <p>{images ? active.photos : tasks[selected-1]}</p>
           </div>
-          {active.exact && active.exact !== active.top && <p><b>Helburu bera · {active.exact.n}/{cols.length}</b> {active.exact.name}</p>}
-          {active.list.length > 0 && <details className={s.evidence} open={images}>
-            <summary>{active.list.length} {images ? 'irudi-aipamen' : 'galdera'} · Ikusi iturriak</summary>
-            {active.list.map(q => <div key={q.id}><b>{names[q.index]} · {q.id.replace('#','')}</b><span>{q.text}</span>
-              {q.code && <Link href={practice+q.code}>{q.code} →</Link>}</div>)}
-          </details>}
-          {images && <Link className={s.jump} href={practice+active.figures[0].code}>Landu {active.topic}. gaiko irudiak →</Link>}
-          <div className={shared.tabs}>{['Zuhaitza','Taula'].map((m,i) =>
-            <button key={m} aria-pressed={table === !!i} onClick={() => display(!!i)}>{m}</button>)}</div>
-          {table ? <table className={s.compare}><thead><tr><th>Jatorria</th><th>Lotura</th><th>Emaitza</th></tr></thead>
-            <tbody>{active.branches.map((b,i) => <tr key={i}><th>{b.origin}</th><td>{b.link}</td><td>{b.result}</td></tr>)}</tbody>
-          </table> : <Tree key={active.key} row={active} />}
-          <div className={shared.bar}>
-            <button aria-pressed={done.includes(active.key)} onClick={() => {
-              if (done.includes(active.key)) finish(done.filter(k => k !== active.key));
-              else {
-                finish([...done, active.key]);
-                const next = [...batch.slice(index+1), ...batch.slice(0,index)].find(p => !done.includes(p.key));
-                if (next) change(next.topic);
-              }
-            }}>{done.includes(active.key) ? '✓ Landuta · desegin' : 'Badakit · hurrengoa →'}</button>
-            <Link href={analysis}>Gaiaren analisi osoa →</Link>
+          <div className={s.stats}>
+            <div><b>{entry.hits}/{cols.length}</b>deialdi</div>
+            <div><b>{entry.questions.length}</b>{images ? 'aipamen' : 'galdera'}</div>
+            <div title="Deialdi bakoitzeko batezbestekoa, zeroak barne"><b>{number(entry.mean)}</b>batez beste</div>
+            <div title="Batezbestekoarekiko desbideratze absolutuen batezbestekoa"><b>{cols.length>1 ? number(entry.deviation) : '—'}</b>batez besteko desb.</div>
           </div>
-          <small>Markak saio honetan gordetzen dira. Zuhaitzak eta bankuak lagin osoko erreferentziak dituzte.</small>
-          <QuestionBank key={active.topic} topic={active.topic} />
-        </article>
-      </div>
+        </div>
+        <div className={s.tabs}>{tabs.map((t,i) => <button key={i} aria-pressed={i===tab} onClick={() => open(i)}><span>{i+1}</span> {t}</button>)}</div>
+        {tab===0 && <>
+          <div className={s.breakdown}>{entry.counts.map((n,i) => <span key={i}><i data-cat={i}/>{names[i]} <b>{n}</b></span>)}</div>
+          <Pairs key={key+':'+filter} entry={entry} photos={images} />
+          <div className={s.notes}>
+            <div><b>Deialdi guztiak · {images ? 'irudiak' : 'testa'}</b><p>{images ? active.photos : active.test}</p></div>
+            <div><b>{entry.hits < 2 ? 'Lagin txikia · oinarria ziurtatu' : 'Aukerak aldatzen badira'}</b><p>{active.tip}</p></div>
+          </div>
+        </>}
+        {tab===1 && <table className={s.compare}><thead><tr><th>Jatorria</th><th>Lotura</th><th>Emaitza</th></tr></thead>
+          <tbody>{active.branches.map((b,i) => <tr key={i}><th>{b.origin}</th><td>{b.link}</td><td>{b.result}</td></tr>)}</tbody>
+        </table>}
+        {tab===2 && <Tree key={key} row={active} />}
+        {tab===3 && <QuestionBank key={selected} topic={selected}/>}
+        {tab===4 && <>
+          <p>{active.photos}</p>
+          <div className={s.figures}>{pictureList.map(f => <Link key={f.code} href={study+f.code}>
+            <svg viewBox={f.crop.length===4 ? [f.crop[0]*f.size[0],f.crop[1]*f.size[1],(f.crop[2]-f.crop[0])*f.size[0],(f.crop[3]-f.crop[1])*f.size[1]].join(' ') : '0 0 '+f.size.join(' ')}
+              preserveAspectRatio="xMidYMid meet" role="img" aria-label={f.title}>
+              <defs><clipPath id={'clip-'+f.code.replace('.','-')}><rect x={f.crop[0]*f.size[0]} y={f.crop[1]*f.size[1]} width={(f.crop[2]-f.crop[0])*f.size[0]} height={(f.crop[3]-f.crop[1])*f.size[1]} /></clipPath></defs>
+              <g clipPath={'url(#clip-'+f.code.replace('.','-')+')'}>
+                <image href={f.id !== f.page ? '/irudiak-pdf/'+f.page+'.jpg' : '/belortzioak-irudiak/'+f.id+'.webp'} width={f.size[0]} height={f.size[1]} />
+              </g>
+            </svg>
+            <b>{f.code} · {f.title}</b><small>{f.exams.length ? f.exams.join('  /  ') : 'Ikasteko erreferentzia'}</small>
+          </Link>)}</div>
+          <Link href={study+active.figures[0].code}>{active.figures.length} irudi guztiak landu →</Link>
+        </>}
+        <div className={s.bottom}><Link href={analysis}>Gaiaren analisi osoa →</Link>
+          <button aria-pressed={done.includes(key)} onClick={() => {
+            if (done.includes(key)) finish(done.filter(k => k!==key));
+            else { finish([...done,key]); if (selected<22) change(selected+1); }
+          }}>{done.includes(key) ? '✓ Landuta · desegin' : selected<22 ? 'Badakit · hurrengo gaia →' : 'Badakit ✓'}</button>
+        </div>
+      </article>
+      <section id="gaiak" className={s.all}>
+        <div className={s.bar}><h2>Gai guztiak</h2><span>{formats[filter]} · {images ? 'Irudiak' : 'Testa'}</span></div>
+        <p>Hautatu gaia xehetasunak ikusteko. Markak saio honetan gordetzen dira.</p>
+        <div className={s.breakdown}>{names.map((name,i) => <span key={i}><i data-cat={i}/>{name}</span>)}</div>
+        <div className={s.listTitle}><b>Gaia</b><b>Deialdiak</b><b>Loturak</b><b>{images ? 'Irudiak' : 'Galderak'}</b></div>
+        {items.map((r,i) => <button key={r.topic} aria-pressed={r.topic===selected} onClick={() => change(r.topic)}>
+          <span><b>{padded(r.topic)}</b> {rows[i].title}<small>{images ? rows[i].photos : tasks[i]}</small></span>
+          <span>{r.hits}/{cols.length}</span>
+          <span className={s.stripe}>{r.counts.map((n,k) => n>0 && <i key={k} data-cat={k} title={names[k]+' · '+n} style={{flex:n}}/>)}</span>
+          <b>{r.questions.length}</b>
+        </button>)}
+      </section>
     </main>
   </div>;
 }

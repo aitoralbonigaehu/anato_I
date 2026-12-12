@@ -5589,7 +5589,7 @@
    "location": "Enbrioiaren alde kaudalean, kloaka mintzaren aurrean.",
    "origin": "Atzeko hestea + alantoidearen atal proximala.",
    "fate": "Gernu-maskuria eta uretra.",
-   "caution": "Langman-en, kloaka atzeko hestearen azken atal zabaldua da, non alantoidea irekitzen den; ez nahastu kloaka mintzarekin (hori ektodermoaren eta endodermoaren arteko mintza da, kloakaren amaieran).",
+   "caution": "Bereizi kloaka eta kloaka mintza. Mintza hestearen bukaeran dago, ektodermoaren eta endodermoaren artean.",
    "related": [
     "Atzeko hestea",
     "Alantoidea",
@@ -5831,11 +5831,11 @@
   ],
   "id": "faringe-poltsak",
   "atlas": {
-   "definition": "Faringe hestean bilateralki sortzen diren ebaginazioak. Apunteek 6 bikote aipatzen dituzte, baina normalean 4 bikote ondo garatzen dira eta 5.a hastapenezkoa (rudimentarioa) da.",
+   "definition": "Faringe hestearen bi aldeetan sortzen diren ebaginazioak. 4. gaiak sei bikote aipatzen ditu.",
    "location": "Faringe hestearen alboetan.",
    "origin": "Endodermoa.",
-   "fate": "1.: erdiko belarriaren barrunbea + entzumen-tutua. 2.: aho-sabaiko amigdala. 3.: timoa + beheko paratiroide guruina. 4.: goiko paratiroide guruina.",
-   "caution": "Apunteek 6 faringe-poltsa aipatzen dituzte; ohikoena 4 poltsa garatuta + 5.a hastapenezkoa dela azaltzea da. Kanpoko entzunbidea EZ dator poltsa batetik: 1. faringe-artekako ildotik (arraildutik) dator, ektodermikoa.",
+   "fate": "4. gaiko zerrendan aho-sabaiko amigdala, paratiroide guruina, timoa eta kanpoko entzunbidea aipatzen dira.",
+   "caution": "18. gaian lau poltsa azaltzen dira, azkena batera hartuta. Erabili ikasten ari zaren gaiko kontaketa.",
    "related": [
     "Faringe hestea",
     "Hodi tiroglosoa"
@@ -8854,8 +8854,7 @@
    "definition": "Hodi neurala amnios barrunbearekin komunikatzen duen behin-behineko zuloa, alde zefalikoan.",
    "location": "Hodi neuralaren muturra zefalikoan.",
    "origin": "Tolesdura neuralen fusioa oraindik osatu ez den eremua.",
-   "fate": "Garapenaren 25. egunerako ixten da (gutxi gorabehera, \"inguruan\"); itxi ondoren hodi neurala erabat itxita gelditzen da alde zefalikoan.",
-   "caution": "Itxiera-eguna hurbilketa bat da, ez data zehatza.",
+   "fate": "4. gaian eta 32. taldeko 4. atalean 25. egunerako ixten da. 31. taldeko 9. atalean 28. egunean ageri da.",
    "related": [
     "Hodi neurala",
     "Neuroporo kaudala"
@@ -8906,8 +8905,7 @@
    "definition": "Hodi neurala amnios barrunbearekin komunikatzen duen behin-behineko zuloa, alde kaudalean.",
    "location": "Hodi neuralaren muturra kaudalean.",
    "origin": "Tolesdura neuralen fusioa oraindik osatu ez den eremua.",
-   "fate": "Garapenaren 28. egunerako ixten da (gutxi gorabehera, \"inguruan\"); aurrekoa baino geroago ixten da.",
-   "caution": "Itxiera-eguna hurbilketa bat da, ez data zehatza.",
+   "fate": "4. gaian 28. egunerako ixten da. 32. taldeko 4. atalean 27. edo 28. egunean ageri da eta 31. taldeko 9. atalean 25. egunean.",
    "related": [
     "Hodi neurala",
     "Neuroporo kraneala"

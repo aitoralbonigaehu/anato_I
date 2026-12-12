@@ -3,6 +3,31 @@ import topics from '@/content/exam-analysis.json';
 import atlas from '@/content/exam-image-order.json';
 import bank from '@/content/exam-bank.json';
 import { BEL_PLATES } from '@/content/belortzioak';
+import { examReport, verbatim } from '@/lib/exam-report';
+import stems from '@/content/exam-stems.json';
+
+test('all views count distinct questions in syllabus order and never count a bank item as an exam', () => {
+  for (const photos of [true,false]) for (const filter of [0,1,2]) {
+    const report = examReport(photos,filter);
+    expect(report.timeline.reduce((sum,r) => sum + r.total - r.counts[3], 0)).toEqual(report.prior);
+    expect(report.items.map(r => r.topic)).toEqual(Array.from({length:22}, (_,i) => i+1));
+    expect(report.total).toBe((photos ? [31,46,15] : [73,111,38])[filter]);
+    for (const row of report.items) {
+      expect(row.counts.reduce((x,y) => x+y)).toBe(row.questions.length);
+      for (const question of row.questions) {
+        expect(question.original).toBeTruthy();
+        for (const pair of question.pairs) {
+          expect(pair.index).not.toBe(question.index);
+          expect(report.cols).toContain(pair.index);
+        }
+      }
+    }
+  }
+  const normalize = (id: string) => stems[id as keyof typeof stems].toLowerCase().replace(/[^a-z0-9]/g,'');
+  for (const group of verbatim) expect(new Set(group.ids.map(normalize)).size).toBe(1);
+  expect(examReport(true,2).counts).toEqual([0,0,0,15]);
+  expect(examReport(false,0).items[13].history).toEqual([2,3,2,3]);
+});
 
 test('one question per source number, including the incomplete transcripts', () => {
   const ids = topics.flatMap(t => t.questions.map(q => q.id));
