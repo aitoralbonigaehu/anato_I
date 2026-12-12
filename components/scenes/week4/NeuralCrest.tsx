@@ -465,7 +465,7 @@ function TrapBox({ t }: { t: number }) {
         Melanozitoak, ile-folikuluak, azazkalak
       </Note>
       <Note x={30} y={552} align="start" tone="dim" size={13}>
-        Oharra: liburuetan, ile-folikuluak eta azazkalak azaleko ektodermotik.
+        Jarraitu zelulei kanpoko geruzaraino.
       </Note>
     </g>
   );

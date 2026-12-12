@@ -12,24 +12,24 @@ export const detailLessons: Record<DetailKind, LessonDetail> = {
   meiosis: {
     title: 'Meiosia gametoen sorreran',
     phases: [
-      { at: 0, name: 'Zelula primarioak', caption: 'DNA bikoiztuta dago. Zelula bakoitzak 46 kromosoma ditu oraindik, bakoitza bi kromatidaz osatua. Bi ibilbideak alderatu, bakoitza bere garaian gertatzen dela kontuan hartuta.' },
-      { at: .25, name: 'I. zatiketa meiotikoa', caption: 'Begiratu bi koloreei. Kromosoma homologoak aldendu egiten dira, baina kromosoma bakoitzaren bi kromatida ahizpek elkarrekin jarraitzen dute.' },
-      { at: .46, name: 'Bi banaketa desberdin', caption: 'Bi aldeetan, zelula bakoitzak 23 kromosoma bikoitz ditu. Ezkerrean, obozito sekundarioak ia zitoplasma guztia gorde du. Eskuinean, bi espermatozito sekundarioak antzekoak dira.' },
-      { at: .63, name: 'II. zatiketaren hasiera', caption: 'Obulazioan askatutako obozito sekundarioak 23 kromosoma ditu jada. II. metafasean gelditzen da. Eskuineko zelulek, berriz, ez dute ernalkuntzaren zain egon behar.' },
-      { at: .82, name: 'Kromatida ahizpak bereizi', caption: 'Orain banandu egiten dira lehen elkarri lotuta zeuden bi erdiak. Obozitoak ernalkuntza gertatuz gero bakarrik amaitzen du bigarren zatiketa.' },
-      { at: 1, name: 'Meiosiaren emaitza', caption: 'Ezkerrean amaren ekarpen genetikoa duen zelula handi bakarra dago. Lehen gorputz polarra ere zati daiteke. Eskuinean lau espermatida daude, bakoitza 23 kromosoma bakunekin.' },
+      { at: 0, name: 'Zelula primarioak', caption: 'Gelako irudian, DNA bikoiztu ondoren obozito primarioak eta espermatozito primarioak 46 kromosoma bikoitz dituzte. Jarraitu ezkerreko eta eskuineko adarrei.' },
+      { at: .25, name: 'I. zatiketa meiotikoa', caption: 'Erreparatu lehenengo zatiketari. 46 kromosoma bikoitz dituen zelula primariotik 23 kromosoma bikoitzeko zelulak sortzen dira. Begiratu zer gertatzen den bi adarretako zelulen tamainarekin.' },
+      { at: .46, name: 'Bi banaketa desberdin', caption: 'Bi aldeetan, zelula bakoitzak 23 kromosoma bikoitz ditu. Ezkerrean, obozito sekundarioa eta lehen gorpuskulu polarra bereizten dira. Eskuinean, bi espermatozito sekundario daude.' },
+      { at: .63, name: 'II. zatiketaren hasiera', caption: 'Obulazioan askatutako obozito sekundarioak 23 kromosoma bikoitz ditu. Bigarren zatiketa metafasean eteten da. Eskuinean espermatozito sekundarioek bigarren zatiketa egiten dute.' },
+      { at: .82, name: 'Bikoitzetik bakunera', caption: 'Eskuinean 23 kromosoma bakuneko espermatidak ageri dira. Ezkerrean, obozitoak ernalkuntza gertatuz gero bakarrik amaitzen du bigarren zatiketa.' },
+      { at: 1, name: 'Meiosiaren emaitza', caption: 'Gelako irudian, ezkerrean obozito heldua eta gorpuskulu polarrak ageri dira. Eskuinean lau espermatida daude. Batzuek 22 + X dituzte eta besteek 22 + Y.' },
     ],
     question: 'Noiz erdira jaisten da kromosoma kopurua?',
-    answer: 'I. zatiketan, homologoak bereiztean. II.ean kromatida ahizpak banatzen dira eta zelula bakoitzean 23 kromosoma geratzen dira.',
+    answer: 'I. zatiketan 46 kromosoma bikoitzetik 23 bikoitzera igarotzen da. II. zatiketaren ondoren 23 dira oraindik, oraingoan bakunak.',
   },
   sperm: {
     title: 'Espermatidatik espermatozoidera',
     phases: [
       { at: 0, name: 'Espermatida biribila', caption: 'Meiosia bukatuta dago. Zelula haploide honen forma aldatuko da orain. Jarraitu nukleoari aldaketa guztietan.' },
-      { at: .26, name: 'Akrosomaren sorrera', caption: 'Golgi aparatuko besikulak elkartu eta txano bat osatzen hasten dira nukleoaren aurreko aldean. Txano hori akrosoma da.' },
+      { at: .26, name: 'Akrosomaren sorrera', caption: 'Bilatu gelako irudiko akrosomaren pikorra. Akrosomak nukleoaren gainazalaren ia erdia estaltzen du eta entzima litikoak ditu, besteak beste tripsina eta akrosina.' },
       { at: .51, name: 'Nukleoa trinkotu', caption: 'Nukleoa luzatu eta trinkotzen da. Akrosomak haren aurreko aldea estaltzen du eta kontrako muturrean flageloa luzatzen ari da.' },
-      { at: .78, name: 'Zitoplasmaren murrizketa', caption: 'Zitoplasmaren soberakina atzera biltzen da. Mitokondrioak flageloaren hasierako zatiaren inguruan antolatzen dira, tarteko atalean.' },
-      { at: 1, name: 'Forma berria', caption: 'Jarraitu ardatzari. Buruan akrosoma eta nukleoa daude. Ondoren lepoa, mitokondrioz inguratutako tarteko atala eta buztanaren gainerako zatia datoz.' },
+      { at: .78, name: 'Zitoplasmaren murrizketa', caption: 'Begiratu nola txikitzen den nukleoaren inguruko eremua. Espermatidak zitoplasmaren zatirik handiena galtzen du.' },
+      { at: 1, name: 'Forma berria', caption: 'Jarraitu ardatzari. Buruan akrosoma eta nukleoa daude. Ondoren lepoa, tarteko atala eta buztana datoz. Alderatu forma hori hasierako espermatidarekin.' },
     ],
     question: 'Zenbat kromosoma ditu zelulak forma aldatu ondoren?',
     answer: '23, espermatidak adina. Espermiogenesian zelula berrantolatzen da, beste zatiketarik gabe.',
@@ -38,11 +38,11 @@ export const detailLessons: Record<DetailKind, LessonDetail> = {
     title: 'Folikuluaren heltzea',
     phases: [
       { at: 0, name: 'Hasierako folikulua', caption: 'Obozito primarioa erdian dago. Zelula folikular lauen geruza bakarrak inguratzen du. Folikuluak obozitoa eta inguruko zelulak hartzen ditu.' },
-      { at: .22, name: 'Zelula lauetatik kubikoetara', caption: 'Begiratu geruza meheari. Zelula folikularrak altuago bihurtzen dira. Ziklo batean hazten hasten diren folikuluetatik, normalean bakarrak lortzen du nagusitzea.' },
-      { at: .42, name: 'Mintz peluzidoa', caption: 'Obozitoaren eta zelula pikordunen artean mintz peluzidoa bereizten da. Kanpoan zelula pikordunek hainbat geruza eratzen dituzte.' },
+      { at: .22, name: 'Zelula lauetatik kubikoetara', caption: 'Ziklo bakoitzean 15–20 folikulu inguru heltzen hasten dira eta bakarra heltzen da guztiz. Begiratu haren zelula epitelialei. Zatitu eta kubiko bihurtzen dira.' },
+      { at: .42, name: 'Alde peluzidoa', caption: 'Obozitoak eta zelula pikordunek glukoproteinak jariatzen dituzte. Bien artean alde peluzidoa eratzen da. Geruza pikorduna eta alde peluzidoa agertzean folikulu primarioa dugu.' },
       { at: .6, name: 'Likidoz betetako tarteak', caption: 'Zelula pikordunen artean barrunbe txikiak agertzen dira. Begiratu non dauden mintz peluzidoarekiko.' },
       { at: .8, name: 'Antroa zabaltzen', caption: 'Tarteek bat egin eta likidoz betetako barrunbe handi bat osatzen dute. Antroa handitzen den heinean obozitoa ertzerantz doa.' },
-      { at: 1, name: 'Kumulu ooforoa', caption: 'Zelula pikordunen multzo batek obozitoa folikuluaren paretari lotuta mantentzen du. Hori da kumulu ooforoa. Mintz peluzidoaren ondoko zelulek koroa erradiatua osatzen dute.' },
+      { at: 1, name: 'Kumulu ooforoa', caption: 'Obozitoa, mintz peluzidoa eta inguruko pikor zelulak mutur batean geratzen dira. Apunteek «kumulu ooforoa» eta «koroa erradiatua» izenak erabiltzen dituzte. Folikulu sekundarioa edo heldua eratu da.' },
     ],
     question: 'Nola bereiziko zenituzke antroa eta mintz peluzidoa?',
     answer: 'Antroa likidoz betetako barrunbea da. Mintz peluzidoa obozitoari itsatsita doan geruza da, baita obozitoa ertzera mugitzen denean ere.',
@@ -54,10 +54,10 @@ export const detailLessons: Record<DetailKind, LessonDetail> = {
       { at: .3, name: 'Kapilar baten estutzea', caption: 'Alderatu bi biloxkak. Adibide honetan kapilar baten barruko tartea estutu eta mintz basala loditzen ari da.' },
       { at: .55, name: 'Fibrina metatzea', caption: 'Bilatu fibrina biloxkaren erdialdean eta azalean. Ondoko biloxkak trukea mantentzen duenez, bi eremuak aldera ditzakezu.' },
       { at: .72, name: 'Trukea murriztea', caption: 'Eremu honetan kapilar gutxiago daude irekita eta trukerako azalera erabilgarria txikiagoa da. Gas gutxiago igarotzen da.' },
-      { at: 1, name: 'Beste adibide bat · infartua', caption: 'Kasu batzuetan, amaren odolaren hornidura eteten da eremu batean. Infartua duen zatiak trukea egiteari uzten dio. Ez da aurreko aldaketen nahitaezko ondorioa.' },
+      { at: 1, name: 'Beste adibide bat · infartua', caption: 'Apunteen 4. atalean, kasu batzuetan karenaren atal batzuk infartatu eta afuntzional bihurtzen dira. Alderatu ezkerreko eremua eta eskuinekoa. Non ikusten da oraindik trukea?' },
     ],
-    question: 'Eremu bateko trukea eteten bada, zer gertatzen da ondokoan?',
-    answer: 'Odol hornidura mantentzen badu, ondoko eremuak trukean jarrai dezake. Aldaketa tokikoa izan daiteke.',
+    question: 'Non metatzen da fibrina eta zer gertatzen zaio trukeari?',
+    answer: 'Fibrina biloxken erdigunean eta azalean metatzen da. Kapilarrak itxi eta mintz basala loditzen da. Bi zirkulazioen arteko trukea txikiagoa da.',
   },
 };
 
@@ -66,7 +66,7 @@ export function detailContext(id: string) {
   if (id.startsWith('w1/3.1/p3/s') && /s[123]$/.test(id)) return 'Pubertarotik aurrera espermatogonietatik espermatozito primarioak sortzen dira. Bilatu eskuineko zelula gelako irudian.';
   if (/^w1\/3\.2\/p[3-6]\//.test(id) || id === 'w1/3.2/p9/s2') return 'Jaio aurretik obogonioetatik obozito primarioak sortzen dira. I. profasean gelditzen dira. Ikusi aurreko urratsak gelako irudian.';
   if (id === 'w1/3/p3/s3') return 'Obogenesia jaio aurretik hasten da. Espermatogenesia, berriz, pubertaroan.';
-  if (id === 'w1/3.2/p17/s1') return 'Erreparatu ordenari. Kromosoma kopurua I. zatiketa amaitzean erdira jaisten da, obulazioaren aurretik.';
+  if (id === 'w1/3.2/p17/s1') return 'Apunteetako irudian, obozito primarioak 46 kromosoma bikoitz ditu eta sekundarioak 23 bikoitz. Erreparatu lehen gorpuskulu polarrari ere.';
 }
 
 export function detailReference(route: DetailRoute, phase: number): [string, string] {

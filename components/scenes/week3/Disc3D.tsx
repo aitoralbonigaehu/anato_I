@@ -18,8 +18,6 @@ export const CONT3 = 'hirugarren-astea';
 type Spec = StageSpec<DiscPose, DiscOpts>;
 
 const cam = (yaw: number, elev: number, dist: number, target: V3 = [0, 0, 0]) => orbit(yaw, elev, dist, target, [0, 0]);
-/** The middle of the cut face (the section through the streak). */
-const SEC: V3 = [0, 0.02, CUT_Z];
 
 const KEY_LAYERS = [
   { color: DC.epi, text: 'epiblastoa → ektodermoa' },
@@ -38,6 +36,22 @@ const GAST: Spec = {
   key: KEY_LAYERS,
   keyTitle: 'Geruzak',
   over: (t, at, pose, pts) => {
+    if (pts['cut-guide-0'] && t >= 0.275 && t < 0.35) {
+      const curve = Array.from({ length: 33 }, (_, i) => at(pts['cut-guide-' + i]));
+      const middle = curve[16];
+      const d = 'M' + curve.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join('L');
+      const opacity = seg(t, 0.275, 0.296) * (1 - seg(pose.cut, 0.48, 0.96));
+      return (
+        <g pointerEvents="none" fill="none" opacity={opacity}>
+          <path d={d} stroke="#15233c" strokeWidth="5" strokeOpacity=".8" />
+          <path d={d} stroke="#ffedba" strokeWidth="2.6" strokeDasharray="9 5" />
+          {middle.y < 535 && <g transform={`translate(${middle.x} ${middle.y + 31})`}>
+            <rect x={-94} y={-18} width={188} height={30} rx={8} fill="#192035" stroke="#ffe0a2" />
+            <text textAnchor="middle" fill="#ffedba" fontWeight={650} fontSize={17} y={3}>Zeharkako ebakia</text>
+          </g>}
+        </g>
+      );
+    }
     if (t >= S_GAST[8] && t < S_GAST[9]) {
       const show = seg(t, S_GAST[8], S_GAST[8] + 0.008) * (1 - seg(t, S_GAST[9] - 0.012, S_GAST[9]));
       return [-1, 1].map(side => (
@@ -61,11 +75,33 @@ const GAST: Spec = {
       // Keep the shaft clear of the cells and the white tracking dot.
       const lane = side * 0.024;
       const rise = entered ? 1 : seg(start[0] * side - tip[0] * side, 0, 0.16);
-      const height = start[1] + (entry[1] + 0.076 - start[1]) * rise;
-      const path: V3[] = [start, [entered ? lane : tip[0], height, start[2]]];
+      // Trace a curved route on the surface, then down into the groove.
+      // When the front spreads, the path follows just above it. Avoid a
+      // second arrow across the nuclei as the two rows separate.
+      const surface = Math.max(start[1], entry[1] + 0.096);
+      const h = start[1] + (surface - start[1]) * rise;
+      const endX = entered ? lane : tip[0];
+      const turn = entered ? 0.064 : 0;
+      const path: V3[] = [];
+      for (let j = 0; j <= 10; j++) {
+        const r = j / 10, q = 1 - r;
+        path.push([start[0] * q + (endX + side * turn) * r, start[1] * q + h * r + 0.15 * q * r * rise, start[2]]);
+      }
       if (entered) {
-        const y = tip[1] + 0.035;
-        path.push([lane, y, tip[2]], [tip[0], y, tip[2]]);
+        const y = tip[1] + (meso ? 0.039 : 0.032);
+        const bend = Math.max(0, Math.min(0.048, (h - y) / 2));
+        for (let j = 1; j <= 6; j++) {
+          const u = j / 6;
+          path.push([lane + side * turn * (1 - u) ** 2, h - bend * u ** 2, tip[2]]);
+        }
+        if (Math.abs(tip[0]) > 0.068) {
+          path.push([lane, y + bend, tip[2]]);
+          for (let j = 1; j <= 6; j++) {
+            const u = j / 6;
+            path.push([lane + side * 0.039 * u ** 2, y + bend * (1 - u) ** 2, tip[2]]);
+          }
+          path.push([tip[0], y, tip[2]]);
+        } else path.push([lane, y, tip[2]]);
       }
       const displaced = pts[`hypo-front-${side}`];
       const origin = pts[`hypo-start-${side}`];
@@ -74,10 +110,11 @@ const GAST: Spec = {
       const below = ([x, y, z]: V3): V3 => [x, y - 0.065, z];
       return (
         <g key={side} pointerEvents="none" opacity={strength}>
-          <MotionPath at={at} points={path} opacity={0.85}
+          <MotionPath at={at} points={path} opacity={0.92 - 0.62 * seg(meso ? pose.meso : pose.endo, 0.49, 0.96)}
             color={entered && t >= S_GAST[5] ? colour : '#c6deff'} />
           <circle cx={originMark.x} cy={originMark.y} r={4} fill="#c6deff" />
-          <circle cx={marker.x} cy={marker.y} r={4.5} fill="white" stroke="#262235" strokeWidth={1.5} />
+          <circle cx={marker.x} cy={marker.y} r={13} fill="none" stroke="#222338" strokeWidth={5} />
+          <circle cx={marker.x} cy={marker.y} r={13} fill="none" stroke={entered ? colour : '#c6eaff'} strokeWidth={3} />
           {!meso && origin && displaced && t >= S_GAST[6] &&
             <MotionPath at={at} points={[below(origin), below(displaced)]} color={DC.hypo}
               opacity={seg(t, 0.5, 0.52)} />}
@@ -148,7 +185,7 @@ const GAST: Spec = {
     {
       to: { flow: 0.6, endo: 0.2 },
       run: [0.06, 0.9],
-      cam: cam(4, 12, 1.65, SEC),
+      cam: cam(1, 7, 1.19, [0, 0.064, CUT_Z]),
       fit: false,
       glide: 0.06,
       dim: ['gastrulazioa', 'ildo-primitiboa'],
@@ -158,7 +195,7 @@ const GAST: Spec = {
     {
       to: { flow: 0.75, endo: 1 },
       run: [0.06, 0.92],
-      cam: cam(4, 12, 2.15, SEC),
+      cam: cam(1, 7, 1.87, [0, 0.064, CUT_Z]),
       fit: false,
       glide: 0.06,
       dim: ['endodermoa', 'hipoblastoa'],
@@ -171,7 +208,7 @@ const GAST: Spec = {
     {
       to: { flow: 1, meso: 1 },
       run: [0.06, 0.92],
-      cam: cam(4, 12, 2.15, SEC),
+      cam: cam(1, 7, 1.87, [0, 0.095, CUT_Z]),
       fit: false,
       glide: 0.06,
       dim: ['mesodermo-intraenbrionarioa', 'endodermoa'],
@@ -181,7 +218,7 @@ const GAST: Spec = {
     {
       to: { ecto: 1 },
       run: [0, 0.73],
-      cam: cam(4, 12, 2.15, SEC),
+      cam: cam(1, 7, 1.87, [0, 0.095, CUT_Z]),
       fit: false,
       glide: 0.06,
       dim: ['ektodermoa'],
@@ -189,7 +226,7 @@ const GAST: Spec = {
       note: 'Begiratu goiko geruzari. Inbaginatu ez diren epiblastoko zelulek ektodermoa osatzen dute.',
     },
     {
-      cam: cam(10, 26, 3.15, [0, -0.05, CUT_Z - 0.19]),
+      cam: cam(10, 20, 2.75, [0, -0.02, CUT_Z - 0.14]),
       fit: false,
       glide: 0.06,
       dim: ['hiru-orriko-diskoa', 'ektodermoa', 'endodermoa', 'mesodermo-intraenbrionarioa', 'gastrulazioa'],
@@ -206,7 +243,7 @@ const GAST: Spec = {
 };
 
 export const Gastrulation3D = poseStage14<DiscPose, DiscOpts>(
-  { left: [100, 222], right: [402, 546], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, ...GAST },
+  { left: [100, 222], right: [402, 546], look: { ...LOOK_V2, ao: 0.68, aoReach: 0.036, refineStill: true }, fit: {}, strictAnchors: true, axes: null, ...GAST },
   (p, o) => discModel(p, o),
   false,
   CONT3,

@@ -248,7 +248,7 @@ export function ExchangeDetail({ t }: { t: number }) {
           </g>
           <g textAnchor="middle">
             <text x="303" y="93" fontSize="29">Infartu lokala</text>
-            <text x="303" y="132" fill="#e1daeb">Amaren odol-fluxurik gabe</text>
+            <text x="303" y="132" fill="#e1daeb">Karenaren atal afuntzionala</text>
             <text x="306" y="370" {...outline}>Trukerik ez</text>
           </g>
         </g>

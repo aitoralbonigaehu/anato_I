@@ -464,9 +464,9 @@ export const stages20: StageDef[] = [
       {
         at: S_MES[6],
         notes: ['w20/2.1.3/p7/s1-s3'],
-        idea: 'Parkinsonean gai beltzeko neurona dopaminergikoak galtzen dira.',
-        key: 'Gai beltzean neurona gutxiago, estriatura dopamina gutxiago.',
-        text: 'Begiratu nola ahultzen den gai beltzetik oinaldeko nukleoetara doan seinalea. Parkinsonean, neurona dopaminergikoen galerak mugimenduaren kontrola zailtzen du. Mugimenduak moteldu egin daitezke eta geldialdiko dardara ager daiteke.',
+        idea: 'Parkinsonaren adibidean, gai beltzeko neurona dopaminergikoak hil egiten dira.',
+        key: 'Gai beltzeko neuronak hiltzean, dopamina ez da oinaldeko nukleoetara iristen.',
+        text: 'Jarraitu gai beltzetik oinaldeko nukleoetara doan seinaleari. Neurona dopaminergikoak hiltzean dopamina ez da helmugara iristen. Apunteek Parkinsonaren adibidea ematen dute. Geldirik egonda ere, hatzak nahi gabe mugi daitezke.',
         focus: ['gai-beltza', 'oinaldeko-nukleoak'],
         ask: {
           q: 'Zein egiturarekin lotzen dira beheko kolikuluak?',
@@ -700,8 +700,8 @@ export const stages20: StageDef[] = [
         notes: ['w20/2.4/p10/s1-s3', 'w20/2.4/p11/s1', 'w20/2.4/p12/s1', 'w20/2.4/p13/s1-s2', 'w20/2.4/p14/s1', 'w20/2.4/p15/s1-s4', 'w20/2.4/p16/s1'],
         idea: 'Oinaldeko nukleoek mugimenduak hasten eta jarrera doitzen laguntzen dute.',
         key: 'Oinaldeko nukleoak: borondatezko mugimenduen HASIERA eta gorputz jarreraren doikuntza (garuntxoarekin).',
-        text: 'Oinaldeko nukleoek borondatezko mugimenduen hasiera erregulatzen dute eta garuntxoarekin batera gorputzaren jarrera egokitzen laguntzen dute. Bilatu nukleo kaudatua eta putamena. Biek osatzen dute estriatu dortsala, gai beltzetik dopamina jasotzen duen eremua.',
-        more: 'Parkinsonean dopamina gutxiago iristen da. Akinesia, zurruntasuna eta geldialdiko dardara ager daitezke. Levodopa dopaminaren aitzindaria da. Huntingtonen gaixotasunean, berriz, estriatuko neuronak kaltetzen dira bereziki eta korea ager daiteke, nahi gabeko mugimendu irregularrak.',
+        text: 'Oinaldeko nukleoek borondatezko mugimenduen hasiera eta gorputzaren jarrera kontrolatzen dituzte. Jarrera doitzeko garuntxoarekin lotuta daude. Apunteek bi adibide bereizten dituzte. Parkinsonaren kasuan, akinesia, zurruntasuna eta geldialdiko dardara aipatzen dituzte. Huntingtonen kasuan, korea da sintoma nagusia, eskuetako eta oinetako muskuluen uzkurketa arritmikoa.',
+        more: '2.4 atalean gai beltzeko neurona dopaminergikoetara itzultzen gara. Neurona horiek hiltzean, oinaldeko nukleoetara ez da dopaminarik iristen. Parkinsonari buruzko azken esaldian «LEVODOPAMINA» terminoa agertzen da.',
         focus: ['oinaldeko-nukleoak', 'nukleo-kaudatua', 'nukleo-lentikularra'],
         ask: {
           q: 'Zertaz arduratzen dira oinaldeko nukleoak?',
@@ -717,7 +717,7 @@ export const stages20: StageDef[] = [
       'Bi xixku hedatu: hemisferioak, dientzefaloa estali; barnean alboko bentrikuluak.',
       'Kortexa loditu, kraneoak mugatu: bihurguneak. Kanpoan gai grisa, barnean zuria. Brodmann eremuak.',
       'Oinaldeko nukleoak (6. astetik): kaudatua eta lentikularra; haien artean barneko kapsula (bideen axoiak).',
-      'Mugimenduen hasiera eta jarrera. Parkinsonean dopamina gutxiago iristen da gai beltzetik. Huntingtonen gaixotasunean estriatuko neuronen galera eta korea ager daitezke.',
+      'Oinaldeko nukleoek mugimenduak hasten eta jarrera doitzen laguntzen dute. Apunteetako adibideak bereizi. Parkinsona, geldialdiko dardara. Huntington, korea.',
     ],
   },
   {

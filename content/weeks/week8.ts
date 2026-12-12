@@ -8,6 +8,7 @@ import { CranialBase } from '@/components/scenes/week8/CranialBase';
 import { FaceArches, FaceSkull } from '@/components/scenes/week8/Viscero';
 import { LimbBuds, LimbRotation } from '@/components/scenes/week8/Limbs';
 import { LimbRotation3D } from '@/components/scenes/week8/LimbRotation3D';
+import { LongBone3D } from '@/components/scenes/week8/LongBone3D';
 import { LongBone } from '@/components/scenes/week8/LongBones';
 import { VertebraBack, VertebraTop } from '@/components/scenes/week8/Vertebra';
 import { ColumnCoronal, ColumnSection, Curvatures } from '@/components/scenes/week8/Column';
@@ -824,7 +825,7 @@ export const week8: WeekDef = {
       ],
       cautions: [
         'Apunteek Reichert kartilagoaren deribatuan "mailua, ointoki edo estriboa" diote: mailua Meckel kartilagotik dator; Reichert-etik ointokia.',
-        'Apunteen arabera estiloide apofisia tenporalaren ezkatatik irteten da; testuliburu askotan Reichert kartilagoaren deribatua da.',
+        'Atal honetako apunteen arabera, estiloide apofisia tenporalaren ezkatatik irteten da.',
       ],
     },
     {
@@ -1038,6 +1039,14 @@ export const week8: WeekDef = {
       source: src('4. Gorputz-adarretako hezurrak (12. astea)'),
       views: [
         {
+          id: '3d',
+          label: 'Hezurtzapena 3Dn',
+          plane: 'koronala',
+          description: 'Hezur luzearen barrualdea. Jarraitu hezurtzapenari erditik ertzetara eta alderatu femurraren eta falangearen hazkuntza plakak.',
+          scene: LongBone3D,
+          travel: false,
+        },
+        {
           id: 'hezurra',
           label: 'Hezur luzea',
           plane: 'koronala',
@@ -1121,7 +1130,17 @@ export const week8: WeekDef = {
           exam: 'Normalean bi hazkuntza plaka (izter hezurra); bakarra falangeetan.',
           idea: 'Plaka kopurua hezurraren araberakoa da: femurra bi mutur, falangeak bat.',
           notes: ['w8/4/p20/s4-s5', 'w8/4/p21/s1-s2', 'w8/4/p22/s1'],
-          text: 'Hezurtzapen kopurua hezurraren araberakoa da. Normalean bi epifisi edo hazkuntza plaka: hezurra bi muturretatik hazten da (femurra). Plaka bakarra: mutur bakarretik hazten da (falangeak).',
+          text: 'Hazten ari diren hezurretan, plaka kopurua hezurraren araberakoa da. Femurrak bi hazkuntza plaka ditu eta bi muturretatik hazten da. Falangeak plaka bakarra du eta mutur bakarretik hazten da.',
+          ask: {
+            q: 'Hezur baten mutur bakarra luzatu da. Zein adibideri dagokio irudian?',
+            options: ['Bi plaka dituen femurrari', 'Plaka bakarra duen falangeari', 'Plakak desagertu zaizkion hezurrari'],
+            answer: 1,
+            why: [
+              'Femurraren bi muturretan daude hazkuntza plakak.',
+              'Falangeak plaka bakarra du. Alderatu mugitzen den muturra eta bere lekuan geratzen dena.',
+              'Hazkuntza plakak desagertutakoan luzetarako hazkuntza amaitu da.',
+            ],
+          },
           focus: ['hazkuntza-plaka', 'femurra', 'falangeak'],
         },
       ],

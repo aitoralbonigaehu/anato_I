@@ -5,9 +5,10 @@ import { MotionPath } from '@/components/kit/three/MotionPath';
 import type { Camera3 } from '@/lib/three-d/math';
 import { ModelView, Trail, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
 import { blendCamera } from '@/lib/three-d/aim';
-import { K, Steps, vis } from './common';
+import { Steps, vis } from './common';
 import { P1, P2, STEPS1, STEPS2, primumStage, secundumStage } from './Atria';
-import { P3, STEPS3, VARIANT_START, birthStage, caseBlend } from './Birth';
+import { P3, STEPS3, VARIANT_START, caseBlend } from './Birth';
+import { BirthWindow, birthWindow } from './BirthWindow';
 import { AT0, YF, atriaModel, chamber, primumEdge, type AtriaFlow, type AtriaState } from './atria3d';
 
 /**
@@ -366,29 +367,8 @@ function cutAt(t: number) {
   return c > 0.002 ? lerp(0.5, -0.1, c) : 9;
 }
 
-/** Same frontal section in both cases. The reference stays put while the model turns. */
-function ClosureComparison({ t }: { t: number }) {
-  const ctx = useScene();
-  if (!ctx.showLabels || ctx.numberOf || t < P3[5] || t >= P3[6]) return null;
-  return (
-    <g transform="translate(24 76)" pointerEvents="none" opacity={vis(t, P3[5], P3[6], 0.01)}>
-      <rect width={250} height={118} rx={12} fill="#10111a" fillOpacity={0.94} />
-      {[false, true].map((variant) => (
-        <g key={String(variant)} transform={`translate(${variant ? 186 : 64} 16)`}>
-          <path d="M-17 0 H0 V44 Q-8 54 -17 44 Z" fill={K.secundum} />
-          <path d="M8 16 Q15 12 20 24 L16 66 H5 Z" fill={K.primum} />
-          {!variant && <path d="M-2 17 H12 L10 50 H-3 Z" fill={K.secundum} />}
-          <text y={84} textAnchor="middle" fill={variant === (caseBlend(t) >= 0.5) ? '#ffd27a' : K.ink} fontSize={15} fontWeight={600}>
-            {variant ? 'Arraildura' : 'Ohiko itxiera'}
-          </text>
-        </g>
-      ))}
-    </g>
-  );
-}
-
 export function Birth3D({ t }: SceneProps) {
-  const k = birthStage(t);
+  const k = birthWindow(t);
   const s: AtriaState = {
     ...AT0,
     primum: 0.82,
@@ -400,7 +380,7 @@ export function Birth3D({ t }: SceneProps) {
     spurium: 1,
     stub: 1,
     // A patent foramen: the valve lies a little off septum secundum (2D: 0.8), enough for the slit's cells.
-    press: k.patent ? 0.7 : k.press,
+    press: k.press,
     fuse: k.fuse,
     patent: k.patent,
     pulmonary: 1,
@@ -416,7 +396,7 @@ export function Birth3D({ t }: SceneProps) {
     high: k.born ? 1 - seg(k.press, 0.2, 0.75) : 1,
     down: 1,
     born: born * Math.min(1, 0.25 + k.laFill),
-    slit: k.patent ? seg(t, P3[6] - 0.055, P3[6] - 0.03) : 0,
+    slit: k.flow,
   };
   const model = atriaModel(s, flow);
   const blend = caseBlend(t);
@@ -466,12 +446,12 @@ export function Birth3D({ t }: SceneProps) {
       model={model}
       continuity={CONT}
       right={RIGHT}
-      left={t >= P3[5] && t < P3[6] ? [220, 580] : undefined}
+      left={t >= P3[1] ? [120, 330] : undefined}
       camera={camera}
       names={names}
       over={(at, asked) => (
         <>
-          <ClosureComparison t={t} />
+          <BirthWindow t={t} />
           {/* The left atrium's pressure, pushing the valve towards the right atrium. */}
           <Trail pts={[[0.95, -0.25, -0.2], [0.55, -0.3, -0.18], [0.12, -0.38, -0.14]]} at={at} show={vis(t, P3[2] + 0.01, P3[4])} progress={seg(t, P3[2] + 0.01, P3[2] + 0.06)} color="#ffd27a" />
           <Note x={500} y={22} size={12.5} tone="dim" show={vis(t, 0, P3[1]) * asked}>

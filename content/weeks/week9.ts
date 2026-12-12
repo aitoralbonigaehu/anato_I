@@ -7,6 +7,7 @@ import { HeadEmbryo, OrbitScene } from '@/components/scenes/week9/Head';
 import { AdultHead } from '@/components/scenes/week9/Adult';
 import { CranialWiring, HeadTable, OccipitalHead } from '@/components/scenes/week9/Occipital';
 import { ConnectivePatterns, LimbMuscles, LimbTurn } from '@/components/scenes/week9/Connective';
+import { SomiteWalls3D } from '@/components/scenes/week9/SomiteWalls3D';
 import { SomiteWalls } from '@/components/scenes/week9/Walls';
 import { DomainSection, DomainTable } from '@/components/scenes/week9/Domains';
 import { Domains3D } from '@/components/scenes/week9/Domains3D';
@@ -804,12 +805,20 @@ export const week9: WeekDef = {
       id: 'somitaren-paretak',
       day: '4.–5. asteak',
       dayRange: [22, 35],
-      title: 'Somitaren paretak: birpasoa',
+      title: 'Somitaren paretak eta zelulen migrazioa',
       subtitle: 'Bizkarreko, paretetako eta gorputz-adarretako muskuluak: pareta bakoitzetik zer sortzen den',
-      intro: '4. gaiko somita bera, irudi berean: orain haren hiru paretak izendatuta, eta muga berdea gurutzatzen duten zelulak (saihets kartilagoa eta paretetako muskuluak).',
+      intro: 'Kokatu 4. gaian ikusitako somitaren hiru paretak. Jarraitu muga berdea zeharkatzen duten zelulei eta alderatu haien jatorria eta helmuga.',
       duration: 70,
       source: src('2.2. Bizkarreko, gorputz paretetako eta gorputz adarretako muskuluen jatorria'),
       views: [
+        {
+          id: '3d',
+          label: 'Zelulen bideak 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Biratu somita eta jarraitu zelulei. Ikusi zein geratzen diren miotoman eta zeinek zeharkatzen duten muga berdea.',
+          scene: SomiteWalls3D,
+          travel: false,
+        },
         {
           id: 'somita',
           label: 'Somita gertutik',
@@ -828,7 +837,7 @@ export const week9: WeekDef = {
           idea: 'Birpasoa: bizkarreko, paretetako eta gorputz-adarretako muskulu guztiak somiten mesodermotik; hasieran somita guztiak berdinak.',
           text: 'Enbriologia orokorreko birpasoa. Hasieran muskulu horiek guztiak somitetako mesodermotik sortzen dira. Hasieran somita guztiak berdinak dira (zelula mesodermiko paraxialak), baina somitaren eskualde desberdinetako zelulek desberdintzean zelula mota desberdinak sortzen dituzte.',
           focus: ['somitak'],
-          view: 'somita',
+          view: '3d',
         },
         {
           at: 0.1,
@@ -868,9 +877,9 @@ export const week9: WeekDef = {
         {
           at: 0.52,
           exam: 'Atzeko pareta: erdikoak dermatoma; ertzetakoak muskulu zelulen aintzindariak.',
-          notes: ['w9/2.2/p9/s1', 'w9/2.2/p9/s3', 'w9/2.2/p9/s4'],
-          idea: 'Atzeko paretaren erdiko zelulak → dermatoma; ertzetakoak → zelula muskularren aintzindariak.',
-          text: 'Atzeko paretako zelulak: erdikoek, desberdintze-prozesu baten bidez, dermatoma osatzen dute. Atzeko paretaren ertzetan dauden zelulak, berriz, zelula muskularren aintzindariak dira, eta bi prozesu egiten dituzte.',
+          notes: ['w9/2.2/p9/s1-s4'],
+          idea: 'Atzeko pareta → dermomiotoma → dermatoma eta muskulu-zelulen aitzindariak.',
+          text: 'Somitaren alde dortsalean dermomiotoma eratzen da. Hortik dermatoma eta muskulu-zelulen aitzindariak bereizten dira. Aitzindari horiek atzeko paretaren ertzetan daude eta bi bide hartzen dituzte.',
           focus: ['dermatoma', 'muskulu-zelula-atze-erdialdekoak', 'aurre-alboko-muskulu-zelulak'],
         },
         {
@@ -884,19 +893,19 @@ export const week9: WeekDef = {
         {
           at: 0.76,
           exam: 'Aurre-alboko zelulak alboko mugaz haratago, paretako orrira → gorputz paretako eta gorputz-adarretako muskuluak.',
-          notes: ['w9/2.2/p9/s6'],
+          notes: ['w9/2.2/p9/s6', 'w9/2.2.1/p44/s1'],
           idea: '2) Aurre-alboko zelula batzuk albora: muga gurutzatu → paretako orria → gorputz paretako eta gorputz-adarretako muskuluak.',
-          text: 'Bestetik, somitaren aurre-alboko zelula batzuek albora migratzen dute, somitaren alboko muga gurutzatu eta alboko mesodermoaren paretako orrira heltzen dira, gorputz paretako muskulu ildaskatuak eta gorputz-adarretako muskulu ildaskatuak sortzeko.',
+          text: 'Bestetik, somitaren aurre-alboko zelula batzuek albora migratzen dute, somitaren alboko muga gurutzatu eta alboko mesodermoaren paretako orrira heltzen dira, gorputz-paretako eta gorputz-adarretako muskulu ildaskatu gehienak sortzeko.',
           focus: ['aurre-alboko-muskulu-zelulak', 'paretako-orria'],
           ask: {
-            q: 'Saihets arteko muskulu bat eta abdomeneko muskulu bat: zein bidetatik?',
-            options: ['Saihets artekoa miotomatik; abdomenekoa muga gurutzatutako aurre-alboko zeluletatik', 'Biak esklerotomatik', 'Biak dermatomatik', 'Saihets artekoa paretako orritik; abdomenekoa miotomatik'],
+            q: 'Zein bideri jarraitu diote saihets arteko muskuluen eta gorputz-adarretako muskulu gehienen aitzindariek?',
+            options: ['Saihets artekoak miotomatik eta gorputz-adarretako gehienak muga gurutzatutako aurre-alboko zeluletatik', 'Biak esklerotomatik', 'Biak dermatomatik', 'Saihets artekoak paretako orritik eta gorputz-adarretako gehienak miotomatik'],
             answer: 0,
             why: [
-              'Abdomeneko aitzindariek somitaren muga zeharkatzen dute. Saihets artekoak miotoman geratzen dira.',
+              'Gorputz-adarretako muskulu gehienen aitzindariek somitaren alboko muga zeharkatzen dute. Saihets artekoak miotomatik sortzen dira.',
               'Esklerotomatik ornoak eta saihetsen kartilagoak sortzen dira.',
               'Dermatomatik dermisa sortzen da. Muskuluen aitzindariak somitaren atzeko paretaren ertzetan daude.',
-              'Paretako orrira migratzen duten zelulek abdomeneko muskuluak eratzen dituzte.',
+              'Muga zeharkatzen duten aurre-alboko zelulek gorputz-adarretako muskulu gehienak eratzen dituzte.',
             ],
           },
         },
@@ -926,7 +935,7 @@ export const week9: WeekDef = {
         'Hasieran somita guztiak berdinak; hiru pareta: atzekoa, erdialdekoa, aurrekoa.',
         'Erdialdekoa + aurrekoa → esklerotoma → erdikaldera → ornoak; batzuk albora, muga gurutzatu → saihets kartilagoak.',
         'Saihetsa: hezurra + kartilagoa (jarraiak); kartilagoen bidez esternoiarekin.',
-        'Atzeko paretaren erdia → dermatoma; ertzak → muskulu aintzindariak.',
+        'Atzeko pareta → dermomiotoma. Hortik dermatoma eta ertzetako muskulu-zelulen aitzindariak bereizten dira.',
         'Ertzak bentralera → miotoma: bizkarra, eskapula ingurua, saihets artekoak · aurre-albokoak muga gurutzatu → paretak eta gorputz-adarrak.',
       ],
       cautions: ['Saihets kartilagoa: muga gurutzatzen duten esklerotoma zeluletatik (ez paretako orritik zuzenean); esternoia, aldiz, paretako orritik.'],

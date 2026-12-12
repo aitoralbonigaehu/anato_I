@@ -68,8 +68,8 @@ export const STEPS3: [number, string][] = [
   [P3[3], 'Septum primuma septum secundumaren aurka presionatzen da'],
   [P3[4], 'Ohiko itxiera · Bi trenkadak lehen urtean zehar fusionatzen dira'],
   [P3[5], 'Beste kasu bat · Bi trenkadak ukitzen diren unetik abiatuko gara'],
-  [VARIANT_START + 0.025, 'Kasuen %20an fusioa ez da osoa eta arraildura txiki bat geratzen da'],
-  [P3[6], 'Odola ezkerreko aurikulan nahasten da: jaioberria zianotikoa'],
+  [VARIANT_START + 0.025, 'Apunteen arabera, kasuen %20an fusioa ez da osoa eta arraildura txiki bat geratzen da'],
+  [P3[6], 'Apunteetako adibidea · Odola ezkerreko aurikulan nahasten da → zianosia'],
 ];
 
 export function BirthFrontal({ t, pane }: SceneProps & { pane?: Pane }) {

@@ -275,9 +275,9 @@ const body: StageDef[] = [
         notes: ['w19/2/p18/s1', 'w19/2/p19/s1', 'w19/2/p20/s1-s2'],
         idea: 'Goiko muturra: gara nerbioetako gongoilak → aurpegiko guruinak; 3. bikotea begi ninira.',
         key: 'Parasinpatiko kraneala: aurpegiko guruinak (malko, listu…); 3. bikotea (begi nerbio eragilea) begi ninira.',
-        text: 'Parasinpatikoaren goiko muturrean, neurona parasinpatikoak gara nerbioetako gongoiletan daude. Inerbazio hau aurpegiko egitura ezberdinetara heltzen da, gehienak guruinak: malko guruina, listu guruinak… Salbuespena 3. gara nerbiotik datorrena da (begi nerbio eragilea): hau begi ninia dilatatzeko heltzen da.',
+        text: 'Parasinpatikoaren goiko muturrean, neurona parasinpatikoak gara nerbioetako gongoiletan daude. Inerbazio hau aurpegiko egitura ezberdinetara heltzen da, gehienak guruinak: malko guruina, listu guruinak… Salbuespena 3. gara nerbiotik datorrena da (begi nerbio eragilea): 32. taldeko apunteen hitzetan, «begi ninia dilatatzeko» heltzen da.',
         focus: ['buruko-gongoil-parasinpatikoak', 'malko-guruina', 'listu-guruinak', 'nerbio-begi-eragilea', 'begia'],
-        caution: 'Apunteek "begi ninia dilatatzeko" diote; anatomia liburuetan, 3. bikotearen zuntz parasinpatikoek begi ninia uzkurtzen dute (dilatazioa sinpatikoarena da).',
+        caution: '32. taldeko 2. atalean, bereizi aurpegiko guruinetara doazen adarrak eta begi ninira heltzen den 3. gara nerbioa.',
         view: '3d',
       },
       {

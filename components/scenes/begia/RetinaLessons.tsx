@@ -77,7 +77,7 @@ export const RetinaLesson=poseStage({
   steps:[
     {cam,names:['pigmentu-geruza','erretinaren-barrunbea','koparen-barneko-geruza'],note:'Koparen bi geruzen arteko tartea urdinez ageri da.'},
     {cam,to:{buds:1},names:['neuroblastoak','koparen-barneko-geruza'],note:'Neuroblastoak barneko geruzan agertzen dira.'},
-    {cam,to:{gap:0},names:['pigmentu-geruza','erretina'],note:'Tartea desagertzen da. Bi geruzak elkarren kontra daude, baina bereiz daitezke.'},
+    {cam,to:{gap:0},names:['pigmentu-geruza','erretina'],note:'9. astean bi geruzak fusionatu eta tarteko barrunbea desagertzen da.'},
     {cam,to:{split:1},names:['kanpoko-neuroblasto-geruza','barneko-neuroblasto-geruza'],note:'Neuroblastoak bi ilaratan antolatzen dira.'},
     {cam,to:{cells:1},names:['pigmentu-geruza','erretina'],note:'Geruzen antolaketa heldua, eskema sinplifikatuan.'},
     {cam,to:{axons:1},names:['zelula-ganglionarrak','nerbio-zuntzen-geruza','nerbio-optikoa'],note:'Zelula ganglionarren axoiak elkartzen dira nerbio optikoa osatzeko.'},

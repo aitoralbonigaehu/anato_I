@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { BEL_PLATES } from '@/content/belortzioak';
 import figIndex from '@/content/course-figures-index.json';
+import { coursePageTitle } from '@/lib/course-doc-topics';
 import type { MapTopic } from '@/lib/topic-figure-map-build';
 import { LandFoot, LandNav } from './LandNav';
 import { Spot } from './BelSpot';
@@ -426,7 +427,7 @@ export function TopicFigureMap({ data, topics }: { data: MapTopic; topics: Topic
                   <li key={f.id} className={`${m.fig}${selEnt && !on ? ` ${m.isOff}` : ''}`}>
                     <Plate fig={f} glow={glow} covered={(_, text) => cover && !glow(text)} />
                     <p className={m.cap}>
-                      <span className={m.kind}>PDF</span> {DOCS[f.doc].title} · {f.p}. orria
+                      <span className={m.kind}>PDF</span> {coursePageTitle(f.page, DOCS[f.doc].title)} · {f.p}. orria
                       {f.copies.length > 0 && <span className={m.rep}> · {f.copies.length + 1} aldiz</span>}
                     </p>
                   </li>

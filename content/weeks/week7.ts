@@ -714,7 +714,22 @@ export const week7: WeekDef = {
         },
         {
           at: PLEURA.steps[5],
-          idea: 'Birikek hazten jarraitzen dute eta mintzak aurrerantz eta alborantz eramaten dituzte.',
+          idea: 'Erpinak elkartuta daude. Birikek hazten jarraitzen dutenean, oinaldeak mugitzen dira.',
+          key: 'Jarraitu bi puntuei. Lehenik erpinak elkartu dira erdian. Ondoren oinaldeak aurrerantz eta alborantz mugitu dira.',
+          ask: {
+            q: 'Mintzen erpinak elkartu ondoren, zerk aldatzen du kokapena birikak haztean?',
+            options: [
+              'Erpinak berriro banatzen dira',
+              'Mintzen oinaldeak aurrerantz eta alborantz mugitzen dira',
+              'Mintzen oinaldeak atzerantz mugitzen dira',
+            ],
+            answer: 1,
+            why: [
+              'Erpinak elkarren artean eta hestegorri inguruko mesenkimarekin fusionatu dira.',
+              'Birikek alboko espazioa bete ahala, oinaldeak mugitu egiten dira. Azkenean, paretaren aurre-erdialdetik irteten dira.',
+              'Jarraitu oinalde bakoitzari gorputzaren paretan zehar. Hestegorritik urrundu eta aurreko aldera mugitzen da.',
+            ],
+          },
           notes: ['w7/2.2/p10/s1-s2', 'w7/2.2/p11/s1'],
           text: 'Birikek hazten jarraitzen dute eta alboko espazio guztia okupatzen dute. Hazkuntza horregatik mintzen oinaldeak aurrerantz eta alborantz doaz; bukaeran gorputz paretako aurre erdikaldetik irteten dira.',
           focus: ['birikak', 'mintz-pleuroperikardikoak'],

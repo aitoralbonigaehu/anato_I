@@ -852,11 +852,34 @@
 }
 .tools {
   position: relative;
+  flex-wrap: wrap;
   padding: 7px 10px;
   border-bottom: 1px solid #eae8e3;
   color: #474039;
 }
 .tools > div { display: flex; align-items: center; gap: 2px; }
+.pageLayer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 180px;
+  max-width: 290px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.pageLayer select {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  font: inherit;
+  color: inherit;
+  background: #faf9f7;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+}
 .tools button, .listTitle button, .readout button {
   min-height: 34px;
   padding: 0 12px;

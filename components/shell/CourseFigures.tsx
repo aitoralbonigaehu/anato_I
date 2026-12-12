@@ -1,7 +1,9 @@
 'use client';
 
 import { groupLabels, type LabelLine as Line } from '@/lib/figure-label-groups';
+import { EmptyLineCover } from './EmptyLineCover';
 import { carryImageProgress } from '@/lib/image-carry';
+import { courseSections } from '@/lib/course-doc-topics';
 import {
   emptyFigureProgress,
   figureProgressKeys,
@@ -24,7 +26,8 @@ import styles from './CourseFigures.module.css';
  * course's 2026–27 selection is studied (`hautaketa-15`, its page numbers are the PDF's). The earlier 15+ PDFs'
  * pages stay in public/irudiak-pdf, out of this list: what was rated on them is carried over (lib/image-carry.ts).
  */
-const documents: { title: string; pages: number; file: string }[] = [
+// scripts/course-figures-index.py reads these physical PDFs before the viewer splits them by system.
+const documents = courseSections([
   { title: 'Enbriologia · 1. astea', pages: 20, file: 'astea-1' },
   { title: 'Enbriologia · 2. astea', pages: 2, file: 'astea-2' },
   { title: 'Enbriologia · 3. astea', pages: 8, file: 'astea-3' },
@@ -38,7 +41,7 @@ const documents: { title: string; pages: number; file: string }[] = [
   { title: 'Enbriologia · zirkulazio-sistema', pages: 13, file: '7' },
   { title: 'Enbriologia · liseri-aparatua', pages: 8, file: '6' },
   { title: 'Enbriologia · 15. gaitik aurrera (2026–27)', pages: 16, file: 'hautaketa-15' },
-];
+]);
 type Counts = { total: number; known: number; red: number; orange: number };
 const noCounts: Counts = { total: 0, known: 0, red: 0, orange: 0 };
 /** A figure (panel) of a page with names matching the current review filter, in course order. */
@@ -91,7 +94,7 @@ function labelsOf(page: string) {
 /** The figures holding names matching the selected review marks, in document order. */
 async function targetsOf(marks: Marks, filter: ReviewFilter): Promise<Target[]> {
   const where = new Map<string, [number, number]>();
-  documents.forEach((d, doc) => { for (let p = 1; p <= d.pages; p++) where.set(pageId(doc, p), [doc, p]); });
+  documents.forEach((d, doc) => { for (let p = d.firstPage; p <= d.lastPage; p++) where.set(pageId(doc, p), [doc, p]); });
   const byPage = new Map<string, number[]>();
   for (const [key, mark] of Object.entries(marks)) {
     if (!matchesReview(mark, filter)) continue;
@@ -173,7 +176,7 @@ function CourseFigure({
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const anchorName = `--study-spot-${rawId}`;
   const popoverId = `study-rate-${rawId}`;
-  const src = `/irudiak-pdf/${id}.jpg`;
+  const src = `/irudiak-pdf/${id}.jpg${attempt ? `?retry=${attempt}` : ''}`;
 
   useEffect(() => {
     let live = true;
@@ -265,7 +268,7 @@ function CourseFigure({
         {/* The original PDF raster contains both the illustration and the printed annotations. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={attempt ? `${src}?retry=${attempt}` : src}
+          src={src}
           alt={title}
           draggable={false}
           style={{ width: percent(1 / width), left: percent(-left / width), top: percent(-top / height) }}
@@ -274,6 +277,7 @@ function CourseFigure({
           onLoad={event => setImageSize([event.currentTarget.naturalWidth, event.currentTarget.naturalHeight])}
           onError={() => setFailed(true)}
         />
+        {imageSize && <EmptyLineCover page={id} src={src} width={imageSize[0]} height={imageSize[1]} crop={crop} />}
         {!imageSize && <span className={styles.loading} role="status">Irudia kargatzen…</span>}
         {showSpots && visibleLines.map(({ line, index }) => {
           const x0 = Math.max(line.x, left);
@@ -423,8 +427,8 @@ export function CourseFigures() {
   const document = documents[doc];
   const id = pageId(doc, page);
   const panels = panelsFor(id);
-  const first = page === 1 && panel === 0;
-  const last = page === document.pages && panel === panels.length - 1;
+  const first = page === document.firstPage && panel === 0;
+  const last = page === document.lastPage && panel === panels.length - 1;
   const { marks, known, pending } = progress ?? emptyFigureProgress;
   const progressReady = progress !== null;
   const needsMigration = Object.hasOwn(pending, id);
@@ -519,7 +523,7 @@ export function CourseFigures() {
       return;
     }
     const nextPage = page + direction;
-    if (nextPage < 1 || nextPage > document.pages) return;
+    if (nextPage < document.firstPage || nextPage > document.lastPage) return;
     selectFigure({ doc, page: nextPage, panel: direction > 0 ? 0 : panelsFor(pageId(doc, nextPage)).length - 1 });
   }
 
@@ -587,7 +591,10 @@ export function CourseFigures() {
         <div className={styles.filters}>
           <label>
             <span>Dokumentua</span>
-            <select className="study-select" title={document.title} disabled={focus} value={doc} onChange={event => selectFigure({ doc: Number(event.target.value), page: 1, panel: 0 })}>
+            <select className="study-select" title={document.title} disabled={focus} value={doc} onChange={event => {
+              const next = Number(event.target.value);
+              selectFigure({ doc: next, page: documents[next].firstPage, panel: 0 });
+            }}>
               {documents.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
             </select>
             <b className={styles.documentName} aria-hidden="true">{document.title}</b>
@@ -595,7 +602,10 @@ export function CourseFigures() {
           <label>
             <span>PDFko orria</span>
             <select className="study-select" disabled={focus} value={page} onChange={event => selectFigure({ doc, page: Number(event.target.value), panel: 0 })}>
-              {Array.from({ length: document.pages }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
+              {Array.from({ length: document.lastPage - document.firstPage + 1 }, (_, index) => {
+                const number = document.firstPage + index;
+                return <option key={number} value={number}>{number}</option>;
+              })}
             </select>
           </label>
         </div>

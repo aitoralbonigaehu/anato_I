@@ -1,10 +1,13 @@
 import { add, cross, dot, len, mix3, mul, norm, sub, type M4, type V3 } from '@/lib/three-d/math';
 import { blob, curve3, grid, merge, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
+import { bitsMesh, type Bit } from '@/lib/three-d/cell-batch';
 import { partition, smin, surfaceMesh } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { C } from '@/lib/sim/palette';
+import { coronaCut, corticalSection, membrane, ooplasm, zonaCut } from './fertilization-cut';
+import { blastocoelCut, trophoblastCut } from './blastocyst-cut';
 
 /**
  * Topic 1 in 3D (notes 4.3–4.5): one conceptus from the zygote to implantation, so the three stages are one
@@ -83,6 +86,8 @@ export const CP0: ConceptusPose = {
 export const FERT0: ConceptusPose = { ...CP0, pronuclei: 0, cut: 1, corona: 1, sperm: 1, swim: 0, enter: 0, cortical: 0, meiosis: 0, pnMeet: 0 };
 
 export interface ConceptusOpts {
+  /** Smaller moving cells on the whole-tract view use a separate level of detail. */
+  onRoute?: boolean;
   dim?: { ids: readonly string[]; k: number } | null;
 }
 
@@ -108,12 +113,12 @@ export const CC = {
   artery: '#d4434f',
   lumen: '#cf8fa0',
   corona: '#cbbff7',
-  coronaDeep: '#7a6cc0',
+  coronaDeep: '#6756a0',
   coronaHaze: '#b9a6f5',
   zonaFert: '#e0566b',
   head: '#e6eeff',
   acrosome: '#7dd3fc',
-  enzyme: '#fde68a',
+  enzyme: '#78efff',
   granule: '#f7c948',
   spindle: '#efe4ff',
   chromo: '#8b5cf6',
@@ -494,7 +499,9 @@ function sectionCell(pack: number, index: number, pressure: number, h: number, n
 function shell(key: string, ro: number, ri: number, zc: number, bumps: readonly V3[] | null, amp: number, fine = true) {
   const tm = Math.acos(Math.max(-1, Math.min(1, -zc / ro)));
   const tmi = Math.acos(Math.max(-1, Math.min(1, -zc / ri)));
-  const nu = fine ? 72 : 20, nv = fine ? 36 : 10;
+  // The faint halo has no relief. Preserve its circular outline and
+  // spend the fine latitude grid on surfaces that actually carry detail.
+  const nu = fine ? 104 : 20, nv = fine ? (key === 'w1-haze' ? 14 : 36) : 10;
   const bump = (d: V3) => {
     if (!bumps || amp <= 0) return 1;
     let m1 = -2, m2 = -2;
@@ -527,7 +534,9 @@ function shell(key: string, ro: number, ri: number, zc: number, bumps: readonly 
         // Set the broad part of the lip slightly behind the rounded cells.
         // Both margins still meet their respective surfaces on the plane.
         const recess = relief ? Math.max(0, ro - ri - TROPH_T) * 0.24 : 0;
-        return grid(nu, recess > 1e-5 ? 4 : 1, (u, v) => {
+        // A disc needs a sample away from its collapsed central ring
+        // for grid() to orient the cap toward the viewer during the cut.
+        return grid(nu, recess > 1e-5 ? 4 : ai === 0 ? 2 : 1, (u, v) => {
           const a = u * Math.PI * 2;
           if (relief) {
             const p = mix3(sph(ri, tmi, a, innerSide), sph(ro, tm, a, 1), v);
@@ -650,13 +659,24 @@ const ARTERIES = [-3.05, -0.85, 0.95, 3.05].map((x0, i) =>
   ),
 );
 
+// The same glands and vessels stay fixed behind the deforming epithelium.
+let glands: ReturnType<typeof tubeParts>[] | undefined;
+let arteries: ReturnType<typeof tubeParts>[] | undefined;
+const glandProfiles = () => glands ??= GLANDS.map(g => tubeParts(g, {
+  radius: (u: number) => 0.075 * (1 - 0.25 * u), ref:[0,0,1], sides:10, capStart:true, capEnd:true,
+}));
+const arteryProfiles = () => arteries ??= ARTERIES.map(a => tubeParts(a, {
+  radius: () => 0.06, ref:[0,0,1], sides:10, capStart:true, capEnd:true,
+}));
+
 // ———————————————————————————— fertilization: the corona, the sperm, the granules ————————————————————————————
 
 /** Where the winning sperm comes in (upper left, in the cut's plane) and where the others are held. */
 const WIN: V3 = norm([-0.87, 0.49, 0]);
 const OTHERS: { d: V3; h: number }[] = [35, 78, 112, 205, 248, 292, 333].map((deg, k) => {
   const a = (deg * Math.PI) / 180;
-  const z = -0.08 - 0.22 * hash(k + 70);
+  // Two sperm on the exposed plane make the block at the zona visible.
+  const z = k === 3 || k === 6 ? 0.061 : -0.08 - 0.22 * hash(k + 70);
   return { d: norm([Math.cos(a), Math.sin(a), z]), h: hash(k + 90) };
 });
 
@@ -678,14 +698,12 @@ const CORONA: { d: V3; r: number; size: V3; k: number }[] = (() => {
   return out;
 })();
 
-/** The cortical granules: under the oocyte's membrane all round. */
-const GRANULES: V3[] = Array.from({ length: 90 }, (_, k) => {
-  const n = 90;
-  const y = 1 - (2 * (k + 0.5)) / n;
-  const r = Math.sqrt(1 - y * y);
-  const a = k * Math.PI * (3 - Math.sqrt(5)) + 0.4;
-  return [r * Math.cos(a), y, r * Math.sin(a)];
-});
+/** The distant cells in the opened oocyte are static; they share a single draw. */
+function coronaBack(hit: boolean) {
+  return cachedMesh('w1-corona-back',[Number(hit)], () => merge(CORONA.filter(c => c.d[2] < -0.07).map(cell =>
+    blob({ center: mul(cell.d,cell.r), radii: cell.size, axes: bodyFrame(cell.d),
+      rings: hit ? 3 : 5, sides: hit ? 5 : 10 }))));
+}
 
 /** The oocyte's radius (the zygote's: generation 0). */
 const OOCYTE_R = 0.79;
@@ -738,7 +756,10 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   // Where the conceptus is: under the wall, rising to it, then pressed into it.
   const cy = lerp(0, WALL_Y - R - 0.01, ss(0, 1, pose.rise)) + 0.3 * implant;
   const at = (p: V3): V3 => [p[0], p[1] + cy, p[2]];
-  const fine = UNIT(true), coarse = UNIT(false);
+  const coarse = UNIT(false);
+  const fine = o.onRoute && !wall
+    ? cachedMesh('w1t-unit-cell', [], () => blob({ center:[0,0,0], radii:[1,1,1], rings: 11, sides: 16 }))
+    : UNIT(true);
   // How far the cut has come (0 whole … 1 through the middle): what sits inside the cell comes to the cut face.
   const ck = clamp01((1.2 - zc) / 1.2);
   const deep = 1 - ck;
@@ -746,12 +767,12 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   const eggId = pose.meiosis < 0.5 ? 'obozito-sekundarioa' : pose.pnMeet < 0.95 ? 'obulua' : 'zigotoa';
   /** An item outside the conceptus proper (the sperm): not framed with it. */
   const free = (key: string, id: string, groups: string[], c: V3, r: V3, axes: readonly [V3, V3, V3], color: string, deepC: string, extra: Partial<Item3> = {}) =>
-    items.push({ key, id, groups, mesh: fine, hit: coarse, matrix: placeM(at(c), axes, r), color, deep: deepC, tissue: 'epithelium', ...extra, opacity: (extra.opacity ?? 1) * fade(id, groups) });
+    items.push({ key, id, instanceGroup: id, groups, mesh: fine, hit: coarse, matrix: placeM(at(c), axes, r), color, deep: deepC, tissue: 'epithelium', ...extra, opacity: (extra.opacity ?? 1) * fade(id, groups) });
   const sphereItem = (key: string, id: string, groups: string[] | undefined, c: V3, r: number | V3, axes: readonly [V3, V3, V3], color: string, deep: string, extra: Partial<Item3> = {}) => {
     const rr: V3 = typeof r === 'number' ? [r, r, r] : r;
     const op = extra.opacity === undefined ? 1 : extra.opacity * fade(id, groups);
     const mesh = Math.max(...rr) < 0.09 ? coarse : fine;
-    items.push({ key, id, groups: [...(groups ?? []), 'kontzeptua'], mesh, hit: coarse, matrix: placeM(at(c), axes, rr), color, deep, tissue: 'epithelium', ...extra, opacity: op });
+    items.push({ key, id, instanceGroup: id, groups: [...(groups ?? []), 'kontzeptua'], mesh, hit: coarse, matrix: placeM(at(c), axes, rr), color, deep, tissue: 'epithelium', ...extra, opacity: op });
   };
 
   // ———— the cells ————
@@ -834,7 +855,13 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
           const S = shell('w1-oocyte', r, 0.004, zc, null, 0, true);
           const m = placeM(at(centre), AX, [1, 1, 1]);
           items.push({ key: 'oocyte-back', id, groups: [...groups, 'kontzeptua'], mesh: S.outer, matrix: m, color: CC.cell, deep: CC.cellDeep, tissue: 'epithelium', opacity: 1, calm: true });
-          if (S.rim) items.push({ key: 'oocyte-face', id, groups: [...groups, 'kontzeptua'], mesh: S.rim, matrix: m, color: CC.oocyteFace, deep: CC.cellDeep, tissue: 'epithelium', opacity: 1, outline: false, calm: true });
+          if (S.rim) items.push({ key: 'oocyte-face', id, groups: [...groups, 'kontzeptua'], mesh: zc===0 ? ooplasm() : S.rim, hit: S.rim, matrix: m, color: CC.oocyteFace, deep: '#bc756d', tissue: 'epithelium', opacity: 1, outline: false, calm: true });
+          if (zc === 0) {
+            const edge = membrane(pose.enter);
+            items.push({ key:'oolemma', id, groups:[...groups,'kontzeptua'], mesh:edge.mesh, matrix:m,
+              color:'#ffe0ad', deep:'#be6959', tissue:'membrane', thin:0.65, outline:false, calm:true });
+            if (pose.enter >= 1.9) pts['ernalkuntza'] = at(edge.at);
+          }
           continue;
         }
         if (packed) {
@@ -927,6 +954,15 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
       add3('troph-bottom', C3.bottom, 'trofoblastoa', ['blastozistoa', 'mutur-anenbrionarioa']);
       add3('troph-in', S.inner, 'trofoblastoa', ['blastozistoa']);
       if (S.rim) add3('troph-rim', S.rim, 'trofoblastoa', ['blastozistoa'], mixHex(CC.trophDeep, '#000000', 0.2));
+      if (zc === 0 && sink > 0) {
+        const face = trophoblastCut(BLAST_R, lining);
+        const profile = (key:string, mesh:Mesh, color:string, deep:string) => items.push({
+          key, mesh, matrix, color, deep, id:'trofoblastoa', groups:['blastozistoa','kontzeptua'],
+          tissue:'epithelium', opacity:ss(0,0.65,sink), outline:false, calm:true,
+        });
+        profile('troph-cut-cells', face.cells, '#87e7b6', '#449e72');
+        profile('troph-cut-nuclei', face.nuclei, '#398067', '#194934');
+      }
     }
     // Implantation: trophoblast cells push in between the epithelial cells round the embryonic pole.
     if (implant > 0.01) {
@@ -942,12 +978,12 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     }
     // Name points: the trophoblast on the cut rim at the right, the embryoblast's middle, the poles.
     const ra = Math.sqrt(Math.max(0, ((wallRadius + lumen) * 0.5) ** 2 - zc * zc));
-    pts['trofoblastoa'] = at([ra * 0.94, -ra * 0.34, zc + 0.005]);
+    pts['trofoblastoa'] = at([ra * 0.94, -ra * 0.34, zc + 0.024]);
     pts['blastozistoa'] = at([-ra * 0.7, -ra * 0.72, zc + 0.005]);
     const icm = ICM_TARGET[0];
     pts['enbrioblastoa'] = at([icm[0] + ICM_R * 0.45, icm[1], Math.min(zc, icm[2] + ICM_R * 0.89)]);
-    pts['mutur-enbrionarioa'] = at([-0.36, R - TROPH_T * 0.5, Math.max(-0.2, zc - 0.25)]);
-    pts['mutur-anenbrionarioa'] = at([0.28, -(R - TROPH_T * 0.5), Math.max(-0.2, zc - 0.25)]);
+    pts['mutur-enbrionarioa'] = at([-ra * 0.22, ra * 0.97, zc + 0.018]);
+    pts['mutur-anenbrionarioa'] = at([ra * 0.16, -ra * 0.987, zc + 0.018]);
   }
 
   // Batch profiles by selectable mass. No separate objects for individual nuclei.
@@ -976,7 +1012,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   }
   if ((sp > 0.01 && e >= 2) || (sp <= 0.01 && pnK * pnFade > 0.01)) {
     const inside = ss(2, 3, e);
-    const c = e < 3 ? mix3(mul([WIN[0], WIN[1], 0], OOCYTE_R - 0.03), M0, inside) : mix3(M0, M1, meet);
+    const c = e < 3 ? mix3(add(mul(WIN, OOCYTE_R + 0.06), [0,0,0.035*ck]), M0, inside) : mix3(M0, M1, meet);
     const k = pnK;
     const head = k < 0.3 && sp > 0.01;
     const col = mixHex(CC.head, CC.male, k);
@@ -992,7 +1028,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     if (pb1[2] <= zc + 0.01) sphereItem('pb0', 'gorpuskulu-polarrak', undefined, pb1, [0.07, 0.055, 0.07], AX, CC.polar, mixHex(CC.polar, '#7a4a44', 0.6), { opacity: pol, calm: true, outline: false });
     // The second buds off the animal pole as meiosis II ends.
     if (mb > 0.02 && pb2[2] <= zc + 0.01) sphereItem('pb1', 'gorpuskulu-polarrak', undefined, mix3(mul(POLE, 0.72), pb2, mb), mul([0.07, 0.055, 0.07], lerp(0.45, 1, mb)) as V3, AX, CC.polar, mixHex(CC.polar, '#7a4a44', 0.6), { opacity: pol, calm: true, outline: false });
-    pts['gorpuskulu-polarrak'] = at(add(pb1, [0, 0.03, 0.05 * deep + 0.03]));
+    pts['gorpuskulu-polarrak'] = at(add(mb > 0.25 ? mix3(mul(POLE, 0.72), pb2, mb) : pb1, [0, 0.015, 0.05 * deep + 0.03]));
   }
 
   // ———— fertilization: the spindle of meiosis II, the cortical granules, the corona and the sperm ————
@@ -1014,29 +1050,17 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     }
   }
   const cg = clamp01(pose.cortical);
-  if (sp > 0.01 && cg < 0.99) {
-    // On the cut face, round under the membrane; out to it and gone as they release.
-    GRANULES.forEach((d, k) => {
-      const c = mul(d, lerp(0.705 + 0.03 * hash(k + 5), 0.775, ss(0, 0.55, cg)));
-      const r = 0.024 * (0.75 + 0.5 * hash(k + 9)) * (1 - ss(0.45, 0.95, cg)) * sp;
-      if (r < 0.004 || c[2] > zc + 0.01) return;
-      sphereItem(`gran-${k}`, 'erreakzio-kortikala', ['ernalkuntza'], c, r, AX, CC.granule, darker(CC.granule, 0.5), { outline: false, calm: true });
-    });
-    const g = GRANULES[Math.round(GRANULES.length * 0.58)];
-    if (cg < 0.6) pts['erreakzio-kortikala'] = at([g[0] * 0.72, g[1] * 0.72, zc + 0.03]);
-  }
-  // What the granules release: a bright layer on the zona's inside (the zona closes to the other sperm).
-  const rel = ss(0.45, 1, cg) * sp * clamp01(pose.zona);
-  if (rel > 0.01) {
-    const S = shell('w1-release', ZONA_IN, ZONA_IN - 0.028, zc, null, 0, true);
-    const m = placeM([0, cy, 0], AX, [1, 1, 1]);
-    const base = { id: 'erreakzio-kortikala', groups: ['ernalkuntza', 'kontzeptua'], matrix: m, color: CC.granule, deep: darker(CC.granule, 0.45), tissue: 'membrane' as const, outline: false };
-    items.push({ key: 'release-in', mesh: S.inner, ...base, opacity: 0.45 * rel * fade('erreakzio-kortikala') });
-    if (S.rim) items.push({ key: 'release-rim', mesh: S.rim, ...base, opacity: 0.9 * rel * fade('erreakzio-kortikala') });
-    if (cg >= 0.6) {
-      const a = (-140 * Math.PI) / 180;
-      pts['erreakzio-kortikala'] = at([Math.cos(a) * (ZONA_IN - 0.014), Math.sin(a) * (ZONA_IN - 0.014), zc + 0.006]);
-    }
+  if (sp > 0.01 && zc === 0) {
+    const { trace, granules, contents, anchor } = corticalSection(cg);
+    const release = (key: string, mesh: Mesh | null, color: string) => {
+      if (!mesh?.idx.length) return;
+      items.push({key, mesh, id:'erreakzio-kortikala', groups:['ernalkuntza','kontzeptua'],
+        matrix:sphereM(at([0,0,0]),1), color, deep:'#c48727', tissue:'epithelium', outline:false, calm:true, opacity:sp});
+    };
+    release('cortical-granules', granules, CC.granule);
+    release('cortical-contents', contents, '#fff3a7');
+    release('release-rim', trace, '#fed35b');
+    pts['erreakzio-kortikala'] = at(anchor);
   }
 
   // The sperm: where the winner's head is, and the others held at the zona.
@@ -1046,7 +1070,21 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   const side0 = norm(cross([0, 0, 1], WIN));
   const winHead: V3 | null = sp > 0.01 && e < 2 ? add(add(mul(WIN, rW), mul(side0, weave)), [0, 0, 0.035 * ck]) : null;
   const co = clamp01(pose.corona);
-  if (co > 0.01) {
+  if (co > 0.01 && zc === 0) {
+    // Anatomical cut profiles stay in front. Their nuclei are a separate
+    // batch, so neither the outer layer nor its nuclei need 100+ calls.
+    const addCorona = (key: string, mesh: Mesh, colour: string, hit?: Mesh) => {
+      items.push({key, id:'koroa-erradiatua', groups:['ernalkuntza','kontzeptua'], mesh, hit, matrix:sphereM(at([0,0,0]),1),
+        color:colour, deep:darker(colour,0.46), tissue:'epithelium', opacity:co, calm:true, outline:false});
+    };
+    addCorona('cor-back',coronaBack(false),CC.coronaDeep,coronaBack(true));
+    for (const moving of [false,true]) {
+      const row = coronaCut(e, moving);
+      addCorona('cor-cut-'+Number(moving),row.cells,'#c7bbe9');
+      addCorona('cor-nuclei-'+Number(moving),row.nuclei,'#7151ab');
+      if (moving) pts['koroa-erradiatua'] = at(winHead && e < 1.6 ? row.anchor : [0.83,-0.73,0.02]);
+    }
+  } else if (co > 0.01) {
     let named = false;
     // While the winner is in the corona the name sits on a cell beside it (the close-up frames only that).
     const near = winHead && e < 1.6 ? add(mul(WIN, 1.3), mul(side0, -0.26)) : null;
@@ -1087,7 +1125,9 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
   if (sp > 0.01) {
     const sperm = (key: string, groups: string[], H: V3, fwd: V3, acro: number, phase: number, tail: number, first: boolean) => {
       const fr = bodyFrame(fwd);
-      const op = { opacity: sp };
+      // Keep the full mesh for the entering head and acrosome. The other
+      // seven are peripheral, and share the smaller sphere used for picking.
+      const op = { opacity: sp, mesh: key === 'win' ? fine : coarse };
       if (first) {
         // Past the zona the winner's head is the one inside (pn-m): only what stays outside is drawn here.
         if (!(key === 'win' && e >= 2)) free(`${key}-head`, 'espermatozoidea', groups, H, [0.056, 0.095, 0.03], fr, CC.head, darker(CC.head, 0.5), { ...op, outline: false, calm: true });
@@ -1102,21 +1142,33 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     // The others: up to the corona with the winner, then held in it and on the zona.
     OTHERS.forEach((o, k) => {
       const held = ss(0, 1.5, e);
-      const r = lerp(lerp(2.95 + 0.3 * o.h, 1.5 + 0.06 * o.h, swim), 1.07 + 0.04 * o.h, held);
+      const r = lerp(lerp(2.95 + 0.3 * o.h, 1.5 + 0.06 * o.h, swim), 1.1 + 0.03 * o.h, held);
       const H = mul(o.d, r);
+      if (k === 3 && e >= 3 && cg > 0) pts['espermatozoidea'] = at(H);
       sperm(`sp${k}`, ['ernalkuntza'], H, mul(o.d, -1), 1 - ss(0.8, 1, held), swim * 3 + held * 2 + o.h, 1, true);
     });
     // The winner.
     // The acrosome breaks open at the zona; its inner membrane stays on the head until the membranes fuse.
     const acro = 1 - 0.75 * ss(1.04, 1.55, e) - 0.25 * ss(2.0, 2.4, e);
-    const H = winHead ?? mul(WIN, OOCYTE_R + 0.06);
+    const H = winHead ?? mix3(add(mul(WIN, OOCYTE_R + 0.06), [0,0,0.035*ck]), M0, ss(2,3,e));
     pts['sperm-head'] = at(H);
     const tail = 1 - ss(2.05, 2.7, e);
     sperm('win', ['ernalkuntza', ...(e < 1.02 ? ['kapazitazioa'] : [])], H, mul(WIN, -1), acro, swim * 3 + e * 4, tail, e < 2 || acro > 0.02);
     if (acro > 0.05) pts['akrosoma'] = at(add(add(H, mul(WIN, -0.05)), [0, 0, 0.03]));
     if (winHead) {
       pts['espermatozoidea'] = at(add(winHead, mul(side0, -0.05)));
-      if (e < 1.02) pts['kapazitazioa'] = at(add(winHead, mul(WIN, 0.2)));
+      if (e < 1.02) {
+        const loss = ss(0,0.68,e);
+        const coat = add(winHead,mul(WIN,-0.062));
+        if (loss < 0.99) for (let k=-3;k<=3;k++) {
+          const a=k*0.42;
+          const r=0.066+loss*(0.035+0.012*Math.cos(k));
+          const pos=add(add(coat,mul(side0,r*Math.sin(a))),mul(WIN,-r*Math.cos(a)));
+          free('coat-'+k,'kapazitazioa',['ernalkuntza'],pos,[0.009,0.009,0.009],AX,'#ffe690','#c39255',
+            {opacity:1-loss,outline:false,calm:true});
+        }
+        pts['kapazitazioa'] = at(add(coat,mul(side0,0.05)));
+      }
     }
     // The acrosome's enzymes: a little cloud ahead of the head as it meets the zona.
     const enz = ss(1.0, 1.2, e) * (1 - ss(1.9, 2.05, e));
@@ -1129,7 +1181,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
       pts['akrosoma-erreakzioa'] = at(add(base, [0, 0, 0.03]));
     }
     // Where the membranes fuse.
-    if (e >= 1.9) pts['ernalkuntza'] = at(add(mul(WIN, OOCYTE_R), [0, 0, 0.03]));
+    if (e >= 1.9 && !pts['ernalkuntza']) pts['ernalkuntza'] = at(add(mul(WIN, OOCYTE_R), [0, 0, 0.03]));
   }
 
   // ———— the zona pellucida ————
@@ -1148,7 +1200,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     const base = { id: 'mintz-peluzidoa', groups: ['kontzeptua'], matrix: placeM([dx, cy, 0], AX, [1, 1, 1]), color: zcol, deep: darker(zcol, 0.45), tissue: 'membrane' as const, thin: 0.6, outline: zonaK > 0.14, calm: fz > 0.5 };
     items.push({ key: 'zona-out', mesh: S.outer, ...base, opacity: lerp(zo, 0.42, fz) * fade('mintz-peluzidoa') });
     items.push({ key: 'zona-in', mesh: S.inner, ...base, opacity: lerp(zo * 0.6, 0.3, fz) * fade('mintz-peluzidoa'), outline: false });
-    if (S.rim) items.push({ key: 'zona-rim', mesh: S.rim, ...base, opacity: Math.min(1, lerp(zo * 1.8, 0.95, fz)) * fade('mintz-peluzidoa'), outline: false });
+    if (S.rim) items.push({ key: 'zona-rim', mesh: fz > 0.01 && zc === 0 ? zonaCut(e,cg) : S.rim, ...base, opacity: Math.min(1, lerp(zo * 1.8, 0.95, fz)) * fade('mintz-peluzidoa'), outline: false });
     // At the cut, follow the remaining coat. During fertilization stay beside the sperm.
     const crossing = clamp01(pose.sperm) > 0.01 && pose.enter > 0.6 && pose.enter < 2.3 && pose.cortical < 0.05;
     const a = crossing ? Math.atan2(WIN[1], WIN[0]) - 0.32 : -Math.PI * (wall > 0 ? 0.64 : 0.27);
@@ -1168,6 +1220,16 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
       const S = shell('w1-cavity', ri, ri * 0.999, zc, null, 0, false);
       items.push({ key: 'cavity', id: 'blastozelea', groups: ['blastozistoa', 'kontzeptua'], mesh: S.inner, hit: S.inner, matrix: placeM([0, cy - offset, 0], AX, [1, 1, 1]), color: CC.fluid, deep: darker(CC.fluid, 0.4), tissue: 'membrane', opacity: 0.28 * cav * fade('blastozelea', ['blastozistoa']), outline: false, thin: 0.5 });
       pts['blastozelea'] = at([0.12, -0.22, Math.min(zc - 0.4 * ri, -0.15)]);
+    }
+    if (zc === 0 && blast > 0.64 && fl > 0.55) {
+      const fill = ss(0.64, 0.87, blast);
+      items.push({
+        key:'blastocoel-window',id:'blastozelea',groups:['blastozistoa','kontzeptua'],
+        mesh:blastocoelCut(),matrix:sphereM(at([0,0,0]),lumen),
+        color:'#96d8ee',deep:'#3b779d',tissue:'membrane',outline:false,calm:true,
+        opacity:0.86*fill,
+      });
+      if (fill > 0.95) pts['blastozelea'] = at([0, -0.15*lumen, -0.155*lumen]);
     }
     if (ck > 0.95 && fl <= 0.5 && POCKETS.length) {
       // Separate spaces only need scaled instances; no surface extraction
@@ -1217,13 +1279,13 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     const sites = [-0.32, 0, 0.32];
     for (const nuclei of [false, true]) {
       const key = nuclei ? 'w-nuclei' : 'w-columns';
-      const strip = cachedMesh(key, [im], () => merge(Array.from({ length: 110 }, (_, j) => {
+      const strip = cachedMesh(key, [im], () => bitsMesh(Array.from({ length: 110 }, (_, j): Bit => {
         const x = (j - 54.5) * 0.08;
         const gap = sites.reduce((sum, centre) => sum + Math.sign(x - centre) * Math.max(0, 1 - Math.abs(x - centre) / 0.16), 0);
         const shifted = x + 0.049 * gap * im;
-        return blob({ center: [shifted, sY(shifted, 0) + EPI * 0.53, nuclei ? 0.029 : 0],
-          radii: nuclei ? [0.015, 0.024, 0.01] : [0.039, 0.059, 0.032], rings: 6, sides: 10 });
-      })));
+        return { c: [shifted, sY(shifted, 0) + EPI * 0.53, nuclei ? 0.029 : 0],
+          r: nuclei ? [0.015, 0.024, 0.01] : [0.039, 0.059, 0.032], a: 0 };
+      }), 5, 10, true, nuclei ? 0 : 0.48)!);
       items.push(base(key, 'endometrio-epitelioa', epiG, strip, nuclei ? '#953665' : '#f6a4ad', nuclei ? '#502342' : '#ba5969'));
     }
     if (im > 0) {
@@ -1237,8 +1299,8 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     items.push(base('w-myo', 'miometrioa', undefined, layerBox('w1-myo', mY, pY, []), CC.myo, darker(CC.myo, 0.5), { ground: true, tissue: 'muscle' }));
     items.push(base('w-peri', 'perimetrioa', undefined, layerBox('w1-peri', pY, tY, []), CC.peri, darker(CC.peri, 0.45), { ground: true, tissue: 'membrane' }));
     items.push(base('w-top', 'perimetrioa', undefined, sheetY('w1-top', tY, [0, 10, 0], [], 16, 8), CC.peri, darker(CC.peri, 0.45), { ground: true, tissue: 'membrane' }));
-    GLANDS.forEach((g, k) => items.push({ key: `w-gland-${k}`, id: 'umetoki-guruina', groups: ['endometrioa'], ...tubeParts(g, { radius: (u: number) => 0.075 * (1 - 0.25 * u), ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }), color: CC.gland, deep: darker(CC.gland, 0.5), tissue: 'epithelium', opacity: wall, ground: true }));
-    ARTERIES.forEach((a, k) => items.push({ key: `w-art-${k}`, id: 'amaren-odol-hodiak', groups: ['endometrioa'], ...tubeParts(a, { radius: () => 0.06, ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }), color: CC.artery, deep: darker(CC.artery, 0.5), tissue: 'vessel', opacity: wall, ground: true }));
+    glandProfiles().forEach((g, k) => items.push({ key: `w-gland-${k}`, id: 'umetoki-guruina', groups: ['endometrioa'], ...g, color: CC.gland, deep: darker(CC.gland, 0.5), tissue: 'epithelium', opacity: wall, ground: true }));
+    arteryProfiles().forEach((a, k) => items.push({ key: `w-art-${k}`, id: 'amaren-odol-hodiak', groups: ['endometrioa'], ...a, color: CC.artery, deep: darker(CC.artery, 0.5), tissue: 'vessel', opacity: wall, ground: true }));
     // The uterine cavity: the space under the epithelium (a faint glow, not a solid).
     const lumen = cachedMesh('w1-lumen', [], () => merge([
       grid(8, 4, (u, v) => [lerp(-WX, WX, u), lerp(WALL_Y - 4.2, WALL_Y - 0.02, v), 0], [0, 0, 10]),

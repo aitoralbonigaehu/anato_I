@@ -5,6 +5,7 @@ import { GastrulationCells } from '@/components/scenes/week3/GastrulationCells';
 import { MesodermBothSagittal, MesodermBothTransverse, MesodermDorsal, MesodermSagittal, MesodermTransverse } from '@/components/scenes/week3/MesodermSpread';
 import { NotochordSagittal, NotochordTransverse } from '@/components/scenes/week3/Notochord';
 import { NB, NotochordCells } from '@/components/scenes/week3/NotochordCells';
+import { Notochord3D } from '@/components/scenes/week3/Notochord3D';
 import { Stage1Disc, Stage1Sagittal } from '@/components/scenes/week3/Stage1';
 import { Gastrulation3D } from '@/components/scenes/week3/Disc3D';
 import { quizB, stagesB, structuresB } from './week3b';
@@ -595,6 +596,14 @@ const stagesA: StageDef[] = [
     source: { file: FILE, section: '2. Notokordaren eraketa' },
     views: [
       {
+        id: '3d',
+        label: '3D eredua',
+        plane: 'sagitala',
+        description: 'Jarraitu nukleo horiari ebaki sagitaletik (A) zeharkakora (B). Biratu irudia plaka nola askatzen den ikusteko.',
+        scene: Notochord3D,
+        travel: false,
+      },
+      {
         id: 'zelulak',
         label: 'Zelulen bidaia',
         plane: 'sagitala',
@@ -639,7 +648,7 @@ const stagesA: StageDef[] = [
         at: NB.reach, notes: ['w3/2/p5/s3', 'w3/2/p7/s1-s2'],
         idea: 'Zutabea plaka prekordaleraino luzatzen da.',
         text: 'Zelula prenotokordalak plaka prekordalera iristean gelditzen dira (mintz bukofaringeoaren atzean). B mozketan, zutabearen muturra marra etena igarotzean agertu dira zelulak erdian.',
-        more: 'Liburu batzuek (Moore) zelula-zutabe honi «notokorda-prozesua» deitzen diote. Apunteek zuzenean zelula prenotokordalez hitz egiten dute; gauza bera da.',
+        more: 'Jarraitu zelula prenotokordalei erdiko marran zehar. Ektodermoaren eta endodermoaren artetik lamina prekordaleraino iristen dira.',
         focus: ['zelula-prenotokordalak', 'plaka-prekordala'],
       },
       {
@@ -667,9 +676,9 @@ const stagesA: StageDef[] = [
       },
       {
         at: NB.rod, notes: ['w3/2/p8/s2'],
-        idea: 'Plakako zelulak ugaldu, tolestu eta endodermotik askatzen dira: notokorda definitiboa.',
-        text: 'Zelula berriak agertzen dira eta plaka bera kiribiltzen da, zilindro trinko bat osatu arte. Zilindro hori endodermotik bereizi eta mesodermoaren mailara igotzen da.',
-        more: 'Apunteek «ugaldu eta askatu» diote. Plaka «tolesten» dela Moore-ren deskribapena da; irudian bi ideiak batera ikusten dira.',
+        idea: 'Plakako zelulak ugaldu eta endodermotik askatzean notokorda eratzen da.',
+        text: 'Zelula prenotokordalak endodermoko zelulen artean tartekatuta zeuden. Orain ugaldu eta geruza horretatik askatzen dira. Begiratu non geratzen den notokorda ektodermoarekiko eta endodermoarekiko.',
+        more: 'Jarraitu zelula berari zeharkako ebakian. Hasieran endodermoko zelulak ditu bi alboetan. Askatu ondoren notokordaren parte da.',
         focus: ['notokorda'],
         ask: {
           q: 'Zer ordena da zuzena?',

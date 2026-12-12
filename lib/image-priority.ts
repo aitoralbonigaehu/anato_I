@@ -14,7 +14,7 @@ import mapJson from '@/content/topic-figure-map.json';
 import linksJson from '@/content/belortzioak-links.json';
 import { BEL_PLATES } from '@/content/belortzioak';
 import { structKey } from '@/lib/belortzioak-structures';
-import { pageTopics } from '@/lib/course-doc-topics';
+import { coursePageTitle, pageTopics } from '@/lib/course-doc-topics';
 import { earlierPrintings } from '@/lib/image-carry';
 
 export const FIRST_TOPIC = 15;
@@ -37,7 +37,7 @@ export interface PriorityImage {
   title: string;
   /** What it shows, in plain words: its main structures (a course figure) or the plate's title. */
   name: string;
-  /** Where it comes from, short: "PDF · burua eta lepoa (2026–27), 7. or." */
+  /** Where it comes from, short: "PDF · Burua eta lepoa, 7. or." */
   source: string;
   topics: number[];
   /** 0–1, scaled within its kind. */
@@ -96,19 +96,22 @@ export function buildImagePriority(): PriorityImage[] {
     pdfRaw.push({ f, raw, why, topics });
   }
   const pdfMax = Math.max(...pdfRaw.map((x) => x.raw));
-  for (const { f, raw, why, topics } of pdfRaw)
+  for (const { f, raw, why, topics } of pdfRaw) {
+    const title = coursePageTitle(f.page, DOCS[f.doc].title);
+    const short = title.replace(/^Enbriologia · /, '');
     out.push({
       id: `pdf:${f.id}`,
       kind: 'pdf',
       ref: f.id,
-      title: `${DOCS[f.doc].title} · ${f.p}. orria`,
-      name: f.names.length ? [...new Set(f.names.map((n) => n.n.replace(/\s*\(.*?\)/g, '')))].slice(0, 3).join(', ') : `${DOCS[f.doc].title.replace(/^Enbriologia · /, '')}, ${f.p}. orria`,
-      source: `PDF · ${DOCS[f.doc].title.replace(/^Enbriologia · /, '')}, ${f.p}. or.`,
+      title: `${title} · ${f.p}. orria`,
+      name: f.names.length ? [...new Set(f.names.map((n) => n.n.replace(/\s*\(.*?\)/g, '')))].slice(0, 3).join(', ') : `${short}, ${f.p}. orria`,
+      source: `PDF · ${short}, ${f.p}. or.`,
       topics,
       score: Math.max(0, raw / pdfMax),
       why,
       sections: use.pdf.get(f.id) ?? [],
     });
+  }
 
   // Belortzioak figures: how much of each is topics 15+
   const belRaw: { id: string; title: string; raw: number; why: string[]; topics: number[] }[] = [];

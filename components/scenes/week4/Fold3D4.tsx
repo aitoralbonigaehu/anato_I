@@ -7,6 +7,9 @@ import { LOOK_V2 } from '@/lib/three-d/scene';
 import { MotionPath } from '@/components/kit/three/MotionPath';
 import { seg } from '@/lib/sim/anim';
 import { CAUDAL_SHUT, CRANIAL_SHUT, neuralDay, PORE_OPEN } from './neural-clock';
+import { foldLocator, LateralEdges } from './fold-locator';
+import { V0, vesicleModel, type VesiclePose } from './vesicle-model';
+import { brainCaliper, brainSection } from './vesicle-section';
 import { FC, FP0, GONE, WHOLE, foldLandmark, foldModel, type FoldOpts, type FoldPose } from './fold-model';
 
 /**
@@ -30,7 +33,7 @@ const AXES = {
 
 const cam = (yaw: number, elev: number, dist: number, target: V3 = [0, 0, 0]) => orbit(yaw, elev, dist, target, [0, 0]);
 
-const stage4 = (spec: Spec) => poseStage14<FoldPose, FoldOpts>({ right: [236, 468], look: LOOK_V2, fit: false, strictAnchors: true, axes: AXES, site: SITE4, ...spec }, (p, o) => foldModel(p, o), false, CONT4);
+const stage4 = (spec: Spec) => poseStage14<FoldPose, FoldOpts>({ right: [236, 468], look: { ...LOOK_V2, ao: 0.63, aoReach: 0.033, refineStill: true }, fit: false, strictAnchors: true, axes: AXES, site: SITE4, ...spec }, (p, o) => foldModel(p, o), false, CONT4);
 
 const KEY_LAYERS = [
   { color: FC.ecto, text: 'ektodermoa' },
@@ -57,8 +60,21 @@ export function foldTrail(p: FoldPose, cranial: boolean) {
 
 const FOLD: Spec = {
   S: S_FOLD,
+  section: foldLocator,
   over: (t, at, p) => {
-    if (t < S_FOLD[1] || t >= S_FOLD[3]) return null;
+    if (t < S_FOLD[1]) return <>
+      <LateralEdges at={at} pose={p} from={FP0} intro />
+      {[true, false].map((head) => <MotionPath key={String(head)} at={at} color="#ffe7a7"
+        points={Array.from({ length: 11 }, (_, i) => foldLandmark({ ...p,
+          head: p.head * i / 10, tail: p.tail * i / 10, lat: p.lat * i / 10,
+        }, head))} />)}
+    </>;
+    if (t >= S_FOLD[3] && t < S_FOLD[5]) {
+      return <g opacity={seg(t, 0.473, 0.499) * (1 - seg(t, 0.608, 0.65))}>
+        <LateralEdges at={at} pose={p} from={{ ...FP0, ...FOLD.steps[2].to }} intro={false} />
+      </g>;
+    }
+    if (t >= S_FOLD[3]) return null;
     const head = t < S_FOLD[2];
     const path = foldTrail(p, head);
     return <MotionPath at={at} points={path} track color={head ? '#ffb68f' : '#ffe294'} />;
@@ -77,14 +93,14 @@ const FOLD: Spec = {
         { id: 'tolestura-kraneokaudala', sub: 'burua eta buztana' },
         { id: 'tolestura-laterala', sub: 'alboko ertzak' },
       ],
-      note: 'Bi tolespenak ALDI BEREAN: buru-buztanak eta alboko ertzak bentralera doaz',
+      note: 'Bi tolespenak batera gertatzen dira. Burua, buztana eta alboko ertzak alde bentralera mugitzen dira.',
     },
     {
       to: { head: 0.66, tail: 0.46, lat: 0.46, neu: 0.6, som: 0.5, ves: 0.2, near: GONE },
       // Expose the heart before following its trajectory.
       cutFirst: 'near',
       run: [0.2, 0.7],
-      cam: cam(-84, 6, 5.8, [0, -0.5, -0.45]),
+      cam: cam(-86, 4, 3.23, [0, -0.67, -1.27]),
       glide: 0.042,
       dim: ['mintz-bukofaringeoa', 'bihotz-hodia', 'barrunbe-perikardikoa', 'aurreko-hestea'],
       names: [
@@ -98,8 +114,8 @@ const FOLD: Spec = {
     {
       to: { head: 0.72, tail: 0.74, lat: 0.56, neu: 0.72, som: 0.7, ves: 0.3 },
       run: [0.2, 0.85],
-      cam: cam(-98, 6, 6.3, [0, -0.65, 0.3]),
-      glide: 0.027,
+      cam: cam(-94, 3, 4.06, [0, -1.05, 1.57]),
+      glide: 0.042,
       dim: ['kloaka-mintza', 'alantoidea', 'finkapen-pedikulua', 'atzeko-hestea'],
       names: [
         { id: 'kloaka-mintza', from: 0.1 },
@@ -112,7 +128,7 @@ const FOLD: Spec = {
     {
       to: { ...trans(0.02), head: 0.76, tail: 0.78, lat: 0.74, neu: 0.85, som: 0.8 },
       run: [0.05, 0.9],
-      cam: cam(-16, 10, 4.9, [0, -0.4, 0]),
+      cam: cam(-7, 5, 3.55, [0, -0.43, 0]),
       glide: 0.06,
       dim: ['tolestura-laterala', 'paretako-orria', 'errai-orria'],
       names: [
@@ -126,7 +142,7 @@ const FOLD: Spec = {
     {
       to: { head: 0.9, tail: 0.9, lat: 0.9, neu: 0.95, som: 0.9, ves: 0.5 },
       run: [0.05, 0.85],
-      cam: cam(-18, 6, 6.6, [0, -0.95, 0]),
+      cam: cam(-7, 5, 6.22, [0, -1, 0]),
       glide: 0.06,
       dim: ['hodi-onfalomesenterikoa', 'bitelo-zaku-sekundarioa', 'erdiko-hestea'],
       names: [
@@ -154,7 +170,7 @@ const FOLD: Spec = {
       // First the cut slides to a level outside the navel (the amnion steps aside)…
       to: { ...trans(0.36), amn: 0 },
       run: [0, 1],
-      cam: cam(-14, 12, 3.1, [0, -0.22, 0.4]),
+      cam: cam(-7, 10, 2.64, [0, -0.24, 0.4]),
       glide: 0.025,
       dim: ['tolestura-laterala', 'paretako-orria', 'enbrioi-barruko-zeloma', 'erdiko-hestea'],
       names: [],
@@ -164,7 +180,7 @@ const FOLD: Spec = {
       // …then the edges meet in it.
       to: { head: 1, tail: 1, lat: 1, neu: 1, som: 1 },
       run: [0.02, 0.6],
-      cam: cam(-14, 12, 3.1, [0, -0.22, 0.4]),
+      cam: cam(-7, 10, 2.64, [0, -0.24, 0.4]),
       glide: 0.06,
       dim: ['tolestura-laterala', 'paretako-orria', 'enbrioi-barruko-zeloma', 'erdiko-hestea'],
       names: [
@@ -339,7 +355,7 @@ const NEUR: Spec = {
     {
       to: { ind: 0.98 },
       run: [0.1, 1],
-      cam: cam(-10, 24, 3.2, [0, 0.12, 0.3]),
+      cam: cam(-6, 17, 2.33, [0, 0.08, 0.3]),
       dim: ['notokorda', 'plaka-neurala'],
       names: [
         { id: 'notokorda', sub: 'seinaleak gorantz' },
@@ -387,7 +403,7 @@ const NEUR: Spec = {
     {
       to: { near: 0.0, far: 0.0, crest: 0.3 },
       run: [0.02, 0.6],
-      cam: cam(-8, 14, 1.9, [0, 0.0, 0.0]),
+      cam: cam(-3, 8, 1.23, [0, 0.025, 0.0]),
       glide: 0.03,
       dim: ['gandor-neurala'],
       names: [
@@ -399,7 +415,7 @@ const NEUR: Spec = {
     {
       to: { neu: 0.82, crest: 0.42 },
       run: [0.05, 0.6],
-      cam: cam(-16, 22, 2.1, [0, 0.02, -0.05]),
+      cam: cam(-6, 13, 1.33, [0, 0.025, 0]),
       glide: 0.05,
       dim: ['hodi-neurala', 'azaleko-ektodermoa'],
       names: [
@@ -412,7 +428,7 @@ const NEUR: Spec = {
     {
       to: { crest: 1, lat: 0.34 },
       run: [0.22, 0.87],
-      cam: cam(-8, 12, 1.8, [0, -0.02, 0.0]),
+      cam: cam(-3, 8, 1.32, [0, 0, 0.0]),
       glide: 0.05,
       dim: ['gandor-neurala'],
       names: [
@@ -450,64 +466,69 @@ export const Neurulation3D = Object.assign(stage4(NEUR), { modelDay: neuralDay }
 
 // ———————————————————————————— the brain vesicles ————————————————————————————
 
-const KEY_BRAIN = [
-  { color: '#4f8df0', text: 'prosentzefaloa' },
-  { color: '#58b4e8', text: 'mesentzefaloa' },
-  { color: '#8a7cf0', text: 'erronbentzefaloa' },
-  { color: FC.neural, text: 'ornomuina' },
-] as const;
-
 export const S_VES = [0, 0.08, 0.24, 0.4, 0.58, 0.75] as const;
 
-const VES: Spec = {
+const VES: StageSpec<VesiclePose,FoldOpts> = {
   S: S_VES,
-  pose: { ...FP0, head: 1, tail: 1, lat: 1, neu: 1, som: 1, amn: 0, glass: 0.4 },
+  pose: V0,
+  right: [221,465],
+  strictAnchors: true,
+  site: { key: 'vesicles4', place: SITE4.place },
+  axes: AXES,
+  look: {...LOOK_V2,ao:0.61,aoReach:0.032,refineStill:true},
+  fit: false,
+  over: brainCaliper,
+  section: brainSection,
   opts: {},
   arrive: 'Enbrioia tolestuta eta hodi neurala itxita: azala garden, hodia barruan',
-  caption: '28. eguneko enbrioia ezkerretik, gorputza gardena: hodi neural osoa',
-  key: KEY_BRAIN,
-  keyTitle: 'Hodi neurala',
+  caption: 'Hodi neurala · alde zefalikotik kaudalera',
   steps: [
     {
-      to: { glass: 1, ves: 0.45 },
+      to: { clear: 0.36, pro: 0.15, mes: 0.15, rhomb: 0.15 },
       run: [0, 1],
-      cam: cam(-76, 14, 4.8, [0, -0.5, 0]),
+      cam: cam(-75, 12, 4.52, [0, -0.5, -0.02]),
       names: [{ id: 'hodi-neurala', p: 'ornomuina' }],
       note: 'Hodi neural osoa enbrioiaren barruan; alde zefalikoa zabaltzen hasten da',
     },
     {
-      to: { ves: 1 },
-      run: [0, 0.5],
-      cam: cam(-72, 6, 3.7, [0, -0.5, -0.6]),
+      to: { pro: 1, clear: 0.68 },
+      run: [0, 0.75],
+      cam: cam(-71, 6, 2.84, [0, -0.731, -1.044]),
       glide: 0.05,
       dim: ['prosentzefaloa'],
       names: [{ id: 'prosentzefaloa', sub: 'aurreko entzefaloa', from: 0.1 }],
       note: 'Prosentzefaloa: zabalkuntzarik zefalikoena',
     },
     {
-      cam: cam(-92, 14, 3.6, [0, -0.45, -0.6]),
+      to: { mes: 1 },
+      run: [0,0.75],
+      cam: cam(-82, 9, 2.92, [0, -0.69, -1.05]),
       glide: 0.05,
       dim: ['mesentzefaloa'],
       names: [{ id: 'mesentzefaloa', sub: 'erdiko entzefaloa', from: 0.05 }, { id: 'prosentzefaloa', small: true }],
       note: 'Mesentzefaloa: prosentzefaloaren eta erronbentzefaloaren artean',
     },
     {
-      cam: cam(-84, 26, 3.8, [0, -0.4, -0.45]),
+      to: { rhomb: 1 },
+      run: [0,0.72],
+      cam: cam(-101, 10, 3.31, [0, -0.593, -1.012]),
       glide: 0.05,
       dim: ['erronbentzefaloa'],
       names: [{ id: 'erronbentzefaloa', sub: 'atzeko entzefaloa', from: 0.05 }, { id: 'mesentzefaloa', small: true }, { id: 'prosentzefaloa', small: true }],
       note: 'Erronbentzefaloa: ornomuinarekin jarraia',
     },
     {
-      cam: cam(-70, 20, 4.2, [0, -0.45, -0.3]),
+      to: { open:1, clear:1 },
+      run: [0,0.335],
+      cam: cam(-90, 2, 3.34, [0,-0.577,-0.978]),
       glide: 0.05,
       dim: ['prosentzefaloa', 'mesentzefaloa', 'erronbentzefaloa'],
       names: [{ id: 'prosentzefaloa' }, { id: 'mesentzefaloa' }, { id: 'erronbentzefaloa' }],
-      note: 'Hiru xixkuak jarraiak dira euren artean eta ornomuinarekin',
+      note: 'Ebakian, jarraitu hiru zabalkuntzei. Hodi bakarra da eta ornomuinarekin jarraitzen du.',
     },
     {
       // The body to the right of the names' column, also on an upright tablet.
-      cam: cam(-100, 14, 5, [0, -0.5, -0.16]),
+      cam: cam(-86, 4, 5.19, [0, -0.56, -0.325]),
       glide: 0.05,
       dim: ['ornomuina'],
       names: [{ id: 'ornomuina', sub: 'askoz estuagoa' }, { id: 'prosentzefaloa', small: true }, { id: 'mesentzefaloa', small: true }, { id: 'erronbentzefaloa', small: true }],
@@ -516,4 +537,4 @@ const VES: Spec = {
   ],
 };
 
-export const Vesicles3D = stage4(VES);
+export const Vesicles3D = poseStage14(VES,(p)=>vesicleModel(p),false,CONT4);

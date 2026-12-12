@@ -8,6 +8,7 @@ import {
   FrontSide,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
+  InstancedMesh,
   LinearFilter,
   Mesh as TMesh,
   NearestFilter,
@@ -23,6 +24,7 @@ import { perfCount } from '@/lib/perf';
 import type { M4, V3 } from '@/lib/three-d/math';
 import { createWaker } from '@/lib/three-d/waker';
 import { createRenderCircuit, renderRatio, renderTiming } from '@/lib/three-d/render-policy';
+import { copyTransforms, instanceCapacity, instanceDraws, rigidBounds } from './instance-draws';
 import { sameGLFrame } from './frame-state';
 import { geometryOf, updateGeometry } from './geometry';
 import type { Mesh } from '@/lib/three-d/mesh';
@@ -38,6 +40,7 @@ import { STREAM_ROUTE_N, TISSUE_KIND, type Clip3, type Stream3, type Tissue3 } f
 export type GLState = 'idle' | 'dim' | 'active' | 'focus' | 'spot' | 'shade' | 'ctx';
 
 export interface GLItem {
+  instanceGroup?: string;
   key: string;
   mesh: Mesh;
   matrix?: M4;
@@ -115,10 +118,20 @@ void main() {
   float grow = clamp((uGrow - aGate) / 0.15, 0.0, 1.0);
   if (grow <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
   vec4 mv = modelViewMatrix * vec4(position * grow + along(fract(aCell.x + uPhase)) + aCell.yzw, 1.0);
+#elif defined(USE_INSTANCING)
+  vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 #else
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
 #endif
+#ifdef USE_INSTANCING
+  // The cofactor matrix is a positive multiple of inverse-transpose for the
+  // right-handed frames in the batch, including unequal cell radii and shear.
+  mat3 im = mat3(instanceMatrix);
+  mat3 invT = mat3(cross(im[1], im[2]), cross(im[2], im[0]), cross(im[0], im[1]));
+  vec3 n = normalize(normalMatrix * invT * normal);
+#else
   vec3 n = normalize(normalMatrix * normal);
+#endif
   // Outline pass: the back faces pushed out along the normal, by a width that stays the same on screen.
   if (uOutline > 0.0) mv.xyz += n * uOutline * (-mv.z);
   vN = n;
@@ -828,14 +841,22 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
 
   function sync(f: GLFrame) {
     tick++;
-    for (const it of f.items) {
+    for (const it of instanceDraws(f.items)) {
       let s = slots.get(it.key);
+      if (s && it.copies && (!(s.body instanceof InstancedMesh) || s.body.instanceMatrix.count < it.copies.length)) {
+        drop(it.key, s);
+        s = undefined;
+      }
       // A stream's geometry carries its copies: another set of copies (or none) needs a new slot.
       if (s && (s.cells !== it.stream?.cells || s.gates !== it.stream?.gates)) {
         drop(it.key, s);
         s = undefined;
       }
       if (s && s.mesh !== it.mesh) {
+        // A deforming buffer can keep an earlier depth-sort centre. Never
+        // use it to discard a later pose. Rigid items retain their sphere
+        // through a camera change, including the return from a close-up.
+        s.body.frustumCulled = s.edge.frustumCulled = false;
         s.geo = geometries.change(s.mesh, s.geo, it.mesh, it.stream);
         s.body.geometry = s.geo;
         s.edge.geometry = s.geo;
@@ -846,12 +867,14 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
         const su = it.stream && streamUniforms();
         const mat = bodyMaterial(sharedU, su);
         const edgeMat = edgeMaterial(su);
-        const body = new TMesh(geo, mat);
-        const edge = new TMesh(geo, edgeMat);
+        const count = it.copies ? instanceCapacity(it.copies.length) : 0;
+        const body = count ? new InstancedMesh(geo, mat, count) : new TMesh(geo, mat);
+        const edge = count ? new InstancedMesh(geo, edgeMat, count) : new TMesh(geo, edgeMat);
+        const cull = rigidBounds(it);
         for (const m of [body, edge]) {
           m.matrixAutoUpdate = false;
           m.matrixWorldAutoUpdate = false;
-          m.frustumCulled = false;
+          m.frustumCulled = cull;
           scene.add(m);
         }
         const t = TARGET[it.state];
@@ -860,7 +883,14 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
       }
       s.goal = it;
       s.seen = tick;
+      if (s.body.frustumCulled && it.matrix && !rigidBounds(it)) {
+        s.body.frustumCulled = s.edge.frustumCulled = false;
+      }
       for (const m of [s.body, s.edge]) {
+        if (it.copies && m instanceof InstancedMesh) {
+          m.count = it.copies.length;
+          if (copyTransforms(it.copies, m.instanceMatrix.array as Float32Array)) m.instanceMatrix.needsUpdate = true;
+        }
         if (it.matrix) m.matrix.fromArray(it.matrix);
         else m.matrix.identity();
         m.matrixWorld.copy(m.matrix);
@@ -891,6 +921,8 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
 
   function drop(key: string, s: Slot) {
     scene.remove(s.body, s.edge);
+    if (s.body instanceof InstancedMesh) s.body.dispose();
+    if (s.edge instanceof InstancedMesh) s.edge.dispose();
     geometries.release(s.mesh, s.geo);
     s.mat.dispose();
     s.edgeMat.dispose();
@@ -1215,12 +1247,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
       mo.disconnect();
       CSS_EVENTS.forEach((e) => watched.removeEventListener(e, onCss, true));
       window.removeEventListener('resize', kick);
-      for (const s of slots.values()) {
-        geometries.release(s.mesh, s.geo);
-        s.mat.dispose();
-        s.edgeMat.dispose();
-      }
-      slots.clear();
+      for (const [key, slot] of slots) drop(key, slot);
       [...warmMats, ...warmStreamMats, aoMat, blurMat].forEach((m) => m.dispose());
       dropAO();
       fsGeo.dispose();

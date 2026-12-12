@@ -9,7 +9,7 @@ import { C19 } from './tones';
  * Topic 19, section 9: the neural plate → tube → three vesicles → five vesicles with the flexures, as one surface.
  * Each cross-section is the plate's ribbon curling by the same rule as section-model's (each half an arc whose
  * curvature grows until the two edges meet): the tube closes in the middle first and zips towards both ends, leaving
- * the neuropores; the cranial one closes first (day 25), the caudal one later (day 27/28). Then the cranial end swells
+ * the neuropores. Each class has its own sequence (w19/4/p3/s4 and w21/9/p3/s3,s6). Then the cranial end swells
  * into the vesicles (prosencephalon, mesencephalon, rhombencephalon; then telencephalon, diencephalon, mesencephalon,
  * metencephalon, myelencephalon) while the centreline bends at the cephalic, cervical and pontine flexures; the caudal
  * part stays a tube (the future cord).
@@ -21,8 +21,10 @@ import { C19 } from './tones';
 export interface NeuralPose {
   /** The plate folding (0 flat … 1 every section able to close). */
   fold: number;
-  /** The closure zipping from the middle: 0 nothing closed, 1 closed to both ends (cranial first). */
+  /** The closure zipping from the middle: 0 nothing closed, 1 closed to both ends. */
   zip: number;
+  /** A constant in the pose so sections and mesh follow the same class notes. */
+  caudalFirst?: number;
   /** Three vesicles (0..1), then five (0..1); the flexures (0..1). */
   three: number;
   five: number;
@@ -95,13 +97,13 @@ function centre(flex: number): { p: V3[]; t: V3[]; n: V3[] } {
   return { p, t, n };
 }
 
-/** How far each section is folded, given the plate's fold and the zip (closing from the middle, cranial end first). */
-function foldAt(s: number, fold: number, zip: number): number {
+/** Same middle and end positions for both groups. Only the two closure times change. */
+function foldAt(s: number, { fold, zip, caudalFirst }: Pick<NeuralPose, 'fold' | 'zip' | 'caudalFirst'>): number {
   const fromMid = Math.abs(s - 0.5) * 2;
-  // Even the first row needs time to bring its lips together. Both ends are
-  // still open at zip 0.62, then the cranial neuropore closes before the caudal.
+  // Both ends are still open at zip 0.62, whichever end closes next.
   const duration = 0.18;
-  const finish = lerp(duration, s < 0.5 ? 0.98 : 0.8, fromMid);
+  const first = caudalFirst ? s < 0.5 : s > 0.5;
+  const finish = lerp(duration, first ? 0.8 : 0.98, fromMid);
   const closure = ss(finish - duration, finish, zip);
   return lerp(0.9 * fold, 1, closure);
 }
@@ -124,7 +126,7 @@ const snapZip = (x: number) => Math.round(x * 160) / 160;
 /** One lip to the floor, read on the very same rows as the mesh. The
  * section is drawn in radii so narrow tips remain legible on a tablet. */
 export function neuralRim(pose: NeuralPose, s: 0 | 0.5 | 1) {
-  const f = foldAt(s, snap(pose.fold), snapZip(pose.zip));
+  const f = foldAt(s, { fold: snap(pose.fold), zip: snapZip(pose.zip), caudalFirst: pose.caudalFirst });
   const { r, side } = radius(s, snap(pose.three), snap(pose.five));
   const line = Array.from({ length: NA / 2 + 1 }, (_, j) => {
     const [x, y] = ribbon(j / (NA / 2), Math.PI * r, f, side);
@@ -147,7 +149,7 @@ function sheets(pose: NeuralPose): { outer: Sheet; inner: Sheet } {
       const P = c.p[ci], Nn = c.n[ci], Bn = c.b[ci];
       const { r, side } = radius(s, pose.three, pose.five);
       const w = Math.PI * r;
-      const f = foldAt(s, pose.fold, pose.zip);
+      const f = foldAt(s, pose);
       const k = Math.max(1e-4, (f * Math.PI) / w);
       for (let j = 0; j <= NA; j++, v++) {
         const u = -1 + (2 * j) / NA;
@@ -220,8 +222,8 @@ function regionOf(s: number, three: number, five: number): string {
 
 const memo = new Map<string, Record<string, Parts>>();
 export function neuralModel(pose: NeuralPose, o: NeuralOpts = {}) {
-  const P: NeuralPose = { fold: snap(pose.fold), zip: snapZip(pose.zip), three: snap(pose.three), five: snap(pose.five), flex: snap(pose.flex), tint: pose.tint };
-  const key = [P.fold, P.zip, P.three, P.five, P.flex].join(',');
+  const P: NeuralPose = { fold: snap(pose.fold), zip: snapZip(pose.zip), three: snap(pose.three), five: snap(pose.five), flex: snap(pose.flex), tint: pose.tint, caudalFirst: pose.caudalFirst };
+  const key = [P.fold, P.zip, P.three, P.five, P.flex, P.caudalFirst ?? 0].join(',');
   let parts = memo.get(key);
   if (!parts) {
     // Two complete vertex sheets per pose. Keep recent drags without an
@@ -232,8 +234,8 @@ export function neuralModel(pose: NeuralPose, o: NeuralOpts = {}) {
     const crestEdge = (u: number) => Math.abs(u) > 0.86;
     const ids = new Set<string>();
     for (let i = 0; i < 50; i++) ids.add(regionOf(i / 50, P.three, P.five));
-    for (const id of ids) groups.set(id, (s, u) => regionOf(s, P.three, P.five) === id && !(crestEdge(u) && P.zip < 0.999 && foldAt(s, P.fold, P.zip) < 0.995));
-    groups.set('gandor-neurala', (s, u) => crestEdge(u) && P.zip < 0.999 && foldAt(s, P.fold, P.zip) < 0.995);
+    for (const id of ids) groups.set(id, (s, u) => regionOf(s, P.three, P.five) === id && !(crestEdge(u) && P.zip < 0.999 && foldAt(s, P) < 0.995));
+    groups.set('gandor-neurala', (s, u) => crestEdge(u) && P.zip < 0.999 && foldAt(s, P) < 0.995);
     const sh = sheets(P);
     for (const [id, fn] of groups) {
       const outer = partOf(sh.outer, fn), inner = partOf(sh.inner, fn);

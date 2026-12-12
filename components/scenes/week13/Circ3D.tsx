@@ -366,7 +366,7 @@ export const Postnatal3D = veinStage({
       warn: true,
       dim: ['goranzko-aorta', 'aortaren-makoa', 'beheranzko-aorta', 'aorta', 'ezkerreko-bentrikulua'],
       names: ['goranzko-aorta', 'aortaren-makoa', { id: 'beheranzko-aorta', from: 0.3 }],
-      note: 'Aortatik (goranzkoa, makoa, beheranzkoa) odol OXIGENATUA gorputz osora. KONTUZ: apunteek «zain-odola» diote, baina arteria odola da',
+      note: 'Hasi ezkerreko bentrikuluan. Goranzko aortatik makora, handik beheranzko aortara eta adarretatik ehunetara.',
       flows: OUT_RED,
     },
     {

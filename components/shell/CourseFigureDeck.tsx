@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import index from '@/content/course-figures-index.json';
 import { readCourseFigureMarks } from '@/lib/course-figure-progress';
+import { coursePageTitle, indexedCourseSections } from '@/lib/course-doc-topics';
 import { studyKey } from '@/lib/study/storage-scope';
-import { groupLabels } from '@/lib/figure-label-groups';
+import { groupLabels, type LabelLine as Line } from '@/lib/figure-label-groups';
 import { carryImageProgress } from '@/lib/image-carry';
 import { noteRecall } from '@/lib/study/activity';
+import { EmptyLineCover } from './EmptyLineCover';
 import d from './course-figure-deck.module.css';
 
 /**
@@ -21,11 +23,12 @@ import d from './course-figure-deck.module.css';
 
 interface Name { n: string; k?: string; id?: string }
 export interface Fig { id: string; page: string; doc: number; p: number; i: number; crop: number[]; labels: number; names: Name[]; copies: string[] }
-interface Line { text: string; x: number; y: number; w: number; h: number }
 type Filter = 'nagusiak' | 'errepikatuak' | 'markatuak' | 'denak';
 interface Score { ok: number; n: number }
 
-const DATA = index as { docs: { title: string; file: string | null }[]; figures: Fig[] };
+const DATA = index as { docs: { title: string; file: string }[]; figures: Fig[] };
+const sections = indexedCourseSections(DATA);
+const figureTitle = (fig: Fig) => coursePageTitle(fig.page, DATA.docs[fig.doc].title);
 const BY_ID = new Map(DATA.figures.map((f) => [f.id, f]));
 const SCORE_KEY = 'enbrioatlas:irudiak:nagusiak';
 const src = (page: string) => `/irudiak-pdf/${page}.jpg`;
@@ -87,8 +90,9 @@ export function Plate({ fig, covered, onToggle, glow }: { fig: Fig; covered: (i:
   const [W, H] = size;
   const pad = 0.004;
   return (
-    <svg className={d.plate} viewBox={`${l * W} ${t * H} ${(r - l) * W} ${(b - t) * H}`} role="img" aria-label={`${DATA.docs[fig.doc].title}, ${fig.p}. orria`}>
+    <svg className={d.plate} viewBox={`${l * W} ${t * H} ${(r - l) * W} ${(b - t) * H}`} role="img" aria-label={`${figureTitle(fig)}, ${fig.p}. orria`}>
       <image href={src(fig.page)} width={W} height={H} />
+      <EmptyLineCover page={fig.page} width={W} height={H} />
       {inside.map((ln, i) => {
         const hide = covered(i, ln.text);
         const lit = !!glow?.(ln.text);
@@ -136,7 +140,9 @@ export function CourseFigureDeck() {
   }, []);
 
   const deck = useMemo(() => {
-    const pool = CARDS.filter((f) => doc === -1 || f.doc === doc || f.copies.some((c) => BY_ID.get(c)!.doc === doc));
+    const section = sections[doc];
+    const matches = (f: Fig) => !section || (DATA.docs[f.doc].file === section.file && f.p >= section.firstPage && f.p <= section.lastPage);
+    const pool = CARDS.filter((f) => matches(f) || f.copies.some((c) => matches(BY_ID.get(c)!)));
     const pick =
       filter === 'errepikatuak'
         ? pool.filter((f) => f.copies.length)
@@ -229,7 +235,7 @@ export function CourseFigureDeck() {
         </div>
         <select className={`study-select ${d.select}`} value={doc} onChange={(e) => (setDoc(Number(e.target.value)), setQueue(null), setShown(null), reset())} aria-label="Dokumentua">
           <option value={-1}>Dokumentu guztiak</option>
-          {DATA.docs.map((x, i) => (
+          {sections.map((x, i) => (
             <option key={i} value={i}>
               {x.title}
             </option>
@@ -264,14 +270,14 @@ export function CourseFigureDeck() {
             <div className={`${d.plates}${compare && copies.length ? ` ${d.isCompare}` : ''}`}>
               <figure className={d.fig}>
                 <Plate fig={cur} covered={covered} onToggle={toggle} />
-                {compare && <figcaption>{DATA.docs[cur.doc].title} · {cur.p}. orria</figcaption>}
+                {compare && <figcaption>{figureTitle(cur)} · {cur.p}. orria</figcaption>}
               </figure>
               {compare &&
                 copies.map((c) => (
                   <figure key={c.id} className={d.fig}>
                     <Plate fig={c} covered={() => !all} />
                     <figcaption>
-                      {DATA.docs[c.doc].title} · {c.p}. orria
+                      {figureTitle(c)} · {c.p}. orria
                     </figcaption>
                   </figure>
                 ))}
@@ -306,7 +312,7 @@ export function CourseFigureDeck() {
             <p className="kicker">
               {inSession ? `Errepasoa · ${queue!.length} falta` : `${at + 1} / ${deck.length}`}
             </p>
-            <h3 className={d.title}>{DATA.docs[cur.doc].title}</h3>
+            <h3 className={d.title}>{figureTitle(cur)}</h3>
             <p className={d.sub}>
               {cur.p}. orria{cur.i > 0 ? ` · ${cur.i + 1}. irudia` : ''}
               {scores[cur.id] && (
@@ -326,7 +332,7 @@ export function CourseFigureDeck() {
                 <ul className={d.copyList}>
                   {copies.map((c) => (
                     <li key={c.id}>
-                      {DATA.docs[c.doc].title} · {c.p}. orria
+                      {figureTitle(c)} · {c.p}. orria
                     </li>
                   ))}
                 </ul>

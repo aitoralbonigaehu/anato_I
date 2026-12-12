@@ -84,7 +84,7 @@ export const UveaLesson=poseStage({
   ...section,S:[0,0.33,0.66],pose:start,caption:'Ubea · atzeko eta aurreko atalak',
   steps:[
     {cam:whole,names:['koroidea','gorputz-ziliarra','irisa'],note:'Atzetik aurrera, jarraitu ubearen hiru atalei.'},
-    {cam:surface,to:{vascular:1},names:['koroidea','erretina'],note:'Koroideko odol-hodiak erretinaren kanpoaldean daude.'},
+    {cam:surface,to:{vascular:1},names:['koroidea','erretina'],note:'Koroideak erretina inguratzen eta odoleztatzen du.'},
     {cam:close,to:{vascular:0,threads:1,near:1},names:['muskulu-ziliarra','kristalinoa'],note:'Uzkurtzean, muskulu ziliarrak kristalinoaren kurbadura aldatzen laguntzen du.'},
   ],
 },focusModel);
@@ -94,12 +94,12 @@ export const CiliaryLesson=poseStage({
   caption:'Akomodazioa · muskuluaren, lotailuen eta kristalinoaren arteko lotura',
   steps:[
     {cam:close,names:['gorputz-ziliarra','muskulu-ziliarra'],note:'Gorputz ziliarreko luzakinak kristalinorantz begira daude.'},
-    {cam:close,to:{threads:1},names:['euspen-lotailua','kristalinoa'],note:'Urrunera begiratzean, zuntzak tenkatuta daude eta kristalinoa lauagoa da.'},
-    {cam:close,to:{near:1},names:['muskulu-ziliarra','euspen-lotailua','kristalinoa'],note:'Hurbilera begiratzean, muskulu ziliarra uzkurtu, zuntzak lasaitu eta kristalinoa biribildu egiten da.'},
+    {cam:close,to:{threads:1},names:['euspen-lotailua','kristalinoa'],note:'Lotailuek gehiago tiratzean, kristalinoa argaltzen da.'},
+    {cam:close,to:{near:1},names:['muskulu-ziliarra','euspen-lotailua','kristalinoa'],note:'Lotailuek gutxiago tiratzean, kristalinoaren kurbadura handitzen da.'},
     {cam:close,to:{flow:0.8,near:0},names:['gorputz-ziliarra','atzeko-ganbara','aurreko-ganbara'],note:'Humore urtsua sortu eta ninian zehar igarotzen da.'},
     {cam:close,to:{flow:1},names:['schlemm-hodia','humore-urtsua'],note:'Likidoa kornearen ertzean drainatzen da.'},
     {cam:whole,to:{external:1},names:['begiaren-kanpoko-muskuluak','esklerotika'],note:'Kanpoko muskuluek begi osoa mugitzen dute.'},
-    {cam:whole,to:{external:0,blind:1},names:['erretina-itsua','ikusmen-erretina'],note:'Irisaren eta gorputz ziliarraren atzean ez dago foto-hartzailerik.'},
+    {cam:whole,to:{external:0,blind:1},names:['erretina-itsua','ikusmen-erretina'],note:'Erretina itsuan ez dago zelula ganglionarrik. Ikusmen erretinan, berriz, badaude.'},
   ],
   over:(t,at,p)=>t>=0.45 && t<0.75 ? <MotionPath at={at} points={travelled(route,p.flow)} color="#8cf6ef"/> : null,
 },focusModel);

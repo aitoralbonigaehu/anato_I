@@ -4,15 +4,15 @@ import { C, Label, Note, Part, clamp, lerp, seg, smoothPath, type Pt, type Scene
 import { catmull, f1 } from './trunk';
 
 /**
- * `endodermoa` — the gut tube at the end of week 4 (notes §4; Langman figs. 6-18 D, 6-20 A and 17-10).
+ * `endodermoa` — the gut tube at the end of week 4 (notes §4).
  *  - Sagittal: mid-sagittal section of the folded C-shaped embryo (cranial left, dorsal up). The endoderm
  *    taken in by both folds is a tube from the oropharyngeal membrane to the cloacal membrane, wrapped in
  *    splanchnic mesoderm (errai orria): foregut (pharyngeal gut → pouches, thyroglossal duct; respiratory
  *    diverticulum from its ventral wall), midgut (still open to the yolk sac through the vitelline duct, which
  *    narrows as folding ends) and hindgut (cloaca, where the allantois opens). Both ends are ectodermal pits
  *    (stomodeum, proctodeum). The camera moves in on the pharyngeal region for steps 3–6.
- *  - Pharynx: frontal section of the pharyngeal gut (Langman 17-10): arches I–IV, endodermal pouches between
- *    them meeting the ectodermal clefts; on the left the pouches as they form, on the right what each gives.
+ *  - Pharynx: count the pairs in w4/4/p10/s4–s5. The side view shows the
+ *    projections of the same six levels.
  */
 
 /** Each window starts at its beat (week4b.ts: 0, .12, .24, .34, .44, .52, .62, .76, .9) and ends before that step's done frame. */
@@ -38,9 +38,6 @@ type Tm = ReturnType<typeof timing>;
 
 const ENDO = C.endoderm;
 const ENDO_EDGE = '#b8891f';
-/** Tympanic cavity (1st pouch): a pale filled cavity, never a ring. */
-const EAR = 'rgba(253,226,150,0.62)';
-const EAR_EDGE = 'rgba(253,226,150,0.3)';
 const LUMEN = '#2a2110';
 const SPL = '#c8505f'; // splanchnic mesoderm coat (errai orria)
 const SPL_EDGE = 'rgba(120,20,40,0.55)';
@@ -227,7 +224,7 @@ const GUT_LEN = (() => {
   for (let i = 1; i < GS.length; i++) l += Math.hypot(GS[i].p[0] - GS[i - 1].p[0], GS[i].p[1] - GS[i - 1].p[1]);
   return l;
 })();
-const POUCHES = [0.25, 0.45, 0.63, 0.79].map((k, i) => ({ u: lerp(0.03, U.pharEnd, k), w: [10.5, 10, 9, 7.5][i] / GUT_LEN, d: [22, 19, 15, 11][i] }));
+const POUCHES = [0.14, 0.285, 0.43, 0.575, 0.72, 0.865].map((k,i)=>({u:lerp(0.03,U.pharEnd,k),w:(7.3-i*0.47)/GUT_LEN,d:20-1.6*i}));
 function pouchOut(u: number, g: number) {
   if (g <= 0.001) return 0;
   let o = 0;
@@ -607,77 +604,49 @@ export function GutSagittal({ t }: SceneProps) {
     </g>
   );
 }
+// Section 4, p10 s4–5 is a bilateral counting exercise. It names six pairs
+// and gives a collective list of examples. It does not assign an individual
+// derivative to each pair. The separate chapter 18 teaches its own scheme.
+const PX = 455;
+const Y_TOP = 85;
+const Y_OES = 467;
+const PAIR_Y = [137,192,246,299,351,403];
+const REACH = [70,69,66,61,57,51];
+const SIDES = [-1,1] as const;
+const lumenHalf = (y:number) => 114 - 74*clamp((y-Y_TOP)/342) - 18*seg(y,425,Y_OES);
+const surfaceHalf = (y:number) => 211 - 92*clamp((y-Y_TOP)/342) - 84*seg(y,403,Y_OES);
+const bump = (y:number,h:number,w:number)=>Math.exp(-(((y-h)/w)**2));
 
-// ---------------------------------------------------------------- pharynx: frontal section (Langman 17-10)
-
-const PX = 470;
-/** Arch centres (y) and pouch levels between them. */
-const ARCH_Y = [128, 214, 292, 360];
-const POUCH_Y = [172, 254, 328, 392];
-const POUCH_D = [74, 64, 56, 44]; // lateral reach of each pouch
-const POUCH_W = [19, 17, 15, 12];
-const Y_TOP = 98;
-const Y_OES = 438; // where the pharynx narrows into the oesophagus
-const lumenHalf = (y: number) => (y <= 400 ? lerp(108, 48, clamp((y - 100) / 300)) : lerp(48, 22, clamp((y - 400) / (Y_OES - 400))));
-const surfHalf = (y: number) => {
-  const base = (v: number) => lerp(204, 140, clamp((v - 100) / 300)) + 10 * Math.cos(((v - 100) / 300) * Math.PI);
-  return y <= 384 ? base(y) : lerp(base(384), 34, clamp((y - 384) / (Y_OES - 384)) ** 1.4);
-};
-const bump = (y: number, y0: number, w: number) => Math.exp(-(((y - y0) / w) ** 2));
-const pouchW = (i: number, fateK: number) => POUCH_W[i] * (i === 0 ? 1 + 0.45 * fateK : 1);
-
-function pharWalls(g: number) {
-  const ys = range(Y_TOP, Y_OES, 90);
-  /** Endodermal wall including the pouches (the arch tissue ends here). */
-  const wall = (sd: 1 | -1, fateK: number) =>
-    ys.map((y): Pt => {
-      let x = lumenHalf(y);
-      POUCH_Y.forEach((py, i) => (x += POUCH_D[i] * g * bump(y, py, pouchW(i, fateK))));
-      return [PX + sd * x, y];
-    });
-  /** Ectodermal surface with the clefts. */
-  const surf = (sd: 1 | -1) =>
-    ys.map((y): Pt => {
-      let x = surfHalf(y);
-      POUCH_Y.forEach((py, i) => (x -= (i === 0 ? 44 : 32) * lerp(0.4, 1, g) * bump(y, py, i === 0 ? 11 : 9)));
-      return [PX + sd * x, y];
-    });
-  /** One pouch as a closed finger: from the main wall out to its tip. */
-  const pouch = (sd: 1 | -1, i: number, fateK: number, inset = 0): Pt[] => {
-    const w = pouchW(i, fateK) - inset * 0.9;
-    const yy = range(POUCH_Y[i] - w * 1.9, POUCH_Y[i] + w * 1.9, 18);
-    const outer = yy.map((y): Pt => [PX + sd * (lumenHalf(y) + Math.max(0, (POUCH_D[i] * g - inset) * bump(y, POUCH_Y[i], w) - inset * 0.4)), y]);
-    const inner = yy.map((y): Pt => [PX + sd * (lumenHalf(y) - 6), y]).reverse();
-    return [...outer, ...inner];
-  };
-  return { wall, surf, pouch };
+// Each section uses the same growth fraction for both halves. The sweep
+// across an already formed pair is a reading guide, not a second event.
+export function pairFrame(t:number){
+  const progress = timing(t).pouches;
+  const guide = 5*seg(t,0.362,0.419);
+  return PAIR_Y.map((y,i)=>{
+    const r = lumenHalf(y) + REACH[i]*progress;
+    return {y, left:PX-r, right:PX+r, bright:Math.max(0,1-Math.abs(guide-i))*progress};
+  });
+}
+function wallHalf(y:number,g:number){
+  return lumenHalf(y) + PAIR_Y.reduce((sum,h,i)=>sum + REACH[i]*g*bump(y,h,14-i*0.49),0);
+}
+function wallShape(sign:1|-1,fn:(y:number)=>number,a=Y_TOP,b=Y_OES,n=246):Pt[]{
+  return range(a,b,n).map((y):Pt=>[PX+sign*fn(y),y]);
 }
 
-export function PharynxClose({ t }: SceneProps) {
-  const tm = timing(t);
-  const g = Math.max(tm.pouches, 0.02);
-  const { wall, surf, pouch } = pharWalls(g);
-  const wl = wall(-1, 0);
-  const wr = wall(1, tm.fate);
-  const sl = surf(-1);
-  const sr = surf(1);
-  const archD = (w: Pt[], s: Pt[]) => smoothPath([...w, ...s.slice().reverse()], true, 0.4);
-  const ys = range(Y_TOP, Y_OES, 60);
-  const lumen = (inset: number) =>
-    smoothPath([...ys.map((y): Pt => [PX - lumenHalf(y) + inset, y]), ...ys.map((y): Pt => [PX + lumenHalf(y) - inset, y]).reverse()], true, 0.4);
-  const resp = tm.resp;
-  const thy = tm.thyro;
-  const fateOn = tm.fate;
-  const roman = ['I', 'II', 'III', 'IV'];
+export function PharynxClose({t}: SceneProps){
+  const tm=timing(t);
+  const g=tm.pouches;
+  const pairs=pairFrame(t);
+  const widthAt = (y:number)=>wallHalf(y,g);
+  const surfaceAt = (y:number)=>surfaceHalf(y) - PAIR_Y.reduce((sum,h)=>sum+8*bump(y,h,10)*g,0);
+  const walls = SIDES.map(s=>wallShape(s,widthAt));
+  const surfaces = SIDES.map(s=>wallShape(s,surfaceAt));
+  const outline=(a:Pt[],b:Pt[])=>smoothPath([...a,...b.slice().reverse()],true,0.42);
+  const lumen=outline(walls[0],walls[1]);
+  const resp=tm.resp,thy=tm.thyro;
   const Lb = (id: string, x: number, y: number, a: Pt, show = 1, small = false) => <Label key={id} id={id} x={x} y={y} ax={a[0]} ay={a[1]} show={show} small={small} />;
-  const tipX = (sd: 1 | -1, i: number) => PX + sd * (lumenHalf(POUCH_Y[i]) + POUCH_D[i] * g);
-  const archX = (sd: 1 | -1, y: number) => PX + (sd * (lumenHalf(y) + surfHalf(y))) / 2;
-  const derived = [
-    { head: '1. poltsa → erdiko belarria', sub: 'danbor-barrunbea + Eustakioren tronpa' },
-    { head: '2. poltsa → aho-sabaiko amigdala', sub: '' },
-    { head: '3. poltsa → timoa', sub: '+ beheko paratiroidea' },
-    { head: '4. poltsa → goiko paratiroidea', sub: '' },
-  ];
+
   const thyTip = lerp(198, 300, thy);
   const respTip = lerp(Y_OES + 6, 528, resp);
   const oes = (hw: number) =>
@@ -692,54 +661,61 @@ export function PharynxClose({ t }: SceneProps) {
         <path d={oes(22)} fill={ENDO} stroke={ENDO_EDGE} strokeWidth={1} />
         <path d={oes(15)} fill={LUMEN} />
       </Part>
-      {/* Arches: mesenchyme with the arch artery; ectoderm outside, endoderm inside. */}
+      <defs>
+        <linearGradient id="ph4-arch" x1="0" x2="0.15" y1="0" y2="1">
+          <stop stopColor="#f69c87" /><stop offset=".18" stopColor="#bc5261"/>
+          <stop offset=".72" stopColor="#953e57"/><stop offset="1" stopColor="#652443"/>
+        </linearGradient>
+        <radialGradient id="ph4-lumen" cy=".35" r=".7">
+          <stop stopColor="#2b1923" /><stop offset=".74" stopColor="#3f211d" /><stop offset="1" stopColor="#754325" />
+        </radialGradient>
+      </defs>
       <Part id="faringe-arkuak">
-        {[
-          [wl, sl],
-          [wr, sr],
-        ].map(([w, s], k) => (
-          <g key={k}>
-            <path d={archD(w, s)} fill="#7a2a36" />
-            <path d={archD(w, s)} fill="url(#p-meso-intra)" opacity={0.35} />
+        {surfaces.map((outer,k)=><g key={k}>
+          <path d={outline(walls[k],outer)} fill="url(#ph4-arch)" stroke="#542033" strokeWidth="2"/>
+          <path d={outline(walls[k],outer)} fill="url(#p-meso-intra)" opacity=".34"/>
+          <path d={smoothPath(outer,false,.42)} fill="none" stroke="#1b325b" strokeWidth="10"/>
+          <path d={smoothPath(outer,false,.42)} fill="none" stroke={C.ectoderm} strokeWidth="7" strokeDasharray="4.25 .68"/>
+          <path d={smoothPath(outer,false,.42)} fill="none" stroke="#bce2ff" strokeWidth="1.55"/>
+        </g>)}
+      </Part>
+      <Part id="faringe-hestea">
+        <path d={lumen} fill="url(#ph4-lumen)"/>
+        {walls.map((points,i)=><g key={i} fill="none">
+          <path d={smoothPath(points,false,.42)} stroke="#7f412a" strokeWidth="11"/>
+          <path d={smoothPath(points,false,.42)} stroke={ENDO} strokeWidth="8.5" strokeDasharray="4.8 .6"/>
+          <path d={smoothPath(points,false,.42)} stroke="#fff1b1" strokeWidth="2.1"/>
+        </g>)}
+      </Part>
+      <Part id="faringe-poltsak" show={g}>
+        {pairs.map(({y,bright},i)=>(
+          <g key={i} data-pair={i+1}>
+            {SIDES.map(s=>{
+              const edge=wallShape(s,widthAt,y-22,y+22,48);
+              const foot=wallShape(s,(h)=>lumenHalf(h)-4,y-22,y+22,12);
+              const d=smoothPath(edge,false,.42);
+              return <g key={s}>
+                <path d={outline(edge,foot)} fill="#ffc76d" opacity={0.05+0.29*bright}/>
+                <path d={d} fill="none" stroke="#ffb535" strokeWidth="10.5" strokeOpacity={.38+.35*bright}/>
+                <path d={d} fill="none" stroke="#fff2b0" strokeWidth="7.5" strokeDasharray="5 .7"/>
+                <path d={d} fill="none" stroke="#a56f31" strokeWidth="3" strokeDasharray="2.8 2.9" strokeDashoffset="-1.1"/>
+              </g>;
+            })}
           </g>
         ))}
-        {ARCH_Y.map((y, i) =>
-          ([-1, 1] as const).map((sd) => <circle key={`${i}${sd}`} cx={f1(archX(sd, y))} cy={y + 4} r={[9, 8, 7, 6][i]} fill={C.artery} stroke="#7a1020" strokeWidth={1} opacity={0.9} />),
-        )}
       </Part>
-      {[sl, sr].map((s, k) => (
-        <path key={k} d={smoothPath(s, false, 0.4)} fill="none" stroke={C.ectoderm} strokeWidth={5} strokeLinecap="round" />
-      ))}
-      {/* Pharyngeal gut: lumen lined by endoderm */}
-      <Part id="faringe-hestea">
-        <path d={lumen(0)} fill={ENDO} />
-        <path d={lumen(5)} fill={LUMEN} />
-      </Part>
-      {/* Pouches: lateral evaginations of the lining between the arches. */}
-      <Part id="faringe-poltsak" show={lerp(0.5, 1, tm.pouches)}>
-        {POUCH_Y.map((_, i) =>
-          ([-1, 1] as const).map((sd) => (
-            <g key={`${i}${sd}`}>
-              <path d={smoothPath(pouch(sd, i, sd > 0 ? tm.fate : 0), true, 0.4)} fill={ENDO} />
-              <path d={smoothPath(pouch(sd, i, sd > 0 ? tm.fate : 0, 5), true, 0.4)} fill={LUMEN} />
-            </g>
-          )),
-        )}
-      </Part>
-      {/* Derivatives on the right side (later fate of each pouch). */}
-      {fateOn > 0.01 && (
-        <g opacity={fateOn}>
-          {/* 1: tubotympanic recess widening into the tympanic cavity */}
-          <ellipse cx={f1(tipX(1, 0) - 8)} cy={POUCH_Y[0] - 3} rx={15} ry={12} fill={EAR} stroke={EAR_EDGE} strokeWidth={1.2} />
-          {/* 2: palatine tonsil (lymphoid tissue round the shallow pouch) */}
-          <circle cx={f1(PX + lumenHalf(POUCH_Y[1]) + POUCH_D[1] * 0.5)} cy={POUCH_Y[1]} r={11} fill="#e58fb0" opacity={0.85} />
-          {/* 3: inferior parathyroid (dorsal) + thymus (ventral, elongating caudally) */}
-          <circle cx={f1(tipX(1, 2) - 6)} cy={POUCH_Y[2] - 9} r={6} fill="#f3e07a" stroke="#8a6b10" strokeWidth={1} />
-          <path d={`M${f1(tipX(1, 2) - 10)},${POUCH_Y[2] + 8} q 6,24 -2,46`} fill="none" stroke="#b9445a" strokeWidth={10} strokeLinecap="round" />
-          {/* 4: superior parathyroid */}
-          <circle cx={f1(tipX(1, 3) - 4)} cy={POUCH_Y[3] - 6} r={5.5} fill="#f3e07a" stroke="#8a6b10" strokeWidth={1} />
-        </g>
-      )}
+      <g pointerEvents="none" opacity={g*(1-0.8*thy)}>
+        {pairs.map(({y,left,right,bright},i)=><g key={i}>
+          <path d={`M${left+8} ${y}H${right-8}`} stroke="#ffe59e" opacity={.45+bright*.55} strokeDasharray="4 5" strokeWidth={1.42+bright}/>
+          {[left+10,right-10].map((x,k)=><g key={k}>
+            <circle cx={x} cy={y} r={4.5+bright*1.6} stroke="#ffeda9" strokeWidth="1.45" fill="#613522"/>
+            <circle cx={x} cy={y} r={2+bright*1.2} fill="#ffdc72"/>
+          </g>)}
+          <circle cx={PX} cy={y} r={14+2*bright} fill={bright>.4?'#ffda88':'#432421'} stroke="#ffdf92" strokeWidth={1+bright}/>
+          <text x={PX} y={y+5.3} fill={bright>.4?'#28141a':'#ffe6ad'} fontSize="16" fontWeight={650} textAnchor="middle">{i+1}</text>
+        </g>)}
+      </g>
+
       {/* Thyroglossal duct: from the foramen caecum in the floor (between arches I and II) down the midline, in front of the gut. */}
       {thy > 0.01 && (
         <Part id="hodi-tiroglosoa" show={clamp(thy * 3)}>
@@ -766,78 +742,28 @@ export function PharynxClose({ t }: SceneProps) {
         <path d={`M${f1(PX - lumenHalf(Y_TOP) + 2)},${Y_TOP} Q${PX},${Y_TOP - 8} ${f1(PX + lumenHalf(Y_TOP) - 2)},${Y_TOP}`} fill="none" stroke={C.ectoderm} strokeWidth={4} />
         <path d={`M${f1(PX - lumenHalf(Y_TOP) + 2)},${Y_TOP + 3} Q${PX},${Y_TOP - 5} ${f1(PX + lumenHalf(Y_TOP) - 2)},${Y_TOP + 3}`} fill="none" stroke={ENDO} strokeWidth={2} />
       </Part>
-      {/* Arch numbers, pouch numbers (inside) and cleft numbers (outside) */}
-      {ARCH_Y.map((y, i) =>
-        ([-1, 1] as const).map((sd) => (
-          <text key={`${i}${sd}`} x={f1(archX(sd, y))} y={y - 12} textAnchor="middle" className="note" fontSize={12} fill="#f5d0d6" opacity={0.85}>
-            {roman[i]}
-          </text>
-        )),
-      )}
-      {POUCH_Y.map((y, i) => (
-        <text key={i} x={f1(PX - lumenHalf(y) + 16)} y={y + 4} textAnchor="middle" className="note" fontSize={11} fill="#fde68a" opacity={0.9}>
-          {i + 1}
-        </text>
-      ))}
-      {POUCH_Y.map((y, i) => (
-        <text key={`c${i}`} x={f1(PX - surfHalf(y) + (i === 0 ? 44 : 32) * lerp(0.4, 1, g) - 14)} y={y + 4} textAnchor="middle" className="note" fontSize={11} fill="#9ec0ff" opacity={0.9}>
-          {i + 1}
-        </text>
-      ))}
-      <Note x={PX - 120} y={72} tone="dim" size={12}>
-        Garatzen: poltsak (horiz) eta arrailak (urdinez)
-      </Note>
-      <Note x={PX + 150} y={72} tone="dim" size={12} show={fateOn}>
-        Eratorriak (geroago)
-      </Note>
-      {/* Each derivative sits level with its pouch: a faint leader from the pouch, a swatch in the colour the
-          derivative has inside the pouch, then the name — so the notes' list reads straight off the drawing. */}
-      {derived.map((d, i) => {
-        const y = POUCH_Y[i];
-        const x0 = tipX(1, i) + (i === 0 ? 10 : 6);
-        const sw = [
-          <ellipse key="a" cx={698} cy={y - 7} rx={6.5} ry={5.2} fill={EAR} stroke={EAR_EDGE} strokeWidth={1} />,
-          <circle key="b" cx={698} cy={y} r={6} fill="#e58fb0" />,
-          <g key="c">
-            <rect x={692} y={y - 13} width={12} height={8} rx={4} fill="#b9445a" />
-            <circle cx={698} cy={y + 6} r={4.5} fill="#f3e07a" stroke="#8a6b10" strokeWidth={1} />
-          </g>,
-          <circle key="d" cx={698} cy={y} r={5} fill="#f3e07a" stroke="#8a6b10" strokeWidth={1} />,
-        ][i];
-        return (
-          <g key={i} opacity={fateOn} pointerEvents="none">
-            <path d={`M${f1(x0)},${y}H688`} stroke="rgba(253,230,138,0.4)" strokeWidth={1.1} />
-            {sw}
-          </g>
-        );
-      })}
-      {derived.map((d, i) => (
-        <g key={`t${i}`}>
-          <Note x={712} y={POUCH_Y[i] - (d.sub ? 7 : 0)} align="start" tone="accent" size={12.5} show={fateOn}>
-            {d.head}
-          </Note>
-          {d.sub && (
-            <Note x={712} y={POUCH_Y[i] + 9} align="start" tone="dim" size={11.5} show={fateOn}>
-              {d.sub}
-            </Note>
-          )}
+      <Note x={PX} y={45} size={15} tone="accent">4. gaia · Ebaki koronala</Note>
+      <g transform="translate(706 166)" pointerEvents="none" opacity={seg(t,.24,.315)}>
+        <path d="M0 0 H244 M0 141H244" stroke="#ffe7bb" strokeOpacity=".32"/>
+        <g transform="translate(121 43)" fill="none" strokeLinecap="round">
+          <path d="M-23 -22 Q-28 1 -47 1 Q-69 1 -69 12 Q-69 23 -41 22 Q-27 21 -23 32 M23 -22 Q28 1 47 1 Q69 1 69 12 Q69 23 41 22 Q27 21 23 32" stroke="#ffe29a" strokeWidth="6" strokeDasharray="4 .65"/>
+          <path d="M-54 11 H54" stroke="#ffe29a" strokeDasharray="2 5" strokeWidth="1.8"/>
+          <circle cx="-56" cy="11" r="3" fill="#ffe29a"/><circle cx="56" cy="11" r="3" fill="#ffe29a"/>
         </g>
-      ))}
-
-      {Lb('mintz-bukofaringeoa', 190, 96, [PX - 50, Y_TOP - 4], 1, true)}
-      {Lb('faringe-arkuak', 190, 150, [archX(-1, ARCH_Y[0]) - 14, ARCH_Y[0] + 16])}
-      {Lb('faringe-poltsak', 190, 236, [tipX(-1, 1) + 10, POUCH_Y[1]], lerp(0.5, 1, tm.pouches))}
-      {Lb('faringe-hestea', 190, 290, [PX - 26, 300])}
-      {Lb('hodi-tiroglosoa', 190, 350, [PX - 3, thyTip - 10], thy)}
-      {Lb('arnas-hastapena', 190, 460, [PX - 12, respTip - 8], resp)}
-      {Lb('aurreko-hestea', 190, 530, [PX - 12, 560])}
-
-      <Note x={500} y={592} tone="warn" size={11}>
-        Apunteek 6 faringe-poltsa aipatzen dituzte; ohikoena 4 poltsa garatu + 5.a hastapenezkoa da.
-      </Note>
-      <Note x={500} y={612} tone="warn" size={11}>
-        Kanpoko entzunbidea 1. faringe-arrailetik (ektodermoa) dator, ez poltsatik.
-      </Note>
+      </g>
+      <Note x={826} y={264} size={17} tone="accent" show={seg(t,.24,.315)}>Bi aldeak · bikote bat</Note>
+      <Note x={826} y={291} size={14.5} show={g}>6 bikote guztira</Note>
+      <Note x={705} y={351} size={14} tone="accent" align="start" show={tm.fate}>4. gaiko zerrenda</Note>
+      {['Aho-sabaiko amigdala','Paratiroide guruina','Timoa','Kanpoko entzunbidea'].map((term,i)=>
+        <Note key={term} x={705} y={385+i*29} size={14} align="start" show={tm.fate}>{term}</Note>)}
+      {Lb('mintz-bukofaringeoa', 197, 89, [PX - 50, Y_TOP - 4], 1, true)}
+      {Lb('faringe-arkuak', 197, 153, [PX - (lumenHalf(162)+surfaceHalf(162))/2,162])}
+      {Lb('faringe-poltsak', 197, 235, [pairs[1].left+3,pairs[1].y], g)}
+      {Lb('faringe-hestea', 197, 304, [PX-35,280])}
+      {Lb('hodi-tiroglosoa', 197, 364, [PX-3,thyTip-10],thy)}
+      {Lb('arnas-hastapena', 197, 474, [PX-12,respTip-8],resp)}
+      {Lb('aurreko-hestea', 197, 540, [PX-12,560])}
+      <Note x={500} y={609} tone="accent" size={14} show={g}>Maila bakoitzean, jarraitu lerroari poltsa batetik bestera.</Note>
     </g>
   );
 }

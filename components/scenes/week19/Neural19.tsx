@@ -258,7 +258,7 @@ export const S_PLATE31 = [0, 0.26, 0.5, 0.76] as const;
 const specPlate31: StageSpec<NeuralPose, NeuralOpts> = {
   S: S_PLATE31,
   section: plateCuts,
-  pose: { ...NP0 },
+  pose: { ...NP0, caudalFirst: 1 },
   opts: {},
   site: SITE19B.neural,
   arrive: 'Hasierara: 3. astea, plaka neurala, atzetik',
@@ -310,16 +310,15 @@ const specPlate31: StageSpec<NeuralPose, NeuralOpts> = {
       glide: 0.05,
       dim: ['neuroporo-kaudala', 'neuroporo-kraneala'],
       names: [
-        { id: 'neuroporo-kraneala', text: 'Aurrekoa · 25. egun inguruan', sub: 'lehenik' },
-        { id: 'neuroporo-kaudala', text: 'Atzekoa · 27.–28. egun inguruan', from: 0.32 },
+        { id: 'neuroporo-kaudala', text: 'Atzekoa · 25. eguna', sub: 'lehenik' },
+        { id: 'neuroporo-kraneala', text: 'Aurrekoa · 28. eguna', from: 0.32 },
       ],
-      note: 'Aurrekoa lehenik, atzekoa gero · 31. taldeko apunteetan ordena alderantziz ageri da',
-      plainNote: 'Aurrekoa lehenik, atzekoa gero · 31. taldeko apunteetan ordena alderantziz ageri da',
+      note: '31. taldeko 9. atala · Atzekoa 25. egunean ixten da eta aurrekoa 28. egunean.',
+      plainNote: '31. taldeko 9. atala · Atzekoa lehenik eta aurrekoa gero.',
       plainNames: [
-        { id: 'neuroporo-kraneala', text: 'Aurrekoa', sub: 'lehenik' },
-        { id: 'neuroporo-kaudala', text: 'Atzekoa', from: 0.32 },
+        { id: 'neuroporo-kaudala', text: 'Atzekoa', sub: 'lehenik' },
+        { id: 'neuroporo-kraneala', text: 'Aurrekoa', from: 0.32 },
       ],
-      warn: true,
     },
   ],
 };

@@ -68,7 +68,7 @@ export const ScleraLesson=poseStage({
   steps:[
     {cam:orbit(57,12,5.5,[0,0,0]),names:['esklerotika'],note:'Zuntzez osatutako estalkiak begi-globoa babesten du.'},
     {cam:whole,to:{clarity:1,light:1},names:['esklerotika','kornea'],note:'Aztertu non aldatzen den geruza opakua garden bihurtzeko.'},
-    {cam:front,names:['kornea','esklerotika'],note:'Kornea osasuntsuak ez du odol-hodirik.'},
+    {cam:front,names:['kornea','esklerotika'],note:'Apunteen arabera, kornea ez dago odoleztatuta eta horregatik ez du errefusik ematen transplanteetan.'},
   ],
   over:(t,at,p)=>t<0.66?<MotionPath at={at} points={travelled(beam,p.light)} color="#ffeba4"/>:null,
 },anteriorWall);
@@ -92,7 +92,7 @@ export const LidLesson=poseStage({
     {cam:front,to:{lids:0.39},names:['betazala','kornea'],note:'Bi tolespenak kornearen aurretik hazten dira.'},
     {cam:front,to:{lids:1},names:['betazala'],note:'10. astea · Goiko eta beheko ertzak elkartzen dira.'},
     {cam:front,to:{lids:0.21},names:['betazala','kornea'],note:'26. aste inguruan, bi ertzak berriro bereizten dira.'},
-    {cam:whole,to:{light:1,melanin:0.1},names:['pigmentu-geruza','erretina'],note:'Melanina gutxi dagoenean argiak ondoeza eragin dezake.'},
+    {cam:whole,to:{light:1,melanin:0.1},names:['pigmentu-geruza','erretina'],note:'Pigmentodun epitelioak gehiegizko argia hartzen du. Gogoratu apunteetako betaurreko ilunen adibidea.'},
   ],
   over:(_,at,p)=><MotionPath at={at} points={travelled(beam,p.light)} color="#ffefa6"/>,
 },anteriorWall);
@@ -136,7 +136,7 @@ export const HyaloidLesson=poseStage({
     {cam:whole,names:['arteria-hialoidea','kristalinoa'],note:'Arteria hialoidea kristalinoaren atzeko aldera heltzen da.'},
     {cam:whole,to:{recede:1},names:['hodi-hialoidea','gorputz-beirakara'],note:'Arteria atzera doan heinean, hodia geratzen da beirakaran.'},
     {cam:behind,to:{central:1},names:['erretinaren-erdiko-arteria','erretinaren-erdiko-zaina'],note:'Erretinako odol-hodiak atzeko horman zehar adarkatzen dira.'},
-    {cam:whole,names:['gorputz-beirakara','erretina','koroidea'],note:'Bereizi erretinaren bi geruzak eta koroidea.'},
-    {cam:behind,to:{detach:1},names:['pigmentu-geruza','erretinaren-desprendimendua','koroidea'],note:'Erretina neurosentsoriala pigmentu epiteliotik askatzen da.'},
+    {cam:whole,names:['gorputz-beirakara','erretina','koroidea'],note:'Humore beirakarak erretina koroidearen kontra mantentzen du.'},
+    {cam:behind,to:{detach:1},names:['erretina','erretinaren-desprendimendua','koroidea'],note:'Apunteetako adibidean, koroidetik askatzen den erretina zatia odoleztatu gabe geratzen da.'},
   ],
 },hyaloid);

@@ -122,6 +122,9 @@ export interface StageSpec<P = GutPose, O = GutOpts> {
   opts: O;
   steps: Step<P, O>[];
   caption: string;
+  /** Optional motion relative to a moving anatomical landmark. Keep one point of truth for both
+   * scrubbing and playback, before any manual orbit or hand-off to a different stage. */
+  follow?: (pose: P, t: number, guided: Camera3, reduced: boolean) => Camera3;
   key?: readonly { color: string; text: string }[];
   keyTitle?: string;
   /** Extra overlay. */
@@ -429,9 +432,10 @@ export function poseStage<P, O extends { dim?: { ids: readonly string[]; k: numb
     }));
     const built = modelAt(pose, { ...opts, dim });
     // Consecutive guided glides never overlap. Fit only the camera(s) actually in use.
-    const viewCam = !studying && i && t < S[i] + st.glide!
+    const guided = !studying && i && t < S[i] + st.glide!
       ? cameraAt(t, [[S[i - 1], fittedCamera(i - 1)], [S[i], fittedCamera(i), st.glide!]])
       : fittedCamera(i);
+    const viewCam = spec.follow?.(pose, t, guided, reduced) ?? guided;
     // The opening fly-in: the embryo from outside, then into the model (which shows as the embryo clears).
     // Only when the stage is entered on its own (the topic's start, a jump from the menu): played on from
     // the stage before, the story flows on from the camera the viewer was looking through, carried into

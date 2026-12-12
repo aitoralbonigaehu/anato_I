@@ -74,7 +74,7 @@ export const SCHEMES_19: MigrationTopic = {
       pitfalls: [
         'Garun-enborreko zuntz parasinpatiko preganglionarrak III., VII., IX. eta X. nerbio kranealek eramaten dituzte.',
         'Neurona parasinpatiko preganglionarren somak garun-enborrean eta S2–S4 segmentuetan daude. Postganglionarrenak itu-organotik gertu edo haren barruan.',
-        'III. nerbioaren zuntz parasinpatikoek begi-ninia uzkurtzen dute, gongoil ziliarrean sinapsia egin ondoren.',
+        '32. taldeko apunteen arabera, III. gara nerbiotik datorren adarra begi ninira iristen da, «begi ninia dilatatzeko».',
       ],
       roots: [
         l('Nerbio sistema somatikoa', [
@@ -93,7 +93,7 @@ export const SCHEMES_19: MigrationTopic = {
             branch('buruko-gongoil-parasinpatikoak', 'buruko organoetatik gertu', [
               branch('malko-guruina', 'aurpegiko guruinak'),
               branch('listu-guruinak', 'listua jariatu'),
-              leaf('Begi-ninia', 'uzkurtu · III. nerbioa eta gongoil ziliarra'),
+              leaf('Begi-ninia', 'III. gara nerbioa · 32. taldeko 2. atala'),
             ]),
           ], 'garun-enborra eta S2–S4 · jatorri kraneosakroa'),
           branch('errai-sareak', 'erraien inguruan', undefined, 'sinpatikoak eta parasinpatikoak'),

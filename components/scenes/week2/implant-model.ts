@@ -6,7 +6,8 @@ import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { CC } from '@/components/scenes/week1/conceptus-model';
 import { C } from '@/lib/sim/palette';
-import { perfCount } from '@/lib/perf';
+import { bitsMesh, type Bit } from '@/lib/three-d/cell-batch';
+import { sinusSection } from './sinus-section';
 
 /**
  * Topic 2 in 3D (notes 1–4: days 8, 9, 11–12 and 13): one conceptus sinking into one block of endometrium, cut
@@ -124,8 +125,8 @@ export const IC = {
   fibrin: C.fibrin,
   meso: C.mesoExtra,
   mesoDeep: '#a85a3c',
-  somato: '#f2a97e',
-  splanch: '#eb9569',
+  somato: '#ed8b72',
+  splanch: '#f2b069',
   chorion: '#e7ecff',
   fluid: '#eef6ff',
   lumen: '#cf8fa0',
@@ -249,42 +250,6 @@ function placeM(c: V3, axes: readonly [V3, V3, V3], r: V3): M4 {
 }
 const AX: readonly [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
-/** Many small ellipsoids as one mesh (cells, plates on the cut face). Each: centre, the in-plane angle, radii. */
-type Bit = { c: V3; a: number; r: V3 };
-// All cells of a row have the same topology. Transform one sphere directly into the
-// final buffers, including inverse-transpose normals for the flattened section cells.
-function bitsMesh(bits: readonly Bit[], rings = 6, sides = 10, section = false): Mesh | null {
-  if (!bits.length) return null;
-  // For magnified sections spend vertices around the visible contour (xy)
-  // instead of through the almost flat depth of the specimen.
-  const unit = cachedMesh('w2-bit', [rings, sides, +section], () => blob({
-    center: [0, 0, 0], radii: [1, 1, 1], rings, sides,
-    axes: section ? [[1, 0, 0], [0, 0, 1], [0, -1, 0]] : undefined,
-  }));
-  const pos = new Float32Array(bits.length * unit.pos.length), nrm = new Float32Array(pos.length);
-  const uv = new Float32Array(bits.length * unit.uv.length), idx = new Uint32Array(bits.length * unit.idx.length);
-  perfCount('meshBuild');
-  perfCount('meshVerts', pos.length / 3);
-  bits.forEach(({ a, c, r }, j) => {
-    const cs = Math.cos(a), sn = Math.sin(a), offset = j * unit.pos.length;
-    const rx = 1 / Math.max(r[0], 1e-8), ry = 1 / Math.max(r[1], 1e-8), rz = 1 / Math.max(r[2], 1e-8);
-    for (let i = 0; i < unit.pos.length; i += 3) {
-      const x = unit.pos[i], y = unit.pos[i + 1], z = unit.pos[i + 2], k = offset + i;
-      pos[k] = c[0] + cs * x * r[0] - sn * y * r[1];
-      pos[k + 1] = c[1] + sn * x * r[0] + cs * y * r[1];
-      pos[k + 2] = c[2] + z * r[2];
-      const nx = x * rx, ny = y * ry, nz = z * rz;
-      const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
-      nrm[k] = (cs * nx - sn * ny) * inv;
-      nrm[k + 1] = (sn * nx + cs * ny) * inv;
-      nrm[k + 2] = nz * inv;
-    }
-    uv.set(unit.uv, j * unit.uv.length);
-    for (let i = 0; i < unit.idx.length; i++) idx[j * unit.idx.length + i] = offset / 3 + unit.idx[i];
-  });
-  return { pos, nrm, uv, idx };
-}
-
 /** The far root of a ray (from p, along unit d) with a sphere (centre c, radius r); p inside. */
 function sphereExit(p: V3, d: V3, c: V3, r: number) {
   const o = sub(p, c);
@@ -402,9 +367,9 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
       ring = { cells, nuc };
       return ring;
     };
-    const cm = cachedMesh('w2-cyto-cells', [dq], () => bitsMesh(cytoRing().cells)!);
-    items.push({ key: 'cyto-cells', id: 'zitotrofoblastoa', groups: base.groups, mesh: cm, color: mixHex(cytoCol, '#ffffff', 0.18), deep: IC.cytoDeep, tissue: 'epithelium', opacity: 1, calm: true });
-    items.push({ key: 'cyto-nuclei', id: 'zitotrofoblastoa', groups: base.groups, mesh: cachedMesh('w2-cyto-nuc', [dq], () => bitsMesh(cytoRing().nuc, 4, 8)!), color: IC.cytoNucleus, deep: darker(IC.cytoNucleus), tissue: 'epithelium', opacity: split, outline: false, calm: true });
+    const cm = cachedMesh('w2-cyto-cells', [dq], () => bitsMesh(cytoRing().cells, 4, 18, true, 0.45)!);
+    items.push({ key: 'cyto-cells', id: 'zitotrofoblastoa', groups: base.groups, mesh: cm, color: mixHex(cytoCol, '#ffffff', 0.18), deep: IC.cytoDeep, tissue: 'epithelium', opacity: 1, outline: false, calm: true });
+    items.push({ key: 'cyto-nuclei', id: 'zitotrofoblastoa', groups: base.groups, mesh: cachedMesh('w2-cyto-nuc', [dq], () => bitsMesh(cytoRing().nuc, 4, 14, true)!), color: IC.cytoNucleus, deep: darker(IC.cytoNucleus), tissue: 'epithelium', opacity: split, outline: false, calm: true });
     const a = 1.05;
     pts['zitotrofoblastoa'] = add(O, [Math.sin(a) * (R - TC / 2), Math.cos(a) * (R - TC / 2), 0.012]);
     pts['blastozistoa'] = add(O, [-Math.sin(2.35) * (R - TC / 2), Math.cos(2.35) * (R - TC / 2), 0.012]);
@@ -414,7 +379,7 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
     const S = halfShell('w2-syn', T_DEPS, O, [0, 1, 0], rSyn, () => R + 0.002, 0, Math.PI, { outer: true, rim: true }, 72, 40);
     const groups = [...trophG, 'trofoblastoa', 'kontzeptua', ...(pose.vac > 0.05 ? ['garai-lakunarra'] : [])];
     items.push({ key: 'syn-out', id: 'sinzitiotrofoblastoa', groups, mesh: S.outer!, color: IC.syn, deep: IC.synDeep, tissue: 'epithelium', opacity: 1 });
-    items.push({ key: 'syn-rim', id: 'sinzitiotrofoblastoa', groups, mesh: S.rim!, color: mixHex(IC.syn, '#ffffff', 0.06), deep: IC.synDeep, tissue: 'epithelium', opacity: 1 });
+    items.push({ key: 'syn-rim', id: 'sinzitiotrofoblastoa', groups, mesh: S.rim!, color: mixHex(IC.syn, '#aff5d4', 0.21), deep: IC.synDeep, tissue: 'epithelium', opacity: 1, calm: true, outline: false });
   }
   /** A point on the syncytium's cut face: angle ψ from the top (clockwise), f across its thickness. */
   const synAt = (psi: number, f: number, z = 0.012): V3 => {
@@ -464,15 +429,15 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
       const { t, p } = site;
       // A vacuole first (each a little after the other), then a lacuna, then stretched along the network.
       const v = ss(s.at * 0.6, s.at * 0.6 + 0.4, vac);
-      const rr = t * (0.06 * v + 0.12 * lac + 0.02 * net);
+      const rr = t * (0.055 * v + (0.033 + 0.029 * s.join) * lac + 0.011 * net);
       if (rr < 0.006) return;
       const fmax = Math.min(s.f, 1 - s.f);
-      const rn = Math.min(rr * (1 + 0.3 * net), fmax * t * 0.92);
-      const rt = rr * (1 + 1.25 * net * s.join);
+      const rn = Math.min(rr * (1 - 0.12 * lac), fmax * t * 0.86);
+      const rt = rr * (1 + (0.83 * lac + 0.42 * net) * s.join);
       pale.push({ c: p, a: -s.psi, r: [rt, rn, 0.003] });
       // Blood comes in from the broken sinusoids: each lacuna fills in its turn along the network.
       // Allow the leading blood cells to reach the cut before the lacuna expands in red.
-      const fill = ss(0.18 + s.order * 0.57, 0.43 + s.order * 0.57, blood);
+      const fill = ss(0.23 + s.order * 0.57, 0.43 + s.order * 0.57, blood);
       if (fill > 0.001) red.push({ c: [p[0], p[1], 0.008], a: -s.psi, r: [rt * 0.95 * Math.sqrt(fill), rn * 0.95 * Math.sqrt(fill), 0.003] });
       seen.push({ psi: s.psi, p, rr: Math.min(rt, rn), fill });
       // Narrow channels join neighbouring spaces, leaving islands of green
@@ -485,7 +450,7 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
         const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
         if (len < 0.01 || len > 0.37) continue;
         const a = Math.atan2(q[1] - p[1], q[0] - p[0]);
-        const width = Math.min(0.033, rn * 0.55) * net;
+        const width = Math.min(0.032, rn * 0.63) * net;
         pale.push({ c: mix3(p, q, net * 0.5), a, r: [len * net * 0.56, width, 0.002] });
         const advance = ss(0.24 + s.order * 0.57, 0.43 + other.order * 0.57, blood);
         if (advance > 0.01) {
@@ -509,8 +474,8 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
     const deps = [...T_DEPS, q(vac, 40), q(lac, 40), q(net, 40)];
     const lacId = net > 0.5 ? 'sare-lakunarra' : lac > 0.4 ? 'lakuak' : 'bakuolak';
     const lacG = ['lakuak', 'bakuolak', 'sare-lakunarra', 'garai-lakunarra', 'sinzitiotrofoblastoa'];
-    if (pale.length) items.push({ key: 'lacunae', id: lacId, groups: lacG, mesh: cachedMesh('w2-lac', deps, () => bitsMesh(pale)!), color: IC.lacuna, deep: '#5f8f80', tissue: 'membrane', opacity: 1, calm: true });
-    if (red.length) items.push({ key: 'lacunae-blood', id: 'zirkulazio-uteroplazentarioa', groups: [...lacG, 'amaren-odola'], mesh: cachedMesh('w2-lac-red', [...deps, q(blood, 40)], () => bitsMesh(red)!), color: IC.blood, deep: '#6b0c1c', tissue: 'vessel', opacity: 1, calm: true });
+    if (pale.length) items.push({ key: 'lacunae', id: lacId, groups: lacG, mesh: cachedMesh('w2-lac', deps, () => bitsMesh(pale, 4, 20, true)!), color: IC.lacuna, deep: '#669e98', tissue: 'membrane', opacity: 1, calm: true, outline: false });
+    if (red.length) items.push({ key: 'lacunae-blood', id: 'zirkulazio-uteroplazentarioa', groups: [...lacG, 'amaren-odola'], mesh: cachedMesh('w2-lac-red', [...deps, q(blood, 40)], () => bitsMesh(red, 4, 20, true)!), color: '#ee4653', deep: '#92142c', tissue: 'vessel', opacity: 1, calm: true, outline: false });
     if (named) pts['bakuolak'] = named;
     if (namedBig) {
       pts['lakuak'] = namedBig;
@@ -642,10 +607,10 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
   const amn = clamp01(pose.amnion);
   // The amniotic cavity: a lens on the epiblast (days 8–9), then a dome that grows (days 12–13).
   const grow13 = ss(11.5, 13, day) * meso;
-  const rL = lerp(0.12, 0.42, ss(0.3, 1, amn)) * (Ra / 0.91) ** 0.4 + 0.08 * grow13;
+  const rL = lerp(0.315, 0.42, ss(0.12, 1, amn)) * (Ra / 0.91) ** 0.4 + 0.08 * grow13;
   // The disc's middle (epiblast over, hypoblast under): its rim on the cyto's inside, then lower as the stalk forms.
   const yAtt = cy + Math.sqrt(Math.max(0, Ri * Ri - rD * rD));
-  const hL0 = 0.135 * ss(0.45, 1, amn) + 0.06 * meso + 0.16 * grow13;
+  const hL0 = 0.135 * ss(0, 0.91, amn) + 0.06 * meso + 0.16 * grow13;
   // While it lies against the cyto the cavity is a lens under it.
   const hL = lerp(Math.min(hL0, Math.max(0.005, cy + Ri - 0.012 - (yAtt + HE) - TA)), hL0, meso);
   const stalkLen = lerp(0.14, 0.3, ss(11.5, 13, day));
@@ -662,82 +627,118 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
   const Yc: V3 = [0, lerp(cy, yYown, meso), 0];
   const DQ = [dq, q(meso, 40), q(amn, 40), q(ys2, 40)];
 
-  // The disc's cells: tall blue epiblast cells, small yellow hypoblast cells (round blue ICM cells before).
+  // A persistent section through the two rows. Cells in the cut have a rounded
+  // columnar or cuboidal profile and a visible nucleus. Behind them the same
+  // sheet recedes into the hemisphere, without 150 superimposed nuclei.
   const layers = clamp01(pose.layers);
   {
-    let disc: { epi: Bit[]; hypo: Bit[] } | undefined;
-    const discCells = () => {
-      if (disc) return disc;
-      const epi: Bit[] = [], hypo: Bit[] = [];
-      const sp = 0.074;
-      const rows = Math.ceil(rD / sp) + 1;
-      for (let i = -rows; i <= rows; i++)
-        for (let j = -rows; j <= 2; j++) {
-          const x = (i + (j % 2 ? 0.5 : 0)) * sp, z = j * sp * 0.87;
-          if (z > 0.02) continue;
-          const r = Math.hypot(x, z);
-          if (r > rD - 0.02) continue;
-          // Under the cyto's dome while attached: cells near the rim are shorter.
-          const roof = Math.sqrt(Math.max(0, Ri * Ri - r * r)) + cy - 0.012;
-          const ht = Math.min(HE, (meso > 0.5 ? yET : roof) - yd);
-          const he = lerp(0.034, Math.max(0.02, ht / 2), layers);
-          if (r < rD - 0.06) epi.push({ c: [x, yd + he, z], a: 0, r: [lerp(0.034, 0.03, layers), he, lerp(0.034, 0.03, layers)] });
-          const hh = lerp(0.034, HH / 2, layers);
-          hypo.push({ c: [x, yd - hh, z], a: 0, r: [lerp(0.034, 0.035, layers), hh, lerp(0.034, 0.035, layers)] });
-        }
-      disc = { epi, hypo };
-      return disc;
-    };
-    const deps = [...DQ, q(layers, 40)];
+    const deps = [yd, Ri, cy, layers, +(meso > 0.5)];
     const g = ['bi-orriko-diskoa', 'enbrioblastoa', 'mutur-enbrionarioa', 'kontzeptua'];
-    items.push({ key: 'epiblast', id: layers > 0.5 ? 'epiblastoa' : 'enbrioblastoa', groups: [...g, 'epiblastoa'], mesh: cachedMesh('w2-epi', deps, () => bitsMesh(discCells().epi, 8, 10)!), color: mixHex(IC.embryo, IC.epi, layers), deep: IC.epiDeep, tissue: 'epithelium', opacity: 1 });
-    items.push({ key: 'hypoblast', id: layers > 0.5 ? 'hipoblastoa' : 'enbrioblastoa', groups: [...g, 'hipoblastoa'], mesh: cachedMesh('w2-hypo', deps, () => bitsMesh(discCells().hypo, 6, 10)!), color: mixHex(IC.embryo, IC.hypo, layers), deep: mixHex(IC.epiDeep, IC.hypoDeep, layers), tissue: 'epithelium', opacity: 1 });
-    pts['epiblastoa'] = [-0.27, yd + HE * 0.55, 0.035];
-    pts['hipoblastoa'] = [0.3, yd - HH * 0.5, 0.04];
+    for (const upper of [true, false]) {
+      const key = upper ? 'epiblast' : 'hypoblast';
+      const name = upper ? 'epiblastoa' : 'hipoblastoa';
+      const id = layers > 0.5 ? name : 'enbrioblastoa';
+      const groups = [...g, name];
+      const color = mixHex(IC.embryo, upper ? '#619aff' : '#f8cc62', layers);
+      const deep = mixHex(IC.epiDeep, upper ? '#35549b' : '#ad6c12', layers);
+      const common = { id, groups, tissue: 'epithelium' as const, opacity: 1, outline: false, calm: true };
+      let rows: { back: Bit[]; face: Bit[]; nuclei: Bit[] } | undefined;
+      const cells = () => {
+        if (rows) return rows;
+        const back: Bit[] = [], face: Bit[] = [], nuclei: Bit[] = [];
+        const sp = 0.074, n = Math.ceil(rD / sp);
+        for (let j = -n - 1; j <= 0; j++) for (let i = -n; i <= n; i++) {
+          const x = (i + (j % 2 ? 0.5 : 0)) * sp, z = j * sp * 0.87;
+          const radius = Math.hypot(x, z);
+          if (radius > rD - (upper ? 0.06 : 0.02)) continue;
+          const roof = Math.sqrt(Math.max(0, Ri * Ri - radius * radius)) + cy - 0.012;
+          const height = upper ? Math.min(HE, (meso > 0.5 ? yET : roof) - yd) : HH;
+          const h = lerp(0.034, Math.max(0.019, height * 0.493), layers);
+          const y = yd + (upper ? h : -h);
+          const w = lerp(0.034, 0.036, layers);
+          if (j) {
+            back.push({ c: [x, y, z], a: 0, r: [w, h, w] });
+          } else {
+            face.push({ c: [x, y, 0], a: 0, r: [w, h, 0.024] });
+            const ny = y + h * (0.075 * Math.sin(i * 5 + (upper ? 0 : 1)) - (upper ? 0.12 * layers : 0));
+            nuclei.push({ c: [x, ny, 0.025], a: 0.06 * Math.sin(i), r: [0.016, Math.min(0.027, h * 0.47), 0.004] });
+          }
+        }
+        rows = { back, face, nuclei };
+        return rows;
+      };
+      items.push({ ...common, key, color, deep, mesh: cachedMesh(key + '-w2', deps, () => bitsMesh(cells().back, 5, 8)!) });
+      items.push({ ...common, key: key + '-cut', color: mixHex(color, '#fffdf9', 0.14), deep,
+        mesh: cachedMesh(key + '-cut-w2', deps, () => bitsMesh(cells().face, 6, 20, true, layers)!) });
+      items.push({ ...common, key: key + '-nuclei', color: mixHex('#234799', upper ? '#244392' : '#995119', layers), deep,
+        mesh: cachedMesh(key + '-nuc-w2', deps, () => bitsMesh(cells().nuclei, 4, 14, true)!) });
+    }
+    pts['epiblastoa'] = [-0.296, yd + lerp(0.034, HE * 0.5, layers), 0.03];
+    pts['hipoblastoa'] = [0.296, yd - HH * 0.5, 0.03];
     pts['enbrioblastoa'] = [-0.18, yd + 0.03, 0.04];
     pts['bi-orriko-diskoa'] = [0.07, yd + 0.02, 0.04];
     pts['mutur-enbrionarioa'] = [-0.45, yd + 0.03, 0.04];
   }
 
-  // The amnion: spaces between the epiblast's upper cells, then one cavity roofed by the amnioblasts.
+  // The roof moves with the growing lumen. Before separation these cells
+  // lie directly on the blue mass. Keep the same eleven nuclei throughout.
   {
-    const roofCells: Bit[] = [];
-    const n = 9;
-    for (let k = 0; k < n; k++) {
-      const u = (k / (n - 1)) * 2 - 1;
-      const x = u * rL * 1.02;
-      const yy = yET + hL * Math.sqrt(Math.max(0, 1 - u * u)) + 0.018;
-      const slope = Math.atan2(-hL * u / Math.sqrt(Math.max(0.05, 1 - u * u)), rL);
-      for (const z of [0.0, -0.08, -0.16, -0.24, -0.32]) {
-        if (Math.hypot(x, z) > rL * 1.02) continue;
-        const flat = ss(0.5, 1, amn);
-        roofCells.push({ c: [x, yy + 0.008 * (1 - flat), z], a: slope, r: [lerp(0.034, 0.05, flat), lerp(0.03, 0.016, flat), lerp(0.034, 0.05, flat)] });
+    const flat = ss(0.33, 1, amn);
+    const roofId = amn > 0.5 ? 'amnioblastoak' : 'epiblastoa';
+    const groups = ['amnios-barrunbea', 'amnioblastoak', 'enbrioblastoa', 'kontzeptua'];
+    const deps = [yET, layers, rL, hL, amn];
+    const yFloor = yd + lerp(0.067, HE, layers);
+    const at = (u: number) => yFloor + hL * Math.sqrt(Math.max(0, 1 - u * u));
+    const make = (nuclei: boolean) => {
+      const bits: Bit[] = [];
+      for (let i = -5; i <= 5; i++) {
+        const u = i * 0.194;
+        const x = u * rL;
+        const slope = Math.atan2(-hL * u / Math.sqrt(1 - u * u), rL);
+        const dy = lerp(0.031, 0.016, flat);
+        const rx = 0.098 * rL / Math.max(0.56, Math.cos(slope));
+        const y = at(u) + dy * 0.91;
+        bits.push(nuclei
+          ? { c: [x, y, 0.027], a: slope, r: [rx * 0.49, dy * 0.48, 0.003] }
+          : { c: [x, y, 0], a: slope, r: [rx, dy, 0.026] });
+      }
+      return bitsMesh(bits, 4, 18, true, nuclei ? 0 : 0.42)!;
+    };
+    const common = { id: roofId, groups, tissue: 'epithelium' as const, outline: false, calm: true };
+    items.push({ ...common, key: 'amnion-roof', mesh: cachedMesh('w2-amn-roof', deps, () => make(false)),
+      color: mixHex(IC.embryo, mixHex(IC.epi, '#9ccaff', flat), layers), deep: IC.epiDeep });
+    items.push({ ...common, key: 'amnion-nuclei', mesh: cachedMesh('w2-amn-nuc', deps, () => make(true)),
+      color: '#304985', deep: IC.epiDeep });
+    pts['amnioblastoak'] = [rL * 0.388, at(0.388) + 0.017, 0.031];
+    if (amn > 0.02 && amn < 0.565) {
+      const pockets: Bit[] = [];
+      for (let i = -2; i <= 2; i++) {
+        const u = i * 0.37;
+        const appeared = ss(0.015 + Math.abs(i) * 0.045, 0.31, amn);
+        const rx = rL * lerp(0.105, 0.223, ss(0.25, 0.52, amn)) * appeared;
+        if (rx < 0.003) continue;
+        const h = (at(u) - yFloor) * 0.52;
+        pockets.push({ c: [rL * u, yFloor + h, 0.004], a: -u * 0.12, r: [rx, Math.max(0.003, h), 0.004] });
+      }
+      if (pockets.length) {
+        items.push({ key: 'amnion-spaces', id: 'amnios-barrunbea', groups: ['enbrioblastoa'],
+          mesh: cachedMesh('w2-amn-spaces', deps, () => bitsMesh(pockets, 4, 22, true)!),
+          color: '#dbf7ff', deep: '#9abced', tissue: 'membrane', opacity: 1 - ss(0.445, 0.565, amn), outline: false, calm: true });
+        pts['amnios-barrunbea'] = [0, yFloor + hL * 0.5, 0.01];
       }
     }
-    const roofId = amn > 0.5 ? 'amnioblastoak' : 'epiblastoa';
-    items.push({ key: 'amnion-roof', id: roofId, groups: ['amnios-barrunbea', 'amnioblastoak', 'enbrioblastoa', 'kontzeptua'], mesh: cachedMesh('w2-amn-roof', [...DQ], () => bitsMesh(roofCells, 6, 10)!), color: mixHex(IC.epi, IC.amnioblast, ss(0.45, 1, amn)), deep: IC.epiDeep, tissue: 'epithelium', opacity: 1 });
-    pts['amnioblastoak'] = [rL * 0.45, yET + hL * 0.9 + 0.02, 0.04];
-    // The spaces (pale, between the cells) and the cavity they join into.
-    if (amn > 0.02) {
-      if (amn < 0.7) {
-        const bubbles: Bit[] = [];
-        for (let k = 0; k < 6; k++) {
-          const x = (k - 2.5) * 0.11;
-          const r = 0.018 * ss(0, 0.35, amn - k * 0.02) * (1 - ss(0.5, 0.7, amn));
-          if (r > 0.003) bubbles.push({ c: [x, yET + 0.01, 0.03], a: 0, r: [r * 1.3, r, 0.004] });
-        }
-        if (bubbles.length) items.push({ key: 'amnion-spaces', id: 'amnios-barrunbea', groups: ['enbrioblastoa'], mesh: bitsMesh(bubbles)!, color: IC.amnionCavity, deep: '#4a6fa8', tissue: 'membrane', opacity: 1, calm: true });
-        if (bubbles.length) pts['amnios-barrunbea'] = [0, yET + 0.012, 0.036];
-      }
-      const op = ss(0.4, 0.7, amn);
-      if (op > 0.01 && hL > 0.01) {
-        const S = halfShell('w2-amn-cav', DQ, [0, yET, 0], [0, 1, 0], (d) => {
-          const k = 1 / Math.sqrt((d[0] * d[0] + d[2] * d[2]) / (rL * rL) + (d[1] * d[1]) / (hL * hL));
-          return k;
-        }, (d) => 0.999 / Math.sqrt((d[0] * d[0] + d[2] * d[2]) / (rL * rL) + (d[1] * d[1]) / (hL * hL)), 0, Math.PI / 2, { inner: true }, 28, 12);
-        items.push({ key: 'amnion-cavity', id: 'amnios-barrunbea', groups: ['enbrioblastoa'], mesh: S.inner!, color: IC.amnionCavity, deep: '#4a6fa8', tissue: 'membrane', opacity: op * fade('amnios-barrunbea'), outline: false });
-        pts['amnios-barrunbea'] = [-rL * 0.25, yET + hL * 0.45, -rL * 0.6];
-      }
+    const op = ss(0.37, 0.56, amn);
+    if (op > 0.01 && hL > 0.01) {
+      // Parameterise the dome directly: sampling rays from the centre of
+      // a very shallow lens puts almost every vertex at its apex.
+      const mesh = cachedMesh('w2-amn-lumen', [rL, hL, yFloor], () =>
+        grid(44, 14, (u, v) => {
+          const a = u * Math.PI, b = 0.5 * Math.PI * v;
+          return [rL * Math.cos(a) * Math.cos(b), yFloor + hL * Math.sin(b), -rL * Math.sin(a) * Math.cos(b)];
+        }, [0, 0, 1]));
+      items.push({ key: 'amnion-cavity', id: 'amnios-barrunbea', groups: ['enbrioblastoa'], mesh,
+        color: '#c4efff', deep: '#669cc4', tissue: 'membrane', opacity: op * fade('amnios-barrunbea'), outline: false, calm: true });
+      pts['amnios-barrunbea'] = [-rL * 0.2, yFloor + hL * 0.45, -rL * 0.87];
     }
   }
 
@@ -755,15 +756,33 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
       const col = mixHex(IC.heuser, IC.hypo, ss(0.3, 0.6, ys2));
       if (S.outer) items.push({ key: 'heuser-out', id, groups: g, mesh: S.outer, color: col, deep: IC.hypoDeep, tissue: 'membrane', opacity: 1 });
       items.push({ key: 'heuser-in', id, groups: g, mesh: S.inner!, color: mixHex(col, '#ffffff', 0.2), deep: IC.hypoDeep, tissue: 'membrane', opacity: 1 });
-      items.push({ key: 'heuser-rim', id, groups: g, mesh: S.rim!, color: col, deep: IC.hypoDeep, tissue: 'membrane', opacity: 1 });
-      const a = lerp(thRim, th1, 0.55);
-      pts['heuser-mintza'] = add(Yc, [Math.sin(a) * (rY - 0.015), Math.cos(a) * (rY - 0.015), 0.006]);
-      // The yolk sac (the space): its far wall, seen through the cut.
-      if (heuser > 0.85) {
-        const sac = ys2 > 0.5 ? 'bitelo-zaku-sekundarioa' : 'hasierako-bitelo-zakua';
-        pts[sac] = add(Yc, [0.18 * rY, -0.32 * rY, -0.82 * rY]);
-        if (ys2 > 0.5) pts['bitelo-zaku-sekundarioa'] = add(Yc, [0.22 * rY, -0.2 * rY, -0.86 * rY]);
+      items.push({ key: 'heuser-rim', id, groups: g, mesh: S.rim!, color: col, deep: IC.hypoDeep, tissue: 'membrane', opacity: 1, outline: false, calm: true });
+
+      // The epithelium advances from both rims. Reveal nuclear profiles
+      // *behind* its two fronts, never on a section it has not reached yet.
+      const total = 23;
+      const count = Math.floor(total * heuser);
+      if (count > 0) {
+        const nuclei = cachedMesh('w2-heuser-nuclei', [Yc[1], rY, thRim, count], () => {
+          const points: Bit[] = [];
+          const step = (Math.PI - thRim) / total;
+          const radius = rY - 0.015;
+          for (let k = 0; k < count; k++) for (const sign of [-1, 1]) {
+            const a = sign * (thRim + (k + 0.5) * step);
+            points.push({ c: add(Yc, [Math.sin(a) * radius, Math.cos(a) * radius, 0.003]),
+              a: -a, r: [Math.min(0.022, step * radius * 0.26), 0.008, 0.002] });
+          }
+          return bitsMesh(points, 3, 10, true)!;
+        });
+        items.push({ key: 'heuser-nuclei', id, groups: g, mesh: nuclei, color: '#955923',
+          deep: '#6f3712', tissue: 'epithelium', outline: false, calm: true });
       }
+      for (const side of [-1, 1]) {
+        pts[side < 0 ? 'heuser-left' : 'heuser-right'] = add(Yc,
+          [side * Math.sin(th1) * (rY - 0.015), Math.cos(th1) * (rY - 0.015), 0.007]);
+      }
+      const a = lerp(thRim, th1, 0.84);
+      pts['heuser-mintza'] = add(Yc, [Math.sin(a) * (rY - 0.015), Math.cos(a) * (rY - 0.015), 0.006]);
     }
     // The new hypoblast lining (yellow) creeping down inside Heuser's membrane.
     const lining = ss(0, 0.4, ys2);
@@ -796,10 +815,24 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
         items.push({ key: 'ys2-nuclei', id: 'hipoblastoa', groups: g, mesh, color: '#8e521d', deep: '#64391b', tissue: 'epithelium', outline: false, calm: true });
       }
     }
-    // The blastocoel before Heuser's membrane: the space under the disc.
-    if (heuser < 0.5) {
-      pts['blastozelea'] = [0.25, cy - 0.35 * Ri, -0.8 * Ri];
-    }
+    // A recessed section of the space. The far side of the yellow wall
+    // must not read as solid tissue filling the sac. Both edges meet the
+    // actual lining at the cut, including while it descends and contracts.
+    const inset = 0.034 + 0.025 * ss(0, 0.4, ys2);
+    const radius = rY - inset;
+    const top = Math.min(0.97, (yH - Yc[1]) / radius);
+    const fluidId = heuser <= 0.85 ? 'blastozelea' : ys2 > 0.5 ? 'bitelo-zaku-sekundarioa' : 'hasierako-bitelo-zakua';
+    const fluid = cachedMesh('w2-sac-cut', [Yc[1], radius, top], () =>
+      grid(40, 54, (u, v) => {
+        const b = lerp(Math.asin(top), -Math.PI / 2, v);
+        const x = (2 * u - 1) * Math.cos(b);
+        const y = Math.sin(b);
+        const hollow = Math.max(0, 1 - x * x - y * y) * ss(0, 0.12, v);
+        return add(Yc, [radius * x, radius * y, -0.003 - radius * hollow * 0.24]);
+      }, [0, Yc[1], 1]));
+    items.push({ key: 'sac-section', id: fluidId, groups: ['kontzeptua', 'blastozistoa'], mesh: fluid,
+      color: '#a8d1df', deep: '#4c738b', tissue: 'membrane', calm: true, outline: false });
+    pts[fluidId] = add(Yc, [0.12 * radius, -0.32 * radius, -0.21 * radius]);
     pts['mutur-anenbrionarioa'] = add(O, [0.22, -(R - TC * 0.5), 0.012]);
   }
   // w2/4/p5. Follow the old membrane as the smaller sac recedes.
@@ -929,6 +962,43 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
         if (soOut2) items.push({ key: 'meso-in-out-so', id: soInId, groups: [...mesoG, 'somatopleura-kanpokoa'], mesh: soOut2, color: IC.somato, deep: IC.mesoDeep, tissue: 'mesenchyme', opacity: 1 });
       }
     }
+    // Cut fluid between the two leaves. Stop it exactly where the
+    // connecting stalk remains solid. Its walls keep their own nuclei.
+    if (open > 0.015) {
+      const centre = Math.atan2(STALK[0], STALK[1]);
+      const space = cachedMesh('w2-coelom-section', deps, () => grid(144, 9, (u, v) => {
+        const a = centre + 0.304 + u * (Math.PI * 2 - 0.608);
+        const d: V3 = [Math.sin(a), Math.cos(a), 0];
+        const from = spOut(d), to = soIn(d);
+        const c = add(P, mul(d, lerp(from, to, v)));
+        return [c[0], c[1], -0.0015 - 0.14 * (to - from) * Math.sin(Math.PI * v)];
+      }, [0, yd, 1]));
+      items.push({ key: 'coelom-section', id: 'korion-barrunbea', groups: ['kontzeptua'], mesh: space,
+        color: '#c4ccfa', deep: '#797da1', tissue: 'membrane', calm: true, outline: false });
+      const d = norm([0.72, -0.68, 0]);
+      const a = spOut(d), b = soIn(d);
+      pts['korion-barrunbea'] = add(add(P, mul(d, (a + b) / 2)), [0, 0, -0.14 * (b - a)]);
+    }
+    if (meso > 0.28) {
+      for (const outerLayer of [true, false]) {
+        const key = outerLayer ? 'somatic-nuclei' : 'splanchnic-nuclei';
+        const cells: Bit[] = [];
+        for (let k = 0; k < 64; k++) {
+          const a = 2 * Math.PI * k / 64;
+          const d: V3 = [Math.sin(a), Math.cos(a), 0];
+          const from = outerLayer ? soIn(d) : inR(d);
+          const to = outerLayer ? outR(d) : spOut(d);
+          const r = lerp(from, to, 0.5 + 0.1 * Math.cos(k * 23));
+          const pt = add(P, mul(d, r));
+          if (to - from < 0.026 || (!outerLayer && pt[1] > yd - 0.01) || stalkW(d) > 0.18) continue;
+          cells.push({ c: [pt[0], pt[1], 0.003], a: -a, r: [Math.min(0.018, r * 0.023), 0.009, 0.002] });
+        }
+        if (cells.length) items.push({ key, id: outerLayer ? soId : spId,
+          groups: outerLayer ? soG : [...mesoG, 'esplaknopleura-kanpokoa'],
+          mesh: cachedMesh('w2-' + key, [...deps, cells.length], () => bitsMesh(cells, 3, 10, true)!),
+          tissue: 'mesenchyme', calm: true, color: '#993f43', deep: '#5d242f', outline: false });
+      }
+    }
     // Spaces opening in the solid mesoderm (before they fuse): pale plates on the cut face.
     const sp = ss(0, 0.5, coel) * (1 - ss(0.55, 0.8, coel));
     if (sp > 0.01) {
@@ -944,7 +1014,7 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
         const c = add(P, mul(d, lerp(a, b, s.f)));
         bits.push({ c: [c[0], c[1], 0.006], a: -s.psi, r: [r * (1 + 0.8 * k), r, 0.003] });
       });
-      if (bits.length) items.push({ key: 'meso-spaces', id: 'korion-barrunbea', groups: ['enbrioi-kanpoko-mesodermoa'], mesh: cachedMesh('w2-mspaces', [...deps, q(sp, 40)], () => bitsMesh(bits)!), color: IC.chorion, deep: '#7a82a8', tissue: 'membrane', opacity: 1, calm: true });
+      if (bits.length) items.push({ key: 'meso-spaces', id: 'korion-barrunbea', groups: ['enbrioi-kanpoko-mesodermoa'], mesh: cachedMesh('w2-mspaces', [...deps, q(sp, 40)], () => bitsMesh(bits, 4, 20, true)!), color: IC.chorion, deep: '#7a82a8', tissue: 'membrane', opacity: 1, calm: true });
       if (bits.length > 2 && coel > 0.15) pts['korion-barrunbea'] = [bits[2].c[0], bits[2].c[1], 0.012];
     }
     // Name points on the cut, well inside each layer.
@@ -1161,36 +1231,19 @@ export function implantModel(pose: ImplantPose, o: ImplantOpts = {}) {
       const base = R + Tc(d) + v.e + r;
       const tan: V3 = [Math.cos(v.psi), -Math.sin(v.psi), 0];
       const c = add(O, mul(d, base));
-      const line = () => curve3(Array.from({ length: 5 }, (_, j): V3 => {
-        const u = j / 4 - 0.5;
-        const p = add(add(c, mul(tan, u * v.l)), mul(d, 0.05 * Math.sin(j * 1.7 + k) + 0.12 * u * u));
-        return [p[0], p[1], -0.035];
-      }), 16);
-      // Inside the block, clear of its edges.
       if (Math.abs(c[0]) > WX - 0.3 || c[1] > TOP - 0.25 || c[1] < 0.2) return;
-      const id = sinus > 0.4 ? 'sinusoideak' : 'amaren-odol-hodiak';
-      items.push({ key: `near-${k}`, id, groups: ['endometrioa', 'amaren-odol-hodiak', 'sinusoideak'], ...cachedTube(`w2-n${k}`, line, r, [dq, q(split, 20)]), color: IC.vessel, deep: darker(IC.vessel, 0.5), tissue: 'vessel', opacity: 1, ground: sinus < 0.4 });
       if (!named && sinus > 0.3 && !v.breach) {
-        pts['sinusoideak'] = [c[0], c[1], r * 0.9 - 0.035];
+        pts['sinusoideak'] = [c[0], c[1], 0.012];
         named = true;
       }
-      // The breach: the syncytium opens the sinusoid's wall and its blood runs into the lacunae.
-      if (v.breach && erode > 0.01) {
-        const into = mix3(c, add(O, mul(d, R + Tc(d) * 0.5)), erode);
-        const br = () => curve3([c, mix3(c, into, 0.5), into].map((p) => [p[0], p[1], -0.02] as V3), 10);
-        items.push({ key: `breach-${k}`, id: 'sinusoideak', groups: ['zirkulazio-uteroplazentarioa', 'amaren-odola'], ...cachedTube(`w2-b${k}`, br, r * 0.75, [dq, q(erode, 30)]), color: IC.blood, deep: '#6b0c1c', tissue: 'vessel', opacity: 1 });
-        if (k === 3) pts['sinus-breach'] = [into[0] * 0.7 + c[0] * 0.3, into[1] * 0.7 + c[1] * 0.3, r * 0.6];
-        if (blood > 0 && blood < 1) {
-          // Three paths from actual breaches into the nearest lacuna, on the section face.
-          const lake = LAC.reduce((best, s) => Math.abs(s.psi - v.psi) < Math.abs(best.psi - v.psi) ? s : best);
-          const end = synAt(lake.psi, lake.f, 0.016);
-          const start: V3 = [c[0], c[1], r - 0.02];
-          const mouth: V3 = [into[0], into[1], r * 0.75];
-          pts[`flow-start-${k}`] = start;
-          pts[`flow-mouth-${k}`] = mix3(start, mouth, Math.min(1, blood / 0.18));
-          pts[`flow-tip-${k}`] = blood < 0.18 ? pts[`flow-mouth-${k}`] : mix3(mouth, end, ss(0.18, 0.4, blood));
-        }
-      }
+      const closest = v.breach ? LAC.reduce((best, s) =>
+        Math.abs(s.psi - v.psi) < Math.abs(best.psi - v.psi) ? s : best) : undefined;
+      const section = sinusSection({
+        index: k, centre: c, normal: d, tangent: tan, length: v.l, radius: r,
+        lake: closest ? synAt(closest.psi, closest.f, 0.016) : undefined, erode, blood, sinus,
+      });
+      items.push(...section.items);
+      Object.assign(pts, section.pts);
     });
   }
 

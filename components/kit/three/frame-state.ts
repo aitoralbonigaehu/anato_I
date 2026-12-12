@@ -24,7 +24,7 @@ export function sameGLFrame(a: GLFrame | null, b: GLFrame): boolean {
   if (a.refineStill !== b.refineStill || (a.ao ?? 0) !== (b.ao ?? 0) || (a.aoRadius ?? 1) !== (b.aoRadius ?? 1)) return false;
   return a.items.every((x, i) => {
     const y = b.items[i];
-    if (x.key !== y.key || x.mesh !== y.mesh || !numbers(x.matrix, y.matrix) || x.color !== y.color || x.deep !== y.deep ||
+    if (x.key !== y.key || x.instanceGroup !== y.instanceGroup || x.mesh !== y.mesh || !numbers(x.matrix, y.matrix) || x.color !== y.color || x.deep !== y.deep ||
       x.tissue !== y.tissue || x.opacity !== y.opacity || x.outline !== y.outline || x.state !== y.state ||
       x.quiet !== y.quiet || x.thin !== y.thin || x.soft !== y.soft || !clip(x.clip, y.clip)) return false;
     const xs = x.stream, ys = y.stream;

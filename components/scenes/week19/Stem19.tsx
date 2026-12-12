@@ -301,13 +301,31 @@ const specMes: StageSpec<StemPose, StemOpts> = {
       dim: ['gai-beltza', 'oinaldeko-nukleoak'],
       names: [
         { id: 'gai-beltza', text: 'Parkinson', sub: 'neurona dopaminergikoak hil' },
-        { id: 'oinaldeko-nukleoak', text: 'Dopaminarik ez', sub: 'mugimendu automatikoak', from: 0.45 },
+        { id: 'oinaldeko-nukleoak', text: 'Dopaminarik ez', sub: 'nahi gabeko mugimenduak', from: 0.45 },
       ],
-      note: 'Parkinsonean gai beltzeko neurona dopaminergikoak galdu ahala, dopamina gutxiago iristen da oinaldeko nukleoetara',
+      note: 'Parkinsonaren adibidean, neurona dopaminergikoak hiltzean ez da dopaminarik iristen oinaldeko nukleoetara.',
     },
   ],
 };
 export const Midbrain19 = poseStage19(specMes, build);
+
+// w22/2.4/p11/s3 describes a reduction and refers to both examples.
+export const Midbrain31 = poseStage19({
+  ...specMes,
+  steps: [
+    ...specMes.steps.slice(0, -1),
+    {
+      ...specMes.steps[specMes.steps.length - 1],
+      // Leave a few moving markers at the end. This is a qualitative change, not a measured proportion.
+      to: { ...specMes.steps[specMes.steps.length - 1].to, pd: 0.72 },
+      names: [
+        { id: 'gai-beltza', text: 'Gai beltza', sub: 'neurona dopaminergikoak hil' },
+        { id: 'oinaldeko-nukleoak', text: 'Dopamina gutxiago', sub: 'nahi gabeko mugimenduak', from: 0.45 },
+      ],
+      note: '31. taldeko 2.4 atala · Oinaldeko nukleoetara ez da behar beste dopamina iristen.',
+    },
+  ],
+}, build);
 
 // ———————————————————————— class 31 (topic 22): the pons and the cerebellum as two stages ————————————————————————
 

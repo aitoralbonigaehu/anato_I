@@ -19,7 +19,7 @@ export const week3Actions = {
   '3/notokorda/3': [0.3, 0.36, 'Noraino iristen da zutabearen aurrealdea?', 'Plaka prekordaleraino. Plaka horrek markatzen du notokordaren muga kraneala.'],
   '3/notokorda/4': [0.4, 0.45, 'Zein bi barrunbe lotzen ditu hobitxoan irekitzen den hodiak?', 'Amnios barrunbea eta bitelo zakua. Hodi neuroenterikoak aldi baterako lotzen ditu.'],
   '3/notokorda/5': [0.48, 0.57, 'Zein geruzatan txertatzen dira zelula prenotokordalak?', 'Endodermoan. B ebakian, notokorda-plaka eta endodermoa maila berean geratzen dira.'],
-  '3/notokorda/6': [0.6, 0.719, 'Zer forma hartzen du plakak endodermotik askatzean?', 'Tolestu eta kordoi solido bihurtzen da. B ebakian notokorda biribila ikusten da endodermoaren gainean.'],
+  '3/notokorda/6': [0.6, 0.719, 'Zer gertatzen da plakako zelulekin?', 'Ugaldu eta endodermotik askatzen dira. B ebakian notokorda endodermoaren gainean ikusiko duzu.'],
   '3/notokorda/7': [0.72, 0.79, 'Zer gertatzen da notokordaren azpiko hutsunearekin?', 'Endodermoaren bi ertzak elkartzean itxi egiten da. Notokorda geruza jarraitu horren gainean geratzen da.'],
   '3/notokorda/9': [0.88, 0.92, 'Non loditzen da ektodermoa B ebakian?', 'Notokordaren gainean, erdiko lerroan. Notokordaren seinaleek plaka neuralaren eraketa eragiten dute.'],
 

@@ -1397,14 +1397,14 @@ const stages: StageDef[] = [
         at: S15[4],
         notes: ['w13/4.3/p3/s5'],
         idea: 'Aortatik (goranzkoa, makoa, beheranzkoa) eta haren adarretatik odol oxigenatua gorputzeko ehun guztietara.',
-        caution: 'Apunteek «Zain-odola aortaren bidez irteten da» diote: aortatik odol OXIGENATUA (arteria odola) irteten da, ez zain odola.',
+        caution: '4.3 ataleko esaldi berean, hasieran «zain-odola» eta amaieran «odol oxigenatua» ageri dira. Jarraitu irudian ezkerreko bentrikulutik ehunetarainoko bideari.',
         text: 'Odola aortaren bidez irteten da: goranzkoa, makoa eta beheranzkoa. Bukatzeko, aortaren adarren bidez odol oxigenatua gorputzaren ehun eta atal guztietara heltzen da.',
         focus: ['goranzko-aorta', 'aortaren-makoa', 'beheranzko-aorta'],
         ask: {
-          q: 'Zer odol irteten da aortatik jaio ondoren?',
-          options: ['Odol oxigenatua', 'Zain odola', 'Odol nahastua', 'Odol desoxigenatua biriketatik'],
+          q: 'Zein da aortaren atalen ordena ezkerreko bentrikulutik abiatuta?',
+          options: ['Goranzkoa → makoa → beheranzkoa', 'Makoa → goranzkoa → beheranzkoa', 'Beheranzkoa → makoa → goranzkoa', 'Goranzkoa → beheranzkoa → makoa'],
           answer: 0,
-          why: ['Hori da: ezkerreko bentrikulutik.', 'Ez: apunteetako akats bat da.', 'Ez: lasterbideak itxita daude.', 'Ez: biriketatik odol oxigenatua dator.'],
+          why: ['Goranzko aortatik makora doa odola, eta handik beheranzko aortara.', 'Makoa goranzko aortaren ondoren dago.', 'Ibilbidea alderantziz irakurri duzu. Hasi ezkerreko bentrikuluan.', 'Makoak goranzko aorta eta beheranzkoa lotzen ditu.'],
         },
         view: '3d',
       },
@@ -1455,7 +1455,7 @@ const stages: StageDef[] = [
       'Koronarioetan saturazioa oso altua; beheranzko aortan gero eta gutxiago.',
       'Jaioberriak askotan zianotikoak: aurikula arteko trenkada ez da guztiz ixten (komunikazio txikia).',
     ],
-    cautions: ['Aortatik odol oxigenatua irteten da (apunteek «zain-odola» diote: akatsa).'],
+    cautions: ['Ezkerreko bentrikulutik abiatuta, bilatu aortaren hiru atalak hurrenez hurren. Aortaren adarrek odola ehunetara eramaten dute.'],
   },
   // ———————————————————————————— 16. Linfa sistema ————————————————————————————
   {

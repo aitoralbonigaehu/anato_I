@@ -3,15 +3,15 @@ import { MIGRATIONS, migrationIds, sourceIds, flowIds } from '@/content/migratio
 import { getWeek, structures, weeks } from '@/content/registry';
 import { topicNo } from '@/content/topic-no';
 
-describe('migration maps (Eratorriak, topics 7+)', () => {
+describe('migration maps (Eratorriak)', () => {
   it('uses only structures that exist', () => {
     const missing = migrationIds().filter((id) => !structures.has(id));
     expect(missing).toEqual([]);
   });
 
-  it('covers every built topic from 7 on, allowing schemes before their simulator and checking stages when built', () => {
+  it('covers every built topic, allowing schemes before their simulator and checking stages when built', () => {
     // A class's version of a topic (content/topic-no.ts) shares the derivative trees of the topic's other version.
-    const built = weeks.map((w) => w.week).filter((w) => w >= 7);
+    const built = weeks.map((w) => w.week);
     const covered = new Set(MIGRATIONS.map((t) => topicNo(t.week)));
     expect(built.filter((w) => !covered.has(topicNo(w)))).toEqual([]);
     for (const t of MIGRATIONS) {

@@ -113,7 +113,7 @@ function shapeOf(p: DiscPose) {
 
 const CW = 0.046;
 const CH = 0.052;
-const N_E = 5;
+const N_E = 12;
 const N_M = 8;
 const HW_CUT = hw(CUT_Z);
 const MESO_SP = (HW_CUT - 0.12) / N_M;
@@ -121,6 +121,12 @@ const MESO_SP = (HW_CUT - 0.12) / N_M;
 const arrival = (v: number, m: number, n: number) => ss(0, 1, v * (n + 0.8) - m);
 // Reserve the start of the second wave for following its leading pair
 // to the groove and down. Only then do the remaining cells fan out.
+// The first pair takes an entire beat to enter, giving students time to
+// follow it. The later pairs then replace most of the lower row.
+const endoArrival = (v: number, m: number) => m === 0
+  ? ss(0, 0.19, v)
+  : arrival((v - 0.19) / 0.81, m - 1, N_E - 1);
+
 const mesoArrival = (v: number, m: number) => m === 0
   ? ss(0.22, 0.46, v)
   : arrival((v - 0.46) / 0.54, m - 1, N_M - 1);
@@ -134,7 +140,7 @@ const mesoArrived = (v: number, from = 0) => {
 const insertion = (a: number) => ss(0.18, 0.74, a);
 const inserted = (e: number, from = 0) => {
   let count = 0;
-  for (let m = from; m < N_E; m++) count += insertion(arrival(e, m, N_E));
+  for (let m = from; m < N_E; m++) count += insertion(endoArrival(e, m));
   return count;
 };
 
@@ -154,7 +160,7 @@ const UNIT = () => cachedMesh('w3d-unit', [], () => blob({ center: [0, 0, 0], ra
 const sectionCell = (column: boolean, variant: number) => cachedMesh('w3d-section-cell', [+column, variant], () => {
   const yN = column ? -0.15 + 0.09 * (variant - 1) : 0;
   const rings = [0, 0.36, 0.46, 0.53, 0.8, 0.95, 1, 0.95, 0];
-  const shade = [0.62, 0.48, 0.41, 1.05, 1, 0.86, 0.72, 0.65, 0.65];
+  const shade = [0.91, 0.62, 0.48, 1.24, 1.12, 0.97, 0.8, 0.65, 0.65];
   const mesh = grid(rings.length - 1, 16, (u, v) => {
     const i = Math.round(u * (rings.length - 1)), r = rings[i];
     const a = 2 * Math.PI * v;
@@ -182,15 +188,32 @@ const bottleCell = (amount: number) => {
     return [radius * Math.cos(v * Math.PI * 2), y, radius * Math.sin(v * Math.PI * 2)];
   }, [-4, 0, 0]));
 };
-const STAR = (spread: number) => {
+// A stellate migrating cell. The nucleus stays ovoid as thin, unequal
+// processes extend from the cytoplasm. The section through it faces +z.
+const stellate = (spread: number, variant: number) => {
   const k = q(spread, 12);
-  return cachedMesh('w3d-star', [k], () =>
-    blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 14, sides: 18, shape: ([x, y]) => {
-      const a = Math.atan2(y, x);
-      const arms = (0.5 + 0.5 * Math.cos(5 * a + 0.6 * Math.sin(3 * a))) ** 2;
-      return lerp(1, 0.77 + 0.68 * (x * x + y * y) * arms, k);
-    } }),
-  );
+  return cachedMesh('w3d-migrating', [k, variant], () => {
+    const rings = [0, 0.25, 0.39, 0.47, 0.61, 0.8, 0.95, 1, 0.86, 0.5, 0];
+    const z = [1.01, 1, 0.94, 0.9, 0.79, 0.55, 0.29, 0, -0.49, -0.85, -1];
+    const tone = [0.72, 0.56, 0.45, 1.12, 1.04, 0.98, 1.12, 1.27, 0.9, 0.75, 0.72];
+    const sides = 24;
+    const tint = new Float32Array(rings.length * (sides + 1) * 3);
+    const mesh = grid(rings.length - 1, sides, (u, v) => {
+      const row = Math.round(u * (rings.length - 1));
+      const a = v * 2 * Math.PI;
+      const r = rings[row];
+      const soft = ss(0.39, 1, r) * k;
+      const phase = a * (4 + variant % 2) + 0.68 * Math.sin(3 * a + variant) + 0.28 * Math.sin(a);
+      const arm = (0.5 + 0.5 * Math.cos(phase)) ** 3;
+      const ext = lerp(1, 0.74 + (0.61 + 0.18 * Math.sin(2 * a + variant)) * arm, soft);
+      const j = (row * (sides + 1) + Math.round(v * sides)) * 3;
+      tint[j] = tone[row];
+      tint[j + 1] = tone[row] * (row <= 2 ? 0.76 : 1.25);
+      tint[j + 2] = tone[row] * (row <= 2 ? 1.81 : 1.35);
+      return [r * Math.cos(a) * ext, r * Math.sin(a) * ext * 0.98, z[row] * (1 - 0.58 * soft * arm)];
+    }, [0, 0, 4]);
+    return { ...mesh, tint, rest: mesh.pos };
+  });
 };
 const placed = (c: V3, r: V3, ang = 0): M4 => {
   const m = identity();
@@ -361,6 +384,15 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
     pts['hobitxo-primitiboa'] = [0, S.top(0, Z_NODE) + 0.006, Z_NODE];
   }
 
+  // A line on the uncut surface shows exactly where the transverse
+  // section will be taken. Its projected curve follows the real groove.
+  if (pose.node > 0.6 && !section) {
+    for (let i = 0; i <= 32; i++) {
+      const x = (i / 16 - 1) * HW_CUT;
+      pts['cut-guide-' + i] = [x, S.top(x, CUT_Z) + 0.012, CUT_Z];
+    }
+  }
+
   // ———— the cut face: the layers behind, their cells on it ————
   const unit = UNIT();
   const gapC = (x: number) => S.gap(x, CUT_Z);
@@ -405,10 +437,10 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
     const w = CW * 0.47 * (1 - 0.14 * near);
     const lean = -Math.sign(x) * 0.5 * near;
     items.push({
-      key: `epi-${i}`, id: ectoId, groups: [...discGroups, ...(near > 0.3 ? ['ildo-primitiboa'] : [])],
+      key: `epi-${i}`, id: ectoId, instanceGroup: ectoId, groups: [...discGroups, ...(near > 0.3 ? ['ildo-primitiboa'] : [])],
       mesh: near > 0.03 ? bottleCell(near) : sectionCell(true, Math.floor(hash(i) * 3)),
       matrix: placed([x, (y0 + y1) / 2 - near * 0.01, CUT_Z], [w, (y1 - y0) / 2, 0.02], lean),
-      color: mixHex('#82acf6', '#aecfff', Math.max(near, highlight)), deep: darker(DC.epi, 0.27),
+      color: mixHex('#87bcff', '#c7e4ff', Math.max(near, highlight)), deep: darker(DC.epi, 0.27),
       tissue: 'epithelium', calm: true, outline: false,
     });
   }
@@ -422,7 +454,7 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
   for (const wave of ['endo', 'meso'] as const) {
     const meso = wave === 'meso';
     const fate = meso ? 'mesodermo-intraenbrionarioa' : 'endodermoa';
-    const progress = (m: number) => meso ? mesoArrival(mv, m) : arrival(e, m, N_E);
+    const progress = (m: number) => meso ? mesoArrival(mv, m) : endoArrival(e, m);
     for (let m = 0; m < (meso ? N_M : N_E); m++) {
       const a = progress(m);
       const approach = m > 0 ? progress(m - 1) : meso ? ss(0, 0.22, mv) : ss(0, 0.45, pose.flow);
@@ -437,13 +469,13 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
       const col = mixHex('#a2c6ff', DC[wave], ss(0.18, 0.38, a));
       const r = 0.026 + 0.006 * hash(m + 3);
       const spread = meso ? across : 0;
-      const mesh = bottle > 0 ? bottleCell(bottle) : spread > 0 ? STAR(spread) : !meso && a === 1 ? sectionCell(false, 0) : unit;
+      const mesh = bottle > 0 ? bottleCell(bottle) : spread > 0 ? stellate(spread, m % 3) : !meso && a === 1 ? sectionCell(false, 0) : unit;
       for (const side of [1, -1]) {
         const target = meso ? GAP * (0.5 + 0.18 * (hash(m * 7 + side) - 0.5)) : -HYP_T / 2;
         const y = lerp(topC(x) + 0.006 - 0.063 * ss(0.75, 1, approach), target, down);
         const z = CUT_Z + 0.022 * (1 - across);
-        const radii: V3 = [lerp(CH * 0.47 - 0.005 * bottle, r * 1.25, spread),
-          lerp(0.017 + 0.042 * bottle, meso ? r * 0.8 : HYP_T / 2, down), 0.02];
+        const radii: V3 = [lerp(CH * 0.47 - 0.005 * bottle, r * 1.18, spread),
+          lerp(0.017 + 0.042 * bottle, meso ? r * 0.91 : HYP_T / 2, down), 0.02];
         const point: V3 = [side * x, y, z + 0.021];
         if (m === 0) {
           pts[`${wave}-front-${side}`] = point;
@@ -451,11 +483,11 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
           if (meso && side === 1 && a > 0.6) pts[fate] = point;
         }
         items.push({
-          key: `${meso ? 'me' : 'en'}-${side}-${m}`, id: a > 0.5 ? fate : ectoId,
+          key: `${meso ? 'me' : 'en'}-${side}-${m}`, id: a > 0.5 ? fate : ectoId, instanceGroup: wave,
           groups: meso ? [...gl, fate, 'hiru-orriko-diskoa'] : [...gl, fate],
-          mesh, matrix: placed([side * x, y, z], radii, spread * hash(m + 9) * 2),
+          mesh, matrix: placed([side * x, y, z], radii, spread * (hash(m + 9) - 0.5) * 1.1),
           color: col, deep: darker(col, 0.32), tissue: spread > 0 ? 'mesenchyme' : 'epithelium',
-          calm: true, outline: meso || a < 1,
+          calm: true, outline: a < 0.4,
           opacity: a > 0 ? 1 : ss(0, 0.08, approach),
         });
       }
@@ -473,7 +505,7 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
         pts[`hypo-start-${side}`] = [side * CH / 2, -HYP_T / 2, CUT_Z + 0.021];
         pts[`hypo-front-${side}`] = [x, -HYP_T / 2, CUT_Z + 0.021];
       }
-      items.push({ key: `hy-${side}-${j}`, id: hypoId, groups: discGroups, mesh: sectionCell(false, 0), matrix: placed([x, -HYP_T / 2, CUT_Z], [CH * 0.46, HYP_T * 0.5, 0.02]), color: DC.hypo, deep: darker(DC.hypo, 0.28), tissue: 'epithelium', calm: true, outline: false });
+      items.push({ key: `hy-${side}-${j}`, id: hypoId, instanceGroup: hypoId, groups: discGroups, mesh: sectionCell(false, 0), matrix: placed([x, -HYP_T / 2, CUT_Z], [CH * 0.46, HYP_T * 0.5, 0.02]), color: DC.hypo, deep: darker(DC.hypo, 0.28), tissue: 'epithelium', calm: true, outline: false });
       if (side === -1 && j === 0) hypPt = [x, -HYP_T / 2, CUT_Z + 0.021];
     }
   }
@@ -493,7 +525,7 @@ export function discModel(pose: DiscPose, o: DiscOpts = {}) {
       const sink = ss(0.8, 1, pr);
       const y = S.top(x, c.z) + 0.012 - sink * 0.05;
       const r = 0.022 * (1 - 0.6 * sink);
-      items.push({ key: `fl-${k}`, id: ectoId, groups: [...gl, 'ildo-primitiboa'], mesh: unit, matrix: placed([x, y, c.z], [r, r * 0.4, r * 1.3]), color: '#8fb2f6', deep: darker(DC.epi), tissue: 'epithelium', outline: false, calm: true });
+      items.push({ key: `fl-${k}`, id: ectoId, instanceGroup: ectoId, groups: [...gl, 'ildo-primitiboa'], mesh: unit, matrix: placed([x, y, c.z], [r, r * 0.4, r * 1.3]), color: '#8fb2f6', deep: darker(DC.epi), tissue: 'epithelium', outline: false, calm: true });
     });
   }
 

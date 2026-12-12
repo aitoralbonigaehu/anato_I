@@ -3,6 +3,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { IconClose } from './icons';
+import { EmptyLineCover } from './EmptyLineCover';
 import styles from './frame-comparison.module.css';
 
 type Figure = (typeof import('@/content/quick-figures.json'))[number];
@@ -46,6 +47,7 @@ const Paper = memo(function Paper({ figure, title, covered, zoom, fail }: {
         preserveAspectRatio="xMidYMid meet">
         <svg width={w} height={h} viewBox={`${l * figure.w} ${t * figure.h} ${w} ${h}`} overflow="hidden">
           <image href={`/irudiak-pdf/${figure.page}.jpg`} width={figure.w} height={figure.h} onError={() => fail(true)} />
+          <EmptyLineCover page={figure.page} width={figure.w} height={figure.h} />
           {covered && figure.boxes.map(rect => <rect key={rect.i}
             x={rect.x * figure.w} y={rect.y * figure.h} width={rect.w * figure.w} height={rect.h * figure.h} rx={2} fill="#e1e6eb"/>)}
         </svg>

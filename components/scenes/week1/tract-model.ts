@@ -1,15 +1,17 @@
 import { add, identity, mix3, mul, mulM, norm, sub, type M4, type V3 } from '@/lib/three-d/math';
 import { blob, curve3, grid, merge, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
+import { sectionRelief } from '@/lib/three-d/section-relief';
 import { partition } from '@/lib/three-d/sdf';
 import type { Item3 } from '@/lib/three-d/scene';
 import { mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import { C } from '@/lib/sim/palette';
-import { CP0, conceptusModel, type ConceptusPose } from './conceptus-model';
+import { follicleCut } from './ovulation-cut';
+import { CP0, conceptusCentre, conceptusModel, type ConceptusPose } from './conceptus-model';
 
 /**
  * Topic 1, notes 4.1–4.5 in 3D: the way of the germ cell from the ovary to the endometrium (the notes' figures
- * "Emakumearen ugal aparatua" and the numbered route 1–6). The uterus and the tube are cut in the frontal
+ * "Emakumearen ugal aparatua" and the numbered route 1–9). The uterus and the tube are cut in the frontal
  * (coronal) plane z = 0 and seen from the front: the uterus's three layers on the cut, its triangular cavity
  * and the cervical canal; the tube opened along its length (interstitial part, isthmus, ampulla, infundibulum,
  * fimbriae); the ovary whole, with a mature follicle facing the fimbriae.
@@ -173,8 +175,21 @@ const normalAt = (i: number): V3 => {
   return [-t[1], t[0], 0];
 };
 /** The wall's outer radius and the lumen's along the tube: narrow isthmus, wide ampulla, the funnel at the end. */
-const rOut = (u: number) => (u < U_AMP ? 0.15 : u < U_INF ? lerp(0.16, 0.27, ss(U_AMP, U_INF, u)) : lerp(0.27, 0.46, ss(U_INF, 1, u)));
-const rIn = (u: number) => (u < U_AMP ? 0.085 : u < U_INF ? lerp(0.09, 0.18, ss(U_AMP, U_INF, u)) : lerp(0.18, 0.4, ss(U_INF, 1, u)));
+const rOut = (u: number) => (u < U_AMP ? 0.15 : u < U_INF ? lerp(0.15, 0.27, ss(U_AMP, U_INF, u)) : lerp(0.27, 0.46, ss(U_INF, 1, u)));
+const rIn = (u: number) => (u < U_AMP ? 0.085 : u < U_INF ? lerp(0.085, 0.18, ss(U_AMP, U_INF, u)) : lerp(0.18, 0.4, ss(U_INF, 1, u)));
+
+// Two continuous lips from the narrow isthmus to the funnel. Only two
+// additional draws, including the nuclei in the magnified coronal section.
+function liningLip(side: number) {
+  const start = idx(U_ISTH), n = LINE.length - start - 1;
+  const strip = cachedMesh('w1t-lip', [side], () => grid(n, 1, (u, v) => {
+    const i = start + Math.round(u*n), r = rIn(ARC[i]);
+    const width = 0.016 + 0.011 * ss(U_AMP, U_INF, ARC[i]);
+    const q = add(LINE[i], mul(normalAt(i), side * (r + v * width)));
+    return add(q, [0, 0, 0.005 + 0.002 * Math.sin(i*1.7)]);
+  }, [0,0,10]));
+  return sectionRelief(strip, n * 2);
+}
 
 /** The back half of the tube between two arc shares: outer wall, lumen lining and the two cut strips of the wall. */
 function halfTube(key: string, u0: number, u1: number): Mesh {
@@ -259,16 +274,18 @@ type RouteKey = [number, number | null, V3 | null];
 /** Days on the route: in the follicle, at the fimbriae, the ampulla, down the tube, into the cavity, on its back wall. */
 const ROUTE: RouteKey[] = [
   [-1, null, FOLLICLE_AT],
+  [-0.88, null, FOLLICLE_AT],
   [-0.4, 0.985, null],
   [0, 0.68, null],
   [0.5, 0.66, null],
   [1.25, 0.56, null],
   [2, 0.43, null],
   [3, 0.27, null],
-  [3.7, 0.06, null],
-  [3.82, 0, null],
-  [3.9, null, add(UC, [0.69, 0.895, 0.062])],
-  [4, null, add(UC, [0.6, 0.78, -0.04])],
+  [3.78, 0.13, null],
+  [3.94, 0.06, null],
+  [4.03, 0, null],
+  [4.08, null, add(UC, [0.69, 0.895, 0.062])],
+  [4.23, null, add(UC, [0.6, 0.78, -0.04])],
   [4.5, null, add(UC, [0.42, 0.42, -0.06])],
   [5, null, add(UC, [0.26, 0.16, -0.08])],
   [5.5, null, add(UC, [0.2, 0.05, cavityWallZ(0.2, 0.05) + 0.06])],
@@ -277,7 +294,7 @@ const ROUTE: RouteKey[] = [
 // The channel is drawn on the cut face at z = 0.033. Lift the centre in
 // the opened segment until the morula has cleared the uterine ostium.
 function openedTubeAt(u: number): V3 {
-  return add(tubeAt(u), [0, 0, 0.066 * (1 - ss(U_ISTH, U_ISTH + 0.035, u))]);
+  return add(tubeAt(u), [0, 0, 0.066 * (1 - ss(U_ISTH, U_ISTH + 0.065, u))]);
 }
 
 export function routeAt(day: number): V3 {
@@ -294,18 +311,26 @@ export function routeAt(day: number): V3 {
 /** The conceptus's pose by day (the same numbers the next stages use). */
 const CPOSE: [number, Partial<ConceptusPose>][] = [
   [-1, { corona: 1, pronuclei: 0, meiosis: 0, pnMeet: 0, polar: 1, gen: 0, compact: 0, mass: 0, zona: 1, fluid: 0, blast: 0, cut: 0 }],
-  [0, { corona: 1, pronuclei: 0, meiosis: 0, pnMeet: 0 }],
-  [0.5, { corona: 0, pronuclei: 1, meiosis: 1, pnMeet: 1 }],
-  [0.8, { gen: 0, pronuclei: 1 }],
+  [0, { corona: 1, pronuclei: 0, meiosis: 0, pnMeet: 0, enter: 0, cortical: 0, cut:0 }],
+  [0.194, { cut:1 }],
+  [0.5, { corona: 0, pronuclei: 1, meiosis: 1, pnMeet: 1, enter: 3, cortical: 1 }],
+  [0.843, { gen: 0, pronuclei: 1, cut:1 }],
+  [0.969, { gen:0, cut:0 }],
   [1.25, { gen: 1, pronuclei: 0 }],
   [2.2, { gen: 3, compact: 0, polar: 1 }],
   [3, { gen: 4, compact: 1, polar: 0, mass: 0 }],
   [4, { gen: 5, mass: 1, zona: 1, fluid: 0, blast: 0 }],
+  [4.1, { zona: 1, fluid: 0 }],
   [4.4, { zona: 0, fluid: 0.5, blast: 0, cut: 0 }],
   [4.7, { cut: 1 }],
   [5, { fluid: 1, blast: 1 }],
+  [5.21, { wall: 0, rise: 0 }],
+  [5.42, { wall: 1 }],
+  [5.55, { implant: 0 }],
+  [5.59, { rise: 1 }],
+  [6, { implant: 1 }],
 ];
-const BASE: ConceptusPose = { ...CP0, gen: 0, compact: 0, mass: 0, zona: 1, fluid: 0, blast: 0, cut: 0 };
+const BASE: ConceptusPose = { ...CP0, enter: 0, cortical: 0, gen: 0, compact: 0, mass: 0, zona: 1, fluid: 0, blast: 0, cut: 0 };
 export function conceptusPoseAt(day: number): ConceptusPose {
   const p: Record<string, number> = { ...(BASE as unknown as Record<string, number>) };
   // Each field holds its last keyed value, gliding to the next one between their days.
@@ -329,7 +354,21 @@ export const C_SCALE = 0.052;
 
 // ———————————————————————————— the model ————————————————————————————
 
-const UNIT = () => cachedMesh('w1t-unit', [], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 26, sides: 36 }));
+// The ovary is a solid, so opening the follicle alone leaves the original
+// surface across the oocyte. Seat it in a recess on the exposed side.
+const ovarianSurface = () => cachedMesh('w1t-ovarian-surface',[],()=>grid(64,92,(u,v)=>{
+  const a=Math.PI*u,b=2*Math.PI*(v-0.5);
+  const x=OVARY_C[0]+OVARY_R[0]*Math.sin(a)*Math.cos(b);
+  const y=OVARY_C[1]+OVARY_R[1]*Math.sin(a)*Math.sin(b);
+  let z=OVARY_C[2]+OVARY_R[2]*Math.cos(a);
+  if(u<0.5){
+    const dist=Math.hypot(x-FOLLICLE_AT[0]+.042,y-FOLLICLE_AT[1]-.016);
+    const socket=FOLLICLE_AT[2]-.056-Math.sqrt(Math.max(0,.248**2-dist**2));
+    z=lerp(z,Math.min(z,socket),1-ss(.235,.303,dist));
+  }
+  return [x,y,z];
+},add(OVARY_C,[3,0,0])));
+const SMALL = () => cachedMesh('w1t-small', [], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 11, sides: 16 }));
 const placed = (c: V3, r: V3, axes: readonly [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]): M4 => {
   const m = identity();
   for (let k = 0; k < 3; k++) {
@@ -348,6 +387,8 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
   const pts: Record<string, V3> = {};
   const day = pose.day;
   const ovul = clamp01(pose.ovul);
+  const cp = conceptusPoseAt(day);
+  if (cp.wall === 1) return placeTraveller(items, pts, day, cp, o);
 
   // ———— the uterus ————
   const D = byRegion(dome());
@@ -386,7 +427,9 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
   // Name points on the cut (left side), the regions on the myometrium, the cavity's middle.
   pts['perimetrioa'] = bandPoint(-1,62,serosa,outer,0.45,0.01);
   pts['miometrioa'] = bandPoint(-1,74,inner,serosa,0.48,0.03);
-  pts['endometrioa'] = bandPoint(day >= 5 ? 1 : -1,day >= 5 ? 60 : 66,lining,inner,0.55,0.02);
+  pts['endometrioa'] = day >= 5.18
+    ? add(UC,[0.28, 0.088, cavityWallZ(0.28, 0.088)+0.006])
+    : bandPoint(day >= 5 ? 1 : -1,day >= 5 ? 60 : 66,lining,inner,0.55,0.02);
   pts['umetokiaren-fundusa'] = bandPoint(-1,15,inner,serosa,0.53,0.03);
   pts['umetokiaren-gorputza'] = bandPoint(-1,55,inner,serosa,0.55,0.03);
   pts['umetokiaren-lepoa'] = bandPoint(-1,110,inner,serosa,0.6,0.03);
@@ -395,6 +438,8 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
   // ———— the tube ————
   const parts: [string, number, number][] = [['atal-interstiziala', 0, U_ISTH], ['istmoa', U_ISTH, U_AMP], ['anpulua', U_AMP, U_INF], ['infundibulua', U_INF, 1]];
   for (const [id, u0, u1] of parts) items.push({ key: `tube-${id}`, id, groups: ['umetoki-tronpa'], mesh: halfTube(`w1t-${id}`, u0, u1), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium', outline: false });
+  for (const side of [-1,1]) items.push({ key: 'tubal-lip-'+side, id: 'umetoki-tronpa', mesh: liningLip(side),
+    color: '#ffcbbe', deep: '#a44d64', tissue: 'epithelium', outline:false, calm:true });
   items.push({ key: 'fimbriae', id: 'finbriak', groups: ['umetoki-tronpa'], mesh: fimbriae(ovul), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium', outline: false });
   const folds = cachedMesh('w1t-folds', [], () => merge([-1,1].flatMap(side =>
     [0.35,0.82].map(angle => {
@@ -424,51 +469,79 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
   }
 
   // ———— the ovary: whole, small follicles on it, the mature one facing the fimbriae ————
-  const unit = UNIT();
-  items.push({ key: 'ovary', id: 'obulutegia', mesh: unit, matrix: placed(OVARY_C, OVARY_R), color: TC.ovary, deep: darker(TC.ovary, 0.5), tissue: 'mesenchyme', outline:false });
-  SMALL_FOLLICLES.forEach((f, k) => items.push({ key: `fol-${k}`, id: 'obulutegia', mesh: unit, matrix: placed(onOvary(f.d, 0.96), [f.r, f.r, f.r]), color: mixHex(TC.follicle, TC.ovary, 0.35), deep: darker(TC.follicle, 0.5), tissue: 'mesenchyme', outline: false }));
-  const burst = ss(0.35, 0.7, ovul);
-  const luteum = ss(0.6, 1, ovul);
-  const folR = lerp(0.24, 0.15, burst);
-  const folC = onOvary(FOLLICLE_D, lerp(0.98, 0.9, burst));
-  items.push({ key: 'follicle', id: luteum > 0.5 ? 'gorputz-luteoa' : 'folikulu-heldua', groups: ['obulazioa'], mesh: unit, matrix: placed(folC, [folR, folR, folR]), color: mixHex(TC.follicle, TC.luteum, luteum), deep: darker(TC.luteum, 0.5), tissue: 'mesenchyme' });
-  pts[luteum > 0.5 ? 'gorputz-luteoa' : 'folikulu-heldua'] = add(folC, [folR * 0.15, -folR * 0.35, folR * 0.92]);
+  items.push({ key: 'ovary', id: 'obulutegia', mesh: ovarianSurface(), color: TC.ovary, deep: darker(TC.ovary, 0.5), tissue: 'mesenchyme', outline:false });
+  SMALL_FOLLICLES.forEach((f, k) => items.push({ key: `fol-${k}`, id: 'obulutegia', mesh: SMALL(), matrix: placed(onOvary(f.d, 0.96), [f.r, f.r, f.r]), color: mixHex(TC.follicle, TC.ovary, 0.35), deep: darker(TC.follicle, 0.5), tissue: 'mesenchyme', outline: false }));
+  const follicle = follicleCut(FOLLICLE_AT,ovul);
+  items.push(...follicle.items);
+  pts[follicle.id]=follicle.anchor;
   pts['obulutegia'] = onOvary(norm([-0.55, -0.35, 0.76]), 1.01);
 
   // ———— the sperm waiting in the isthmus, going up to the ampulla ————
   const spv = clamp01(pose.sperm) * (1 - ss(0.3, 0.9, day));
   if (spv > 0.01) {
+    const tails: Mesh[] = [];
     for (let k = 0; k < 9; k++) {
       const u = lerp(0.2 + 0.03 * k, 0.6 + 0.012 * k, ss(0, 1, clamp01(pose.sperm) * 1.15 - 0.15 * hash(k)));
       const i = idx(u);
       const T = tangentAt(i), N = normalAt(i);
       const c = add(tubeAt(u), add(mul(N, (hash(k + 4) - 0.5) * rIn(u) * 1.1), [0, 0, -0.02 - 0.03 * hash(k + 8)]));
       // Swimming towards the ovary's end: head first.
-      items.push({ key: `sp-${k}`, mesh: unit, matrix: placed(c, [0.014, 0.04, 0.012], [N, T, Z]), color: TC.sperm, deep: darker(TC.sperm, 0.5), tissue: 'epithelium', opacity: spv, outline: false, calm: true });
+      items.push({ key: `sp-${k}`, mesh: SMALL(), matrix: placed(c, [0.011, 0.023, 0.011], [N, T, Z]), color: TC.sperm, deep: darker(TC.sperm, 0.5), tissue: 'epithelium', opacity: spv, outline: false, calm: true });
+      const path = Array.from({length: 14}, (_, j): V3 => {
+        const q = j/13;
+        const wave = 0.018*q*Math.sin(8.7*q + k * 2.45 - pose.sperm*29 - day*19);
+        return add(c,add(mul(T,-0.016-q*0.16),mul(N,wave)));
+      });
+      tails.push(tubeParts(path, { radius: s => 0.0038 - 0.0026*s, sides: 5, ref: Z }).mesh);
     }
+    items.push({ key:'sperm-tails', mesh: merge(tails), color: TC.sperm, deep:'#75819b', opacity:spv, calm:true, outline:false });
   }
 
-  // ———— the conceptus on its way: the topic's conceptus model, posed for the day ————
-  const cp = conceptusPoseAt(day);
+  // Move continuously from the whole tract to the *same* histological section
+  // used in §4.5. The epithelium should not appear as a second spherical layer
+  // on the back of the uterus. The locator preserves the larger-scale context.
+  if (cp.wall > 0) {
+    for (const item of items) item.opacity = (item.opacity ?? 1) * (1 - cp.wall);
+  }
+  return placeTraveller(items, pts, day, cp, o);
+}
+
+function placeTraveller(items: Item3[], pts: Record<string,V3>, day: number, cp: ConceptusPose, o: TractOpts) {
   const where = routeAt(day);
   // Implanting, it tips its embryonic pole into the back wall; its cut face then looks up and to the front, where
   // the camera rises to see it.
-  const th = -(Math.PI / 3) * ss(5.2, 5.7, day);
+  const th = -(Math.PI / 2.43) * ss(4.96, 5.5, day);
   const AXC: [V3, V3, V3] = [[1, 0, 0], [0, Math.cos(th), Math.sin(th)], [0, -Math.sin(th), Math.cos(th)]];
-  const P = placed(where, [C_SCALE, C_SCALE, C_SCALE], AXC);
-  const model = conceptusModel(cp, { dim: o.dim });
+  // The cell model already advances towards the epithelium during implantation.
+  // Remove that translation here: routeAt owns the position in this scene.
+  const origin = sub(where, mul(AXC[1], conceptusCentre(cp)[1] * C_SCALE));
+  const P = placed(origin, [C_SCALE, C_SCALE, C_SCALE], AXC);
+  // Apply the fade to the route groups below, not again to the embedded cells.
+  const model = conceptusModel(cp, {
+    onRoute: true,
+    dim: o.dim ? { ids: [...o.dim.ids, 'kontzeptua', 'blastozistoa', 'enbrioblastoa'], k: o.dim.k } : null,
+  });
   // The conceptus carries the route's events as groups, so a step about ovulation or implantation lights it too.
   const extra = [...(day < -0.1 ? ['obulazioa'] : []), ...(day >= 2.9 && day < 4.6 ? ['morula'] : []), ...(day >= 5.4 ? ['habiratzea'] : [])];
   for (const it of model.items) items.push({ ...it, key: `c-${it.key}`, matrix: mulM(P, it.matrix ?? identity()), groups: [...(it.groups ?? []), 'kontzeptua-bidean', ...extra] });
   const mp = (id: string): V3 | null => {
     const q = model.pts[id];
-    return q ? add(where, mul(add(add(mul(AXC[0], q[0]), mul(AXC[1], q[1])), mul(AXC[2], q[2])), C_SCALE)) : null;
+    return q ? add(origin, mul(add(add(mul(AXC[0], q[0]), mul(AXC[1], q[1])), mul(AXC[2], q[2])), C_SCALE)) : null;
   };
   const egg = mp('obozito-sekundarioa') ?? mp('obulua') ?? mp('zigotoa');
+  const nuclei = mp('pronukleoak');
+  if (nuclei) pts.pronukleoak = nuclei;
   if (day < -0.1 && egg) pts['obulazioa'] = egg;
   else if (day < 0.45 && egg) pts['ernalkuntza'] = egg;
   else if (cp.blast > 0.5) {
-    const b = mp('blastozistoa') ?? mp('trofoblastoa');
+    const emb = mp('enbrioblastoa');
+    if (emb) pts['enbrioblastoa'] = emb;
+    const epi = mp('endometrio-epitelioa');
+    if (epi && cp.wall > 0.25) {
+      pts['endometrio-epitelioa'] = epi;
+      pts['endometrioa'] = epi;
+    }
+    const b = day >= 5.4 ? mp('habiratzea') ?? mp('mutur-enbrionarioa') : mp('blastozistoa') ?? mp('trofoblastoa');
     if (b) pts[day >= 5.4 ? 'habiratzea' : 'blastozistoa'] = b;
   } else if (cp.gen >= 3.5 || day >= 2.9) {
     const m = mp('morula') ?? mp('trofoblastoa') ?? mp('blastozistoa');

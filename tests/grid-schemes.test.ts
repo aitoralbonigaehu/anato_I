@@ -3,6 +3,10 @@ import { GRID_SCHEMES } from '@/content/eratorriak/grid-schemes';
 import { getWeek } from '@/content/registry';
 
 describe('integrated grid schemes', () => {
+  it.each([1, 2, 3, 4, 5, 6])('includes a comparison grid for topic %i', (week) => {
+    expect(GRID_SCHEMES.some((grid) => grid.week === week && grid.rows.length > 1)).toBe(true);
+  });
+
   it('have unique ids', () => {
     expect(new Set(GRID_SCHEMES.map((s) => s.id)).size).toBe(GRID_SCHEMES.length);
   });

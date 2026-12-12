@@ -2,7 +2,7 @@ import type { StageDef, WeekDef } from '@/lib/sim/types';
 import { Para20, S_PARA } from '@/components/scenes/week19/Body19';
 import { Comm20, Cranial19, Hypophysis19, Matter20, S_CN, S_COMM, S_HYP, S_MATTER, S_STEM, S_TEL, S_THAL, Stem20, Tel20, Thalamus19 } from '@/components/scenes/week19/Brain19';
 import { S_SYMP, Symp20 } from '@/components/scenes/week19/Cord19';
-import { Cbl31, Medulla19, Midbrain19, Pons31, S_CBL31, S_MED, S_MES, S_PONS31 } from '@/components/scenes/week19/Stem19';
+import { Cbl31, Medulla19, Midbrain31, Pons31, S_CBL31, S_MED, S_MES, S_PONS31 } from '@/components/scenes/week19/Stem19';
 import { structures20All } from './week20';
 import { quiz20 } from './week20-quiz';
 
@@ -262,7 +262,7 @@ export const stages22: StageDef[] = [
     intro: 'Zubi mailan zabaldu den hodia mesentzefaloan berriz estutzen da: hemen ez dago hodi ependimarioa, garun akueduktoa baizik. Alde bentralean beheranzko bideak (eferenteak): garun pedunkuluak (zuriak) eta gai beltza. Alde dortsalean goranzko bideak (aferenteak): beheko eta goiko kolikuluak, mugimendu erdi-erreflexuetan.',
     duration: 66,
     source: src('2.1.3. Mesentzefaloa'),
-    views: [vBlock(Midbrain19, 'Mesentzefaloa')],
+    views: [vBlock(Midbrain31, 'Mesentzefaloa')],
     beats: [
       {
         at: S_MES[0],
@@ -317,9 +317,9 @@ export const stages22: StageDef[] = [
       {
         at: S_MES[6],
         notes: ['w22/2.4/p11/s3'],
-        idea: 'Parkinsonean, gai beltzetik estriatura dopamina gutxiago iristen da.',
-        text: 'Jarraitu gai beltzetik oinaldeko nukleoetara doan seinaleari. Parkinsonean, neurona dopaminergikoak galdu ahala seinalea ahultzen da. Huntingtonen gaixotasunak ere mugimenduari eragiten dio, beste mekanismo baten bidez.',
-        more: 'Bi adibideak bereizteko, bilatu kaltea non gertatzen den. Irudian Parkinsonen gaixotasunari lotutako bidea ageri da. Huntingtonen gaixotasunean estriatuko neuronak kaltetzen dira bereziki, nukleo kaudatuan eta putamenean.',
+        idea: 'Neurona dopaminergikoak hiltzean, dopamina gutxiago iristen da oinaldeko nukleoetara.',
+        text: 'Jarraitu gai beltzetik oinaldeko nukleoetara doan seinaleari. Neurona dopaminergikoak hiltzean, nukleoetara ez da behar beste dopamina iristen. 31. taldeko 2.4 atalak Parkinsonaren eta Huntingtonen adibideetako nahi gabeko mugimenduekin lotzen du aldaketa hori.',
+        more: 'Gogoratu 2.4 ataleko bereizketa. Parkinsonaren adibidean geldialdiko dardara eta akinesia aipatzen dira. Huntingtonen adibidean, berriz, korea edo muskulu distalen uzkurketa arritmikoak.',
         focus: ['gai-beltza', 'oinaldeko-nukleoak'],
         ask: {
           q: 'Mesentzefaloan, zer dira axoi aferenteak?',

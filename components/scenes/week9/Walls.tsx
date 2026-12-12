@@ -196,11 +196,11 @@ export function SomiteWalls({ t }: SceneProps) {
           [0, 'Birpasoa: muskulu horiek guztiak somiten mesodermotik; hasieran somita guztiak berdinak'],
           [0.1, 'Somitaren paretak: atzekoa (dortsala), erdialdekoa (mediala) eta aurrekoa'],
           [0.2, 'Erdialdeko eta aurreko paretak → esklerotoma → erdikaldera: hodi neurala eta notokorda inguratu → ornoak'],
-          [0.32, 'Esklerotoma zelula batzuk albora: muga gurutzatu → paretako orria → saihets kartilagoak (saihetsa geroago, 6.–8. asteetan)'],
+          [0.32, 'Esklerotoma zelula batzuk albora: muga gurutzatu → paretako orria → saihets kartilagoak'],
           [0.44, 'Zelula muskular aintzindari batzuek ere gurutzatzen dute muga'],
-          [0.52, 'Atzeko paretaren erdia → dermatoma · ertzetako zelulak → zelula muskularren aintzindariak'],
+          [0.52, 'Dermomiotoma → dermatoma eta ertzetako muskulu-zelulen aitzindariak'],
           [0.64, 'Bi ertzetakoak bentralera → miotoma (dermatomaren azpian): bizkarra, eskapula ingurua, saihets artekoak'],
-          [0.76, 'Aurre-alboko batzuk albora: muga gurutzatu → paretako orria → gorputz paretako eta gorputz-adarretako muskuluak'],
+          [0.76, 'Aurre-alboko batzuk albora: muga gurutzatu → paretako orria → gorputz-paretako eta gorputz-adarretako muskulu gehienak'],
         ]}
       />
       <Note x={a.miotoma[0] + 60} y={a.miotoma[1] + 48} size={12} tone="accent" show={vis(t, 0.68, 0.76)}>

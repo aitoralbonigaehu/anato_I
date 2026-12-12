@@ -315,7 +315,7 @@ export function Implantation({ t }: SceneProps) {
       <Label id="trofoblastoa" x={812} y={340} ax={P(tx[2], SURF - 10 - 20 * inv)[0]} ay={P(tx[2], SURF - 10 - 20 * inv)[1]} align="start" show={seg(t, 0.66, 0.7)} />
 
       <Note x={500} y={618} show={vis(t, 0, 0.2)}>Umetokiaren pareta: endometrioa, miometrioa, perimetrioa</Note>
-      <Note x={500} y={618} tone="warn" show={vis(t, 0.2, 0.45)}>Normalean atzeko (edo aurreko) paretan, ez albokoetan</Note>
+      <Note x={500} y={618} tone="warn" show={vis(t, 0.2, 0.45)}>Normalean atzeko paretan, ez albokoetan</Note>
       <Note x={500} y={618} tone="accent" show={vis(t, 0.45, 0.66)}>Mutur enbrionarioa aurretik: enbrioblastoaren ondoko trofoblastoa</Note>
       <Note x={500} y={618} tone="accent" show={vis(t, 0.66, 0.84)}>Trofoblasto-zelulak zelula epitelialen artean inplantatzen dira</Note>
       <Note x={500} y={618} show={vis(t, 0.84)}>2. astean jarraitzen du (8. eguna →)</Note>

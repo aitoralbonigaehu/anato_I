@@ -5,7 +5,7 @@ import { orbit, poseAt, poseStage as poseStage14, type StageSpec } from '@/compo
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
-import { DivisionHud, D_SEG, SegmentationSection, dayText, piece } from './Cleavage';
+import { DivisionHud, D_SEG, SegmentationSection, blastocystDay, dayText, piece } from './Cleavage';
 import { ConceptusDefs } from './conceptus';
 import { Hud, MiniTract } from './common';
 import { CC, CP0, FERT0, WALL_Y, conceptusModel, type ConceptusOpts, type ConceptusPose } from './conceptus-model';
@@ -35,7 +35,8 @@ function stage1(spec: Spec) {
 
 /** Where the student is on the way down the tube (bottom right, clear of the name columns and the key). */
 const Where = ({ day }: { day: number }) => (
-  <g transform="translate(748 508) scale(0.8)">
+  <g transform="translate(794 512) scale(0.69)">
+    <rect x={-10} y={-27} width={285} height={151} rx={14} fill="#160f16" fillOpacity={0.6} />
     <MiniTract day={day} x={0} y={0} />
   </g>
 );
@@ -60,7 +61,7 @@ const KEY_FERT = [
   { color: CC.corona, text: 'koroa erradiatua' },
   { color: CC.zonaFert, text: 'mintz peluzidoa' },
   { color: CC.acrosome, text: 'akrosoma' },
-  { color: CC.granule, text: 'pikor kortikalak' },
+  { color: CC.granule, text: 'obozitoaren pikorrak' },
 ] as const;
 
 const FERT: Spec = {
@@ -118,24 +119,9 @@ const FERT: Spec = {
       keyTitle: 'Ernalkuntza',
     },
     {
-      to: { cortical: 1 },
-      run: [0.12, 0.9],
-      cam: cam(6, 10, 5.6),
-      fit: false,
-      glide: 0.06,
-      dim: ['erreakzio-kortikala', 'mintz-peluzidoa'],
-      names: [
-        { id: 'erreakzio-kortikala', sub: 'pikorrak askatzen dira' },
-        { id: 'mintz-peluzidoa', sub: 'iragazgaitza besteentzat', from: 0.55 },
-      ],
-      note: 'Espermatozoide BAKAR batek zeharkatzen du: erreakzio kortikalak mintz peluzidoa iragazgaitza bihurtzen du',
-      key: KEY_FERT,
-      keyTitle: 'Ernalkuntza',
-    },
-    {
       to: { enter: 3 },
       run: [0.08, 0.88],
-      cam: cam(-10, 6, 3.4, on(0.6)),
+      cam: cam(-8, 5, 2.85, on(0.70)),
       fit: false,
       glide: 0.06,
       dim: ['espermatozoidea', 'ernalkuntza'],
@@ -145,6 +131,22 @@ const FERT: Spec = {
         { id: 'obozito-sekundarioa', small: true, from: 0.5 },
       ],
       note: '3. fasea: mintz plasmatikoak fusionatzen dira; espermatozoidearen edukia obozitoaren zitoplasmara sartzen da',
+    },
+    {
+      to: { cortical: 1 },
+      run: [0.19, 0.94],
+      cam: cam(4, 5, 6.35),
+      fit: false,
+      glide: 0.06,
+      dim: ['erreakzio-kortikala', 'mintz-peluzidoa', 'espermatozoidea'],
+      names: [
+        { id: 'erreakzio-kortikala', sub: 'obozitoaren inguruko pikorrak askatzen dira' },
+        { id: 'mintz-peluzidoa', sub: 'iragazgaitza besteentzat', from: 0.55 },
+        { id: 'espermatozoidea', sub: 'kanpoan geratzen da', from: 0.45 },
+      ],
+      note: 'Gune erreakzioan mintz peluzidoa iragazgaitza bihurtzen da gainerako espermatozoideentzat.',
+      key: KEY_FERT,
+      keyTitle: 'Ernalkuntza',
     },
     {
       to: { meiosis: 1 },
@@ -183,7 +185,7 @@ const FERT: Spec = {
     <>
       <MotionPath at={at} points={[pts['sperm-head']]} color="#ffde88" track
         opacity={seg(t, 0.04, 0.09) * (1 - seg(t, 0.28, 0.33))} />
-      <Where day={0.24} />
+      {t < 0.16 && <g opacity={1 - seg(t, 0.12, 0.16)}><Where day={0.24} /></g>}
       <PhaseTrail t={t} dx={-572} dy={14} />
       <Hud value="0." unit=" eguna" caption="Ernalkuntza" />
     </>
@@ -234,7 +236,7 @@ const SEG: Spec = {
       glide: 0.05,
       dim: ['blastomeroak', 'morula'],
       names: [{ id: 'blastomeroak', sub: 'Trinkotzen', until: 0.51 }, { id: 'morula', sub: 'Masusta itxura', from: 0.52 }, 'mintz-peluzidoa'],
-      note: '3. eguna · Blastomeroak trinkotu ahala morula eratzen da (12–16 zelula)',
+      note: '3. eguna · Blastomeroak trinkotu ahala morula eratzen da (16 zelula inguru)',
     },
     {
       to: { gen: 5, mass: 1, cut: 1 },
@@ -353,18 +355,18 @@ const BLAST: Spec = {
     },
   ],
   over: (t) => {
-    const day = 4 + Math.min(1, t * 1.15);
+    const day = blastocystDay(t);
     return (
       <>
         <Where day={day} />
-        <Hud value={day < 4.9 ? '4.–5.' : '5.'} unit=" eguna" caption="Ernalkuntzatik" />
+        <Hud value={day < 4.9 ? '4.–5.' : '5.'} unit={day < 4.9 ? ' egunak' : ' eguna'} caption="Ernalkuntzatik" />
       </>
     );
   },
 };
 
 export const Blastocyst3D = Object.assign(stage1(BLAST), {
-  modelAge: (t: number) => 4 + t * 1.15 < 4.9 ? '4.–5. egunak' : '5. eguna',
+  modelAge: (t: number) => blastocystDay(t) < 4.9 ? '4.–5. egunak' : '5. eguna',
 });
 
 // ———————————————————————————— 4.5 Habiratzea ————————————————————————————
@@ -397,7 +399,7 @@ const IMPL: Spec = {
       glide: 0.05,
       dim: ['blastozistoa', 'endometrioa'],
       names: ['blastozistoa', { id: 'endometrioa', from: 0.2 }, { id: 'umetoki-guruina', small: true, from: 0.5 }],
-      note: 'Normalean atzeko (edo aurreko) paretan, ez albokoetan: irudian alboan, hobeto ikusteko',
+      note: 'Normalean atzeko paretan, ez albokoetan: irudian alboan, hobeto ikusteko',
       warn: true,
     },
     {
@@ -417,7 +419,7 @@ const IMPL: Spec = {
     {
       to: { implant: 1 },
       run: [0.04, 0.85],
-      cam: cam(6, 3, 5.2, [0, W - 0.43, 0]),
+      cam: cam(6, 3, 5.5, [0, W - 0.62, 0]),
       fit: false,
       glide: 0.05,
       dim: ['habiratzea', 'trofoblastoa', 'endometrio-epitelioa'],

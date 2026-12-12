@@ -7,10 +7,10 @@ export const earlyPaths: Record<string, readonly Part[]> = {
   ],
   'w1/4.2/p8/s2': [
     ['Espermatozoide bakar batek zeharkatuko du mintz peluzidoa', 'ernalkuntza', 3],
-    ['gainerako espermatozoideak ezin dira sartu', 'ernalkuntza', 4],
+    ['gainerako espermatozoideak ezin dira sartu', 'ernalkuntza', 5],
   ],
   'w1/4.2/p11/s7': [
-    ['bi zelula desberdin fusionatzen diren', 'ernalkuntza', 5],
+    ['bi zelula desberdin fusionatzen diren', 'ernalkuntza', 4],
     ['zigotoa sortzeko', 'ernalkuntza', 8],
   ],
   'w1/4.3/p3/s2': [

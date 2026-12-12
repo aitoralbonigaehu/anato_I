@@ -58,24 +58,8 @@ function slideOf(w: WeekDef, stage: StageDef): DeckSlide {
     const refs = expandNotes(stage.beats[i].notes);
     return blue || (refs.length > 0 && refs.every(id => blueShare(w.week, id) >= 0.9));
   });
-  // Group 31's transcript reverses the order. The source caveat is removed
-  // by its plain variant, so keep the distinction explicit in both study modes.
-  // StatPearls, Anatomy, Central Nervous System, Embryology:
-  // https://www.ncbi.nlm.nih.gov/books/NBK542179/
-  const beats = key !== '21/plaka-neurala' ? stage.beats : stage.beats.map(b => {
-    if (!b.notes?.includes('w21/9/p3/s3')) return b;
-    const note = '31. taldeko apunteetan ordena alderantziz ageri da.';
-    return {
-      ...b,
-      compareLabel: 'Neuroporoen itxiera',
-      text: `StatPearls-en arabera, aurreko neuroporoa 25. egunaren inguruan ixten da eta atzekoa 28.aren inguruan. ${note}`,
-      plain: {
-        ...b.plain,
-        idea: 'Aurreko neuroporoa ixten da lehenik eta atzekoa gero.',
-        text: `StatPearls-en arabera, aurreko neuroporoa ixten da lehenik eta atzekoa gero. ${note}`,
-      },
-    };
-  });
+  // Group-specific dates, wording and blue spans come from the same beat as the simulation.
+  const beats = stage.beats;
   const mixed = !flags.every(Boolean) && (flags.some(Boolean) || beats.some(b => b.plain));
   const taught = beats.map(taughtBeat);
   const visible = taught.filter((_, i) => !flags[i]);

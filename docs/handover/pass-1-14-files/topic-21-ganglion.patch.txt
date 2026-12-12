@@ -1,0 +1,21 @@
+diff --git a/components/scenes/week23/labyrinth-model.ts b/components/scenes/week23/labyrinth-model.ts
+index 5141dd9..8f28ded 100644
+--- a/components/scenes/week23/labyrinth-model.ts
++++ b/components/scenes/week23/labyrinth-model.ts
+@@ -385,11 +385,14 @@ export function labyrinthModel(pose: LabPose, o: LabOpts) {
+       pts['xixkuko-zelulak'] = VES_OUT[5];
+     }
+     if (g2 < 0.999) {
+-      put('g0', 'gongoil-estatoakustikoa', blobParts({ center: l3(G0, l3(GV, NJ, 0.5), g2), radii: [0.38 * g1 + 0.02, 0.45 * g1 + 0.02, 0.38 * g1 + 0.02], rings: 14, sides: 18 }), C23.ganglion, C23.ganglionDeep, { opacity: 1 - g2, tissue: 'nerve' });
++      put('g0', 'gongoil-estatoakustikoa', blobParts({ center: l3(G0, l3(GV, NJ, 0.5), g2), radii: [(0.38 * g1 + 0.02) * (1 - g2), (0.45 * g1 + 0.02) * (1 - g2), (0.38 * g1 + 0.02) * (1 - g2)], rings: 14, sides: 18 }), C23.ganglion, C23.ganglionDeep, { tissue: 'nerve' });
+       pts['gongoil-estatoakustikoa'] = add3(G0, [0.1, 0.42 * g1, 0.25]);
+     }
+     if (g2 > 0.01) {
+-      put('gv', 'gongoil-bestibularra', blobParts({ center: l3(G0, GV, g2), radii: [0.3, 0.26, 0.3], rings: 12, sides: 16 }), mixHex(C23.ganglion, C23.vestib, 0.35), C23.vestibDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve', opacity: g2 });
++      // The one ganglion DIVIDES: it stays opaque and shrinks away while the vestibular ganglion grows out of it
++      // (it starts hidden inside the parent), instead of two glass blobs cross-fading. Rest poses (gang 1, 2) unchanged.
++      const gvK = lerp(0.2, 1, g2);
++      put('gv', 'gongoil-bestibularra', blobParts({ center: l3(G0, GV, g2), radii: [0.3 * gvK, 0.26 * gvK, 0.3 * gvK], rings: 12, sides: 16 }), mixHex(C23.ganglion, C23.vestib, 0.35), C23.vestibDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve' });
+       put('gs', 'gongoil-kiribila', vessel(SPIRAL_G, { r0: 0.1, r1: 0.07, sides: 8, n: 60 }, g2), mixHex(C23.ganglion, C23.cochNerve, 0.35), C23.cochNerveDeep, { groups: ['gongoil-estatoakustikoa'], tissue: 'nerve' });
+       pts['gongoil-bestibularra'] = add3(GV, [0.1, 0.08, 0.27]);
+       pts['gongoil-kiribila'] = SPIRAL_G[14];

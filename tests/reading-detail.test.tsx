@@ -38,10 +38,10 @@ describe('close-ups reached from individual sentences', () => {
     expect(initial).toContain('Golgi aparatua');
     expect(initial).not.toContain('Buztana<');
     expect(draw(.26)).toContain('Akrosoma<');
-    expect(draw(.78)).toContain('Hondar-gorputza<');
+    expect(draw(.78)).toContain('Galdutako zitoplasma<');
     const end = draw(1);
     expect(end).toContain('Tarteko atala<');
-    expect(end).not.toContain('Hondar-gorputza<');
+    expect(end).not.toContain('Galdutako zitoplasma<');
     let prior = spermSection(0);
     for (let n = 1; n <= 200; n++) {
       const next = spermSection(n / 200);
@@ -63,7 +63,9 @@ describe('close-ups reached from individual sentences', () => {
     expect(last).toContain('Infartu lokala');
     expect(last).toContain('Trukerik ez');
     expect(last).toContain('Trukeak dirau');
-    expect(detailLessons.exchange.phases.at(-1)?.caption).toContain('Ez da');
+    expect(detailLessons.exchange.phases.at(-1)?.caption).toMatch(/kasu batzuetan.*atal batzuk.*afuntzional/);
+    expect(last).toContain('Karenaren atal afuntzionala');
+    expect(last).not.toContain('Amaren odol-fluxurik gabe');
     expect(last).not.toBe(relaxed);
     for (const t of [0, .12, .3, .45, .55, .7, .82, .9, 1]) {
       expect(draw(t)).not.toMatch(/NaN|undefined|Infinity/);

@@ -5,8 +5,8 @@ import { MIGRATIONS, type Flow, type MNode } from '@/content/migrations';
 import { appearances, getWeek, structures } from '@/content/registry';
 import type { StageDef, ViewDef } from '@/lib/sim/types';
 
-/** Topics 7+ show their derivative trees on the simulator's own pictures (3D from topic 12 on, 3D and drawings before). */
-export const VISUAL_MIN_WEEK = 7;
+/** Prefer nearby simulator pictures for the early topics and their shared layer trees. */
+const LAST_EARLY_TOPIC = 6;
 /** From this topic on every picture behind the trees is a 3D model. */
 export const VISUAL_3D_WEEK = 12;
 /** Topics with recorded 3D simulator models for every step (the cross-topic lookup prefers them). */
@@ -16,7 +16,7 @@ const RECENT_3D_WEEK = 15;
 export const LAYERS_WEEK = 0;
 
 export function hasVisualDerivatives(week: number): boolean {
-  return week === LAYERS_WEEK || (week >= VISUAL_MIN_WEEK && MIGRATIONS.some((m) => m.week === week));
+  return week === LAYERS_WEEK || MIGRATIONS.some((m) => m.week === week);
 }
 
 const findLineage = (node: LNode, id: string): LNode | null => {
@@ -209,7 +209,7 @@ export function resolveVisualTarget(topicWeek: number, flowStageId: string, effe
     const refs = appearances.get(effectiveId) ?? [];
     if (refs.length) {
       // Topics 1–6: the earliest picture that focuses the structure (appearances are in chronological order).
-      const early = topicWeek < VISUAL_MIN_WEEK;
+      const early = topicWeek <= LAST_EARLY_TOPIC;
       const sorted = [...refs].sort((a, b) => {
         if (early) return (stageHasFocus(b.stage, effectiveId) >= 0 ? 1 : 0) - (stageHasFocus(a.stage, effectiveId) >= 0 ? 1 : 0);
         const aRecent = a.week.week >= RECENT_3D_WEEK ? 1 : 0;
@@ -233,12 +233,12 @@ export function resolveVisualTarget(topicWeek: number, flowStageId: string, effe
   // 5. Topic without its own WeekDef (e.g., topic 20): match any structure id in the flow via appearances.
   for (const id of fallbackIds) {
     const refs = appearances.get(id) ?? [];
-    const best = topicWeek < VISUAL_MIN_WEEK ? refs[0] : (refs.find((r) => r.week.week >= RECENT_3D_WEEK) ?? refs[0]);
+    const best = topicWeek <= LAST_EARLY_TOPIC ? refs[0] : (refs.find((r) => r.week.week >= RECENT_3D_WEEK) ?? refs[0]);
     if (best) return makeTarget(best.week.week, best.stage, effectiveId ?? id, false);
   }
 
   // 6. Ultimate fallback for topic 20: week 19's first stage (never for topics 1–6).
-  if (topicWeek < VISUAL_MIN_WEEK) return null;
+  if (topicWeek <= LAST_EARLY_TOPIC) return null;
   const w19 = getWeek(19);
   if (w19?.stages[0]) return makeTarget(19, w19.stages[0], effectiveId, false);
   return null;

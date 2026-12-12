@@ -6,6 +6,8 @@
  */
 export interface LabelLine {
   text: string;
+  /** Begins a separate arrow label even when the previous caption is directly above. */
+  startsLabel?: boolean;
   x: number;
   y: number;
   w: number;
@@ -45,7 +47,7 @@ export function groupLabels(lines: LabelLine[], version: 2 | 3 = 3): LabelBox[] 
   const last = new Map<LabelBox, LabelLine>();
   const order = lines.map((ln, i) => ({ ln, i })).sort((a, b) => a.ln.y - b.ln.y || a.ln.x - b.ln.x);
   for (const { ln, i } of order) {
-    const g = out.find((o) => {
+    const g = !ln.startsLabel && out.find((o) => {
       const previous = last.get(o) ?? o;
       const over = Math.min(o.x + o.w, ln.x + ln.w) - Math.max(o.x, ln.x);
       return over > 0.4 * Math.min(o.w, ln.w) && ln.y - (o.y + o.h) < 0.8 * ln.h && ln.y >= o.y &&

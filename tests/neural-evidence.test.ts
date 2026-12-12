@@ -8,11 +8,11 @@ import { Plate19, Plate31 } from '@/components/scenes/week19/Neural19';
 import { neuralModel, neuralRim, type NeuralOpts, type NeuralPose } from '@/components/scenes/week19/neural-model';
 import { FRAME_H, project, viewOf, type V3 } from '@/lib/three-d/math';
 
-describe.each([{ topic: 19, plate: Plate19 }, { topic: 21, plate: Plate31 }])('Neural plate $topic', ({ plate }) => {
+describe.each([{ topic: 19, plate: Plate19, first: 0 }, { topic: 21, plate: Plate31, first: 2 }])('Neural plate $topic', ({ plate, first }) => {
   const spec = plate.spec as StageSpec<NeuralPose, NeuralOpts>;
   const stations = [1, 0.5, 0] as const;
 
-  it('closes the middle, then the cranial and caudal openings in both mesh and sections', () => {
+  it('closes the middle and then the ends in the order of the selected class in mesh and sections', () => {
     const sample = (t: number) => {
       const { pose, opts } = poseAt(spec, t);
       const { items } = neuralModel(pose, opts);
@@ -48,12 +48,12 @@ describe.each([{ topic: 19, plate: Plate19 }, { topic: 21, plate: Plate31 }])('N
     expect(middle[0]).toBeGreaterThan(0.3);
     expect(middle[1]).toBeLessThan(1e-5);
     expect(middle[2]).toBeGreaterThan(0.3);
-    const cranial = sample(0.885);
-    expect(cranial[0]).toBeLessThan(1e-5);
-    expect(cranial[1]).toBeLessThan(1e-5);
-    expect(cranial[2]).toBeGreaterThan(0.3);
+    const intermediate = sample(0.885);
+    expect(intermediate[first]).toBeLessThan(1e-5);
+    expect(intermediate[1]).toBeLessThan(1e-5);
+    expect(intermediate[2 - first]).toBeGreaterThan(0.3);
     expect(sample(1).every(gap => gap < 1e-5)).toBe(true);
-    expect(sample(0.885)).toEqual(cranial);
+    expect(sample(0.885)).toEqual(intermediate);
     expect(sample(0.75)).toEqual(middle);
     expect(sample(0.56)).toEqual(approaching);
     expect(sample(0.513)).toEqual(open);

@@ -614,6 +614,7 @@ function Stage3DView({ scene, children, orbit = true, axes, continuity, place, h
       quiet: !!it.quiet,
       clip: it.clip,
       stream: it.stream,
+      instanceGroup: it.instanceGroup,
       thin: it.thin ?? 0,
       soft: it.mesh.tint ? (it.soft ?? 1) : 0,
     }));

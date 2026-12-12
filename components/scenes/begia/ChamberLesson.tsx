@@ -2,11 +2,12 @@
 
 import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { orbit, poseStage } from '@/components/scenes/week14/common';
-import { lerp } from '@/lib/sim/anim';
+import { lerp, seg } from '@/lib/sim/anim';
 import type { V3 } from '@/lib/three-d/math';
-import { curve3, grid, merge, tube } from '@/lib/three-d/mesh';
+import { blob, curve3, grid, merge, tube } from '@/lib/three-d/mesh';
 import { LOOK_V2 } from '@/lib/three-d/scene';
 import { globeSection } from './globe';
+import { mixHex } from '@/components/scenes/week10/model3d';
 
 const camera = orbit(-88, 8, 4.9, [0, 0.06, 0.08], [0, 0]);
 const close = orbit(-89, 11, 3.2, [0, 0.25, 0.62], [0, 0]);
@@ -36,6 +37,41 @@ const chambers = [
   { key: 'aqueous-outlet', id: 'schlemm-hodia', mesh: tube(canal, { radius: () => 0.025, ref: [1, 0, 0], sides: 12 }), color: '#83d7ef' },
 ];
 
+// The course's 4/p9–10 example follows retinal ganglion cells. Keeping
+// pressure and cell loss separate lets drainage recover without restoring
+// the cells, including if the learner scrubs back across the last step.
+const ganglionAt = (a: number, r = 0.815): V3 => [0, r * Math.sin(a), -1.03 * r * Math.cos(a)];
+const ganglia = Array.from({ length: 19 }, (_, i) => {
+  const centre = ganglionAt(0.42 + i * 0.055);
+  const cell = blob({ center: centre, radii: [0.017, 0.021, 0.021], rings: 7, sides: 12 });
+  const nucleus = blob({ center: [-0.015, centre[1], centre[2]], radii: [0.006, 0.009, 0.009], rings: 5, sides: 9 });
+  return { centre, cell, nucleus };
+});
+const band = [false, true].map(affected => {
+  const row = ganglia.filter((_, i) => (i >= 5 && i <= 13) === affected);
+  return { affected, cells: merge(row.map(g => g.cell)), nuclei: merge(row.map(g => g.nucleus)) };
+});
+
+export function chamberSection(pose: { flow: number; drain: number; pressure: number; damaged: number }) {
+  const globe = globeSection();
+  const damage = seg(pose.damaged, 0.41, 0.97);
+  const groups = ['erretina'];
+  const layer = band.flatMap(({ affected, cells, nuclei }, i) => {
+    const k = affected ? damage : 0;
+    return [
+      { key: 'ganglia-' + i, id: 'zelula-ganglionarrak', groups, mesh: cells,
+        color: mixHex('#ffca69', '#897485', k), deep: mixHex('#b06034', '#523b51', k), outline: false },
+      { key: 'nuclei-' + i, id: 'zelula-ganglionarrak', groups, mesh: nuclei,
+        color: '#743752', outline: false, opacity: 1 - k },
+    ];
+  });
+  return {
+    items: [...globe.items, ...chambers, ...layer],
+    pts: { ...globe.pts, 'aurreko-ganbara': anterior[3], 'atzeko-ganbara': posterior[2],
+      'begi-ninia': posterior[4], 'schlemm-hodia': outlet[1], 'zelula-ganglionarrak': ganglia[9].centre },
+  };
+}
+
 export const ChamberLesson = poseStage({
   S: [0, 0.2, 0.4, 0.6, 0.8],
   pose: { flow: 0, drain: 0, pressure: 0, damaged: 0 },
@@ -49,22 +85,17 @@ export const ChamberLesson = poseStage({
       note: 'Atzeko ganbaratik ninian zehar aurreko ganbarara.' },
     { cam: close, to: { drain: 1 }, names: ['schlemm-hodia', 'kornea'],
       note: 'Kornearen eta irisaren arteko angeluan irteten da likidoa.' },
-    { cam: camera, to: { drain: 0.15, pressure: 1, damaged: 1 }, names: ['schlemm-hodia', 'nerbio-optikoa'],
-      note: 'Eredu honetan irteera gutxitzean presioa handitzen da.' },
-    { cam: camera, to: { drain: 1, pressure: 0 }, names: ['schlemm-hodia', 'nerbio-optikoa'],
-      note: 'Drainatzea hobetu da. Aurretik kaltetutako nerbioa ez da bere onera itzuli.' },
+    { cam: camera, to: { drain: 0.15, pressure: 1, damaged: 1 }, names: ['schlemm-hodia', 'zelula-ganglionarrak'],
+      note: 'Xurgapena gutxitzean presioa igotzen da. Erreparatu erretinako zelula ganglionarrei.' },
+    { cam: camera, to: { drain: 1, pressure: 0 }, names: ['schlemm-hodia', 'zelula-ganglionarrak'],
+      note: 'Xurgapena hobetu da. Hildako zelula ganglionarrak ez dira erregeneratzen.' },
   ],
   over: (t, at, pose) => t < 0.2 ? null : <>
     <MotionPath at={at} points={travelled(route, pose.flow)} color="#8bf5ed" opacity={0.9} />
     <MotionPath at={at} points={travelled(canal, pose.drain)} color="#b5ecff" opacity={lerp(0.35, 1, pose.drain)} />
+    {[0.74, 0.92, 1.1].map(a => <MotionPath key={a} at={at} color="#ffca7a"
+      points={travelled([ganglionAt(a, 0.46), ganglionAt(a, 0.768)], seg(pose.pressure, 0, 0.65))}
+      opacity={seg(pose.pressure, 0.05, 0.3)} />)}
     {pose.pressure > 0.01 && <MotionPath at={at} points={[outlet[0]]} color="#f0be72" opacity={pose.pressure} track />}
   </>,
-}, (pose) => {
-  const globe = globeSection();
-  return {
-    items: [...globe.items.map(i => i.id === 'nerbio-optikoa' && pose.damaged > 0.5
-      ? { ...i, color: '#9f8790', deep: '#624c5b' } : i), ...chambers],
-    pts: { ...globe.pts, 'aurreko-ganbara': anterior[3], 'atzeko-ganbara': posterior[2],
-      'begi-ninia': posterior[4], 'schlemm-hodia': outlet[1] },
-  };
-});
+}, chamberSection);

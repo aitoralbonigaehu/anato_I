@@ -116,7 +116,7 @@ export const observations: Record<string, [string, string]> = {
   'betazalak/3': ['Zein aldaketa gertatzen da 26. astean?', 'Betazalen ertzak bereizi eta begia berriro irekitzen da.'],
   'ernalkuntza/2': ['Zein zelularen artetik igarotzen da espermatozoidea?', 'Koroa erradiatuko zelulen artetik igarotzen da mintz peluzidora iristeko.'],
   'ernalkuntza/3': ['Zein geruza zeharkatzen du akrosoma-erreakzioari esker?', 'Akrosomatik askatutako entzimek mintz peluzidoa zeharkatzen laguntzen diote.'],
-  'ernalkuntza/4': ['Non askatzen dira granulu kortikalak?', 'Obozitoaren gainazalean askatzen dira. Mintz peluzidoa aldatu eta beste espermatozoideen sarrera eragozten dute.'],
+  'ernalkuntza/5': ['Zergatik zeharkatzen du espermatozoide bakar batek mintz peluzidoa?', 'Gune erreakzioagatik. Obozitoaren inguruko pikorrak askatzean mintz peluzidoa iragazgaitza bihurtzen da gainerakoentzat.'],
   'ernalkuntza/7': ['Zer gertatzen da bi pronukleoekin?', 'Amaren eta aitaren pronukleoak erdialdera hurbiltzen dira.'],
   'segmentazioa/2': ['Nondik hasten da zelula bitan banatzen?', 'Ildoa kanpotik barrurantz estutzen da. Bi blastomeroak mintz peluzido beraren barruan geratzen dira.'],
   'segmentazioa/3': ['Zelula kopurua handitzean, zer gertatzen da tamainarekin?', 'Blastomeroak txikitu egiten dira. Multzo osoaren diametroa ia ez da aldatzen.'],

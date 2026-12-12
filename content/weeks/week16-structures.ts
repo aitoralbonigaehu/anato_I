@@ -595,7 +595,7 @@ export const structures16: StructureDef[] = [
     color: PERI,
     definition: '3. hilabetean pelbi barrunbetik gubernakuluaren atzekaldean kanporatzen den ebaginazioa (tolespena): abdomen hormaren geruzak berekin darama eskrotora.',
     location: 'Barrunbe abdominaletik iztai hoditik eskrotora.',
-    fate: 'Goiko zatia itxi ohi da. Beheko zatiak geruza baginala eratzen du barrabilaren inguruan.',
+    fate: '4.1 ataleko eskeman, bi hormak estutu eta iztai hodia eratzen da.',
     related: ['iztai-hodia', 'geruza-baginala', 'gubernakulua'],
   },
   {
@@ -605,9 +605,9 @@ export const structures16: StructureDef[] = [
     aka: ['Hodi inginala', 'Iztai hodiko', 'Iztai hoditik'],
     category: 'anatomia',
     color: '#c084fc',
-    definition: 'Abdomenaren horma zeharkatzen duen pasabidea. Gizonetan hodi deferentea, odol-hodiak eta nerbioak igarotzen dira bertatik. Emakumeetan uteroaren lotailu biribilak zeharkatzen du. Iztai herniak bi sexuetan ager daitezke, baina ohikoagoak dira gizonetan.',
+    definition: 'Apunteen 4.1 atalean luzapen baginalaren bi hormak estutzean eratzen den hodia da. Barrabilaren nerbioak, arteriak, zainak eta hodi deferentea bertatik igarotzen dira. 4.2 atalean, uteroaren lotailu biribila igarotzen da hoditik.',
     location: 'Abdomen hormaren behealdean.',
-    origin: 'Abdomenaren horman eratzen da, gubernakuluaren eta luzapen baginalaren ibilbidean.',
+    origin: 'Luzapen baginala.',
     related: ['luzapen-baginala', 'hodi-deferentea', 'uteroaren-lotailu-biribila'],
   },
   {

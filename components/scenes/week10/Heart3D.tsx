@@ -5,7 +5,8 @@ import { Stage3D, type At3, type Handover } from '@/components/kit/three/Stage3D
 import { MotionPath } from '@/components/kit/three/MotionPath';
 import { blendCamera } from '@/lib/three-d/aim';
 import { add, deg, norm, sub, type Camera3, type M4, type V3, type View3 } from '@/lib/three-d/math';
-import type { Scene3 } from '@/lib/three-d/scene';
+import { LOOK_V2, type Scene3 } from '@/lib/three-d/scene';
+import { LoopLandmarks } from './LoopLandmarks';
 import { coverOf, ownCentre, seenOwn, takeResumed, visibleAnchor } from '@/lib/three-d/occlusion';
 import { useEffect, useRef, useState } from 'react';
 import { seg } from '@/lib/sim/anim';
@@ -201,7 +202,7 @@ type ViewProps = {
 };
 
 /** One 3D heart view: the model for a pose, a camera, and the names. */
-export function HeartView({ pose, opts, ...rest }: ViewProps & { pose: HeartPose; opts: HeartOpts }) {
+export function HeartView({ pose, opts, ...rest }: ViewProps & { pose: HeartPose; opts: HeartOpts; look?: Scene3['look'] }) {
   return <ModelView model={heartModel(pose, opts)} continuity="bihotza-10" {...rest} />;
 }
 
@@ -418,15 +419,15 @@ export function LoopScene({ t }: SceneProps) {
   const opts: HeartOpts = { cavity: 0.8, aortas: 0.35, ghost };
   const { studyInterval, studyMotion, numberOf } = useScene();
   const camera = cameraAt(studyInterval?.[1] ?? t, [
-    [0, orbit(6, 6, 9.6, [0, 0.1, 0], [40, 0])],
-    [S5[1], orbit(-38, 14, 9.8, [-0.1, 0.1, 0.2], [40, 0])],
-    [S5[2], orbit(64, 14, 9.8, [0.1, 0.2, -0.2], [40, 0])],
-    [S5[3], orbit(-30, 18, 9.8, [0, 0.1, 0], [40, 0])],
-    [S5[4], orbit(4, 8, 9.4, [0, 0.2, 0], [40, 0])],
+    [0, orbit(6, 6, 9.6, [0, 0.1, 0], [35, 0])],
+    [S5[1], orbit(-39, 13, 8.82, [-0.1, 0.1, 0.2], [40, 0])],
+    [S5[2], orbit(62, 18, 8.65, [0.1, 0.2, -0.2], [40, 0])],
+    [S5[3], orbit(-30, 18, 8.79, [0, 0.1, 0], [40, 0])],
+    [S5[4], orbit(3, 7, 8.32, [0, 0.2, 0], [40, 0])],
     // From the right and a little above: front (bulb) and back (atrium, sinus) side by side, without
     // swinging round behind the heart and back again within one step.
-    [S5[6], orbit(-72, 22, 9.8, [0, 0.2, -0.1], [40, 0])],
-    [S5[7], orbit(0, 6, 9.2, [0, 0.25, 0], [40, 0])],
+    [S5[6], orbit(-65, 20, 8.25, [0, 0.2, -0.1], [40, 0])],
+    [S5[7], orbit(0, 6, 8.15, [0, 0.25, 0], [40, 0])],
   ]);
   // During the replay each segment glows as its direction is said.
   const r = (a: number, b: number) => (inReplay ? vis(t, S5[3] + a, S5[3] + b) : 0);
@@ -448,6 +449,9 @@ export function LoopScene({ t }: SceneProps) {
       opts={opts}
       camera={camera}
       names={names}
+      left={[132,343]}
+      right={[136,487]}
+      look={{...LOOK_V2,ao:.59,aoReach:.035,refineStill:true}}
       caption={inReplay ? 'Berriro hasieratik · bi muturrak batera' : t < S5[1] ? '23. eguna · bihotz hodi luze eta zuzena' : t < S5[6] ? '23.–28. egunak · bihotz hodia tolesten (zuria: hasierako hodia)' : '28. eguna · bihotz lakioa'}
       over={(at, asked) => {
         const bulb = travel(0.44, 0, 1, inReplay ? {} : { loopTail: 0 });
@@ -472,6 +476,7 @@ export function LoopScene({ t }: SceneProps) {
         return (
           <>
             {!numberOf && <>
+              {!studyMotion && <LoopLandmarks t={t} at={at} pose={pose} />}
               {/* Use the live centreline for the tip. The replay moves both poles together. */}
               <MotionPath at={at} points={[...bulb.slice(0, Math.ceil(loop * (bulb.length - 1))), bulbNow]}
                 color={G} opacity={vis(t, S5[1], S5[2]) + vis(t, S5[3], S5[4], 0.02)} track={studyMotion} />

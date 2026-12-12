@@ -11,7 +11,7 @@ export const relatedViews: readonly Illustration[] = [
   [1, 'terminoak', 1, ['w1/1.1/p4/s1']],
   [1, 'terminoak', 4, ['w1/1.1/p8/s1']],
   [1, 'terminoak', 5, ['w1/1.2/p3/s1']],
-  [1, 'ernalkuntza', 5, ['w1/2/p8/s1', 'w1/2/p8/s2']],
+  [1, 'ernalkuntza', 4, ['w1/2/p8/s1', 'w1/2/p8/s2']],
   [1, 'ernalkuntza', 7, ['w1/2/p9/s1', 'w1/2/p9/s2', 'w1/2/p9/s3']],
   [1, 'ibilbidea', 2, ['w1/4.2/p3/s2', 'w1/4.2/p3/s3']],
   [1, 'ibilbidea', 3, ['w1/4.2/p5/s1', 'w1/4.2/p5/s2', 'w1/4.2/p5/s3', 'w1/4.2/p5/s4']],
@@ -44,7 +44,7 @@ export const relatedViews: readonly Illustration[] = [
   [2, 'eguna-11-12', 10, ['w2/3/p12/s5']],
   // w3
   [2, 'eguna-8', 3, ['w3/4/p14/s1']],
-  [1, 'ernalkuntza', 5, ['w3/4/p14/s5']],
+  [1, 'ernalkuntza', 4, ['w3/4/p14/s5']],
   [3, '2-astearen-amaiera', 6, ['w3/0/p3/s5', 'w3/0/p3/s6']],
   [3, '2-astearen-amaiera', 9, ['w3/0/p5/s1', 'w3/0/p6/s1']],
   [3, 'gastrulazioa', 1, ['w3/1/p3/s1', 'w3/1/p4/s1', 'w3/1/p5/s1', 'w3/1/p11/s1']],

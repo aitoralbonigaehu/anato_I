@@ -11,6 +11,7 @@ import { askedIn, belNames, buildSession, isName, pdfState, QUICK_BLOCKS, tally,
 import { noteRecall } from '@/lib/study/activity';
 import { studyKey } from '@/lib/study/storage-scope';
 import { Spot } from './BelSpot';
+import { EmptyLineCover } from './EmptyLineCover';
 import { LandFoot, LandNav } from './LandNav';
 import q from './quick-session.module.css';
 
@@ -134,6 +135,7 @@ function Figure({ fig, look, onReveal }: { fig: QuickFigure; look: (key: string)
         <rect x={l * W} y={t * H} width={(r - l) * W} height={(b - t) * H} />
       </clipPath>
       <image href={pageSrc(fig.page)} width={W} height={H} clipPath={`url(#${clip})`} />
+      <EmptyLineCover page={fig.page} width={W} height={H} clipPath={`url(#${clip})`} />
       {fig.boxes.map((box) => {
         if (!isName(box.text)) return null;
         const state = look(`${fig.page}-${box.i}`);
@@ -171,6 +173,7 @@ function Lupa({ fig, box, scale = 1 }: { fig: QuickFigure; box: QuickFigure['box
         <rect x={x} y={y} width={w} height={h} />
       </clipPath>
       <image href={pageSrc(fig.page)} width={fig.w} height={fig.h} clipPath={`url(#${clip})`} />
+      <EmptyLineCover page={fig.page} width={fig.w} height={fig.h} clipPath={`url(#${clip})`} />
     </svg>
   );
 }

@@ -65,6 +65,8 @@ export function clipped(c: Clip3, p: V3): boolean {
 }
 
 export interface Item3 {
+  /** Opaque repeated poses with matching material can share a draw, independent of picks. */
+  instanceGroup?: string;
   /** Stable identity (the WebGL layer keeps the buffers of a key while its mesh object stays the same). */
   key: string;
   /** Structure id: the item is pointable and named like a <Part>. Omit for unnamed context (the body). */

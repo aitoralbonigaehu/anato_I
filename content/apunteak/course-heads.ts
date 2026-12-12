@@ -3,7 +3,7 @@
 export const frameHeads: Record<string, string[]> = {
   '1/terminoak': ['Plano sagitala', 'Plano koronala', 'Zeharkako planoa', 'Hiru ardatzak', 'Kokapen terminoak', 'Enbrioia buruz behera'],
   '1/ibilbidea': ['Ugal aparatua', 'Obulazioa', 'Anpulurako bidea', 'Zigotoaren zatiketa', 'Morula istmoan', 'Umetokirako sarrera', 'Blastozistoa', 'Habiratzea'],
-  '1/ernalkuntza': ['Obozito sekundarioa', 'Koroa erradiatua', 'Akrosoma erreakzioa', 'Erreakzio kortikala', 'Mintzen fusioa', 'II. zatiketa meiotikoa', 'Bi pronukleoak', 'Zigotoa'],
+  '1/ernalkuntza': ['Obozito sekundarioa', 'Koroa erradiatua', 'Akrosoma erreakzioa', 'Mintzen fusioa', 'Gune erreakzioa', 'II. zatiketa meiotikoa', 'Bi pronukleoak', 'Zigotoa'],
   '1/segmentazioa': ['Umetokirantz', 'Blastomeroak', 'Tamaina osoa', 'Morula', 'Bi zelula masak'],
   '1/blastozistoa': ['Morula umetokian', 'Mintz peluzidoaren galera', 'Likidoaren sarrera', 'Blastozelea', 'Trofoblastoa eta enbrioblastoa', 'Bi muturrak'],
   '1/habiratzea': ['Umetokiaren pareta', 'Hurbilketa', 'Endometrioa', 'Trofoblastoaren sarrera', 'Ezohiko kokapenak'],

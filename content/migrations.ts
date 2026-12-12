@@ -1,9 +1,10 @@
 /**
- * Migrazioak eta bilakaerak: for topics 7 onwards, where each structure comes from, where it moves and
+ * Migrazioak eta bilakaerak: where each structure comes from, where it moves and
  * what it ends up as, drawn on the Eratorriak page as left-to-right schemes. Every flow follows the notes
  * (prose over tables) and the structures' own origin/fate fields; ids are checked by tests/migrations.test.ts.
  */
 import { descendantsOf } from './lineage';
+import { SCHEMES_1_6 } from './eratorriak/schemes-1-6';
 import { SUPPLEMENTAL_7_11 } from './eratorriak/supplemental-schemes-7-11';
 import { SUPPLEMENTAL_12_14 } from './eratorriak/supplemental-schemes-12-14';
 import { SCHEMES_15_16 } from './eratorriak/schemes-15-16';
@@ -67,6 +68,7 @@ const n = (id: string, kids?: MNode[], extra?: Omit<MNode, 'id' | 'kids'>): MNod
 const l = (label: string, kids?: MNode[], extra?: Omit<MNode, 'label' | 'kids'>): MNode => ({ label, kids, ...extra });
 
 const CORE_MIGRATIONS: MigrationTopic[] = [
+  ...SCHEMES_1_6,
   {
     week: 7,
     short: 'Barrunbeak',

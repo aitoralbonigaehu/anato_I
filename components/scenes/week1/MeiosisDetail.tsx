@@ -209,12 +209,12 @@ function Labels({ oocyte, t }: { oocyte: boolean; t: number }) {
   const name = oocyte
     ? first ? 'Obozito primarioa' : done ? 'Obozito heldua' : 'Obozito sekundarioa'
     : first ? 'Espermatozito primarioa' : done ? '4 espermatida' : '2 espermatozito sekundario';
-  const action = t < .15 ? 'DNA bikoiztuta' : first ? 'Homologoak bereizten ari dira'
-    : done ? oocyte ? 'Amaren ekarpena' : 'Espermiogenesia falta da'
-    : second ? oocyte ? 'Ernalkuntzarekin, II. meiosiak aurrera' : 'Kromatida ahizpak bereizten ari dira'
+  const action = t < .15 ? 'DNA bikoiztuta' : first ? 'I. zatiketa meiotikoa'
+    : done ? oocyte ? '22 + X' : '22 + X edo 22 + Y'
+    : second ? oocyte ? 'Ernalkuntzarekin, II. meiosiak aurrera' : 'II. zatiketa meiotikoa'
     : oocyte && t >= .56 ? 'II. metafasean etenda' : 'I. meiosia amaituta';
-  const count = first ? '46 kromosoma · 92 kromatida' : done ? '23 kromosoma · 23 kromatida'
-    : second ? '23 kromosoma bakun polo bakoitzera' : '23 kromosoma · 46 kromatida';
+  const count = first ? '46 kromosoma bikoitz' : done ? '23 kromosoma bakun'
+    : second ? '23 kromosoma bakun polo bakoitzera' : '23 kromosoma bikoitz';
   return (
     <>
       <text y="34" fill={(oocyte ? egg : sperm).accent} fontSize="27" fontWeight="650">{oocyte ? 'Obogenesia' : 'Espermatogenesia'}</text>
@@ -249,7 +249,7 @@ export function MeiosisDetail({ t }: { t: number }) {
           <path d="M394 353l11 6" stroke="#ffdecb" />
         </g>
       </g>
-      <text x="500" y="521" fontSize="20" fill="#afc2d4">Kopuruak zelulako eman dira. Kromosoma homologoen pare bakarra irudikatu da.</text>
+      <text x="500" y="521" fontSize="20" fill="#afc2d4">Gelako eskemako kopuruak zelulako dira. Irudian pare bakarra handitu dugu.</text>
     </svg>
   );
 }

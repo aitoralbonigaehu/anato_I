@@ -24,7 +24,7 @@ type Mode = { week: number; part?: Part; /** Bisualak: the scheme to open at. */
 /** Inside a topic only one part shows at a time. Study rooms live at /ikasgela/N. */
 type Part = 'ulertu' | 'taulak' | 'eskemak' | 'bisualak';
 
-/** Topics 7+ in tab order: every topic with schemes or quick tables. */
+/** Every topic with schemes or quick tables, in tab order. */
 const WEEKS = [...new Set([...MIGRATIONS.map((t) => t.week), ...TABLE_TOPICS])].sort((a, b) => a - b);
 const SHORT: Record<number, string> = { 14: 'Digestioa' };
 const resolveStructureName = (id: string) => structures.get(id)?.name ?? id;
@@ -308,7 +308,7 @@ const parseHash = (): Mode | null => {
 };
 
 /**
- * "Migrazioak eta bilakaerak": for topics 7 onwards, every structure's path from where it comes from to
+ * "Migrazioak eta bilakaerak": every structure's path from where it comes from to
  * what it becomes, as left-to-right schemes, one topic at a time or following one origin across topics.
  * A self-test switch hides every derivative until it is tapped. The first tab holds the topics 1–6
  * germ-layer trees (`layers`), so nothing from them shows under a later topic.

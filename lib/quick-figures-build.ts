@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import index from '@/content/course-figures-index.json';
-import { pageTopics } from '@/lib/course-doc-topics';
+import { coursePageTitle, pageTopics } from '@/lib/course-doc-topics';
 import { groupLabels, type LabelLine } from '@/lib/figure-label-groups';
 import { QUICK_BLOCKS, type QuickFigure } from '@/lib/quick-session';
 
@@ -45,7 +45,7 @@ export function buildQuickFigures(root: string): QuickFigure[] {
       w: page.width,
       h: page.height,
       block,
-      source: `${DATA.docs[f.doc].title.replace(/^Enbriologia · /, '')}, ${f.p}. or.`,
+      source: `${coursePageTitle(f.page, DATA.docs[f.doc].title).replace(/^Enbriologia · /, '')}, ${f.p}. or.`,
       boxes,
     });
   }

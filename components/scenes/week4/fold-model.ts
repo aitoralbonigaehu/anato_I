@@ -1,5 +1,6 @@
 import type { V3 } from '@/lib/three-d/math';
 import { blob, type Mesh } from '@/lib/three-d/mesh';
+import { sectionRelief } from '@/lib/three-d/section-relief';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
 import type { Item3, Tissue3 } from '@/lib/three-d/scene';
 import { mixHex } from '@/components/scenes/week10/model3d';
@@ -354,6 +355,41 @@ function coat(m: Mesh, off: number): Mesh {
   return out;
 }
 
+/** Cut lip of an open amnion or yolk sac in a complete median section.
+ * Reuse the very same inner and outer edge vertices, including at the
+ * transition from the vitelline duct into the sac. */
+function cutLip(inner: Mesh, outer: Mesh, steps: number): Mesh {
+  const pos = new Float32Array(2 * (steps + 1) * 2 * 3);
+  const nrm = new Float32Array(pos.length);
+  const uv = new Float32Array(pos.length * 2 / 3);
+  const idx = new Uint32Array(steps * 2 * 6);
+  let dst = 0, count = 0;
+  for (const start of [0, inner.pos.length - 3 * (steps + 1)]) {
+    const tri = (a: number, b: number, c: number) => {
+      const area = (pos[3*b+1] - pos[3*a+1]) * (pos[3*c+2] - pos[3*a+2])
+        - (pos[3*b+2] - pos[3*a+2]) * (pos[3*c+1] - pos[3*a+1]);
+      idx[count++] = a;
+      idx[count++] = area < 0 ? b : c;
+      idx[count++] = area < 0 ? c : b;
+    };
+    for (let i = 0; i <= steps; i++) {
+      const base = start + i * 3;
+      for (const edge of [inner, outer]) {
+        pos.set(edge.pos.subarray(base, base + 3), dst * 3);
+        nrm[dst * 3] = -1;
+        uv[dst * 2] = i / steps;
+        uv[dst * 2 + 1] = edge === inner ? 0 : 1;
+        dst++;
+      }
+      if (i) {
+        tri(dst - 4, dst - 3, dst - 2);
+        tri(dst - 2, dst - 3, dst - 1);
+      }
+    }
+  }
+  return { pos, nrm, uv, idx };
+}
+
 /** The coarse copy of an uncut sheet (same points, a quarter of the triangles): pointing and the names' dots. */
 const HITS = new WeakMap<Mesh, Mesh>();
 
@@ -547,6 +583,15 @@ function gridOf(S: Shape, nu: number, nv: number, at: At, o: { flip?: boolean; r
 
 // ———————————————————————————— the model ————————————————————————————
 
+// Densities belong to the tissue, not the camera. The two halves always
+// have the same number of columns even while a section or a fold moves.
+const sagittalRows: Record<string, number> = {
+  's-ecto': 90, 's-endo-f': 21, 's-endo-y': 16, 's-endo-m': 25, 's-endo-h': 30,
+  's-floor': 55, 's-roof': 55, 's-par': 13, 's-vis': 13,
+  'heart-f1': 11, 'heart-f-1': 11, 'alla-f1': 16, 'alla-f-1': 16,
+};
+const transverseRows: Record<string, number> = { ecto: 32, endo: 24, neu: 12, som: 15, vis: 16, par: 16 };
+
 export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   const pose = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, q(v as number)])) as unknown as FoldPose;
   const S = shapeOf(pose);
@@ -571,7 +616,14 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   /** The skin left round the neural tube. */
   const veil = 1 - 0.74 * pose.glass;
   const add = (key: string, id: string | undefined, m: Mesh, color: string, tissue: Tissue3, x: Partial<Item3> = {}) => {
-    if (m.idx.length && (x.opacity ?? 1) > 0.01) items.push({ key, id, mesh: m, hit: HITS.get(m), color, deep: darker(color, /^(s-|t[fn]-)/.test(key) ? 0.2 : 0.45), tissue, ...x });
+    if (!m.idx.length || (x.opacity ?? 1) <= 0.01) return;
+    const transverse = key.startsWith('tn-') || key.startsWith('tf-');
+    // A sliding cut can have cropped, incomplete edge rows. Keep their
+    // original surface until the whole median section is exposed.
+    const cells = transverse ? transverseRows[key.slice(3)] : cut.near < -90 && cut.far > 90 ? sagittalRows[key] : 0;
+    const surface = cells ? sectionRelief(m, cells, !transverse) : m;
+    items.push({ key, id, mesh: surface, hit: surface !== m ? m : HITS.get(m), color,
+      deep: darker(color, /^(s-|t[fn]-)/.test(key) ? 0.2 : 0.45), tissue, ...x });
   };
   const e: Out = [0, 0, 0], n: Out = [0, 0, 0];
   const sagittal = cut.near < cut.far;
@@ -904,12 +956,21 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
     o[1] = py + (tmp[1] - by) * fall;
     o[2] = pz + (tmp[2] - bz) * fall;
   };
+  const coatWithLip = (key: string, id: string, surface: Mesh, depth: number, steps: number, group: string, values = deps) => {
+    const outer = mesh(key + '-out', values, () => coat(surface, depth));
+    const groups = [group];
+    add(key + '-out', id, outer, FC.extra, 'membrane', { calm: true, thin: 0.58, opacity: glass, groups, outline: false });
+    if (cut.near < -90 && cut.far > 90) {
+      add(key + '-lip', id, mesh(key + '-lip', values, () => cutLip(surface, outer, steps)),
+        key === 'amn' ? '#e5c4ba' : '#f7cb97', 'membrane', { calm: true, groups, outline: false, opacity: glass });
+    }
+  };
   const am = clamp01(pose.amn);
   const amDeps = [...deps, pose.amn];
   if (am > 0.02) {
     const amnIn = mesh('amn-in', amDeps, () => sheet(S, 36, 34, bag(AM, true, 0, am), cut, { raw: true }));
-    add('amn-in', 'amnios-barrunbea', amnIn, FC.amnion, 'membrane', { outline: false, calm: true, opacity: glass });
-    add('amn-out', 'enbrioi-kanpoko-mesodermoa', mesh('amn-out', amDeps, () => coat(amnIn, 0.022)), FC.extra, 'membrane', { calm: true, opacity: glass });
+    add('amn-in', 'amnios-barrunbea', amnIn, '#a8c9fc', 'membrane', { outline: false, thin: 0.74, calm: true, opacity: glass });
+    coatWithLip('amn', 'enbrioi-kanpoko-mesodermoa', amnIn, 0.022, 34, 'amnios-barrunbea', amDeps);
     if (am < 0.98) {
       const a = bag(AM, true, 0, am, am), b = bag(AM, true, 0.022, am, am);
       add('amn-rim', 'amnios-barrunbea', mesh('amn-rim', amDeps, () => sheet(S, 36, 1, (u, v, o) => (v < 0.5 ? a : b)(u, 0, o), cut, { raw: true })), '#f1eee8', 'membrane', { outline: false, calm: true });
@@ -920,9 +981,10 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
   const ductIn = mesh('duct-in', deps, () => sheet(S, 36, 8, bag(YK, false, 0, neck), cut, { raw: true, flip: true }));
   const yolkIn = mesh('yolk-in', deps, () => sheet(S, 36, 16, bag(YK, false, 0, 1, neck), cut, { raw: true, flip: true }));
   add('duct-in', ductOn ? 'hodi-onfalomesenterikoa' : 'bitelo-zaku-sekundarioa', ductIn, mixHex(FC.yolk, FC.fore, ss(0.5, 0.8, f)), 'epithelium', { outline: false, calm: true, opacity: glass });
-  add('yolk-in', 'bitelo-zaku-sekundarioa', yolkIn, FC.yolk, 'epithelium', { outline: false, calm: true, opacity: glass });
-  add('duct-out', ductOn ? 'hodi-onfalomesenterikoa' : 'enbrioi-kanpoko-mesodermoa', mesh('duct-out', deps, () => coat(ductIn, 0.024)), FC.extra, 'membrane', { calm: true, opacity: glass });
-  add('yolk-out', 'enbrioi-kanpoko-mesodermoa', mesh('yolk-out', deps, () => coat(yolkIn, 0.024)), FC.extra, 'membrane', { calm: true, opacity: glass, groups: ['bitelo-zaku-sekundarioa'] });
+  add('yolk-in', 'bitelo-zaku-sekundarioa', yolkIn, '#f4d28d', 'epithelium', { outline: false, thin: 0.34, calm: true, opacity: glass });
+  coatWithLip('duct', ductOn ? 'hodi-onfalomesenterikoa' : 'enbrioi-kanpoko-mesodermoa', ductIn, 0.024, 8,
+    ductOn ? 'hodi-onfalomesenterikoa' : 'bitelo-zaku-sekundarioa');
+  coatWithLip('yolk', 'enbrioi-kanpoko-mesodermoa', yolkIn, 0.024, 16, 'bitelo-zaku-sekundarioa');
 
   // ———— the sagittal faces ————
   const floorH = (z: number) => {
@@ -1061,7 +1123,7 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
     o[1] = a * tailRing[1] + b * K1[1] + c * K2[1];
     o[2] = a * tailRing[2] + b * K1[2] + c * K2[2];
   };
-  rod('stalk', 'finkapen-pedikulua', stalkAt, (u) => lerp(0.1, 0.15, u), FC.stalk, 'mesenchyme', { raw: true, groups: ['hasierako-zilbor-hestea'] });
+  rod('stalk', 'finkapen-pedikulua', stalkAt, (u) => (0.105 + 0.034 * u + 0.012 * Math.sin(2.4 * PI * u)) * (1 - 0.11 * ss(0.94, 1, u)), FC.stalk, 'mesenchyme', { raw: true, groups: ['hasierako-zilbor-hestea'] });
   if (sagittal || pose.near < WHOLE) rod('alla', 'alantoidea', (u, o) => stalkAt(u * 0.55, o), (u) => 0.045 * Math.sqrt(Math.max(0, 1 - u ** 5)), '#e79a2c', 'epithelium', { raw: true, hollow: 0.4, lift: 0.008 });
 
   // ———— the transverse faces ————
@@ -1120,7 +1182,11 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
           o[0] = Math.max(0, cx + rx * k * Math.sin(an));
           o[1] = cy + ry * k * Math.cos(an);
         })), color, tissue, { outline: false, calm: true, opacity: glass });
-      disc('noto', 'notokorda', 0, bot - 0.028, 0.024, 0.022, FC.noto, 'cartilage', 0, 0.006, true);
+      // Behind a closed wall the canal must read as a space. Otherwise
+      // the pink mesenchyme of the axial face shows through the tube.
+      if (A.c > 0.994) disc('canal', tubeId, 0, top + A.base + A.rad, A.rad, A.rad,
+        '#263f83', 'membrane', 0, 0.002, true);
+      disc('noto', 'notokorda', 0, bot - 0.028, 0.024, 0.022, '#c090fa', 'cartilage', 0, 0.006, true);
       const sx = A.lipX + lerp(0.2, 0.17, A.c);
       const gy = SN.cy + SN.ry + T_N;
       const wallY = (x: number) => SE.cy + SE.ry * Math.cos(Math.asin(clamp01(x / SE.rx))) - T_E;
@@ -1130,12 +1196,24 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
       const corridor = Math.min(0.038, room * 0.25) * ss(0.82, 1, A.c);
       const ry = Math.min(0.085, (room - corridor) * 0.42);
       const somiteY = wallY(sx) - corridor - (room - corridor) * 0.46;
-      disc('som', 'somitak', sx, somiteY, lerp(0.1, 0.082, A.c), ry, FC.somite, 'mesenchyme', 0.0, 0.003);
+      const somiteX = lerp(0.1, 0.082, A.c);
+      // A paired paraxial condensation becomes organised only as the
+      // segmenting front reaches this station, not at neural induction.
+      const region = (SE.z1 - Z_S0) / (Z_S1 - Z_S0);
+      const maturity = ss(region - 0.07, region + 0.06, pose.som);
+      if (maturity > 0.01) {
+        disc('som', 'somitak', sx, somiteY, somiteX * maturity, ry * maturity, '#f58991', 'mesenchyme', 0.27, 0.003);
+        disc('som-centre', 'somitak', sx, somiteY, 0.27 * somiteX * maturity, 0.27 * ry * maturity,
+          '#af5365', 'mesenchyme', 0, 0.002);
+      } else {
+        disc('paraxial', 'mesodermo-paraxiala', sx, somiteY, somiteX, ry,
+          '#e78d94', 'mesenchyme', 0, 0.002);
+      }
       const ar = Math.min(0.026, 0.16 * room);
       disc('aorta', 'aorta-dortsalak', lerp(0.11, 0.065, f), gy + ar * 1.5, ar, ar, FC.aorta, 'vessel', 0.5, 0.006);
       if (side < 0) {
         const put = (id: string, x: number, y: number) => (pts[id] = S.bent(-x, y, zc + 0.007));
-        put('somitak', sx, somiteY);
+        put(maturity > 0.01 ? 'somitak' : 'mesodermo-paraxiala', sx + 0.55 * somiteX * maturity, somiteY);
         put('notokorda', 0.008, bot - 0.028);
         put('aorta-dortsalak', lerp(0.11, 0.065, f) + ar * 0.75, gy + ar * 1.5);
         const an = A.om * 0.55, r = A.rad + A.wall / 2;
@@ -1185,7 +1263,7 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
         const y0 = SE.cy + SE.ry + A.base - A.wall - 0.02;
         const c = S.bent(sp * lerp(0.03, 0.26, k), y0 + k * (A.wall + 0.012), cut.near + 0.012);
         const m = 0.0075 * Math.sin(PI * k) * Math.min(1, pose.ind * 8, (1 - pose.ind) * 8);
-        items.push({ key: `ind-${i}`, id: 'notokorda', mesh: dot, matrix: new Float32Array([m, 0, 0, 0, 0, m, 0, 0, 0, 0, m, 0, c[0], c[1], c[2], 1]), color: '#d9b4ff', deep: FC.noto, tissue: 'epithelium', outline: false });
+        items.push({ key: `ind-${i}`, id: 'notokorda', instanceGroup: 'induction', mesh: dot, matrix: new Float32Array([m, 0, 0, 0, 0, m, 0, 0, 0, 0, m, 0, c[0], c[1], c[2], 1]), color: '#d9b4ff', deep: FC.noto, tissue: 'epithelium', outline: false });
       }
   }
 
@@ -1234,7 +1312,7 @@ export function foldModel(raw: FoldPose, opts: FoldOpts = {}) {
       const next = point(run + 0.002);
       const angle = Math.atan2(next[1] - c[1], next[0] - c[0]);
       const a = s * Math.cos(angle), b = s * Math.sin(angle);
-      items.push({ key: `crest-${i}`, id: 'gandor-neurala', mesh: cell, matrix: new Float32Array([a, b, 0, 0, -b, a, 0, 0, 0, 0, s, 0, c[0], c[1], c[2], 1]), color: FC.crest, deep: darker(FC.crest), tissue: 'mesenchyme', outline: false });
+      items.push({ key: `crest-${i}`, id: 'gandor-neurala', instanceGroup: 'crest', mesh: cell, matrix: new Float32Array([a, b, 0, 0, -b, a, 0, 0, 0, 0, s, 0, c[0], c[1], c[2], 1]), color: FC.crest, deep: darker(FC.crest), tissue: 'mesenchyme', outline: false });
       if (rank === 0 && side > 0) {
         const branch = dors ? 'dorsal' : 'ventral';
         for (let j = 0; j <= 10; j++) pts[`crest-${branch}-${j}`] = point(run * j / 10);

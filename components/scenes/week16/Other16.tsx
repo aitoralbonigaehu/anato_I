@@ -216,7 +216,7 @@ const spec15: StageSpec<DescentPose, DescentOpts> = {
         { id: 'hodi-deferentea', sub: 'iztai hoditik pasatzen da', from: 0.6 },
         { id: 'luzapen-baginala', small: true },
       ],
-      note: 'Barrabila eskrotora jaitsi ondoren, luzapen baginalaren goiko zatia itxi ohi da. Iztai hoditik hodi deferentea, odol-hodiak eta nerbioak igarotzen dira.',
+      note: 'Bi hormak estutu eta iztai hodia eratzen da. Bertatik igarotzen dira hodi deferentea, odol-hodiak eta nerbioak.',
     },
   ],
 };

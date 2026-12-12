@@ -6,7 +6,7 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak';
+export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
@@ -14,6 +14,7 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'ikasgela', href: '/ikasgela', label: 'Ikasgelak', note: 'gai bakoitzaren mapa, taulak eta fitxak' },
   { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: '22 gai, urratsez urrats ikasteko eta irudiekin praktikatzeko' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
+  { id: 'analisia', href: '/azterketa', label: 'Azterketa', note: 'zer ikasi lehenik · testak, irudiak eta zuhaitzak' },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
   { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'PDFetako irudiak, izenak estalita: markatu eta errepasatu', pick: true },
@@ -90,7 +91,7 @@ export function StudyMenu({ current }: { current?: string }) {
               key={i.id}
               role="menuitem"
               href={i.href}
-              className={[i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
+              className={[i.id === 'analisia' && 'nav-menu-course', i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
               title={i.small ? i.note : undefined}
               aria-current={i.id === current ? 'page' : undefined}
               onClick={() => setOpen(false)}

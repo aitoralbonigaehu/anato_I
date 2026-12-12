@@ -32,6 +32,26 @@ test('PDF figures group multiline anatomy names and separate neighboring arrows'
   expect(genital).toContain('Hodi mesonefrikoa (hodi deferentea)');
 });
 
+test('the exam selection keeps only printed labels, each inside a single figure', () => {
+  const selection = index.figures.filter(f => f.page.startsWith('hautaketa-15-'));
+  expect(selection).toHaveLength(59);
+  expect(selection.reduce((count, f) => count + f.labels, 0)).toBe(494);
+  expect(selection.find(f => f.id === 'hautaketa-15-1#0')?.labels).toBe(6);
+  for (const page of new Set(selection.map(f => f.page))) {
+    const lines = ocrLines(page);
+    const boxes = groupLabels(lines);
+    const pageFigures = selection.filter(f => f.page === page);
+    for (const box of boxes) {
+      const containing = pageFigures.filter(({ crop: [l, t, r, b] }) =>
+        box.x >= l && box.y >= t && box.x + box.w <= r && box.y + box.h <= b);
+      expect(containing, `${page} ${box.text}`).toHaveLength(1);
+    }
+    expect(pageFigures.reduce((total, f) => total + f.labels, 0)).toBe(boxes.length);
+  }
+  expect(groupLabels(ocrLines('hautaketa-15-12'))[26].text).toBe('Mesodermozko geruza');
+  expect(groupLabels(ocrLines('hautaketa-15-14'))[14].text).toBe('Aurreko adarra');
+});
+
 test('only the declared pages need their version 2 indexes migrated', () => {
   const changed = new Set<string>();
   // every page on disk: the ones out of the list still hold ratings to carry over (lib/image-carry.ts)

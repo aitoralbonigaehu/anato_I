@@ -91,7 +91,7 @@ def group(lines):
     out = []
     last = []
     for ln in sorted(lines, key=lambda a: (a['y'], a['x'])):
-        gi = next((i for i, o in enumerate(out) if min(o['x'] + o['w'], ln['x'] + ln['w']) - max(o['x'], ln['x']) > 0.4 * min(o['w'], ln['w'])
+        gi = None if ln.get('startsLabel') else next((i for i, o in enumerate(out) if min(o['x'] + o['w'], ln['x'] + ln['w']) - max(o['x'], ln['x']) > 0.4 * min(o['w'], ln['w'])
                    and ln['y'] - (o['y'] + o['h']) < 0.8 * ln['h'] and ln['y'] >= o['y'] and carries_on(last[i], ln)), None)
         if gi is None:
             out.append(dict(ln))

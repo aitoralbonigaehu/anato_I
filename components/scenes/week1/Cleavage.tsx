@@ -10,7 +10,7 @@ import { Conceptus, ConceptusDefs } from './conceptus';
 /**
  * 4.3 Zigotoaren segmentazioa and 4.4 Blastozistoaren eraketa.
  * The zygote divides by mitosis while it travels down the tube: more and more, ever smaller
- * blastomeres inside a zona pellucida whose size does not change. 3rd day: morula (12–16
+ * blastomeres inside a zona pellucida whose size does not change. 3rd day: morula (about 16
  * cells); 4th day: ~32 cells, outer and inner cell masses. In the uterine cavity the zona is
  * lost, fluid enters between the cells and the small spaces fuse into the blastocoel.
  */
@@ -28,7 +28,8 @@ const S = 1.42;
 export const D_SEG: [number, number][] = [[0, 0.5], [0.1, 1], [0.26, 1.25], [0.4, 2], [0.52, 2.5], [0.66, 3], [0.86, 3], [0.89, 4], [1, 4]];
 
 export const dayText = (d: number) => (d < 1 ? '12–24 ordu' : d < 1.5 ? '30 ordu' : `${Math.floor(d + 0.001)}. eguna`);
-BlastocystFormation.modelAge = (t: number) => lerp(4, 5, seg(t, 0, 0.72)) < 4.9 ? '4.–5. egunak' : '5. eguna';
+export const blastocystDay = (t: number) => lerp(4, 5, seg(t, 0, 0.72));
+BlastocystFormation.modelAge = (t: number) => blastocystDay(t) < 4.9 ? '4.–5. egunak' : '5. eguna';
 
 /** Both views follow the generation of the displayed model. A division is a
  * transition, so the readout names both ends until it is complete. */
@@ -147,7 +148,7 @@ export function SegmentationSection({ t, pose }: { t: number; pose: Pick<Concept
         Zelulak gero eta txikiagoak: egituraren tamaina ez da aldatzen
       </Note>
       <Note x={CX} y={612} tone="accent" show={vis(t, 0.66, 0.86)}>
-        3. eguna · Blastomeroak trinkotu ahala morula eratzen da (12–16 zelula)
+        3. eguna · Blastomeroak trinkotu ahala morula eratzen da (16 zelula inguru)
       </Note>
       <Note x={CX} y={612} tone="accent" show={vis(t, 0.86)}>
         4. eguna: ~32 zelula, tronparen istmotik umetokira
@@ -207,7 +208,7 @@ export function BlastocystFormation({ t }: SceneProps) {
   // drifting fragments that stay in sight for the whole step (its held frame shows the loss happening),
   // and clear only as the fluid step begins (.30).
   f.zonaO = (1 - 0.62 * seg(t, 0.09, 0.22)) * (1 - seg(t, 0.275, 0.32));
-  const day = lerp(4, 5, seg(t, 0, 0.72));
+  const day = blastocystDay(t);
   const done = seg(t, 0.72, 0.78);
   // Named as soon as the single cavity (blastocoel) exists, the step that introduces the word.
   const named = seg(t, 0.6, 0.66);
@@ -316,7 +317,7 @@ export function BlastocystFormation({ t }: SceneProps) {
       </Note>
 
       <MiniTract day={day} />
-      <Hud value={day < 4.9 ? '4.–5.' : '5.'} unit=" eguna" caption="Ernalkuntzatik" />
+      <Hud value={day < 4.9 ? '4.–5.' : '5.'} unit={day < 4.9 ? ' egunak' : ' eguna'} caption="Ernalkuntzatik" />
     </g>
   );
 }

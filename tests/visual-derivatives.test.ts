@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { buildVisualFlows, hasVisualDerivatives, settledBeatT, structureByLabel, VISUAL_MIN_WEEK } from '@/lib/learning/visual-derivatives';
+import { buildVisualFlows, hasVisualDerivatives, settledBeatT, structureByLabel } from '@/lib/learning/visual-derivatives';
 import { getWeek } from '@/content/registry';
 
-describe('visual-derivatives (topics 15+)', () => {
-  it('enables visual derivatives for every scheme topic from 7 on', () => {
-    expect(VISUAL_MIN_WEEK).toBe(7);
-    expect(hasVisualDerivatives(6)).toBe(false);
+describe('visual derivatives', () => {
+  it('enables visual derivatives from the first topic', () => {
     expect(hasVisualDerivatives(0)).toBe(true); // topics 1–6 ("Ernetze orriak") from the lineage
-    for (let week = 7; week <= 20; week++) {
+    for (let week = 1; week <= 20; week++) {
       expect(hasVisualDerivatives(week)).toBe(true);
     }
   });
 
-  it('places every step of topics 7–14 on a simulator picture (never a flat diagram when the stage has a picture)', () => {
-    for (let week = 7; week <= 14; week++) {
+  it('places every step of topics 1–14 on a simulator picture (never a flat diagram when the stage has a picture)', () => {
+    for (let week = 1; week <= 14; week++) {
       const flows = buildVisualFlows(week, false);
       expect(flows.length, `week ${week}`).toBeGreaterThan(0);
       for (const vf of flows) {

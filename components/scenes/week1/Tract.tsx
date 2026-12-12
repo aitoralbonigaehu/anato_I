@@ -395,10 +395,18 @@ export const piece = (tab: [number, number][], t: number) => {
 };
 
 // Stage time → position along the tube (u), then into the cavity.
-export const U_T: [number, number][] = [[0.14, 0], [0.22, U.ampulla], [0.36, U.ampulla + 0.04], [0.42, 0.34], [0.5, 0.66], [0.58, 0.86], [0.64, 1]];
-// Stage time → cleavage progress (gens 5), held on each step's number while its caption is read: zygote,
-// 2 cells at 30 h (the whole step), 16 on the 3rd day (notes: 12–16), ~32 on the 4th, then the blastocyst.
-const P_T: [number, number][] = [[0.24, 0], [0.34, 0.99], [0.42, 2], [0.5, 2], [0.585, 5], [0.62, 5], [0.7, 6], [0.76, 6.15], [0.84, 7]];
+export const U_T: [number, number][] = [
+  [0.17, 0], [0.24, U.ampulla], [0.32, U.ampulla], [0.38, 0.30],
+  [0.425, 0.445], [0.47, 0.575], [0.5, 0.62], [0.59, 0.79], [0.64, 0.86], [0.693, 1],
+];
+// Hold the two pronuclei open for steps 3–4 of the class plate. The first
+// cleavage only begins once the DNA duplication drawing has been shown.
+const P_T: [number, number][] = [
+  [0.36, 0], [0.406, 0.38], [0.433, 0.85], [0.443, 1], [0.469, 2],
+  [0.5, 2], [0.585, 5], [0.62, 5], [0.679, 6], [0.76, 6.15], [0.84, 7],
+];
+export const CAVITY_ENTRY = 0.693;
+export const cavityProgress = (t: number) => piece([[CAVITY_ENTRY, 0], [0.74, 1], [0.841, 2], [0.94, 3]], t);
 
 const LOUPE: Pt = [512, 462];
 const LR = 94;
@@ -406,9 +414,8 @@ const LR = 94;
 const LS = 0.48;
 
 export function stageOf(t: number): { id: string; hud: [string, string] } {
-  if (t < 0.12) return { id: 'obozito-sekundarioa', hud: ['14.', ' eguna'] };
   if (t < 0.24) return { id: 'obozito-sekundarioa', hud: ['14.', ' eguna'] };
-  if (t < 0.41) return { id: 'zigotoa', hud: ['12–24', ' ordu'] };
+  if (t < 0.46) return { id: 'zigotoa', hud: ['12–24', ' ordu'] };
   if (t < 0.5) return { id: 'blastomeroak', hud: ['30', ' ordu'] };
   if (t < 0.56) return { id: 'blastomeroak', hud: ['3.', ' eguna'] };
   if (t < 0.62) return { id: 'morula', hud: ['3.', ' eguna'] };
@@ -453,9 +460,9 @@ function Sperm({ T, t }: { T: Pt[]; t: number }) {
 export function conceptusAt(t: number) {
   const p = piece(P_T, t);
   const f = cleavageFrame(p, 0, 5);
-  if (t < 0.24) f.pro.o = 0;
-  f.zonaO = Math.min(f.zonaO, 1 - seg(t, 0.64, 0.72));
-  return { p, f, corona: 1 - seg(t, 0.34, 0.44), polar: t < 0.5 ? 1 : 0, mass: seg(t, 0.56, 0.62), rot: lerp(0, -47, seg(t, 0.72, 0.84)) };
+  f.pro.o *= seg(t, 0.337, 0.373);
+  f.zonaO = Math.min(f.zonaO, 1 - seg(t, CAVITY_ENTRY, 0.737));
+  return { p, f, corona: 1 - seg(t, 0.315, 0.39), polar: t < 0.5 ? 1 : 0, mass: seg(t, 0.585, 0.679), rot: lerp(0, -47, seg(t, 0.72, 0.84)) };
 }
 
 const SITE = surfaceAt(430);
@@ -467,30 +474,39 @@ const CAVITY: Pt[] = [[742, 190], [806, 250], [812, 340], ATTACH];
  * Milestones of the course figure (Langman 3-12): where the conceptus is at each time. Each one is
  * stamped (number + time) on arrival and leaves a frozen copy of itself when the conceptus moves on.
  */
-const STATIONS: { time: string; arrive: number; leave: number; snap: number; u?: number; at?: Pt; chip: [number, number, 'start' | 'middle' | 'end'] }[] = [
+export const STATIONS: { time: string; arrive: number; leave: number; snap: number; u?: number; at?: Pt; chip: [number, number, 'start' | 'middle' | 'end'] }[] = [
   { time: '14. eguna', arrive: 0.17, leave: 0.2, snap: 0.18, u: 0.04, chip: [214, 432, 'end'] },
-  { time: '12–24 h', arrive: 0.26, leave: 0.37, snap: 0.32, u: U.ampulla, chip: [207, 283, 'start'] },
-  { time: '30 h', arrive: 0.42, leave: 0.45, snap: 0.46, u: 0.34, chip: [222, 186, 'start'] },
-  { time: '3. eguna', arrive: 0.585, leave: 0.63, snap: 0.6, u: 0.87, chip: [636, 190, 'middle'] },
-  { time: '4. eguna', arrive: 0.74, leave: 0.76, snap: 0.74, at: CAVITY[1], chip: [806, 226, 'middle'] },
-  { time: '4,5–5 egun', arrive: 0.86, leave: 0.88, snap: 0.86, at: CAVITY[2], chip: [834, 340, 'start'] },
+  { time: '12–24 h', arrive: 0.26, leave: 0.346, snap: 0.32, u: U.ampulla, chip: [209, 282, 'start'] },
+  { time: 'Pronukleoak', arrive: 0.357, leave: 0.397, snap: 0.38, u: 0.30, chip: [210, 207, 'start'] },
+  { time: 'ADNa ×2', arrive: 0.403, leave: 0.439, snap: 0.425, u: 0.445, chip: [285, 139, 'start'] },
+  { time: '30 h', arrive: 0.461, leave: 0.5, snap: 0.47, u: 0.575, chip: [414, 135, 'start'] },
+  { time: '3. eguna', arrive: 0.577, leave: 0.625, snap: 0.59, u: 0.79, chip: [576, 189, 'middle'] },
+  { time: '4. eguna', arrive: 0.693, leave: 0.749, snap: 0.74, at: CAVITY[1], chip: [829, 219, 'start'] },
+  { time: '4,5–5 egun', arrive: 0.823, leave: 0.86, snap: 0.841, at: CAVITY[2], chip: [834, 340, 'start'] },
   { time: '5,5–6 egun', arrive: 0.92, leave: 2, snap: 1, at: ATTACH, chip: [786, 470, 'start'] },
 ];
+
+const stopNames = ['Obulazioa','Ernalkuntza','Bi pronukleoak','ADNa ×2','Bi blastomero','Morula','32 zelula inguru','Blastozistoa','Habiratzea'] as const;
+export function plateStop(t: number) {
+  let index = 0;
+  while (index+1 < STATIONS.length && t >= STATIONS[index+1].arrive) index++;
+  return { number:index+1, name: index===4 && t>0.5 ? 'Segmentazioa' : stopNames[index] };
+}
 
 /** A milestone stamp: its number in a disc and its time; bright while current, quiet once passed. */
 function Stamp({ n, time, x, y, align, show, now }: { n: number; time: string; x: number; y: number; align: 'start' | 'middle' | 'end'; show: number; now: number }) {
   if (show <= 0.01) return null;
-  const w = 26 + time.length * 6.3;
+  const w = 35 + time.length * 7.9;
   const x0 = align === 'start' ? x : align === 'end' ? x - w : x - w / 2;
   return (
     <OnTop>
       <g opacity={show} pointerEvents="none" transform={`translate(${x0} ${y})`}>
-        <rect x={0} y={-10} width={w} height={20} rx={10} fill="rgba(10,14,24,0.86)" stroke={`rgba(255,184,107,${0.28 + 0.5 * now})`} strokeWidth={1} />
-        <circle cx={10} cy={0} r={7} fill={now > 0.5 ? '#ffb86b' : 'rgba(255,184,107,0.18)'} stroke="#ffb86b" strokeWidth={1} />
-        <text x={10} y={3.6} textAnchor="middle" fontSize={10} fontWeight={700} fill={now > 0.5 ? '#1a1206' : '#ffcf99'}>
+        <rect x={0} y={-13} width={w} height={26} rx={13} fill="rgba(10,14,24,0.86)" stroke={`rgba(255,184,107,${0.28 + 0.5 * now})`} strokeWidth={1} />
+        <circle cx={13} cy={0} r={9.8} fill={now > 0.5 ? '#ffb86b' : 'rgba(255,184,107,0.18)'} stroke="#ffb86b" strokeWidth={1} />
+        <text x={13} y={4.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={now > 0.5 ? '#1a1206' : '#ffcf99'}>
           {n}
         </text>
-        <text x={21} y={4} fontSize={11} fontWeight={600} fill={now > 0.5 ? '#fff4e6' : '#d9cbb8'} style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <text x={28} y={4.5} fontSize={13} fontWeight={600} fill={now > 0.5 ? '#fff4e6' : '#d9cbb8'} style={{ fontVariantNumeric: 'tabular-nums' }}>
           {time}
         </text>
       </g>
@@ -543,12 +559,12 @@ export function TractJourney({ t }: SceneProps) {
   const fol: Pt = [287, 351];
   let pos: Pt;
   if (t < 0.14) pos = fol;
-  else if (t < 0.64) {
+  else if (t < CAVITY_ENTRY) {
     const u = piece(U_T, t);
     pos = t < 0.17 ? [lerp(fol[0], at(T, 0)[0], seg(t, 0.14, 0.17)), lerp(fol[1], at(T, 0)[1], seg(t, 0.14, 0.17))] : at(T, u);
   } else {
     const route: Pt[] = [T[T.length - 1], CAVITY[1], CAVITY[2], ATTACH];
-    const k = piece([[0.64, 0], [0.74, 1], [0.86, 2], [0.94, 3]], t);
+    const k = cavityProgress(t);
     const i = Math.min(2, Math.floor(k));
     const f = k - i;
     pos = [lerp(route[i][0], route[i + 1][0], f), lerp(route[i][1], route[i + 1][1], f)];
@@ -556,9 +572,9 @@ export function TractJourney({ t }: SceneProps) {
   const { p, f, corona, polar, mass, rot } = conceptusAt(t);
   const out = seg(t, 0.14, 0.16);
   const st = stageOf(t);
-  const cells = t < 0.36 ? 1 : 2 ** Math.min(5, Math.floor(p) - 1 + (p % 1 > 0.6 ? 1 : 0));
+  const cells = p < 1 ? 1 : 2 ** Math.min(5, Math.floor(p) - 1 + (p % 1 > 0.6 ? 1 : 0));
   // Route already travelled through the cavity (drawn as it goes).
-  const cavRoute = seg(t, 0.64, 0.94);
+  const cavRoute = t >= CAVITY_ENTRY ? [...CAVITY.slice(0, Math.min(3, Math.floor(cavityProgress(t)) + 1)), pos] : null;
 
   // Magnifier: two tangents from the conceptus to the loupe's rim (a soft cone, no pointer line).
   const dx = pos[0] - LOUPE[0];
@@ -611,8 +627,8 @@ export function TractJourney({ t }: SceneProps) {
       <Sperm T={T} t={t} />
 
       {/* Route through the cavity, drawn as the conceptus travels it */}
-      {cavRoute > 0.001 && (
-        <path d={`M${CAVITY.map((q) => q.join(',')).join(' L')}`} pathLength={1} strokeDasharray={`${cavRoute} 1`} fill="none" stroke="#ffb86b" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" opacity={0.4} pointerEvents="none" />
+      {cavRoute && (
+        <path d={line(cavRoute)} fill="none" stroke="#ffb86b" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" opacity={0.4} pointerEvents="none" />
       )}
 
       {/* Milestones already passed: frozen copies of the conceptus where it was (course figure 1-7) */}
@@ -622,7 +638,7 @@ export function TractJourney({ t }: SceneProps) {
         const q = s0.at ?? at(T, s0.u ?? 0);
         const c = conceptusAt(s0.snap);
         return (
-          <g key={i} opacity={0.72 * g} pointerEvents="none">
+          <g key={i} opacity={0.91 * g} pointerEvents="none">
             <Conceptus f={c.f} x={q[0]} y={q[1]} s={0.085} corona={c.corona} polar={c.polar} mass={c.mass} rot={c.rot} id="w1t" tiny />
           </g>
         );
@@ -667,7 +683,7 @@ export function TractJourney({ t }: SceneProps) {
 
       {/* Milestone stamps: number + time, on arrival */}
       {STATIONS.map((s0, i) => (
-        <Stamp key={i} n={i + 1} time={s0.time} x={s0.chip[0]} y={s0.chip[1]} align={s0.chip[2]} show={seg(t, s0.arrive, s0.arrive + 0.025)} now={1 - seg(t, s0.leave, s0.leave + 0.03)} />
+        <Stamp key={i} n={i + 1} time={s0.time} x={s0.chip[0]} y={s0.chip[1]} align={s0.chip[2]} show={seg(t, s0.arrive, s0.arrive + 0.011)} now={1 - seg(t, s0.leave, s0.leave + 0.03)} />
       ))}
 
       {/* Marks: ovulation (the follicle and the fimbriae over it) and implantation */}
@@ -701,13 +717,13 @@ export function TractJourney({ t }: SceneProps) {
       <Note x={410} y={618} show={vis(t, 0, 0.12)}>Mozketa koronala: umetokia barrutik eta atzetik ikusita</Note>
       <Note x={410} y={618} tone="accent" show={vis(t, 0.12, 0.24)}>Obulazioa: finbriek obulutegia estaltzen dute</Note>
       <Note x={410} y={618} tone="accent" show={vis(t, 0.24, 0.36)}>Ernalkuntza tronparen anpuluan</Note>
-      <Note x={410} y={618} tone="accent" show={vis(t, 0.36, 0.5)}>Zatiketak tronpan zehar</Note>
+      <Note x={410} y={618} tone="accent" show={vis(t, 0.36, 0.5)}>{t < 0.403 ? 'Bi pronukleoak elkarrengana hurbiltzen dira' : t < 0.448 ? 'ADNa bikoizten da zatiketa mitotikorako' : 'Lehen zatiketa · bi blastomero'}</Note>
       <Note x={410} y={618} tone="accent" show={vis(t, 0.5, 0.62)}>Morula tronparen istmoan</Note>
-      <Note x={410} y={618} tone="accent" show={vis(t, 0.62, 0.74)}>Umetokiaren barrunbean: mintz peluzidoa galtzen du</Note>
+      <Note x={410} y={618} tone="accent" show={vis(t, 0.62, 0.74)}>{t < CAVITY_ENTRY ? '32 zelula inguru · istmotik barrunberantz' : 'Barrunbean mintz peluzidoa galtzen du'}</Note>
       <Note x={410} y={618} tone="accent" show={vis(t, 0.74, 0.86)}>Umetokiaren barrunbean, mintz peluzidorik gabe</Note>
-      <Note x={410} y={618} tone="warn" show={vis(t, 0.86)}>Irudian alboko paretan; normalean atzeko (edo aurreko) paretan</Note>
+      <Note x={410} y={618} tone="warn" show={vis(t, 0.86)}>Irudian alboko paretan; normalean atzeko paretan</Note>
 
-      <Hud value={st.hud[0]} unit={st.hud[1]} caption={t < 0.24 ? 'Ziklo obarikoa' : t < 0.36 ? 'Obulaziotik' : 'Ernalkuntzatik'} second={t >= 0.24 ? ['Zelulak', cells, ''] : undefined} />
+      <Hud value={st.hud[0]} unit={st.hud[1]} caption={t < 0.24 ? 'Ziklo obarikoa' : t < 0.46 ? 'Obulaziotik' : 'Ernalkuntzatik'} second={t >= 0.24 ? ['Zelulak', cells, ''] : undefined} />
     </g>
   );
 }

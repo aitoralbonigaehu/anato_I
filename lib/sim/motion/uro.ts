@@ -87,7 +87,7 @@ export const uroQuestions = {
   '16/jaisketa/4': ['Zein egiturarekin batera jaisten dira obulutegiak pelbisera?', 'Hodi paramesonefrikoekin batera. Hodiek obulutegiak arrastatzen dituzte atzeko paretatik pelbisera.'],
   '16/jaisketa-arrak/2': ['Gubernakuluaren zein aldetan hazten da peritoneoaren luzapena?', 'Atzean. Pelbiseko barrunbetik beherantz ateratzen den tolespena luzapen baginala da.'],
   '16/jaisketa-arrak/3': ['Zer darama luzapen baginalak berekin beherantz?', 'Abdomeneko hormaren geruzak. Geruza horiek barrabilaren inguruan geratuko dira eskrotoan.'],
-  '16/jaisketa-arrak/5': ['Zein lotura itxi ohi da barrabila jaitsi ondoren?', 'Luzapen baginalaren goiko zatia itxi ohi da. Iztai hoditik hodi deferentea, odol-hodiak eta nerbioak igarotzen dira.'],
+  '16/jaisketa-arrak/5': ['Zergatik ez da guztiz ixten iztai hodia?', 'Barrabilaren nerbioak, arteriak, zainak eta hodi deferentea bertatik igarotzen direlako.'],
   '16/jaisketa-emeak/1': ['Zer geratzen da pelbisean eta zer iristen da ezpain handietaraino?', 'Obulutegia pelbisean geratzen da. Gubernakuluak beherantz jarraitzen du, ezpain handien larruazaleraino.'],
   '16/jaisketa-emeak/2': ['Umetokiaren alde bakoitzean, zer bi zati bereizten dira lehengo gubernakuluan?', 'Obulutegitik umetokira lotailu utero-obarikoa doa. Umetokitik larruazalera lotailu biribila doa.'],
   '16/kanpo-genitalak/1': ['Non agertzen da lehen goragunea kloaka mintzarekiko?', 'Mintzaren aurrean, erdiko lerroan. Goragune hori tuberkulu genitala da.'],

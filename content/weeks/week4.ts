@@ -147,7 +147,7 @@ const structures: StructureDef[] = [
     location: 'Hodi neuralaren eta gandor neuralaren gainean, kanpoaldean.',
     origin: 'Ektodermo orokorretik, plaka neuraletik bereizten denean.',
     fate: 'Epidermisa (larruazalaren kanpoko geruza) eta bere eratorriak sortzen ditu: izerdi- eta titi-guruinak, hipofisi-guruina, hortz-esmaltea.',
-    caution: 'Apunteetan, epidermisera iristen diren gandor-zelulek melanozitoak, ile-folikuluak eta azazkalak sortzen dituzte. Oharra: liburuetan (Langman, Moore) ile-folikuluak eta azazkalak azaleko ektodermotik datoz.',
+    caution: '4. gaiaren arabera, epidermisera iristen diren gandor-zelulek melanozitoak, ile-folikuluak eta azazkalak sortzen dituzte.',
     related: ['hodi-neurala', 'gandor-neurala', 'melanozitoak'],
   },
   {
@@ -173,8 +173,7 @@ const structures: StructureDef[] = [
     definition: 'Hodi neurala amnios barrunbearekin komunikatzen duen behin-behineko zuloa, alde zefalikoan.',
     location: 'Hodi neuralaren muturra zefalikoan.',
     origin: 'Tolesdura neuralen fusioa oraindik osatu ez den eremua.',
-    fate: 'Garapenaren 25. egunerako ixten da (gutxi gorabehera, "inguruan"); itxi ondoren hodi neurala erabat itxita gelditzen da alde zefalikoan.',
-    caution: 'Itxiera-eguna hurbilketa bat da, ez data zehatza.',
+    fate: '4. gaian eta 32. taldeko 4. atalean 25. egunerako ixten da. 31. taldeko 9. atalean 28. egunean ageri da.',
     related: ['hodi-neurala', 'neuroporo-kaudala'],
   },
   {
@@ -186,8 +185,7 @@ const structures: StructureDef[] = [
     definition: 'Hodi neurala amnios barrunbearekin komunikatzen duen behin-behineko zuloa, alde kaudalean.',
     location: 'Hodi neuralaren muturra kaudalean.',
     origin: 'Tolesdura neuralen fusioa oraindik osatu ez den eremua.',
-    fate: 'Garapenaren 28. egunerako ixten da (gutxi gorabehera, "inguruan"); aurrekoa baino geroago ixten da.',
-    caution: 'Itxiera-eguna hurbilketa bat da, ez data zehatza.',
+    fate: '4. gaian 28. egunerako ixten da. 32. taldeko 4. atalean 27. edo 28. egunean ageri da eta 31. taldeko 9. atalean 25. egunean.',
     related: ['hodi-neurala', 'neuroporo-kraneala'],
   },
   {
@@ -407,7 +405,7 @@ const structures: StructureDef[] = [
     definition: 'Larruazaleko epidermisean pigmentua (melanina) sortzen duten zelulak.',
     location: 'Epidermisean.',
     origin: 'Gandor neuraletik, migrazio dortsolateralaren bidez (azaleko ektodermo azpitik).',
-    caution: 'Apunteen arabera, epidermisera iristen diren gandor-zelulek ile-folikuluak eta azazkalak ere sortzen dituzte. Oharra: liburuetan (Langman, Moore) gandor neuraletik melanozitoak bakarrik datoz.',
+    caution: 'Apunteetako bide dortsolateralean, begiratu non bukatzen den zelulen migrazioa. Epidermisera iristen dira.',
     related: ['gandor-neurala', 'azaleko-ektodermoa', 'ile-folikuluak', 'azazkalak'],
   },
   {
@@ -419,7 +417,6 @@ const structures: StructureDef[] = [
     definition: 'Larruazaleko epidermisean ilea sortzen duten egiturak.',
     location: 'Epidermisean.',
     origin: 'Apunteen arabera: gandor neuraletik, migrazio dortsolateralaren bidez, melanozitoekin batera.',
-    caution: 'Oharra: liburuetan (Langman, Moore) ile-folikuluak azaleko ektodermotik datoz, ez gandor neuraletik.',
     related: ['gandor-neurala', 'melanozitoak', 'azaleko-ektodermoa'],
   },
   {
@@ -431,7 +428,6 @@ const structures: StructureDef[] = [
     definition: 'Behatzen muturrak babesten dituzten epidermisaren eratorri gogorrak.',
     location: 'Behatz-muturretan.',
     origin: 'Apunteen arabera: gandor neuraletik, migrazio dortsolateralaren bidez, melanozitoekin batera.',
-    caution: 'Oharra: liburuetan (Langman, Moore) azazkalak azaleko ektodermotik datoz, ez gandor neuraletik.',
     related: ['gandor-neurala', 'melanozitoak', 'azaleko-ektodermoa'],
   },
   {
@@ -533,9 +529,10 @@ export const week4: WeekDef = {
         'Epidermisaren geruza osoa',
       ],
       answer: 0,
-      explanation: 'Bide dortsolateraletik epidermisera iristen dira eta hiru egitura sortzen dituzte: melanozitoak, ile-folikuluak eta azazkalak. Oharra: liburuetan (Langman, Moore) melanozitoak bakarrik datoz gandor neuraletik.',
+      explanation: 'Apunteen arabera, bide dortsolateraletik epidermisera iristen dira eta hiru egitura sortzen dituzte: melanozitoak, ile-folikuluak eta azazkalak.',
       stageId: 'gandor-neurala',
     },
+    ...quizB,
   ],
   stages: [
     {
@@ -933,7 +930,7 @@ export const week4: WeekDef = {
           idea: 'Bide dortsolaterala: azaleko ektodermopean, epidermiserantz.',
           text: 'Jarraitu bide laranjako zelulei: hodi neuralaren alde dortsaletik alboetara doaz, azaleko ektodermopean. Epidermisera iritsita melanozitoak, ile-folikuluak eta azazkalak sortzen dituzte.',
           key: 'Dortsolaterala → epidermisa → melanozitoak, ile-folikuluak eta azazkalak.',
-          caution: 'Oharra: liburuetan (Langman, Moore) melanozitoak bakarrik datoz gandor neuraletik; ile-folikuluak eta azazkalak azaleko ektodermotik.',
+          caution: 'Jarraitu atzerantz doazen zelulei epidermiseraino.',
           focus: ['gandor-neurala', 'azaleko-ektodermoa'],
         },
         {
@@ -982,7 +979,6 @@ export const week4: WeekDef = {
           idea: 'Epidermisera iristen diren gandor-zelulek hiru egitura sortzen dituzte.',
           text: 'Bide dortsolateraletik epidermisera iritsitako gandor neuraleko zelulek melanozitoak, ile-folikuluak eta azazkalak sortzen dituzte. Epidermisa bera azaleko ektodermotik dator: gandor-zelulak kanpotik sartzen zaizkio.',
           key: 'Gandor neurala → epidermisera → melanozitoak, ile-folikuluak eta azazkalak.',
-          caution: 'Oharra: liburuetan (Langman, Moore) melanozitoak bakarrik datoz gandor neuraletik; ile-folikuluak eta azazkalak azaleko ektodermotik. Hemen apunteak jarraitzen dira.',
           focus: ['melanozitoak', 'ile-folikuluak', 'azazkalak'],
           ask: {
             q: 'Epidermisera iristen diren gandor-zelulek zer sortzen dute?',
@@ -1026,7 +1022,7 @@ export const week4: WeekDef = {
         'Ektodermoaren eratorriak, laburbilduz: erdiko nerbio sistema (hodi neurala), nerbio sistema periferikoa eta begetatiboa (gandor neurala), usaimen-, ikusmen- eta entzumen-epitelio sentikorrak, larruazalaren epidermisa (ile-folikuluak, azazkalak), guruinak (hipofisia, izerdi-, titi- eta gantz-guruinak), meningeak, hortz-esmaltea eta aurpegiko hezurrak.',
       ],
       cautions: [
-        'Apunteek diote epidermisera iristen diren gandor-zelulek melanozitoak, ile-folikuluak eta azazkalak sortzen dituztela (apunteetako bertsioa). Oharra: liburuetan (Langman, Moore) gandor neuraletik melanozitoak bakarrik datoz; ile-folikuluak eta azazkalak azaleko ektodermotik.',
+        '4. gaiaren arabera, epidermisera iristen diren gandor-zelulek melanozitoak, ile-folikuluak eta azazkalak sortzen dituzte.',
         'Giltzurrun gaineko guruinaren muina soilik da gandor-jatorrikoa; kortexa mesodermotik dator.',
         'Tiroideko C zelulak (kaltzitonina) gandor-jatorrikoak dira; tiroideko folikulu-zelula gehienak, ostera, endodermotik (hodi tiroglosotik) datoz.',
       ],

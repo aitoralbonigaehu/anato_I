@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { appearances, structures } from '@/content/registry';
 import { categoryColor } from '@/lib/sim/palette';
 import { LandFoot, LandNav } from './LandNav';
@@ -121,6 +122,7 @@ export function Lineage() {
       <header className="ln-hero ln-head-hero">
         <p className="eyebrow">Eratorriak · gai bakoitzaren funtsezkoa</p>
         <h1>Nondik datoz, zer bihurtzen dira</h1>
+        <Link className="btn small" href="/azterketa">Azterketa · Zer jakin behar dut? →</Link>
         <p className="hero-lead">Taula laburretan eta eskemetan: jatorria → eratorria. Garrantzitsuenak lehenengo, kolorez markatuta; «Proba modua»-rekin eratorriak ezkutatu eta asmatu.</p>
       </header>
 

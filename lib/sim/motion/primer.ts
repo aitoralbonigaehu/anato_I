@@ -17,7 +17,7 @@ export const primerQuestions = {
   '1/ibilbidea/7': ['Non dago blastozistoa endometrioari itsatsi aurretik?', 'Umetokiaren barrunbean. Begiratu barruan eratu den hutsuneari.'],
   '1/ibilbidea/8': ['Zein geruza ukitzen du lehenik blastozistoak?', 'Endometrioa, umetokiaren barrunbea estaltzen duen geruza. Hor hasten da habiratzea.'],
   '1/ernalkuntza/1': ['Koroa erradiatuaren azpian, zer geruzak inguratzen du obozitoa?', 'Mintz peluzidoak. Koroa erradiatuko zelulak mintz horren kanpoaldean daude.'],
-  '1/ernalkuntza/5': ['Zer gertatzen da bi zelulen mintzak fusionatzean?', 'Espermatozoidearen edukia obozitoaren zitoplasman sartzen da. Jarraitu buruari.'],
+  '1/ernalkuntza/4': ['Zer gertatzen da bi zelulen mintzak fusionatzean?', 'Espermatozoidearen edukia obozitoaren zitoplasman sartzen da. Jarraitu buruari.'],
   '1/ernalkuntza/6': ['Zein egitura txiki agertzen da obozitoaren ertzean?', 'Bigarren gorpuskulu polarra. Obozitoak bigarren zatiketa meiotikoa amaitu du.'],
   '1/ernalkuntza/8': ['Zer geratzen da zigotoaren inguruan?', 'Mintz peluzidoa. Jarraitu kanpoko ertzari hurrengo zatiketetan ere.'],
   '1/segmentazioa/5': ['Zein bi zelula multzo bereizten dira morulan?', 'Kanpoko zelulek barruko masa inguratzen dute. Ebakian ikus daiteke zein zelula geratu diren barnean.'],

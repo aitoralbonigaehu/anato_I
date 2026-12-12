@@ -4,6 +4,7 @@ import { orbit, poseStage, type StageSpec } from '@/components/scenes/week14/com
 import type { V3 } from '@/lib/three-d/math';
 import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
+import { pleuraTrace } from './PleuraTrace';
 import { Balloon } from './Thorax';
 import { PLEURA } from './timing';
 import { TC, TR0, trunkModel, type TrunkOpts, type TrunkPose } from './trunk-model';
@@ -121,19 +122,21 @@ const FULL = { ...GROWN, g2: 1, d: 1 };
 const THORAX: Spec = {
   ...COMMON,
   // The fist-and-balloon comparison takes the lower left corner.
-  left: [120, 440],
+  left: [120, 391],
+  look: {...LOOK_V2,ao:.51,aoReach:.026,refineStill:true},
   S: S_PLEURA,
   pose: { ...TR0, heart: 0 },
   opts: {},
   caption: 'Toraxa 3Dn, zeharka moztuta eta goitik ikusita (dortsala goian)',
   keyTitle: 'Barrunbeak',
   key: [KEY.hperi],
-  over: (t) => (
+  over: (t,at,p,pts) => <>
+    {pleuraTrace(t,at,p,pts)}
     <g transform="translate(0 -20)">
       <Balloon t={t / PLEURA.at} a={0.745} b={0.84} panel />
       <Balloon t={t / PLEURA.at} a={0.84} b={0.93} heart panel />
     </g>
-  ),
+  </>,
   steps: [
     {
       to: { glass: 1, heart: 0, bud: 1 },
@@ -166,7 +169,7 @@ const THORAX: Spec = {
     {
       to: { ...CUT, g1: 1, m: 1, p: 0.14 },
       run: [0.05, 0.5],
-      cam: above(10, 56, 4.3, [0, 0.38, -0.04]),
+      cam: above(5, 65, 4.42, [0, 0.38, -0.04]),
       names: [
         { id: 'mintz-pleuroperikardikoak', sub: 'alboko paretatik' },
         { id: 'nerbio-frenikoa', from: 0.4 },
@@ -179,7 +182,7 @@ const THORAX: Spec = {
     {
       to: GROWN,
       run: [0.05, 0.6],
-      cam: above(0, 60, 4),
+      cam: above(0, 68, 4.34),
       key: [KEY.peri, KEY.pleura],
       names: [
         { id: 'mintz-pleuroperikardikoak', sub: 'elkarrekin fusionatuta' },
@@ -193,7 +196,7 @@ const THORAX: Spec = {
     {
       to: FULL,
       run: [0.05, 0.8],
-      cam: above(0, 64, 4),
+      cam: above(0, 68, 4.32),
       key: [KEY.peri, KEY.pleura],
       names: [{ id: 'birikak', sub: 'alboko espazio guztia' }, { id: 'mintz-pleuroperikardikoak', sub: 'oinaldeak aurrerantz', from: 0.3 }, { id: 'nerbio-frenikoa', small: true }, { id: 'perikardio-barrunbea', small: true }, { id: 'bihotza', small: true }],
       note: 'Birikak hazi ahala, mintzen oinaldeak alboko paretatik aurre erdikaldera doaz',

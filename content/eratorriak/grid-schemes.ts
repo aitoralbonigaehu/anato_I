@@ -5,6 +5,7 @@
  */
 
 import type { GridScheme } from './grid-kit';
+import { GRID_1_6 } from './grid-schemes-1-6';
 import { GRID_7 } from './grid-schemes-7';
 import { GRID_8 } from './grid-schemes-8';
 import { GRID_9 } from './grid-schemes-9';
@@ -20,6 +21,6 @@ import { GRID_19 } from './grid-schemes-19';
 export type { GridCell, GridColumn, GridRow, GridScheme, Tone } from './grid-kit';
 
 /** In topic order; each topic's grids follow its notes. */
-export const GRID_SCHEMES: GridScheme[] = [...GRID_7, ...GRID_8, ...GRID_9, ...GRID_10, ...GRID_11, ...GRID_12, ...GRID_13, ...GRID_14, ...GRID_17, ...GRID_18, ...GRID_19];
+export const GRID_SCHEMES: GridScheme[] = [...GRID_1_6, ...GRID_7, ...GRID_8, ...GRID_9, ...GRID_10, ...GRID_11, ...GRID_12, ...GRID_13, ...GRID_14, ...GRID_17, ...GRID_18, ...GRID_19];
 
 export const gridSchemesFor = (week: number) => GRID_SCHEMES.filter((s) => s.week === week);

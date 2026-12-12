@@ -60,13 +60,12 @@ describe.each(ids)('Simulator-backed notes, topic %i', week => {
         expect(step.head.trim()).toBeTruthy();
         expect(step.text.trim()).toBeTruthy();
         if (week === 21 && s.id === 'plaka-neurala' && beat === 3) {
-          // Group 31's original notes reverse the textbook order of neuropore closure.
-          for (const text of [step.plainText, step.text]) {
-            expect(text).toContain('StatPearls');
-            expect(text).toContain('31. talde');
-            expect(text).toContain('alderantziz');
-          }
-        } else if (stage.beats[beat].plain) {
+          expect(step.text).toBe(studyWording(stage.beats[beat].text));
+          expect(step.text).toMatch(/atzeko neuroporoa 25\. egunean.*28\. egunean/);
+          expect(step.plainText).toMatch(/Atzeko neuroporoa itxitakoan aurrekoa zabalik/);
+          expect(step.plainText).not.toMatch(/25\.|28\./);
+        }
+        if (stage.beats[beat].plain) {
           expect(step.plainText ?? step.text).toBe(studyWording(taughtBeat(stage.beats[beat]).text));
         }
       });

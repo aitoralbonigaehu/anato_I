@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { limbDay as dayAt } from './limb-clock';
 import { Label, Mark, Note, Part, clamp, lerp, seg, zoom, type Pt, type SceneProps } from '@/components/kit';
 import { AgeHud, PlateMask, SKIN, SkinDefs, limbGeom, ramp, type LimbGeom } from './skin';
 
@@ -24,14 +25,6 @@ const devAt = (tab: [number, number][], day: number) => {
   for (let i = 0; i < tab.length - 1; i++) if (day <= tab[i + 1][0]) return lerp(tab[i][1], tab[i + 1][1], (day - tab[i][0]) / (tab[i + 1][0] - tab[i][0]));
   return tab[tab.length - 1][1];
 };
-// Stage time → day (beats: 0 bud, .18 1st constriction, .34 plates, .5 rays, .66 2nd constriction, .84 joints).
-// The ruler reads 42 at the first-constriction step and ~48-49 when the second constriction is shown, as in the notes.
-const DAYS: [number, number][] = [[0, 29], [0.16, 38], [0.3, 42], [0.46, 44], [0.62, 46.5], [0.8, 48.6], [1, 56]];
-const dayAt = (t: number) => {
-  for (let i = 0; i < DAYS.length - 1; i++) if (t <= DAYS[i + 1][0]) return lerp(DAYS[i][1], DAYS[i + 1][1], seg(t, DAYS[i][0], DAYS[i + 1][0], (k) => k));
-  return 56;
-};
-
 const ARM_ROOT: Pt = [375, 112];
 const LEG_ROOT: Pt = [625, 112];
 const LEN = 300;

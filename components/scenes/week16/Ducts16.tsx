@@ -509,7 +509,7 @@ const spec16: StageSpec<DuctPose, DuctOpts> = {
         { id: 'obarioa', sub: 'abdomenetik pelbisera (bide motzagoa)' },
         { id: 'gubernakulua', sub: 'pelbis hezurraren aurretik → ezpain handien larruazala', from: 0.5 },
       ],
-      note: 'Obulutegiak abdomenetik pelbisera jaisten dira, iztai hodia zeharkatu gabe. Gubernakulua ezpain handien larruazaleraino iristen da.',
+      note: 'Obulutegiak pelbisean geratzen dira eta iztai hodia ia desagertzen da. Gubernakulua ezpain handien larruazaleraino iristen da.',
     },
     {
       to: { gub: 0, ligaments: 1 },
@@ -528,7 +528,7 @@ const spec16: StageSpec<DuctPose, DuctOpts> = {
       glide: 0.06,
       dim: ['uteroaren-lotailu-biribila'],
       names: [{ id: 'uteroaren-lotailu-biribila', sub: 'iztai hoditik igarotzen da' }],
-      note: 'Uteroaren lotailu biribilak iztai hodia zeharkatzen du ezpain handietara bidean. Obulutegia pelbisean geratzen da.',
+      note: '4.2 ataleko eskeman iztai hodia txikiagoa da. Uteroaren lotailu biribila bakarrik igarotzen da bertatik.',
     },
   ],
 };

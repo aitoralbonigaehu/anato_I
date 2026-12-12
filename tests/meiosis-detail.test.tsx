@@ -5,11 +5,12 @@ import { MeiosisDetail } from '@/components/scenes/week1/MeiosisDetail';
 const frame = (t: number) => renderToStaticMarkup(<MeiosisDetail t={t} />);
 
 describe('Week 1 · meiosis comparison', () => {
-  it('distinguishes replicated chromosomes from chromatids in both lineages', () => {
-    expect(frame(0).match(/46 kromosoma · 92 kromatida/g)).toHaveLength(2);
-    expect(frame(.25)).toContain('Homologoak bereizten');
-    expect(frame(.46).match(/23 kromosoma · 46 kromatida/g)).toHaveLength(2);
-    expect(frame(1).match(/23 kromosoma · 23 kromatida/g)).toHaveLength(2);
+  it('follows plate astea-1-3 and the vocabulary in sections 3.1 and 3.2 for both lineages', () => {
+    expect(frame(0).match(/46 kromosoma bikoitz/g)).toHaveLength(2);
+    expect(frame(.25)).toContain('I. zatiketa meiotikoa');
+    expect(frame(.46).match(/23 kromosoma bikoitz/g)).toHaveLength(2);
+    expect(frame(1).match(/23 kromosoma bakun/g)).toHaveLength(2);
+    expect(frame(1)).toContain('22 + X edo 22 + Y');
   });
 
   it('holds the secondary oocyte in metaphase while the spermatocytes divide', () => {

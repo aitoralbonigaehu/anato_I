@@ -34,7 +34,7 @@ const AXES = {
 function stage2(spec: Spec) {
   // A step frames the whole conceptus unless it says otherwise.
   const steps = spec.steps.map((s) => ({ ...s, fit: s.fit ?? ['kontzeptua'] }));
-  return poseStage14<ImplantPose, ImplantOpts>({ right: [236, 468], look: LOOK_V2, fit: {}, strictAnchors: true, axes: AXES, site: SITE2, ...spec, steps }, (p, o) => implantModel(p, o), false, CONT2);
+  return poseStage14<ImplantPose, ImplantOpts>({ right: [236, 468], look: { ...LOOK_V2, ao: 0.66, aoReach: 0.035, refineStill: true }, fit: {}, strictAnchors: true, axes: AXES, site: SITE2, ...spec, steps }, (p, o) => implantModel(p, o), false, CONT2);
 }
 
 const cam = (yaw: number, elev: number, dist: number, target: V3 = [0, 0, 0]) => orbit(yaw, elev, dist, target, [0, 0]);
@@ -101,12 +101,12 @@ const DAY8: Spec = {
     {
       to: { fuse: 1 },
       run: [0.04, 0.96],
-      cam: cam(6, 8, 3.6, at(D8, 1.05, -0.3)),
-      fit: ['sinzitiotrofoblastoa'],
+      cam: cam(3, 5, 2.44, at(D8, 1.15)),
+      fit: false,
       glide: 0.05,
       dim: ['zitotrofoblastoa', 'sinzitiotrofoblastoa'],
       names: [
-        { id: 'zitotrofoblastoa', sub: 'zelulak zatitu eta igotzen dira' },
+        { id: 'zitotrofoblastoa', p: [0.37, 1.3, 0.015], sub: 'zelulak zatitu eta igotzen dira' },
         { id: 'sinzitiotrofoblastoa', sub: 'nukleoak bai, mintzik ez', from: 0.3 },
       ],
       note: 'Zito-zelulak zatitu, sinziziora pasatu eta mintza galtzen dute: sinzitioa horrela hazten da',
@@ -116,8 +116,8 @@ const DAY8: Spec = {
     {
       to: { layers: 1 },
       run: [0.06, 0.8],
-      cam: cam(10, 10, 2.6, DISC8),
-      fit: ['bi-orriko-diskoa'],
+      cam: cam(3, 4, 2.28, DISC8),
+      fit: false,
       glide: 0.05,
       dim: ['epiblastoa', 'hipoblastoa'],
       names: [
@@ -129,8 +129,8 @@ const DAY8: Spec = {
       keyTitle: '8. eguna',
     },
     {
-      cam: cam(30, 24, 3.0, DISC8),
-      fit: ['bi-orriko-diskoa'],
+      cam: cam(22, 18, 2.5, DISC8),
+      fit: false,
       glide: 0.06,
       dim: ['bi-orriko-diskoa', 'epiblastoa', 'hipoblastoa'],
       names: [{ id: 'bi-orriko-diskoa', sub: 'egitura laua, bi orri' }, 'epiblastoa', 'hipoblastoa'],
@@ -141,21 +141,21 @@ const DAY8: Spec = {
     {
       to: { amnion: 0.62 },
       run: [0.06, 0.92],
-      cam: cam(8, 10, 2.2, at(D8, 0.8)),
-      fit: ['bi-orriko-diskoa', 'amnioblastoak'],
+      cam: cam(2, 4, 1.96, at(D8, 0.68)),
+      fit: false,
       glide: 0.05,
-      dim: ['amnios-barrunbea'],
-      names: [{ id: 'amnios-barrunbea', sub: 'espazioa, ez ehuna', from: 0.4 }],
+      dim: ['amnios-barrunbea', 'epiblastoa'],
+      names: [{ id: 'amnios-barrunbea', sub: 'hutsuneak elkartu dira', from: 0.59 }, { id: 'epiblastoa', sub: 'barrunbearen zorua' }],
       note: 'Epiblastoko zelulen artean hutsune txikiak agertu eta elkartzen dira: amnios barrunbea',
     },
     {
       to: { amnion: 1 },
       run: [0.04, 0.7],
-      cam: cam(-10, 12, 2.2, at(D8, 0.8)),
-      fit: ['bi-orriko-diskoa', 'amnioblastoak'],
+      cam: cam(-7, 5, 1.96, at(D8, 0.68)),
+      fit: false,
       glide: 0.05,
-      dim: ['amnioblastoak', 'amnios-barrunbea'],
-      names: [{ id: 'amnioblastoak', sub: 'zitoaren ondoko zelula epiblastikoak', from: 0.2 }, { id: 'amnios-barrunbea', small: true }],
+      dim: ['amnioblastoak', 'amnios-barrunbea', 'epiblastoa'],
+      names: [{ id: 'amnioblastoak', sub: 'barrunbearen sabaia', from: 0.2 }, { id: 'amnios-barrunbea', small: true }, { id: 'epiblastoa', sub: 'barrunbearen zorua' }],
       note: 'Zitotrofoblastoaren ondoan geratzen diren epiblasto-zelulak amnioblastoak dira: barrunbearen sabaia',
     },
     {
@@ -166,15 +166,15 @@ const DAY8: Spec = {
       glide: 0.06,
       dim: ['amaren-odol-hodiak', 'umetoki-guruina', 'endometrio-estroma'],
       names: [
-        { id: 'amaren-odol-hodiak', sub: 'handitzen dira' },
-        { id: 'umetoki-guruina', sub: 'glukogenoa eta mukia jariatzen', from: 0.25 },
+        { id: 'amaren-odol-hodiak', sub: 'handitzen dira', from: 0.39 },
+        { id: 'umetoki-guruina', sub: 'glukogenoa eta mukia jariatzen', from: 0.43 },
         { id: 'endometrio-estroma', sub: 'edematosoa: likidoa zelulen artean', from: 0.45 },
       ],
       note: 'Amaren endometrioa edematoso bihurtzen da: odol-hodiak handitu, likidoa metatu, guruinek jariatu',
     },
     {
-      cam: cam(-16, 14, 2.6, DISC8),
-      fit: ['bi-orriko-diskoa'],
+      cam: cam(-5, 6, 2.45, DISC8),
+      fit: false,
       glide: 0.06,
       dim: ['epiblastoa', 'hipoblastoa'],
       names: [
@@ -240,8 +240,8 @@ const DAY9: Spec = {
     {
       to: { plug: 1 },
       run: [0.05, 0.8],
-      cam: cam(14, -14, 4.4, [0, 0.15, 0]),
-      fit: ['fibrina-koagulua', 'kontzeptua'],
+      cam: cam(6, -9, 4.15, [0, 0.24, 0]),
+      fit: false,
       glide: 0.06,
       dim: ['fibrina-koagulua', 'endometrio-epitelioa'],
       names: [
@@ -255,8 +255,8 @@ const DAY9: Spec = {
     {
       to: { vac: 1 },
       run: [0.05, 0.9],
-      cam: cam(6, 10, 3.6, at(D9, 1.3)),
-      fit: ['sinzitiotrofoblastoa'],
+      cam: cam(4, 6, 3.45, at(D9, 1.12)),
+      fit: false,
       glide: 0.06,
       dim: ['bakuolak', 'sinzitiotrofoblastoa'],
       names: [
@@ -270,8 +270,8 @@ const DAY9: Spec = {
     {
       to: { lac: 1 },
       run: [0.04, 0.85],
-      cam: cam(-4, 10, 3.6, at(D9, 1.3)),
-      fit: ['sinzitiotrofoblastoa'],
+      cam: cam(4, 6, 3.45, at(D9, 1.12)),
+      fit: false,
       glide: 0.05,
       dim: ['lakuak', 'bakuolak'],
       names: [{ id: 'lakuak', sub: 'oraindik odolik gabe', from: 0.3 }, { id: 'bakuolak', small: true }],
@@ -281,7 +281,7 @@ const DAY9: Spec = {
     },
     {
       cam: cam(-2, 10, 3.8, at(D9, 1.2)),
-      fit: ['sinzitiotrofoblastoa'],
+      fit: false,
       glide: 0.05,
       dim: ['lakuak', 'garai-lakunarra'],
       names: [{ id: 'garai-lakunarra', text: 'Garai lakunarra', sub: '9. eguna: lakuen garaia' }, { id: 'lakuak', small: true }],
@@ -292,8 +292,8 @@ const DAY9: Spec = {
     {
       to: { heuser: 1 },
       run: [0.05, 0.9],
-      cam: cam(-16, -4, 4.4, at(D9, -0.05)),
-      fit: ['kontzeptua'],
+      cam: cam(-4, -3, 5.0, at(D9, -0.12)),
+      fit: false,
       glide: 0.06,
       dim: ['hipoblastoa', 'heuser-mintza', 'zitotrofoblastoa'],
       names: [
@@ -306,8 +306,8 @@ const DAY9: Spec = {
       keyTitle: '9. eguna',
     },
     {
-      cam: cam(8, -2, 4.6, at(D9, -0.05)),
-      fit: ['kontzeptua'],
+      cam: cam(6, -2, 5.0, at(D9, -0.12)),
+      fit: false,
       glide: 0.05,
       dim: ['hasierako-bitelo-zakua', 'heuser-mintza', 'hipoblastoa'],
       names: [
@@ -332,7 +332,14 @@ const DAY9: Spec = {
       keyTitle: '9. eguna',
     },
   ],
-  over: () => <Hud value="9." unit=" eguna" caption="Ernalkuntzatik" />,
+  over: (_t, at, pose, pts) => (
+    <>
+      <Hud value="9." unit=" eguna" caption="Ernalkuntzatik" />
+      {pose.heuser > 0.06 && pose.heuser < 1 && ['heuser-left', 'heuser-right'].map(p =>
+        <MotionPath key={p} at={at} points={[pts[p]]} color="#ffec94"
+          opacity={seg(pose.heuser, 0.06, 0.15) * (1 - seg(pose.heuser, 0.9, 1))} track />)}
+    </>
+  ),
 };
 
 export const Day9_3D = stage2(DAY9);
@@ -348,7 +355,7 @@ const DAY11: Spec = {
   S: S_11,
   pose: P9,
   opts: {},
-  caption: 'Endometrioa eta konzeptua erditik moztuta (3D eredua): laku sarea, enbrioi kanpoko mesodermoa',
+  caption: 'Endometrioa eta kontzeptua erditik moztuta (3D eredua): laku sarea, enbrioi kanpoko mesodermoa',
   steps: [
     {
       to: { day: D10, hole: 0.45, plug: 0.55 },
@@ -368,7 +375,7 @@ const DAY11: Spec = {
     {
       to: { net: 1 },
       run: [0.05, 0.9],
-      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      cam: cam(3, 5, 4.65, at(D10, 1.13)),
       fit: false,
       glide: 0.06,
       dim: ['sare-lakunarra', 'lakuak'],
@@ -380,12 +387,12 @@ const DAY11: Spec = {
     {
       to: { erode: 1 },
       run: [0.05, 0.9],
-      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      cam: cam(0, 3, 3.23, at(D10, 1.45, 0.28)),
       fit: false,
-      glide: 0.05,
+      glide: 0.04,
       dim: ['sinzitiotrofoblastoa', 'sinusoideak'],
       names: [
-        { id: 'sinusoideak', p: 'sinus-breach', sub: 'pareta urratuta', from: 0.3 },
+        { id: 'sinusoideak', p: 'sinus-breach', sub: 'pareta irekitzen ari da', from: 0.54 },
         { id: 'sinzitiotrofoblastoa', sub: 'barrurago sartzen', small: true },
       ],
       note: 'Sinzitioa endometrioan barrurago sartu eta amaren sinusoideen paretak urratzen ditu',
@@ -395,7 +402,7 @@ const DAY11: Spec = {
     {
       to: { blood: 1 },
       run: [0.04, 0.9],
-      cam: cam(4, 6, 6.6, at(D10, 0.85)),
+      cam: cam(3, 5, 4.65, at(D10, 1.13)),
       fit: false,
       glide: 0.05,
       dim: ['zirkulazio-uteroplazentarioa', 'sare-lakunarra', 'sinusoideak'],
@@ -410,7 +417,8 @@ const DAY11: Spec = {
     {
       to: { day: D11, meso: 1 },
       run: [0.04, 0.9],
-      cam: cam(10, 6, 7.4, at(D11, 0.1)),
+      cam: cam(-3, 4, 5.85, at(D11)),
+      fit: false,
       glide: 0.06,
       dim: ['enbrioi-kanpoko-mesodermoa', 'hasierako-bitelo-zakua'],
       names: [
@@ -424,7 +432,8 @@ const DAY11: Spec = {
     {
       to: { coelom: 1 },
       run: [0.04, 0.92],
-      cam: cam(-8, 8, 7.0, at(D11, 0.1)),
+      cam: cam(-3, 4, 5.85, at(D11)),
+      fit: false,
       glide: 0.05,
       dim: ['korion-barrunbea', 'enbrioi-kanpoko-mesodermoa'],
       names: [
@@ -436,7 +445,8 @@ const DAY11: Spec = {
       keyTitle: '11.–12. egunak',
     },
     {
-      cam: cam(14, 8, 6.4, at(D11, 0.1)),
+      cam: cam(7, 4, 5.85, at(D11)),
+      fit: false,
       glide: 0.05,
       dim: ['somatopleura-kanpokoa', 'esplaknopleura-kanpokoa'],
       names: [
@@ -448,7 +458,8 @@ const DAY11: Spec = {
       keyTitle: '11.–12. egunak',
     },
     {
-      cam: cam(-12, 14, 5.2, at(D11, 0.75)),
+      cam: cam(-6, 6, 3.38, at(D11, 0.66)),
+      fit: false,
       glide: 0.05,
       dim: ['finkapen-pedikulua'],
       names: [{ id: 'finkapen-pedikulua', sub: 'hemendik zilbor-hestea' }],
@@ -515,7 +526,7 @@ const DAY13: Spec = {
   S: S_13,
   pose: P11,
   opts: { section: 0 },
-  caption: 'Endometrioa eta konzeptua erditik moztuta (3D eredua): biloxka primarioak eta bitelo zaku sekundarioa',
+  caption: 'Endometrioa eta kontzeptua erditik moztuta (3D eredua): biloxka primarioak eta bitelo zaku sekundarioa',
   steps: [
     {
       to: { day: D12, close: 1, hole: 0, plug: 0 },

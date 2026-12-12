@@ -287,6 +287,7 @@ export function ImagePriority({ list, topics }: { list: PriorityImage[]; topics:
       <section className={`ln-hero lab-hero ${m.hero}${run ? ` ${m.hidden}` : ''}`}>
         <p className="eyebrow">Irudiak · 15. gaitik aurrera</p>
         <h1>Irudiak, lehentasunez</h1>
+        <Link className="btn small" href="/irudiak/azterketa">Azterketarako lehentasunak · 1–22. gaiak →</Link>
         <p className="hero-lead">Irudi guztiak ordenatuta: goikoak lehenik. Sakatu botoia eta app-ak erakutsiko dizu zein irudi ikasi orain. <Link href="/irudiak/aurrerapena">Nire irudiak: zer dakizun eta zer ez →</Link></p>
       </section>
 

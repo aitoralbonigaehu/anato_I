@@ -29,7 +29,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
   );
 }
 
-type Section = 'kronologia' | 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena';
+type Section = 'kronologia' | 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena' | 'analisia';
 
 /** The site bar; `current` marks the page you are on (aria-current), so the bar also says where you are. */
 export function LandNav({ current, help }: { current?: Section; help?: ReactNode }) {
@@ -75,6 +75,7 @@ export function LandFoot({ children }: { children?: ReactNode }) {
           <Link href="/ikasgela">Ikasgelak</Link>
           <Link href="/kronologia">Kronologia</Link>
           <Link href="/eratorriak">Eratorriak</Link>
+          <Link href="/azterketa">Azterketa</Link>
           <Link href="/berriak">Berriak</Link>
           <Link href="/aurrerapena">Aurrerapena</Link>
           <WelcomeLink />

@@ -26,7 +26,7 @@ export const EXAM_DATES: Record<string, ByAt> = {
   },
   '1/ernalkuntza': { 0.92: [m('0. eguna', 'Zigotoa: 1. astea hasten da')] },
   '1/segmentazioa': {
-    0.66: [m('3. eguna', 'Morula (12–16 zelula)')],
+    0.66: [m('3. eguna', 'Morula (16 zelula inguru)')],
     0.86: [m('4. eguna', '~32 zelula')],
   },
   '1/blastozistoa': { 0: [m('4–5. egunak', 'Morula umetoki-barrunbean')] },

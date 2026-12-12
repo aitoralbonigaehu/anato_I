@@ -1,4 +1,5 @@
 import type { WeekDef } from '@/lib/sim/types';
+import { Barrier3D, VillusThinning3D } from '@/components/scenes/week3-villi/Villus3D';
 import { VilliLongSection, VillusCross, VillusThinning } from '@/components/scenes/week6/Villus';
 import { ChorionicSac, SacCirculation } from '@/components/scenes/week6/Sac';
 import { BloodDirection } from '@/components/scenes/week6/BloodDirection';
@@ -41,6 +42,14 @@ export const week6: WeekDef = {
           scene: VilliLongSection,
         },
         {
+          id: '3d',
+          label: 'Lau geruzak 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Biloxka tertziarioa zeharka ebakita. Jarraitu kapilarretik kanporantz doan marrari eta bereizi lau geruzak.',
+          scene: Barrier3D,
+          travel: false,
+        },
+        {
           id: 'zeharkakoa',
           label: 'Zeharkako mozketa',
           plane: 'zeharkakoa',
@@ -69,8 +78,8 @@ export const week6: WeekDef = {
         },
         { at: 0.32, notes: ['w6/1/p5/s1', 'w6/1/p3/s5-s6'], text: 'Fetuaren odola: enbrioi barruko odol-hodiak → finkapen pedikuluko zilbor-hodiak → korion plakako odol-hodiak → biloxka tertziarioetako odol-hodiak.', focus: ['zilbor-hodiak', 'korion-plaka', 'biloxka-kapilarrak'] },
         { at: 0.5, notes: ['w6/1/p6/s3-s4', 'w6/1/p7/s1', 'w6/1/p8/s1'], text: 'Karena amaren eta fetuaren arteko elkartrukatze-prozesuak gauzatzen dituen egitura da: fetu-osagaia (trofoblastoa + enbrioi kanpoko mesodermoa) eta ama-osagaia (endometrioa).', focus: ['karena', 'karenaren-fetu-atala', 'karenaren-ama-atala'] },
-        { at: 0.66, notes: ['w6/1.2/p3/s1-s4', 'w6/1.2/p4/s1'], text: 'Biloxka tertziarioaren erdigunean enbrioi kanpoko mesodermoa (ehun konektiboa) dago, odol-hodiekin; inguruan zitotrofoblastoa eta, dena inguratuz, sinzitiotrofoblastoa.', focus: ['ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
-        { at: 0.82, view: 'zeharkakoa', notes: ['w6/1.1/p3/s1-s2', 'w6/1.1/p4/s1', 'w6/1.1/p5/s1', 'w6/1.1/p6/s1', 'w6/1.1/p7/s1', 'w6/1.1/p8/s1', 'w6/1.1/p9/s1'], text: 'Karena muga (barrutik kanpora): endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa. Lehen 3 hilabeteetan osagaiek lau geruza hauek zeharkatu behar dituzte.', focus: ['karena-muga', 'endotelioa', 'ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
+        { at: 0.66, view: '3d', notes: ['w6/1.2/p3/s1-s4', 'w6/1.2/p4/s1'], text: '1.2 atalaren arabera, biloxka tertziarioaren erdigunean «enbrioi barruko mesodermoa» eta odol-hodiak daude. Inguruan zitotrofoblastoa dago, eta kanpoan sinzitiotrofoblastoa.', focus: ['ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
+        { at: 0.82, view: '3d', notes: ['w6/1.1/p3/s1-s2', 'w6/1.1/p4/s1', 'w6/1.1/p5/s1', 'w6/1.1/p6/s1', 'w6/1.1/p7/s1', 'w6/1.1/p8/s1', 'w6/1.1/p9/s1'], text: 'Karena muga (barrutik kanpora): endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa. Lehen 3 hilabeteetan osagaiek lau geruza hauek zeharkatu behar dituzte.', focus: ['karena-muga', 'endotelioa', 'ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
       ],
       structures: [
         'karena',
@@ -101,7 +110,7 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Amaren eta enbrioiaren odola ez dira inoiz nahasten: bien artean karena muga dago.',
-        'Apunteen 1.2 puntuan "biloxka tertziarioen erdigunean enbrioi barruko mesodermoa" idatzita dago: transkripzio-akatsa da. Enbrioi KANPOKO mesodermoa da (apunteek beraiek 1.1 puntuan hala diote: "enbrioi kanpoko mesodermotik sortutako ehun konektiboa").',
+        '1.1 atalak ehun konektiboa enbrioi kanpoko mesodermotik datorrela dio. 1.2 atalak «enbrioi barruko mesodermoa» dio biloxkaren erdiguneaz. Bereizi bi pasarteak irakurtzean.',
       ],
     },
     {
@@ -130,6 +139,14 @@ export const week6: WeekDef = {
         },
         {
           id: 'karena-muga',
+          label: 'Meheketa 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Ikusi gertutik nola desagertzen diren bi geruza biloxka askean. Alderatu 3. eta 4. hilabeteetako ebakiak.',
+          scene: VillusThinning3D,
+          travel: false,
+        },
+        {
+          id: 'muga-eskema',
           label: 'Karena muga: 4 → 2',
           plane: 'zeharkakoa',
           description: 'Biloxka askearen zeharkako mozketa 3. hilabetean (C, lau geruza) eta 4. hilabetetik aurrera (D, bi geruza).',
@@ -505,7 +522,7 @@ export const week6: WeekDef = {
       beats: [
         { at: 0, notes: ['w6/4/p3/s1-s2'], text: 'Hasieran, enbrioi ektodermoaren eta enbrioi inguruko amnios paretaren artean, hasierako zilbor-hestearen eraztun borobila dago.', focus: ['hasierako-zilbor-eraztuna', 'amniosa'] },
         { at: 0.12, notes: ['w6/4/p4/s1'], text: 'Finkapen pedikulua: enbrioi kanpoko mesodermoa, zilbor-hestearen odol-hodiak (bi arteria eta zain bat) eta alantoidearen urrutiko atala.', focus: ['finkapen-pedikulua', 'zilbor-hodiak', 'alantoidea'] },
-        { at: 0.24, notes: ['w6/4/p5/s1-s2'], text: 'Hodi onfalomesenterikoa (bitelinoa): bitarteko hestearen eta kanpoan geratu den bitelo-zakuaren arteko komunikazioa, odol-hodi onfalomesenterikoekin.', focus: ['hodi-onfalomesenterikoa', 'bitelo-zaku-sekundarioa'] },
+        { at: 0.24, notes: ['w6/4/p5/s1-s2'], text: 'Bilatu bitelo-zakua eta jarraitu hodi onfalomesenterikoari edo bitelinoari. Barruan odol-hodi bitelinoak ditu. 6. gaiak «bitarteko mesodermoa» aipatzen du hodiaren beste muturrean.', focus: ['hodi-onfalomesenterikoa', 'bitelo-zaku-sekundarioa'] },
         { at: 0.36, notes: ['w6/4/p6/s1-s2'], text: 'Bien artean, enbrioi barruko zeloma korion barrunbearekin (enbrioi kanpoko zelomarekin) komunikatzen duen hodia dago.', focus: ['enbrioi-barruko-zeloma', 'korion-barrunbea'] },
         {
           at: 0.48,
@@ -549,7 +566,7 @@ export const week6: WeekDef = {
       keyPoints: [
         'Hasierako zilbor eraztuna: enbrioi ektodermoaren eta amnios paretaren artean.',
         'Finkapen pedikulua: enbrioi kanpoko mesodermoa, zilbor-hodiak (2 arteria + zain 1) eta alantoidearen urrutiko atala.',
-        'Hodi onfalomesenterikoa (bitelinoa): bitarteko hestea ↔ bitelo-zakua.',
+        'Hodi onfalomesenterikoak edo bitelinoak kanpoan geratu den bitelo-zakuarekiko komunikazioari eusten dio. Barruan odol-hodi bitelinoak ditu.',
         'Hasierako zilbor-hestea: atal distala (hodi onfalomesenterikoa, bitelo-zakua, finkapen pedikulua) eta proximala (heste lakioak, alantoidea, zilbor-hodiak).',
         'Behin-betiko zilbor-hestea (3. hilabetetik): bitelo-zakua eta hodi onfalomesenterikoa desagertu, heste lakioak abdomenera itzuli (12. astetik), alantoidea eta zelomen komunikazioa itxi.',
         'Bi arteria eta zain bat soilik, Wharton-en gelatinaz inguratuta (finkapen pedikuluaren enbrioi kanpoko mesodermotik).',
@@ -557,7 +574,7 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Zilbor-hestean BI arteria eta zain BAT daude.',
-        'Apunteetan hodi onfalomesenterikoa "bitarteko mesodermoaren eta bitelo-zakuaren arteko komunikazioa" dela dio: akatsa da, bitarteko (erdiko) HESTEA da, 4. gaian ikusi bezala.',
+        'Pasarteak alderatzeko, 6. gaiko 4. atalean «bitarteko mesodermoa» irakurriko duzu. 4. gaiko 4. atalean «erdiko hestea» ageri da bitelo-zakuarekiko komunikazioa azaltzean.',
         'Apunteetan "behin-behineko zilbor-hestean … soilik mantenduko dira" dio: behin-BETIKO zilbor-hestea da.',
       ],
     },
@@ -633,8 +650,8 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Amniozentesia ezin da lehen 14 asteetan egin (likido amniotiko gutxi).',
-        'α-fetoproteina: apunteetan "5. asterarte igotzen da eta gero jaisten" dio, baina datu hori ez dator bat liburuekin: fetuaren serumean ~13. astean du gailurra, eta amaren serumean 14. astetik igotzen da (gailurra 28.–32. asteetan).',
-        'Likido-bolumena: Langman-en arabera 20. astean ~450 ml (apunteetan: 30. astean 200–500 ml). Bi datuak ezagutzea komeni da.',
+        '6. gaiko 5. atalean, amaren seruma azaltzean, proteina horren maila 5. astera arte igo eta gero jaitsi egiten dela dio testuak.',
+        'Bereizi likido amniotikoaren bolumena eta fetuak irensten duen kantitatea. 30. asteko 200–500 ml-ak barrunbeko bolumenari dagozkio.',
       ],
     },
   ],

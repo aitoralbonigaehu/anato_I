@@ -11,6 +11,18 @@ export interface LearningMap {
 
 type Group = [week: number, id: string, title: string, flows: string[]];
 const GROUPS: Group[] = [
+  [1, 'ernalkuntza', 'Gametoen ibilbidea eta ernalkuntza', ['gametoen-topaketa', 'ernalkuntza-faseak']],
+  [1, 'blastozistoa', 'Zigototik habiratzera', ['zigototik-blastozistora', 'blastozistoaren-poloak']],
+  [2, 'geruzak', 'Enbrioblastoa eta trofoblastoa', ['diskoaren-bi-orriak', 'trofoblastoaren-geruzak']],
+  [2, 'barrunbeak', 'Enbrioi kanpoko barrunbeak eta lehen biloxkak', ['korionaren-barrunbea', 'hamahirugarren-eguna']],
+  [3, 'gastrulazioa', 'Hiru ernetze-orriak eta gorputzaren ardatza', ['epiblastoaren-hiru-bideak', 'mesodermoaren-mugak', 'notokordaren-ardatza']],
+  [3, 'biloxkak', 'Biloxken hiru faseak', ['biloxken-heldutasuna']],
+  [4, 'ektodermoa', 'Hodi neurala eta gandor neurala', ['nerbio-hodiaren-itxiera', 'gandorraren-ibilbideak']],
+  [4, 'meso-endo', 'Mesodermoaren eta endodermoaren eratorriak', ['mesodermoaren-hiru-zatiak', 'tolespenak-eta-hestea']],
+  [5, 'kanpo-itxura', 'Aurpegia eta gorputz-adarrak', ['aurpegiko-aldaketak', 'adarretako-plakak']],
+  [5, 'aldiak', 'Garapenaren epeak eta ernia fisiologikoa', ['enbrioitik-fetura', 'lakioen-itzulera']],
+  [6, 'karena', 'Koriona, dezidua eta karena', ['korionaren-bi-aldeak', 'karenaren-bi-jatorriak']],
+  [6, 'zirkulazioa', 'Odolaren ibilbideak eta zilbor-hestea', ['karenaren-bi-zirkuituak', 'zilbor-hestearen-bilakaera']],
   [7, 'zeloma', 'Tolespenak, zeloma eta barrunbeen banaketa', ['zeloma-banatu', 'erretenen-kokapen-espaziala', 'tolespenen-ondorioak', 'zelomaren-mugak']],
   [7, 'diafragma', 'Diafragmaren eraketa eta jaitsiera', ['septum-jaitsi', 'miozitoak-migratu', 'diafragma']],
   [7, 'serosak', 'Serosak eta arnas-hastapena', ['pleura-perikardio-orriak', 'arnas-hastapena']],

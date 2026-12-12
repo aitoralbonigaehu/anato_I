@@ -147,7 +147,7 @@ export function SpermDetail({ t }: { t: number }) {
     <Leader x={x + bend * .62} y={tailEnd+1} ty={79} title="Buztana" opacity={ramp(t,.3,.39)}/>
     <Leader x={tracked.mx} y={tracked.my} ty={205} title="Mitokondrioak" hue={amber} />
     <Leader x={x+radius*.82} y={cy - radius*.34} ty={332} title="Zitoplasma" opacity={1-ramp(t,.51,.63)}/>
-    <Leader x={dropletX} y={dropletY} ty={382} title="Hondar-gorputza" opacity={ramp(t,.63,.74)*(1-ramp(t,.88,.97))}/>
+    <Leader x={dropletX} y={dropletY} ty={382} title="Galdutako zitoplasma" opacity={ramp(t,.63,.74)*(1-ramp(t,.88,.97))}/>
     <Leader x={x+17} y={neck - 26} ty={321} title="Tarteko atala" opacity={ramp(t,.8,.93)}/>
     <text x="976" y="516" textAnchor="end" fill="#a5b2c7" fontSize="18">Buztanaren luzera laburtuta</text>
   </svg>;

@@ -15080,6 +15080,9 @@ kbd {
   left: 0;
   z-index: 40;
   width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 80px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 16px 16px 14px;
   border-radius: var(--r-lg);
   border: 1px solid var(--float-edge);
@@ -15609,18 +15612,20 @@ kbd {
   .tsw-caret {
     margin-left: auto;
   }
+  .tb-tools .mobile-questions,
+  .tb-tools .tb-panels {
+    display: none;
+  }
+}
+
+@media (max-width: 940px) {
   .tsw-sheet {
     position: fixed;
     top: 60px;
     left: 16px;
     right: 16px;
     width: auto;
-    max-height: calc(100dvh - 80px);
-    overflow-y: auto;
-  }
-  .tb-tools .mobile-questions,
-  .tb-tools .tb-panels {
-    display: none;
+    margin-inline: auto;
   }
 }
 

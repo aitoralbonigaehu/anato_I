@@ -241,7 +241,7 @@ export const GRID_19: GridScheme[] = [
     rows: [
       r(['I', 'Usaimen-nerbioa', 'Usaimena (nerbio txiki asko → usaimen-erraboilak)', 'Talamotik pasatu gabe doa kortexera'], ['sentsitiboa']),
       r(['II', 'Ikusmen-nerbioa', 'Ikusmena (erretinatik burmuinera)', 'Preparatu anatomikoetan moztuta ageri da'], ['sentsitiboa']),
-      r(['III', 'Begi-eragilea', 'Begiaren mugimendu borondatezkoak', c('Parasinpatikoa: begi-ninia uzkurtu', { note: 'gongoil ziliarra' })], ['begia', 'parasinpatikoa']),
+      r(['III', 'Begi-eragilea', 'Begiaren mugimendu borondatezkoak', c('Parasinpatikoa → begi-ninia', { note: '32. taldeko apunteetan «begi ninia dilatatzeko»' })], ['begia', 'parasinpatikoa']),
       r(['IV', 'Troklearra', 'Begiaren mugimendua', c('Alde dortsaletik ateratzen den bakarra', { note: 'istmoa inguratuz' })], ['begia']),
       r(['V', 'Trigeminoa', 'Aurpegiaren, ahoaren eta hortzen sentsibilitatea + murtxikatzea', '3 adar: oftalmikoa, maxilarra, mandibularra'], ['sentsitiboa', 'motorra']),
       r(['VI', 'Aldentzailea', 'Begiaren mugimendua', 'III. eta IV.arekin batera begiko mugimenduak'], ['begia']),

@@ -5,7 +5,8 @@ import { blob, curve3, merge, tube, type Mesh } from '@/lib/three-d/mesh';
 import { cachedMesh } from '@/lib/three-d/mesh-cache';
 import type { Item3 } from '@/lib/three-d/scene';
 import { P, resample, spline } from './common';
-import { AORTA, BODY, ESO, HEART, MEDIA, WALL_L_R, along, foldPts, heartPts, inside, inset, mirror, outset, thoraxAt, wallCut } from './thorax-shape';
+import { pairedLining, bronchialRims } from './trunk-detail';
+import { FUSE, wallAt, AORTA, BODY, ESO, HEART, MEDIA, WALL_L_R, along, foldPts, heartPts, inside, inset, mirror, outset, thoraxAt, wallCut } from './thorax-shape';
 import { Builder7 as B, ccw, layer, outwards, pipe, plate, ring2, solid, type P2 } from './trunk-solids';
 
 /**
@@ -401,6 +402,9 @@ export function trunkModel(pose: TrunkPose, _opts: TrunkOpts = {}) {
       const body = solid([{ y: y0, pts: r(22) }, { y: y0 + 0.03, pts: r(8) }, { y: y0 + 0.08, pts: c }, { y: y1 - 0.04, pts: c }], { top: false, bottom: true });
       return [body, outwards(layer(a, c, () => y1 - 0.045, (i) => (inMedia(c[i]) ? y1 - 0.04 : y1 + 0.011), MID, 1, true), c)];
     }))), mixHex(TC.coat, '#b5daff', s.pl), 'membrane', { show: low, outline: false });
+    add('coat-cells',s.pl>.5?'errai-pleura':'errai-orria',cachedMesh('tr-coat-cell',K,()=>
+      pairedLining(lung,coat,y1+.012,q=>!inMedia(q),.028)),
+      mixHex('#ffe3ad','#b4deff',s.pl),'epithelium',{show:low,outline:false,calm:true});
     // Before the buds come out, the layer lines the mesenchyme's free face.
     add('media-lin', s.pl > 0.5 ? 'paretako-pleura' : 'errai-orria', cachedMesh('tr-ml', K, () => merge([1, -1].map((e) => {
       const a = half(FACE, e), c2 = half(FACE_OUT, e);
@@ -422,6 +426,7 @@ export function trunkModel(pose: TrunkPose, _opts: TrunkOpts = {}) {
         for (const e of [1, -1]) for (const q of bron) if (q[2] > 0.02) plate(b, [ring2([q[0] * e, q[1]], rB * r * q[2])], y1 + dy);
         return b.mesh();
       }), c, 'epithelium', { show: low, outline: false });
+    add('bron-cells',lungId,cachedMesh('tr-bron-cells',K,()=>bronchialRims(bron,y1+.011,rB)),TC.gut,'epithelium',{show:low,outline:false});
     pts['birika-hastapenak'] = [lerp(-mean[0], -X(384), s.g1), y1 + 0.007, lerp(mean[1], Z(250), s.g1)];
     pts.birikak = [-X(322), y1 + 0.007, Z(315)];
 
@@ -440,6 +445,23 @@ export function trunkModel(pose: TrunkPose, _opts: TrunkOpts = {}) {
       }))), color, 'epithelium', { show: low * s.m, outline: false, calm: true });
       face(0, n2 + 1, 'fold-c', cC, idC);
       face(n2, f.length, 'fold-p', cP, idP);
+      const lining=(i:number,j:number,key:string,colour:string,id:string)=>{
+        const mesh=cachedMesh('tr-cell-'+key,K2,()=>pairedLining(f.slice(i,j),f2.slice(i,j),y1+.009,
+          q=>q[0]<-.001&&!hide(q),.026));
+        if(mesh.pos.length) add(key,id,mesh,colour,'epithelium',{show:low*s.m,outline:false,calm:true,groups:['mintz-pleuroperikardikoak']});
+      };
+      lining(0,n2+1,'fold-lining-c',mixHex('#ffb7bb',cC,fused),idC);
+      lining(n2,f.length,'fold-lining-p',mixHex('#ffb7bb',cP,fused),idP);
+      // The tips meet at FUSE. Only the bases then travel along the
+      // thoracic wall. Mirror the actual pose, including any manual orbit.
+      const mark=(side:number,q:Pt):V3=>[side*X(q[0]),y1+.035,Z(q[1])];
+      pts['fold-contact']=mark(1,FUSE);
+      pts['fold-lens']=mark(1,along(G.mem,.39));
+      for(const side of [-1,1]){
+        pts['fold-tip-'+side]=mark(side,G.tip);
+        pts['fold-base-'+side]=mark(side,G.base);
+        for(let i=0;i<=16;i++)pts['fold-path-'+side+'-'+i]=mark(side,wallAt(lerp(.46,.105,i/16)));
+      }
       const nv = to(along(G.mem, 0.12)), vn = to(along(G.mem, 0.36));
       const cords = [['phrenic', 'nerbio-frenikoa', nv, 0.02, TC.nerve, 'nerve'], ['ccv', 'bena-kardinal-komuna', vn, 0.024, TC.vein, 'vessel']] as const;
       for (const [name, id, q, r, c, t] of cords) {

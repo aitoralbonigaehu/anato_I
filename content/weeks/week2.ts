@@ -870,7 +870,7 @@ export const week2: WeekDef = {
       cautions: [
         'Somatopleura eta esplaknopleura ez dira bi ehun: enbrioi kanpoko mesodermo bera da, kokapenaren arabera izen desberdinarekin.',
         'Korion barrunbea (enbrioi kanpoko zeloma) ≠ hasierako bitelo zakua (barrunbe exozelomikoa). Izenak antzekoak dira; barrunbeak ez.',
-        'Enbrioi kanpoko mesodermoaren jatorria: apunteek hasierako bitelo zakuaren paretako zelulak aipatzen dituzte; beste testu batzuek (Langman) epiblastoa ere aipatzen dute. Hemen apunteetako bertsioa jarraitzen da.',
+        '11. eta 12. egunetan, hasierako bitelo zakuaren paretako zelulak ugaltzean, enbrioi kanpoko mesodermoa agertzen da.',
         'Hasierako zirkulazio uteroplazentarioa amaren odola da laku sarean: enbrioiaren odolik ez dago oraindik.',
       ],
     },

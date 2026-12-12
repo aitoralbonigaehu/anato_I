@@ -544,7 +544,7 @@ export function NotochordCells({ t, reduced }: SceneProps) {
       <Callout x={420} y={252} text="plaka prekordalaraino iristen dira" show={on(NB.reach, NB.canal)} color="#d8b4fe" to={[X_HEAD + 6, MID_Y]} />
       <Callout x={560} y={252} text="amnios barrunbea ↔ bitelo zakua, aldi baterako" show={on(NB.canal, NB.plate)} color="#9fb6e8" to={[X_NODE, MID_Y]} />
       <Callout x={MIDX} y={530} text="endodermoko zelulen artean tartekatzen dira: notokorda-plaka" show={on(NB.plate, NB.rod)} color="#d8b4fe" to={[MIDX, B_ENDO]} />
-      <Callout x={MIDX} y={530} text="ugaldu, tolestu eta endodermotik askatu: notokorda" show={on(NB.rod, NB.close)} color="#d8b4fe" />
+      <Callout x={MIDX} y={530} text="ugaldu eta endodermotik askatu → notokorda" show={on(NB.rod, NB.close)} color="#d8b4fe" />
       <Callout x={MIDX} y={530} text="endodermoa berriz jarraitu egiten da notokordaren azpian" show={on(NB.close, NB.extent)} color={C.endoderm} />
       <Callout x={560} y={252} text="notokorda: hobitxotik plaka prekordalera · kaudalean EZ" show={on(NB.extent, NB.induce)} color="#ffb86b" />
       <Callout x={MIDX} y={530} text="notokorda → ektodermoa: indukzioa (plaka neurala)" show={seg(t, NB.induce, NB.induce + 0.03)} />

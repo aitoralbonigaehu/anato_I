@@ -320,7 +320,6 @@ export function Figure({ plate, mode, numbers, clean = false, zoom = 1, covered,
     const y = point.y / H;
     return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? [x, y] : null;
   };
-  const nearest = (p: Pt) => belStructureAt(plate.items, p);
   const arrow = ([x1, y1]: Pt, [x2, y2]: Pt, i: number) => (
     <g key={i}>
       <line className={s.halo} x1={x1} y1={y1} x2={x2} y2={y2} />
@@ -367,14 +366,26 @@ export function Figure({ plate, mode, numbers, clean = false, zoom = 1, covered,
   // Only the traced tissue of another copy belongs on the base, never its
   // white background. Keep the original holes and separate disjoint regions.
   const layers = useMemo(() => {
-    if (!plate.merge || !explore) return [];
+    if (!plate.merge || !explore || Object.keys(plate.imgTransforms ?? {}).length < 2) return [];
     const frame = stageOf(plate, clean);
-    return Object.keys(plate.imgTransforms ?? {}).map((source) => ({
-      source,
-      paths: plate.items.filter((item) => item.from === source).flatMap((item) =>
-        (item.area ?? []).map((shape) => ({ d: pathOf(frame, shape), color: KIND.get(item.kind!)!.color }))),
-    })).filter((layer) => layer.paths.length);
+    const sources = Object.keys(plate.imgTransforms ?? {}).filter((source) => source !== plate.img);
+    if (plate.img) sources.unshift(plate.img);
+    return sources.map((source) => {
+      const items = plate.items.filter((item) => item.from === source);
+      const paths = items.flatMap((item) =>
+        (item.area ?? []).map((shape) => ({ d: pathOf(frame, shape), color: KIND.get(item.kind!)!.color })));
+      return { source, items, paths };
+    }).filter((layer) => layer.paths.length);
   }, [plate, clean, explore]);
+  // Resolve overlapping pages from the last painted layer back to the base drawing.
+  const nearest = (p: Pt) => {
+    if (!layers.length) return belStructureAt(plate.items, p);
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const hit = belStructureAt(layers[i].items, p);
+      if (hit) return hit;
+    }
+    return null;
+  };
   const composite = () => (
     <>
       {figureImage(plate.img)}
@@ -639,6 +650,7 @@ export function Figure({ plate, mode, numbers, clean = false, zoom = 1, covered,
 export function Belortzioak() {
   const [scope, setScope] = useState<Scope>('denak');
   const [byDistance, setByDistance] = useState(false);
+  const [sourcePage, setSourcePage] = useState('');
   const [plateId, setPlateId] = useState(BEL_PLATES[0].id);
   const [mode, setMode] = useState<Mode>('esploratu');
   const [style, setStyle] = useState<Style>('aukerak');
@@ -669,7 +681,18 @@ export function Belortzioak() {
   const sq = study?.queue[0] ?? null;
   const sourcePlate = plateOf(sq?.plate ?? q?.plate ?? plateId);
   const nearby = byDistance && !!sourcePlate.merge;
-  const shown = useMemo(() => nearby ? { ...sourcePlate, items: nearbyItems(sourcePlate) } : sourcePlate, [sourcePlate, nearby]);
+  const pages = useMemo(() => Object.keys(sourcePlate.imgTransforms ?? {})
+    .filter((id) => sourcePlate.items.some((item) => item.from === id)).sort(), [sourcePlate]);
+  const shown = useMemo(() => {
+    const items = nearby ? nearbyItems(sourcePlate) : sourcePlate.items;
+    const page = pages.length === 1 ? pages[0] : sourcePage;
+    const transform = sourcePlate.imgTransforms?.[page];
+    if (!transform) return nearby ? { ...sourcePlate, items } : sourcePlate;
+    return {
+      ...sourcePlate, img: page, imgM: transform, imgTransforms: { [page]: transform },
+      items: items.filter((item) => item.from === page),
+    };
+  }, [sourcePlate, nearby, sourcePage, pages]);
   const asked = sq ? (itemOf(shown, sq.key) ?? null) : q ? (itemOf(shown, q.key) ?? null) : null;
   const merged = mergedOf(shown);
   const list = scope === 'fusio' ? BEL_MERGED.map((g) => g === merged ? shown : g.all) : scope === 'denak' ? BEL_PLATES : BEL_PLATES.filter((p) => p.system === scope);
@@ -799,6 +822,7 @@ export function Belortzioak() {
   };
 
   const open = (p: BelPlate, keep?: string) => {
+    setSourcePage('');
     setSearch('');
     setLegendFocus(null);
     setZoom(1);
@@ -963,7 +987,7 @@ export function Belortzioak() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (view !== 'irudiak') return;
-      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (study) {
         if (typing) return;
@@ -1048,7 +1072,7 @@ export function Belortzioak() {
         <p className="hero-lead">{BEL_PLATES.length} irudi · {BEL_ITEMS.length} egitura</p>
         <div className={s.viewBar}>
           <div className={s.viewSwitch} role="tablist" aria-label="Nola ikasi">
-            <button role="tab" aria-selected={view === 'irudiak' && !merged} className={view === 'irudiak' && !merged ? 'is-on' : ''} onClick={() => merged ? openOriginal(plateOf(pinnedItem?.from ?? merged.base), pinnedItem?.key) : showView('irudiak')}>
+            <button role="tab" aria-selected={view === 'irudiak' && !merged} className={view === 'irudiak' && !merged ? 'is-on' : ''} onClick={() => merged ? openOriginal(plateOf(pinnedItem?.from ?? shown.img ?? merged.base), pinnedItem?.key) : showView('irudiak')}>
               <b>Irudika</b>
             </button>
             <button role="tab" aria-selected={view === 'irudiak' && !!merged} className={view === 'irudiak' && merged ? 'is-on' : ''} onClick={() => openFusion(fusionFor(shown))}>
@@ -1147,6 +1171,7 @@ export function Belortzioak() {
                 {hovered && activeItem && (
                   <span className={s.pointerLabel} role="status">
                     <b>{activeItem.tag}</b> {covered(activeItem.key) ? 'Sakatu izena ikusteko' : activeItem.name}
+                    {activeItem.from && !covered(activeItem.key) && <small> · {Number(activeItem.from.slice(1))}. or.</small>}
                   </span>
                 )}
                 <div role="group" aria-label="Irudiaren etiketak">
@@ -1161,6 +1186,22 @@ export function Belortzioak() {
                     <button aria-label="Berrezarri zooma" onClick={() => setZoom(1)}>{zoom * 100}%</button>
                     <button disabled={zoom === 4} aria-label="Handitu" onClick={() => setZoom(zoom + 0.5)}>+</button>
                   </div>
+                )}
+                {pages.length > 1 && (
+                  <label className={s.pageLayer}>
+                    Geruza
+                    <select value={sourcePage} onChange={(e) => {
+                      setSourcePage(e.target.value);
+                      setHovered(null);
+                      setPinned(null);
+                      setLegendFocus(null);
+                    }}>
+                      <option value="">Denak</option>
+                      {pages.map((id) => (
+                        <option key={id} value={id}>{Number(id.slice(1))}. or. · {plateOf(id).title}</option>
+                      ))}
+                    </select>
+                  </label>
                 )}
               </div>
             )}
@@ -1248,7 +1289,7 @@ export function Belortzioak() {
                   </button>
                 </div>
                 {merged && <p className="lab-keys">{nearby ? 'Egiturak irudian duten hurbiltasunaren arabera.' : 'Talde bakoitzean, goitik behera eta ezkerretik eskuinera.'}</p>}
-                <ol key={`${shown.id}-${nearby}`} className={s.legend}>
+                <ol key={`${shown.id}-${nearby}-${sourcePage}`} className={s.legend}>
                   {!visibleItems.length && <li className={s.noResults}>Ez dago bat datorren egiturarik.</li>}
                   {visibleItems.map((it, i) => {
                     const hidden = covered(it.key);
@@ -1507,7 +1548,7 @@ export function Belortzioak() {
           <div className={s.sources}>
             <section>
               <h3>Jatorrizko irudiak</h3>
-              {Object.keys(shown.imgTransforms ?? {}).map((id) => (
+              {Object.keys(sourcePlate.imgTransforms ?? {}).map((id) => (
                 <button key={id} onClick={() => openOriginal(plateOf(id), pinnedItem?.from === id ? pinnedItem.key : undefined)}>
                   <small>{Number(id.slice(1))}. or.</small> {plateOf(id).title}
                 </button>

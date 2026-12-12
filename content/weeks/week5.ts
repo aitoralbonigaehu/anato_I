@@ -5,6 +5,7 @@ import { Embryo28in3D } from '@/components/scenes/week5/Embryo28x3D';
 import { Embryo56in3D } from '@/components/scenes/week5/Embryo56x3D';
 import { Fetus3rdIn3D, Fetus4to5in3D, Fetus6to9in3D, FetusRowIn3D } from '@/components/scenes/week5/Fetus3D';
 import { OpenedSacIn3D } from '@/components/scenes/week5/OpenedSac3D';
+import { LimbComparison } from '@/components/scenes/week5/LimbComparison';
 import { LimbDevelopment } from '@/components/scenes/week5/Limbs';
 import { Fetus3rdMonth, Fetus4to5, Fetus6to9 } from '@/components/scenes/week5/Fetus';
 import { HeadProportions } from '@/components/scenes/week5/Proportions';
@@ -219,6 +220,14 @@ export const week5: WeekDef = {
       source: src('1. Enbrioi aroan'),
       views: [
         {
+          id: '3d',
+          label: 'Bi adarrak 3Dn',
+          plane: 'xehetasuna',
+          description: 'Goiko eta beheko gorputz-adarrak egun berean. Biratu biak batera eta jarraitu lehen eta bigarren ertzadurei, esku eta oin plakei eta izpiarteko ildoei.',
+          scene: LimbComparison,
+          travel: false,
+        },
+        {
           id: 'bi-adarrak',
           label: 'Goikoa eta behekoa',
           plane: 'xehetasuna',
@@ -248,7 +257,26 @@ export const week5: WeekDef = {
             ],
           },
         },
-        { at: 0.84, notes: ['w5/1/p18/s4-s6'], text: 'Segmentuen artean giltzadurak: ukondoa eta eskumuturra; belauna eta orkatila. Beheko gorputz-adarra 1–2 egun atzeratuta dago.', focus: ['ukondoa', 'eskumuturra', 'belauna', 'orkatila'] },
+        {
+          at: 0.84,
+          notes: ['w5/1/p18/s4-s6', 'w5/1/p12/s3'],
+          text: 'Goian ukondoa eta eskumuturra daude, behean belauna eta orkatila. Beheko gorputz-adarraren hedapena 1–2 egun geroago gertatzen da.',
+          focus: ['ukondoa', 'eskumuturra', 'belauna', 'orkatila'],
+          ask: {
+            q: 'Zer gertatzen da 2–3 egun geroago, eta zer 1–2 egun geroago?',
+            options: [
+              'Lehenik behekoaren hedapena, gero hasikinaren agerpena',
+              'Beheko hasikinaren agerpena 2–3 egun geroago eta hedapena 1–2 egun geroago',
+              'Behekoaren agerpena eta hedapena, biak 2–3 egun geroago',
+            ],
+            answer: 1,
+            why: [
+              'Hasikina agertzen da lehenik. Ondoren luzatu eta zabaldu egiten da.',
+              'Goikoarekin alderatuta, beheko hasikina 2–3 egun geroago agertzen da. Haren hedapenaren atzerapena 1–2 egunekoa da.',
+              '2–3 eguneko tartea agerpenari dagokio. Begiratu eskuari eta oinari egun berean. Hedapenean 1–2 eguneko aldea dago.',
+            ],
+          },
+        },
       ],
       structures: [
         'goiko-gorputz-adarraren-hasikina',
@@ -281,7 +309,7 @@ export const week5: WeekDef = {
         'Giltzadurak: ukondoa (besoa/besaurrea), eskumuturra (besaurrea/eskua), belauna (izterra/berna), orkatila (berna/oina).',
       ],
       cautions: [
-        'Beheko gorputz-adarren garapena goikoena baino 1–2 egun atzeratuago doa; hatzen eraketa behatzena baino lehen ematen da.',
+        'Beheko hasikina 2–3 egun geroago agertzen da. Hedapenean aldea 1–2 egunekoa da. Atzamarrak behatzak baino lehen eratzen dira.',
       ],
     },
     {
@@ -705,7 +733,7 @@ export const week5: WeekDef = {
       options: [
         'Behekoak goikoak baino 1–2 egun lehenago garatzen dira',
         'Behatzak atzamarrak baino lehen eratzen dira',
-        'Beheko gorputz-adarrak 1–2 egun atzeratuta doaz goikoekin alderatuta',
+        'Beheko gorputz-adarren hedapena 1–2 egun atzeratuta doa goikoekin alderatuta',
         'Biak erabat aldi berean garatzen dira',
       ],
       answer: 2,
