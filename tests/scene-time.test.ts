@@ -58,6 +58,8 @@ describe('age is a property of the drawing or the notes, not the slider position
 
   it('follows hour and day counters, including when rewinding a growth hold', () => {
     expect(read(1, 'ibilbidea', 2, 0.21)).toEqual({ label: 'Obulazioa', day: null });
+    expect([0.58, 0.68, 0.79, 0.92, 0.68].map(t => read(1, 'ibilbidea', 6, t, '3d').label))
+      .toEqual(['3. eguna', '4. eguna', '4,5–5. egunak', '5,5–6. egunak', '4. eguna']);
     expect(read(1, 'segmentazioa', 1, 0.04).label).toBe('12–24 ordu');
     expect(read(1, 'segmentazioa', 2, 0.23).label).toBe('30 ordu');
     expect(read(1, 'segmentazioa', 4, 0.83).day).toBe(3);

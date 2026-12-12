@@ -144,6 +144,8 @@ export interface Scene3 {
  * and hollows read as depth, and its reach as a share of the camera's distance to its target.
  */
 export interface Look3 {
+  /** Resolve fine tissue detail once the specimen is still. */
+  refineStill?: boolean;
   /** 0–1. */
   ao?: number;
   /** Reach of the occlusion as a share of the camera distance (default 0.04). */

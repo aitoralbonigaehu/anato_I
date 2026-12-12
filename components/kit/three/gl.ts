@@ -58,6 +58,7 @@ export interface GLItem {
 }
 
 export interface GLFrame {
+  refineStill?: boolean;
   view: M4;
   proj: M4;
   light: V3;
@@ -635,8 +636,14 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
     }
   }
   const maxDimension = Math.min(renderer.capabilities.maxTextureSize, renderer.getContext().getParameter(renderer.getContext().MAX_RENDERBUFFER_SIZE));
-  const ratioFor = (w: number, h: number) =>
-    software ? Math.min(1, renderRatio(w, h, window.devicePixelRatio || 1, maxDimension), Math.sqrt(SOFTWARE_PIXEL_BUDGET / (Math.max(1, w) * Math.max(1, h)))) : renderRatio(w, h, window.devicePixelRatio || 1, maxDimension);
+  let refined = false;
+  let refineTimer = 0;
+  const ratioFor = (w: number, h: number, still = refined) => {
+    const ratio = renderRatio(w, h, Math.max(window.devicePixelRatio || 1, still ? 1.6 : 1), maxDimension);
+    if (!software) return ratio;
+    const budget = still ? 1_000_000 : SOFTWARE_PIXEL_BUDGET;
+    return Math.min(1, ratio, Math.sqrt(budget / (Math.max(1, w) * Math.max(1, h))));
+  };
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setClearColor(0x000000, 0);
   host.appendChild(canvas);
@@ -916,6 +923,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
   function draw(dt: number) {
     // The followed drawing just left the page (its view is being replaced): keep the last picture.
     if (disposed || lost || !active || !frame || !compiled || (sceneEl && !sceneEl.isConnected)) return false;
+    const changed = pending;
     if (pending) {
       lightV.set(frame.light[0], frame.light[1], frame.light[2]).normalize();
       sync(frame);
@@ -964,6 +972,20 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
       s.body.visible = next.op > 0.01;
     }
     if (!dirty && !moving && key === lastCtm) return faded;
+    // Keep the ordinary frame budget while playing, rotating or zooming.
+    // A settled fine-detail specimen gets one extra draw, even at DPR 1.
+    if (refined && (!frame.refineStill || key !== lastCtm || changed)) {
+      refined = false;
+      resize();
+    }
+    if (frame.refineStill && !refined && ratioFor(size.w, size.h, true) > renderer.getPixelRatio() + 0.02) {
+      window.clearTimeout(refineTimer);
+      refineTimer = window.setTimeout(() => {
+        if (!active || disposed || lost || !frame?.refineStill || pending) return;
+        refined = true;
+        resize();
+      }, 420);
+    }
     lastCtm = key;
     dirty = false;
     // Frame coordinates → this canvas: the projection is followed by the same 2D transform the SVG
@@ -1106,6 +1128,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
     active = next;
     waker.setEnabled(active);
     if (active) { resize(); dirty = true; kick(); }
+    else { window.clearTimeout(refineTimer); refined = false; }
   };
   waker.setEnabled(false);
   const onVisibility = () => updateActivity();
@@ -1181,6 +1204,7 @@ export function createGL(host: HTMLDivElement, ready: () => void): GLApi | null 
     dispose() {
       if (disposed) return;
       disposed = true;
+      window.clearTimeout(refineTimer);
       waker.stop();
       window.clearTimeout(hideTimer);
       io?.disconnect();

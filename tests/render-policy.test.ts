@@ -77,6 +77,7 @@ describe('unchanged pictures do not need GPU work', () => {
   });
 
   const edits: Record<string, (f: GLFrame) => void> = {
+    refinement: f => { f.refineStill = true; },
     view: f => { f.view[0] = 2; }, projection: f => { f.proj[1] = 2; }, light: f => { f.light = [1, 1, 1]; },
     key: f => { f.items[0].key = 'other'; }, mesh: f => { f.items[0].mesh = { ...mesh }; },
     matrix: f => { f.items[0].matrix![12] = 2; }, color: f => { f.items[0].color = '#f00'; }, deep: f => { f.items[0].deep = '#000'; },

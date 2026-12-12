@@ -1,7 +1,8 @@
 'use client';
 
-import { C, Label, Note, Part, bezier, lerp, polyline, seg, tube, type Pt, type SceneProps } from '@/components/kit';
-import { U_T, piece, stageOf, wavy } from './Tract';
+import { C, Label, Part, bezier, lerp, polyline, seg, tube, type Pt, type SceneProps } from '@/components/kit';
+import { Conceptus, ConceptusDefs } from './conceptus';
+import { conceptusAt, U_T, piece, stageOf, wavy } from './Tract';
 
 /**
  * 4.1 Emakumearen ugal aparatua, the whole organ: the uterus in a frontal cut with its three
@@ -13,29 +14,19 @@ import { U_T, piece, stageOf, wavy } from './Tract';
  */
 
 const CX = 500;
-const Y_TOP = 104;
-const Y_FUNDUS = 190; // level of the tubal openings: fundus above, body below
-const Y_OS = 392; // internal os: body above, cervix below
-const Y_END = 494; // external os
+const FUNDUS = 'M348 190 C347 126 415 99 500 99 S653 126 652 190';
+const BODY = 'C649 252 563 332 550 392';
+const NECK = 'C545 426 576 484 531 499 Q505 508 505 493 L495 493 Q495 508 469 499 C424 484 455 426 450 392';
+const BACK = 'C437 332 351 252 348 190';
+const ORGAN = [FUNDUS,BODY,NECK,BACK,'Z'].join(' ');
+const CAVITY = 'M500 172 Q546 166 596 188 C585 222 522 307 506 388 L494 388 C478 307 415 222 404 188 Q454 166 500 172Z';
+const CANAL = 'M494 386 L506 386 C502 412 515 434 505 493 L495 493 C485 434 498 412 494 386Z';
 
-/** Half-width of the outer silhouette at height y. */
-function half(y: number): number {
-  if (y < Y_FUNDUS) return 152 * Math.sqrt(Math.max(0, 1 - ((Y_FUNDUS - y) / (Y_FUNDUS - Y_TOP)) ** 2));
-  if (y < Y_OS) return lerp(152, 50, (y - Y_FUNDUS) / (Y_OS - Y_FUNDUS));
-  return lerp(50, 58, (y - Y_OS) / (Y_END - Y_OS));
-}
-
-/** Closed outline of the uterus between two heights (both sides, mirrored on the midline). */
-function band(y0: number, y1: number, n = 24): string {
-  const ys = Array.from({ length: n + 1 }, (_, i) => lerp(y0, y1, i / n));
-  const right: Pt[] = ys.map((y) => [CX + half(y), y]);
-  const left: Pt[] = [...ys].reverse().map((y) => [CX - half(y), y]);
-  return `M${[...right, ...left].map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L')}Z`;
-}
-
-const CAVITY = `M${CX},172 Q${CX + 46},166 ${CX + 96},188 L${CX + 6},388 L${CX - 6},388 L${CX - 96},188 Q${CX - 46},166 ${CX},172Z`;
-const CANAL = `M${CX - 6},388 L${CX + 6},388 L${CX + 5},${Y_END} L${CX - 5},${Y_END}Z`;
-
+// The fascicles follow the wall on both sides, down to the internal os.
+const bundles = Array.from({ length: 14 }, (_,i) => {
+  const x = 352 + i*2.85, y = 104 + i*3.1;
+  return `M${449+i*2.2} 390 C${435+i*3} 321 ${x} 256 ${x} 190 C${x} ${y+28} 422 ${y} 500 ${y} S${1000-x} ${y+28} ${1000-x} 190 C${1000-x} 256 ${565-i*3} 321 ${551-i*2.2} 390`;
+});
 const fmt = (pts: Pt[]) => pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L');
 
 /** Outline of the cavity as points (for the glands that open on its surface). */
@@ -83,6 +74,7 @@ function tubeLine(s: 1 | -1) {
   return polyline([...Array.from({ length: 24 }, (_, i) => a(i / 24)), ...Array.from({ length: 25 }, (_, i) => b(i / 24))].map((q): Pt => [q.x, q.y]));
 }
 const RIGHT = tubeLine(1);
+const LEFT = tubeLine(-1);
 
 /** Ovaries: follicles in growth; on the right one the mature follicle that ovulates and then the corpus luteum. */
 const OV_R: Pt = [790, 286];
@@ -91,12 +83,12 @@ const FOLLICLE: Pt = [826, 266];
 /** One side: tube from the uterine corner over the ovary, the ovary and the fimbriae. `s` = +1 right, −1 left. */
 function Side({ s, rupture, luteum }: { s: 1 | -1; rupture: number; luteum: number }) {
   const x = (v: number) => CX + s * (v - CX);
-  const c = s === 1 ? RIGHT : tubeLine(-1);
+  const c = s === 1 ? RIGHT : LEFT;
   // Narrow isthmus → wider ampulla → trumpet-shaped infundibulum.
   const hw = (u: number) => lerp(7.5, 11, Math.min(1, u / 0.55)) + 7 * Math.max(0, (u - 0.86) / 0.14) ** 2;
-  const wall = tube(c, hw, 0, 1, 64);
-  const lumen = tube(c, (u) => hw(u) * 0.42 + 2.5 * Math.max(0, (u - 0.86) / 0.14) ** 2, 0, 1, 64);
-  const shine = tube(c, (u) => hw(u) * 0.72, 0, 0.98, 64);
+  const wall = tube(c, hw, 0, 1, 124);
+  const lumen = tube(c, (u) => hw(u) * 0.42 + 2.5 * Math.max(0, (u - 0.86) / 0.14) ** 2, 0, 1, 124);
+  const shine = tube(c, (u) => hw(u) * 0.72, 0, 0.98, 124);
   // Fimbriae: tapered fingers fanning out from the rim of the infundibulum, towards the ovary.
   const e = c(1);
   const [tx, ty] = [-e.ny, e.nx];
@@ -115,8 +107,10 @@ function Side({ s, rupture, luteum }: { s: 1 | -1; rupture: number; luteum: numb
   const fol: Pt = [x(FOLLICLE[0]), FOLLICLE[1]];
   return (
     <g>
+      <path d={`M${x(627)} 239 Q${x(690)} 246 ${x(757)} 282`} stroke="#b96367" strokeWidth="10" fill="none" />
+      <path d={`M${x(627)} 237 Q${x(690)} 244 ${x(757)} 280`} stroke="#f8b5a2" strokeWidth="3" fill="none" />
       <Part id="obulutegia">
-        <ellipse cx={ov[0]} cy={ov[1]} rx={54} ry={34} transform={`rotate(${s * -14} ${ov[0]} ${ov[1]})`} fill={C.ovary} stroke="rgba(60,30,20,0.55)" strokeWidth={1.4} />
+        <ellipse cx={ov[0]} cy={ov[1]} rx={54} ry={34} transform={`rotate(${s * -14} ${ov[0]} ${ov[1]})`} fill="#e99f83" stroke="rgba(60,30,20,0.55)" strokeWidth={1.4} />
         <ellipse cx={ov[0]} cy={ov[1]} rx={54} ry={34} transform={`rotate(${s * -14} ${ov[0]} ${ov[1]})`} fill="url(#p-stroma)" opacity={0.22} />
         <ellipse cx={ov[0]} cy={ov[1]} rx={54} ry={34} transform={`rotate(${s * -14} ${ov[0]} ${ov[1]})`} fill="url(#w1u-ov)" />
         {[[-24, -2, 2.4], [16, 14, 2.4], [-6, 18, 2.4], [30, -4, 2.4]].map(([dx, dy, r], i) => (
@@ -150,15 +144,15 @@ function Side({ s, rupture, luteum }: { s: 1 | -1; rupture: number; luteum: numb
       <Part id="finbriak">
         {fim.map((f, i) => (
           <g key={i}>
-            <path d={f.d} fill={C.tube} />
+            <path d={f.d} fill="url(#w1u-tube)" />
             <path d={f.d} fill="none" stroke="rgba(60,10,30,0.4)" strokeWidth={0.9} />
           </g>
         ))}
       </Part>
       <Part id="umetoki-tronpa">
-        <path d={wall.d} fill={C.tube} />
+        <path d={wall.d} fill="url(#w1u-tube)" />
         <path d={lumen.d} fill="#3a1b2e" opacity={0.8} />
-        <path d={s === 1 ? shine.left : shine.right} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth={1.6} />
+        <path d={s === 1 ? shine.left : shine.right} fill="none" stroke="rgba(255,245,223,0.58)" strokeWidth={1.6} />
         <g fill="none" stroke="rgba(60,10,30,0.45)" strokeWidth={1}>
           <path d={wall.left} />
           <path d={wall.right} />
@@ -168,19 +162,8 @@ function Side({ s, rupture, luteum }: { s: 1 | -1; rupture: number; luteum: numb
   );
 }
 
-/** One muscular region of the wall: muscle colour, fibres, and the light of the scene (top left). */
-function Muscle({ d }: { d: string }) {
-  return (
-    <>
-      <path d={d} fill={C.myometrium} />
-      <path d={d} fill="url(#p-muscle)" opacity={0.3} />
-      <path d={d} fill="url(#w1u-light)" />
-    </>
-  );
-}
-
 // Route through the cavity: from the right tubal opening, free in the cavity, to the wall near the fundus.
-const CAV: Pt[] = [[CX + 92, 190], [CX + 58, 228], [CX + 28, 246], [CX + 10, 186]];
+const CAV: Pt[] = [[590,189],[549,222],[525,243],[508,173]];
 
 export function UterusParts({ t }: SceneProps) {
   const rupture = seg(t, 0.13, 0.16);
@@ -204,11 +187,20 @@ export function UterusParts({ t }: SceneProps) {
   }
   const st = stageOf(t);
   const travelled = t >= 0.17 ? tube(RIGHT, () => 0.01, uDone, 1, 48).left : '';
-  const cavK = seg(t, 0.64, 0.94);
+  const { f, corona, polar, mass, rot } = t >= 0.14 ? conceptusAt(t) : { f: null };
+  const cavPath = [...CAV.slice(0, t < 0.74 ? 1 : t < 0.86 ? 2 : 3), pos];
   const implanted = seg(t, 0.92, 0.96);
   return (
     <g>
+      <ConceptusDefs id="w1u-cell" />
       <defs>
+        <linearGradient id="w1u-tube" x1="0" x2="0.22" y1="0" y2="1">
+          <stop stopColor="#ffc2b5" /><stop offset=".46" stopColor="#e57883" /><stop offset="1" stopColor="#ad415e" />
+        </linearGradient>
+        <radialGradient id="w1u-myo" cx="47%" cy="35%" r="67%" gradientUnits="objectBoundingBox">
+          <stop stopColor="#b64751" /><stop offset=".62" stopColor="#db716d" /><stop offset=".92" stopColor="#f19385" /><stop offset="1" stopColor="#983b4a" />
+        </radialGradient>
+        <clipPath id="w1u-border"><path d={ORGAN}/></clipPath>
         <radialGradient id="w1u-light" gradientUnits="userSpaceOnUse" cx={CX - 70} cy={150} r={320}>
           <stop offset="0" stopColor="#fff" stopOpacity={0.16} />
           <stop offset="0.5" stopColor="#fff" stopOpacity={0} />
@@ -225,8 +217,8 @@ export function UterusParts({ t }: SceneProps) {
           <stop offset="1" stopColor="#ffb86b" stopOpacity={0} />
         </radialGradient>
         <linearGradient id="w1u-cav" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a2236" />
-          <stop offset="1" stopColor="#2c1222" />
+          <stop offset="0" stopColor="#8b4055" />
+          <stop offset="1" stopColor="#3b1229" />
         </linearGradient>
       </defs>
 
@@ -243,41 +235,32 @@ export function UterusParts({ t }: SceneProps) {
         </text>
       </g>
 
-      <Side s={1} rupture={rupture} luteum={luteum} />
-      <Side s={-1} rupture={0} luteum={0} />
-
-      {/* Soft shadow under the organ, for depth */}
-      <path d={band(Y_TOP, Y_END)} fill="#000" opacity={0.45} transform="translate(5 9)" filter="url(#f-soft)" pointerEvents="none" />
-
-      {/* Wall: the whole organ in muscle, then its three regions so each can be lit alone */}
+      <path d={ORGAN} fill="#260d19" stroke="#351023" strokeWidth="6" transform="translate(0 5)" opacity=".55" />
       <Part id="miometrioa">
-        <Muscle d={band(Y_TOP, Y_END)} />
+        <path d={ORGAN} fill="url(#w1u-myo)" />
+        <g clipPath="url(#w1u-border)" fill="none">
+          {bundles.map((d,i) => <path key={i} d={d} stroke={i%2 ? '#ffcfaa' : '#823145'} strokeWidth={i%2 ? 1.5 : 2.4} opacity=".3"/>)}
+          <path d={ORGAN} fill="url(#w1u-light)" />
+          {[-1,1].map(side => <g key={side} transform={`translate(500 0) scale(${side} 1)`}>
+            {Array.from({ length: 8 },(_,i) => <path key={i} d={`M10 ${399+i*11} q13 3 35 -9`} stroke="#f5aba0" strokeWidth="3" opacity=".42"/>)}
+          </g>)}
+        </g>
       </Part>
-      <Part id="umetokiaren-fundusa">
-        <Muscle d={band(Y_TOP, Y_FUNDUS)} />
-      </Part>
-      <Part id="umetokiaren-gorputza">
-        <Muscle d={band(Y_FUNDUS, Y_OS)} />
-      </Part>
-      <Part id="umetokiaren-lepoa">
-        <Muscle d={band(Y_OS, Y_END)} />
-      </Part>
-      <g pointerEvents="none" stroke="rgba(255,255,255,0.32)" strokeDasharray="5 5" strokeWidth={1.1}>
-        <line x1={CX - 178} x2={CX + 178} y1={Y_FUNDUS} y2={Y_FUNDUS} />
-        <line x1={CX - 84} x2={CX + 84} y1={Y_OS} y2={Y_OS} />
-      </g>
+      <Part id="umetokiaren-fundusa"><path d={FUNDUS+'Z'} fill="transparent" /></Part>
+      <Part id="umetokiaren-gorputza"><path d={'M652 190 '+BODY+' H450 '+BACK+'Z'} fill="transparent" /></Part>
+      <Part id="umetokiaren-lepoa"><path d={'M550 392 '+NECK+'Z'} fill="#f3bfad" opacity=".2" /></Part>
       <Part id="perimetrioa">
-        <path d={band(Y_TOP, Y_END)} fill="none" stroke={C.perimetrium} strokeWidth={5} strokeLinejoin="round" />
-        <path d={band(Y_TOP + 2, Y_END)} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth={1} strokeLinejoin="round" transform="translate(-1 -1)" />
+        <path d={FUNDUS+' '+BODY+' M450 392 '+BACK} fill="none" stroke="#f3bdba" strokeWidth="6" />
+        <path d={FUNDUS+' '+BODY+' M450 392 '+BACK} fill="none" stroke="#ffeadd" strokeWidth="1.7" transform="translate(0 -2)" />
       </Part>
       <Part id="endometrioa">
-        <path d={CAVITY} fill="none" stroke={C.stroma} strokeWidth={40} strokeLinejoin="round" />
+        <path d={CAVITY} fill="none" stroke="#e8a5ae" strokeWidth={44} strokeLinejoin="round" />
         <path d={CAVITY} fill="none" stroke="url(#p-stroma)" strokeWidth={40} strokeLinejoin="round" opacity={0.18} />
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           {GLANDS.map((d, i) => (
             <g key={i}>
-              <path d={`M${d}`} stroke="#fdf2f4" strokeWidth={3.4} />
-              <path d={`M${d}`} stroke="#d27f95" strokeWidth={1.2} />
+              <path d={`M${d}`} stroke="#ffddd2" strokeWidth={3.4} />
+              <path d={`M${d}`} stroke="#af526f" strokeWidth={1.2} />
             </g>
           ))}
         </g>
@@ -285,39 +268,46 @@ export function UterusParts({ t }: SceneProps) {
       </Part>
       <Part id="umetoki-barrunbea">
         <path d={CAVITY} fill="url(#w1u-cav)" />
-        <path d={CANAL} fill="#3a1b2e" />
+        <path d={CANAL} fill="#3b1229" />
       </Part>
 
+      <Side s={1} rupture={rupture} luteum={luteum} />
+      <Side s={-1} rupture={0} luteum={0} />
       {/* Route travelled so far (tube, then cavity) and the conceptus on its warm light */}
-      <g pointerEvents="none" fill="none" stroke="#ffb86b" strokeLinecap="round" strokeLinejoin="round" opacity={0.55}>
-        {travelled && <path d={travelled} strokeWidth={1.6} />}
-        {cavK > 0.001 && <path d={`M${fmt(CAV)}`} pathLength={1} strokeDasharray={`${cavK} 1`} strokeWidth={1.4} />}
+      <g pointerEvents="none" fill="none" stroke="#ffb86b" strokeLinecap="round" strokeLinejoin="round" opacity={0.95}>
+        {travelled && <path d={travelled} strokeWidth={2.2} />}
+        {t >= 0.64 && <path d={`M${fmt(cavPath)}`} strokeWidth={2.2} />}
       </g>
       {t >= 0.1 && (
         <g pointerEvents="none" opacity={seg(t, 0.1, 0.14)}>
           <circle cx={pos[0]} cy={pos[1]} r={26 + 6 * implanted} fill="url(#w1u-glow)" />
         </g>
       )}
-      {t >= 0.14 && (
+      {f && (
         <Part id={st.id}>
-          <circle cx={pos[0]} cy={pos[1]} r={5.6} fill={t < 0.74 ? '#f4c7b0' : '#8fd3a8'} stroke="#2a1410" strokeWidth={1.1} />
-          <circle cx={pos[0] - 1.4} cy={pos[1] - 1.4} r={1.4} fill="#fff" opacity={0.7} />
+          <circle cx={pos[0]} cy={pos[1]} r={8} fill="#3b1424" stroke="#ffde9e" strokeWidth={1.5} />
+          <Conceptus f={f} x={pos[0]} y={pos[1]} s={0.048} corona={corona} polar={polar} mass={mass} rot={rot+90} id="w1u-cell" tiny />
         </Part>
       )}
 
       {/* Labels: tube and ovary and the wall layers on the left, the uterus itself on the right */}
       <Label id="umetoki-tronpa" x={170} y={120} ax={CX - (742 - CX)} ay={132} />
-      <Label id="finbriak" x={170} y={236} ax={CX - (846 - CX)} ay={244} />
+      <Label id="finbriak" x={108} y={253} ax={CX - (846 - CX)} ay={244} />
       <Label id="obulutegia" x={170} y={346} ax={CX - (790 - CX) + 30} ay={296} />
-      <Label id="endometrioa" x={170} y={420} ax={CX - 70} ay={250} />
-      <Label id="miometrioa" x={170} y={470} ax={CX - 118} ay={230} />
-      <Label id="perimetrioa" x={170} y={520} ax={CX - 78} ay={330} />
+      <Label id="endometrioa" x={170} y={420} ax={CX - 74} ay={250} />
+      <Label id="miometrioa" x={170} y={470} ax={CX - 112} ay={245} />
+      <Label id="perimetrioa" x={170} y={520} ax={CX - 80} ay={324} />
       <Label id="umetokiaren-fundusa" x={730} y={34} ax={CX + 60} ay={138} align="start" />
       <Label id="umetoki-barrunbea" x={730} y={344} ax={CX + 18} ay={300} align="start" />
-      <Label id="umetokiaren-gorputza" x={730} y={396} ax={CX + 100} ay={300} align="start" />
-      <Label id="umetokiaren-lepoa" x={730} y={452} ax={CX + 56} ay={440} align="start" />
+      <Label id="umetokiaren-gorputza" x={730} y={396} ax={CX + 79} ay={300} align="start" />
+      <Label id="umetokiaren-lepoa" x={730} y={452} ax={CX + 38} ay={440} align="start" />
 
-      <Note x={CX} y={630} tone="dim">Umetokia: fundusa · gorputza · lepoa (baginaren jarraian)</Note>
+      {f && <g transform="translate(750 542)" pointerEvents="none">
+        <circle r="58" fill="#281720" stroke="#ba8465" strokeWidth="1.6" />
+        {t >= 0.86 && <path d="M-38 -43 Q0 -69 38 -43 Q0 -40 -38 -43" fill="#eda6a9" stroke="#fdd5c4" strokeWidth="2" transform={`translate(0 ${-12*(1-implanted)})`} />}
+        <Conceptus f={f} x={0} y={0} s={0.30} corona={corona} polar={polar} mass={mass} rot={rot+90} id="w1u-cell" />
+        <text x="72" y="5" fontSize="16" fill="#ffdbad">{st.hud.join('')}</text>
+      </g>}
     </g>
   );
 }

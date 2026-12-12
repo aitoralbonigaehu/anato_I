@@ -30,7 +30,7 @@ function stage1(spec: Spec) {
   // A step frames the whole conceptus unless it says otherwise: fitted to its lit set, a step about a small
   // pocket of fluid would fill the frame with it.
   const steps = spec.steps.map((s) => ({ ...s, fit: s.fit ?? ['kontzeptua'] }));
-  return poseStage14<ConceptusPose, ConceptusOpts>({ right: [236, 468], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, site: SITE1, ...spec, steps }, (p, o) => conceptusModel(p, o), false, CONT1);
+  return poseStage14<ConceptusPose, ConceptusOpts>({ right: [236, 468], look: { ...LOOK_V2, refineStill: true }, fit: {}, strictAnchors: true, axes: null, site: SITE1, ...spec, steps }, (p, o) => conceptusModel(p, o), false, CONT1);
 }
 
 /** Where the student is on the way down the tube (bottom right, clear of the name columns and the key). */
@@ -417,8 +417,8 @@ const IMPL: Spec = {
     {
       to: { implant: 1 },
       run: [0.04, 0.85],
-      cam: cam(18, 4, 6.4, [0, W - 0.5, 0]),
-      fit: ['mutur-enbrionarioa', 'habiratzea'],
+      cam: cam(6, 3, 5.2, [0, W - 0.43, 0]),
+      fit: false,
       glide: 0.05,
       dim: ['habiratzea', 'trofoblastoa', 'endometrio-epitelioa'],
       names: [

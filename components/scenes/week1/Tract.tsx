@@ -450,7 +450,7 @@ function Sperm({ T, t }: { T: Pt[]; t: number }) {
 }
 
 /** The conceptus as it is at stage time t (the live one, and the frozen milestones of the trail). */
-function conceptusAt(t: number) {
+export function conceptusAt(t: number) {
   const p = piece(P_T, t);
   const f = cleavageFrame(p, 0, 5);
   if (t < 0.24) f.pro.o = 0;

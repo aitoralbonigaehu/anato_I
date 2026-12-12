@@ -57,6 +57,19 @@ const FASCICLES = Array.from({ length: 34 }, (_, i) => {
 /** Surface epithelium: x0, x1, cell width; columnar cells (taller than wide), as in Langman fig. 3-10 C. */
 const EPI = [-400, 1400, 16] as const;
 const EPI_TH = 22;
+// Real paths stay sharp under the camera transform. One compound path per
+// colour keeps the zoomed tissue from adding hundreds of React elements.
+const FIBRES = Array.from({ length: 18 }, (_, j) => {
+  const y = MYO_BOTTOM + 9 + j * 15.6;
+  return `M-380 ${y} ` + Array.from({length: 32}, (_,i) =>
+    `q27 ${(rand(33*j+i)*2-1)*14} 55 ${rand(i*17+j)*4-2}`).join(' ');
+}).join(' ');
+const STROMA = Array.from({length: 480}, (_,i) => {
+  const x = -336 + i%48 * 36 + rand(91+i)*26;
+  const y = MYO_BOTTOM + 12 + Math.floor(i/48)*26.5 + rand(73+i*3)*19;
+  const dy = 6*rand(28+i)-3;
+  return `M${x.toFixed(2)} ${y.toFixed(2)} q5 ${-4+dy} 10 ${2*dy} q-5 ${4-dy} -10 ${-2*dy}Z`;
+}).join(' ');
 /**
  * Wedges of invading trophoblast (day 6): offset from the pole, extra length, sway. Each pushes up
  * between two epithelial cells and its tip only just passes the epithelium's base (Langman fig. 3-10 C):
@@ -89,8 +102,8 @@ export function Implantation({ t }: SceneProps) {
   // Camera: overview → endometrial surface → the contact itself.
   const e = seg(t, 0.2, 0.38);
   const e2 = seg(t, 0.66, 0.74);
-  const zs = lerp(lerp(0.62, 1.75, e), 2.35, e2);
-  const z = zoom(lerp(500, 506, e2), lerp(lerp(300, 540, e), 510, e2), zs, 500, lerp(lerp(320, 300, e), 318, e2));
+  const zs = lerp(lerp(0.55, 1.63, e), 2.07, e2);
+  const z = zoom(lerp(500, 506, e2), lerp(lerp(342, 540, e), 537, e2), zs, 500, lerp(lerp(308, 300, e), 318, e2));
   const u = 1 / zs;
 
   // Blastocyst: approaches, turns its embryonic pole to the wall, touches, flattens, sinks in slightly.
@@ -146,6 +159,11 @@ export function Implantation({ t }: SceneProps) {
     <g>
       <ConceptusDefs id="w1i" />
       <W2Defs />
+      <defs>
+        <linearGradient id="w1-stroma" x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#c77888"/><stop offset=".37" stopColor="#e9a1af"/><stop offset="1" stopColor="#f4cbd0"/>
+        </linearGradient>
+      </defs>
       <g mask="url(#m-slab)">
         <g transform={z.transform}>
           {/* Uterine cavity (lumen) */}
@@ -156,8 +174,9 @@ export function Implantation({ t }: SceneProps) {
 
           {/* Endometrium: the whole layer in the overview; once close, its stroma. */}
           <Part id={close > 0.5 ? 'endometrio-estroma' : 'endometrioa'} quiet={close > 0.5}>
-            <rect x={-400} y={MYO_BOTTOM} width={1800} height={SURF - MYO_BOTTOM} fill="url(#w2-p-stroma)" />
-            <rect x={-400} y={MYO_BOTTOM} width={1800} height={SURF - MYO_BOTTOM} fill="url(#w2-p-stroma2)" />
+            <rect x={-400} y={MYO_BOTTOM} width={1800} height={SURF - MYO_BOTTOM} fill="url(#w1-stroma)" />
+            <path d={FIBRES} fill="none" stroke="#ffe0d6" strokeWidth="1.3" opacity=".45"/>
+            <path d={STROMA} fill="#922e59" opacity=".56"/>
           </Part>
           {/* Basal layer of the endometrium (the layer as a whole stays named in the close-up). */}
           <Part id="endometrioa" quiet>

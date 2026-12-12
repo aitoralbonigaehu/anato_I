@@ -630,6 +630,7 @@ function Stage3DView({ scene, children, orbit = true, axes, continuity, place, h
       proj: view.proj,
       light,
       ao: scene.look?.ao ?? 0,
+      refineStill: scene.look?.refineStill,
       aoRadius: Math.hypot(display.eye[0] - display.target[0], display.eye[1] - display.target[1], display.eye[2] - display.target[2]) * (scene.look?.aoReach ?? 0.04),
       items,
     });

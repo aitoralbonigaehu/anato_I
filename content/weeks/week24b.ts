@@ -1,3 +1,7 @@
+import { GrooveLesson, CupLesson } from '@/components/scenes/begia/DevelopmentLessons';
+import { RetinaLesson, PhotoLesson } from '@/components/scenes/begia/RetinaLessons';
+import { NerveLesson } from '@/components/scenes/begia/NerveLesson';
+import { LensLesson } from '@/components/scenes/begia/LensLesson';
 import type { StageDef } from '@/lib/sim/types';
 import { Cup24, Groove24, Lens24, Nerve24, Photo24, Retina24, S_CUP, S_GROOVE, S_LENS, S_NERVE, S_PHOTO, S_RET } from '@/components/scenes/week24/Eye24b';
 import { src24 } from './week24a';
@@ -23,7 +27,11 @@ export const stages24b: StageDef[] = [
     intro: 'Begia 22. egunean hasten da garatzen: prosentzefalotik bi ildo luzatzen dira alboetara, zabaldu eta ikusmen xixkuak bihurtzen dira. Xixkuen parean, kanpoko ektodermoan, kristalinoaren plakodak lodizten dira; plakodak barnerantz sartzean xixkuek kopa itxura hartzen dute (ikusmen kopak), dientzefaloari pedikuluaz lotuta.',
     duration: 36,
     source: src24('1. Sarrera'),
-    views: [vFore(Groove24)],
+    views: [vFore(Groove24), {
+      ...vFore(GrooveLesson),
+      id: 'bi-aldeak', label: 'Bi aldeak', plane: 'xehetasuna',
+      description: 'Jarraitu bi xixkuei eta ikusi nola loditzen den azaleko ektodermoa.',
+    }],
     beats: [
       {
         at: S_GROOVE[0],
@@ -93,7 +101,12 @@ export const stages24b: StageDef[] = [
     intro: 'Ikusmen kopak bi geruza ditu (kanpokoa eta barnekoa), eta bien artean erretinaren barneko eremua. 5. astean kristalino-xixkua kopa barnean dago. Kopa eta pedikulua behetik irekita daude (ildo koroidea): hortik arteria hialoidea pasatzen da kristalinora. Ildoa 7. astean ixten da.',
     duration: 42,
     source: src24('2. Ikusmen kopa'),
-    views: [vCup(Cup24)],
+    views: [vCup(Cup24), {
+      ...vCup(CupLesson),
+      orientation: undefined,
+      id: 'ildoa', label: 'Ildoaren itxiera', plane: 'xehetasuna',
+      description: 'Biratu kopa eta aztertu beheko ildoa, arteria eta bi geruzak.',
+    }],
     beats: [
       {
         at: S_CUP[0],
@@ -173,7 +186,13 @@ export const stages24b: StageDef[] = [
     intro: 'Kristalinoaren plakoda ikusmen koparantz sartzen da eta ektodermotik askatuta kristalinoaren xixkua eratzen da (5. astea). Atzeko hormako zelulak aurrerantz luzatzen dira (hasierako zuntzak) eta 7. astean xixkua beteta dago: kristalinoa trinkoa da. Zuntz sekundarioak bizitza osoan gehitzen dira; opako bihurtzean, kataratak.',
     duration: 42,
     source: src24('2.1 Kristalinoaren garapena'),
-    views: [vFore(Lens24, 'Kristalinoa 3D')],
+    views: [vFore(Lens24, 'Kristalinoa 3D'), {
+      ...vFore(LensLesson, 'Zuntzen ebakia'),
+      id: 'zuntzen-ebakia',
+      plane: 'xehetasuna',
+      orientation: { left: 'Atzekoa', right: 'Aurrekoa', top: 'Goikoa', bottom: 'Behekoa' },
+      description: 'Kristalinoaren ebakia. Jarraitu plakodaren hondoratzeari, xixkuaren askatzeari eta zuntzen hazkundeari.',
+    }],
     beats: [
       {
         at: S_LENS[0],
@@ -252,7 +271,11 @@ export const stages24b: StageDef[] = [
     intro: 'Koparen kanpoko geruzan pigmentu geruza eratzen da; barneko geruzan, 5. astean, neuroblastoak. Apunteen arabera, 9. astean bi geruzak kontaktu estuan daude. Neuroblastoak bi geruzatan antolatzen dira (kanpokoa eta barnekoa); barnekotik zelula ganglionarrak, haien axoiak ikusmen nerbiora. 3. hilabetean erretina eratuta dago.',
     duration: 49,
     source: src24('3.1 Erretina/betsarea'),
-    views: [vRetina(Retina24)],
+    views: [vRetina(Retina24), {
+      ...vRetina(RetinaLesson),
+      id: 'zelula-geruzak', label: 'Geruzak', plane: 'xehetasuna',
+      description: 'Ikusi erretinako geruzak eta zelula ganglionarren axoiak ebakian.',
+    }],
     beats: [
       {
         at: S_RET[0],
@@ -342,7 +365,11 @@ export const stages24b: StageDef[] = [
     intro: 'Kanpoko neuroblasto geruzatik, 6. hilabetean, foto-hartzaileak sortzen dira: konoak (koloreak, egunez) eta bastoiak (zuri-beltzez, gauez). Argiak erretina zeharkatzen du haietara heltzeko. Informazioa zelula bipolarretara eta hortik zelula ganglionarretara pasatzen da. Kono familia bat galtzean, daltonismoa.',
     duration: 35,
     source: src24('3.1.1 Konoak eta bastoiak'),
-    views: [vRetina(Photo24)],
+    views: [vRetina(Photo24), {
+      ...vRetina(PhotoLesson),
+      id: 'bi-noranzko', label: 'Argia eta seinalea', plane: 'xehetasuna',
+      description: 'Alderatu argiaren bidea eta nerbio-seinalearen noranzkoa erretinan.',
+    }],
     beats: [
       {
         at: S_PHOTO[0],
@@ -415,7 +442,11 @@ export const stages24b: StageDef[] = [
     intro: 'Ikusmen nerbioa pedikuluan eratzen da, zelula ganglionarren axoiak batzean (II. bikote kraneala). Hasieran pedikuluak ildo koroidea eta arteria hialoidea ditu, axoi gutxirekin; axoiak ugaritzean geruzak fusionatu eta nerbioa axoiez betetzen da. Arteria hialoidearen tokitik erretinaren erdiko arteria eta zaina pasatzen dira.',
     duration: 28,
     source: src24('6. Ikusmen nerbioa'),
-    views: [vStalk(Nerve24)],
+    views: [vStalk(Nerve24), {
+      ...vStalk(NerveLesson),
+      id: 'axoi-sortak', label: 'Axoi-sortak', plane: 'xehetasuna',
+      description: 'Pedikuluaren ebakian, jarraitu axoiei eta odol-hodiei.',
+    }],
     beats: [
       {
         at: S_NERVE[0],

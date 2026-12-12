@@ -468,7 +468,8 @@ const specPhoto: StageSpec<RetinaPose, RetinaOpts> = {
       names: [
         { id: 'argi-izpiak', text: 'Argia', sub: 'erretina zeharkatzen du' },
         { id: 'erretina', text: 'Erretina gardena', from: 0.3 },
-        { id: 'bastoiak', text: 'Foto-hartzaileak', sub: 'pigmentu epitelioa ukitzen dute', from: 0.6 },
+        { id: 'konoak', text: 'Konoak', from: 0.45 },
+        { id: 'bastoiak', text: 'Bastoiak', sub: 'pigmentu-epitelioa ukitzen dute', from: 0.6 },
       ],
       note: 'Begiaren aurreko egiturak ez ezik, erretina bera ere gardena izan behar da: argiak erretina zeharkatzen du foto-hartzaileetara heltzeko. Konoen eta bastoien kanpoko segmentuek pigmentu epitelioa ukitzen dute',
       plainNote: 'Begiaren aurreko egiturak ez ezik, erretina bera ere gardena izan behar da: argiak erretina zeharkatzen du foto-hartzaileetara heltzeko',

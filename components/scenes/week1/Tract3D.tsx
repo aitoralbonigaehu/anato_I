@@ -6,6 +6,7 @@ import { link, type Site } from '@/lib/three-d/place';
 import { LOOK_V2 } from '@/lib/three-d/scene';
 import type { At3 } from '@/components/kit/three/Stage3D';
 import { Hud } from './common';
+import { stageOf } from './Tract';
 import { CONT1 } from './Conceptus3D';
 import { C_SCALE, TC, TP0, routeAt, tractModel, type TractOpts, type TractPose } from './tract-model';
 
@@ -48,16 +49,29 @@ const STATIONS: [number, string, string][] = [
   [4.2, '5', '4. eguna'],
   [6, '6', '5,5–6. eguna'],
 ];
-const dayLabel = (d: number) => (d < 0 ? 'obulazioa' : d < 1 ? '0. eguna' : `${Math.floor(d + 0.001)}. eguna`);
-const cells = (d: number) => (d < 0.8 ? '1' : d < 1.25 ? '1→2' : d < 2.2 ? '2–4' : d < 3 ? '8–16' : d < 4 ? '12–16' : d < 4.5 ? '~32' : '58–107');
+// The continuous position interpolates between the teaching milestones.
+// Use the same time bands as the two sections, including during a rewind.
+function milestone(t: number): [string, string] {
+  return t < 0.24 ? ['Obulazioa', ''] : stageOf(t).hud;
+}
+const cells = (t: number) => t < 0.36 ? '1' : t < 0.41 ? '1→2' : t < 0.5 ? '2'
+  : t < 0.56 ? '2→16' : t < 0.62 ? '12–16' : t < 0.74 ? '~32' : '58–107';
 
 /** The stations along the way: small numbers by the route, the current one bright (text above the lines). */
 function Stations({ at, day }: { at: At3; day: number }) {
+  const cell = at(routeAt(day));
+  const edge = at(near(day, [C_SCALE * 1.6, 0, 0]));
+  const radius = Math.max(19, Math.hypot(edge.x-cell.x, edge.y-cell.y) + 6);
   return (
     <g pointerEvents="none" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      {cell.z > 0 && day < 5.45 && <g transform={`translate(${cell.x} ${cell.y})`} fill="none">
+        <circle r={radius} stroke="#25131a" strokeOpacity=".64" strokeWidth={4}/>
+        <circle r={radius} stroke="#ffda91" strokeWidth={1.6} strokeDasharray={`${radius * 1.21} ${radius * 0.361}`} />
+      </g>}
       {STATIONS.map(([d, n, when]) => {
         const q = at(routeAt(d));
         if (!(q.z > 0) || q.x < 20 || q.x > 980 || q.y < 20 || q.y > 620) return null;
+        if (Math.hypot(q.x-cell.x,q.y-40-cell.y) < radius+16) return null;
         const passed = day >= d - 0.05;
         const now = Math.abs(day - d) < 0.35;
         return (
@@ -200,17 +214,20 @@ const TRACT: Spec = {
       note: 'Habiratzea endometrioan, normalean umetokiaren atzeko (edo aurreko) paretan',
     },
   ],
-  over: (_t, at, pose) => (
-    <>
-      <Stations at={at} day={pose.day} />
-      {/* The day counter starts with the route (the overview's left name column runs down to the foot). */}
-      {pose.day > -0.98 && <Hud value={dayLabel(pose.day)} unit="" caption="Ibilbidea" second={['Zelulak', cells(pose.day), '']} />}
-    </>
-  ),
+  over: (t, at, pose) => {
+    if (pose.day <= -0.98) return null;
+    const [value, unit] = milestone(t);
+    return (
+      <>
+        <Stations at={at} day={pose.day} />
+        <Hud value={value} unit={unit} caption="Ibilbidea" second={['Zelulak', cells(t), '']} />
+      </>
+    );
+  },
 };
 
 const Route = poseStage14<TractPose, TractOpts>(
-  { right: [236, 468], look: LOOK_V2, fit: {}, strictAnchors: true, axes: null, site: SITE_T, ...TRACT },
+  { right: [236, 468], look: { ...LOOK_V2, refineStill: true }, fit: {}, strictAnchors: true, axes: null, site: SITE_T, ...TRACT },
   (p, o) => tractModel(p, o),
   false,
   CONT1,
@@ -218,6 +235,6 @@ const Route = poseStage14<TractPose, TractOpts>(
 export const Tract3D = Object.assign(Route, {
   modelAge(t: number) {
     const { day } = poseAt(Route.spec as Spec, t).pose;
-    return day <= -0.98 ? null : day < 0 ? 'Obulazioa' : dayLabel(day);
+    return day <= -0.98 ? null : milestone(t).join('');
   },
 });

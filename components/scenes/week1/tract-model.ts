@@ -39,7 +39,7 @@ export interface TractOpts {
 
 export const TC = {
   peri: C.perimetrium,
-  myo: C.myometrium,
+  myo: '#db807a',
   endo: C.stroma,
   cavity: '#f2c6cf',
   tube: '#e8889c',
@@ -67,82 +67,56 @@ const Z: V3 = [0, 0, 1];
 
 // ———————————————————————————— the uterus: an outline inflated into a body, cut by z = 0 ————————————————————————————
 
-/** The uterus's middle (the cut's polar centre). */
+/** Origin of the coronal section. */
 export const UC: V3 = [-2.3, -0.3, 0];
 /** Half its front-to-back thickness, and the cavity's (a slit front to back). */
 const DEPTH = 0.95;
 const CAV_D = 0.22;
 
-const half = (pts: [number, number][]): [number, number][] => [...pts, ...pts.slice(1, -1).reverse().map(([x, y]) => [-x, y] as [number, number])];
-/** The outline (right half from the top round to the bottom, mirrored): fundus dome, cornua, body, isthmus, cervix. */
-const OUTLINE = half([[0, 1.78], [0.62, 1.72], [1.08, 1.56], [1.32, 1.3], [1.28, 0.86], [1.1, 0.1], [0.84, -0.7], [0.62, -1.32], [0.56, -1.66], [0.6, -2.3], [0.46, -2.72], [0, -2.82]]);
-/** The cavity: a triangle under the fundus down to the internal os, then the narrow cervical canal. */
-const CAVITY = half([[0, 0.9], [0.42, 0.95], [0.8, 1.02], [0.62, 0.45], [0.36, -0.4], [0.13, -1.22], [0.085, -1.4], [0.095, -2.2], [0.07, -2.6], [0, -2.7]]);
-
-/** The outline's radius round the centre by angle, sampled finely (rays from the centre to the polygon). */
-function polar(poly: [number, number][], n = 720): Float64Array {
-  const out = new Float64Array(n);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const dx = Math.cos(a), dy = Math.sin(a);
-    let best = Infinity;
-    for (let k = 0; k < poly.length; k++) {
-      const [x1, y1] = poly[k];
-      const [x2, y2] = poly[(k + 1) % poly.length];
-      const ex = x2 - x1, ey = y2 - y1;
-      const den = dx * ey - dy * ex;
-      if (Math.abs(den) < 1e-9) continue;
-      const t = (x1 * ey - y1 * ex) / den;
-      const u = (x1 * dy - y1 * dx) / den;
-      if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
-    }
-    out[i] = best === Infinity ? 0 : best;
-  }
-  return out;
-}
-const R_UT = polar(OUTLINE);
-const R_CAV = polar(CAVITY);
-const at = (tab: Float64Array, a: number) => {
-  const n = tab.length;
-  const f = (((a / (Math.PI * 2)) % 1) + 1) % 1 * n;
-  const i = Math.floor(f) % n;
-  const k = f - Math.floor(f);
-  return tab[i] * (1 - k) + tab[(i + 1) % n] * k;
-};
-const rU = (a: number) => at(R_UT, a);
-const rC = (a: number) => at(R_CAV, a);
-/** The endometrium's outer edge: a layer round the cavity, never into the outer wall. */
-const rE = (a: number) => Math.min(rC(a) + 0.24, rU(a) * 0.82);
-const dirA = (a: number): V3 => [Math.cos(a), Math.sin(a), 0];
-/** Where on the cut the regions of the uterus change (local y): the fundus above the cornua, the cervix below the isthmus. */
+// Match points along the tissue itself. A fan of rays from the centre
+// undersampled the narrow canal and formed a sharp crease in the cavity.
 const Y_FUNDUS = 1.0;
 const Y_CERVIX = -1.5;
-const regionOf = (y: number) => (y > Y_FUNDUS ? 'umetokiaren-fundusa' : y < Y_CERVIX ? 'umetokiaren-lepoa' : 'umetokiaren-gorputza');
+const STEPS = 144;
+const profile = (keys: [number, number][]) =>
+  curve3(keys.map(([x, y]): V3 => [x, y, 0]), STEPS + 1);
+const outer = profile([[0,1.8],[0.61,1.74],[1.09,1.56],[1.3,1.32],[1.32,0.94],[1.12,0.1],
+  [0.83,-0.75],[0.61,-1.34],[0.56,-1.67],[0.6,-2.16],[0.56,-2.52],[0.37,-2.71],[0,-2.78]]);
+const lining = profile([[0,1.04],[0.34,1.032],[0.65,1.02],[0.79,0.99],[0.68,0.68],[0.42,0.05],
+  [0.21,-0.65],[0.092,-1.24],[0.077,-1.6],[0.108,-2.12],[0.086,-2.47],[0.08,-2.61],[0,-2.66]]);
+const inner = profile([[0,1.18],[0.42,1.19],[0.78,1.21],[1.015,1.1],[0.924,0.72],[0.68,0.06],
+  [0.44,-0.62],[0.245,-1.25],[0.158,-1.6],[0.184,-2.12],[0.15,-2.47],[0.138,-2.64],[0,-2.69]]);
+const serosa = outer.map((p,i) => mix3(p,inner[i],0.085));
+const bandPoint = (side: number, i: number, from: V3[], to: V3[], v: number, z: number): V3 => {
+  const [x,y] = mix3(from[i],to[i],v);
+  return add(UC,[side*x,y,z]);
+};
+const ring = (key: string, from: V3[], to: V3[], lift: number) =>
+  cachedMesh(key, [], () => merge([-1,1].map(side => grid(STEPS,6,(u,v) =>
+    bandPoint(side,Math.round(STEPS*u),from,to,v,lift*Math.sin(Math.PI*v)),add(UC,[0,0,10])))));
 
-const NA = 240;
-/** A band of the cut between two radii (by angle), a little in front of the plane so the layers keep their order. */
-const ring = (key: string, r0: (a: number) => number, r1: (a: number) => number, z: number) =>
-  cachedMesh(key, [], () => grid(NA, 2, (u, v) => {
-    const a = u * Math.PI * 2;
-    return add(UC, add(mul(dirA(a), lerp(r0(a), r1(a), v)), [0, 0, z]));
-  }, add(UC, [0, 0, 10])));
-/** The back of the body: the outline inflated behind the cut. */
-const dome = () => cachedMesh('w1t-dome', [], () => grid(NA, 18, (u, v) => {
-  const a = u * Math.PI * 2;
-  const s = Math.sin((v * Math.PI) / 2);
-  return add(UC, [Math.cos(a) * s * rU(a), Math.sin(a) * s * rU(a), -DEPTH * Math.sqrt(Math.max(0, 1 - s * s))]);
-}, add(UC, [0, 0, -10])));
-/** The cavity's back wall (the posterior wall's endometrium, seen from the front). */
-const cavityBack = () => cachedMesh('w1t-cav', [], () => grid(NA, 10, (u, v) => {
-  const a = u * Math.PI * 2;
-  const s = Math.sin((v * Math.PI) / 2);
-  return add(UC, [Math.cos(a) * s * rC(a), Math.sin(a) * s * rC(a), -CAV_D * Math.sqrt(Math.max(0, 1 - s * s))]);
-}, add(UC, [0, 0, 10])));
-/** The cavity's back wall depth at a point of the cut (local x, y): where a blastocyst lies on it. */
+// The posterior wall is a series of elliptical cross sections. The two
+// cornua arch slightly above the midline, so lower the centre of the roof.
+function backPoint(edge: V3[], i: number, a: number): V3 {
+  const [w,y] = edge[i];
+  const d = Math.sin(a);
+  const hollow = edge === lining;
+  const depth = hollow ? Math.min(CAV_D,w*0.68) : Math.min(DEPTH,w);
+  const roof = hollow ? ss(0.65,1.04,y) * Math.min(0.12,w*0.18) : 0;
+  return [w*Math.cos(a),y-roof*d*d,-depth*d];
+}
+const back = (key: string, edge: V3[], facing: number) => cachedMesh(key,[],() =>
+  grid(STEPS,32,(u,v) => add(UC,backPoint(edge,Math.round(u*STEPS),v*Math.PI)),add(UC,[0,0,facing])));
+const dome = () => back('w1t-dome',outer,-10);
+const cavityBack = () => back('w1t-cav',lining,10);
 export function cavityWallZ(x: number, y: number) {
-  const a = Math.atan2(y, x);
-  const s = Math.min(1, Math.hypot(x, y) / Math.max(1e-3, rC(a)));
-  return -CAV_D * Math.sqrt(Math.max(0, 1 - s * s));
+  for (let i=1;i<lining.length;i++) {
+    const [w0,y0]=lining[i-1], [w1,y1]=lining[i];
+    if (y0 < y || y1 > y) continue;
+    const w=lerp(w0,w1,(y0-y)/(y0-y1));
+    return -Math.min(CAV_D,w*0.68)*Math.sqrt(Math.max(0,1-(x/w)**2));
+  }
+  return 0;
 }
 
 /** One mesh split into the three regions of the uterus (by each triangle's height). */
@@ -225,7 +199,7 @@ function halfTube(key: string, u0: number, u1: number): Mesh {
     const strip = (side: number) =>
       grid(n, 1, (f, v) => {
         const { p, N, u } = P(f);
-        return add(p, add(mul(N, side * lerp(rIn(u), rOut(u), v)), [0, 0, 0.004]));
+        return add(p, add(mul(N, side * lerp(rIn(u), rOut(u), v)), [0, 0, u < U_ISTH ? 0.032 : 0.004]));
       }, add(P(0.5).p, [0, 0, 10]));
     return merge([wall(rOut, -10), wall(rIn, 10), strip(1), strip(-1)]);
   });
@@ -237,7 +211,7 @@ const channel = () => cachedMesh('w1t-channel', [], () => {
     const g = f * i1;
     const i = Math.min(LINE.length - 2, Math.floor(g));
     const p = mix3(LINE[i], LINE[i + 1], g - i);
-    return add(p, add(mul(normalAt(i), lerp(-1, 1, v) * rIn(ARC[i])), [0, 0, 0.006]));
+    return add(p, add(mul(normalAt(i), lerp(-1, 1, v) * rIn(ARC[i])), [0, 0, 0.033]));
   }, [0, 0, 10]);
 });
 
@@ -292,13 +266,20 @@ const ROUTE: RouteKey[] = [
   [2, 0.43, null],
   [3, 0.27, null],
   [3.7, 0.06, null],
+  [3.82, 0, null],
+  [3.9, null, add(UC, [0.69, 0.895, 0.062])],
   [4, null, add(UC, [0.6, 0.78, -0.04])],
   [4.5, null, add(UC, [0.42, 0.42, -0.06])],
   [5, null, add(UC, [0.26, 0.16, -0.08])],
   [5.5, null, add(UC, [0.2, 0.05, cavityWallZ(0.2, 0.05) + 0.06])],
   [6, null, add(UC, [0.2, 0.05, cavityWallZ(0.2, 0.05) + 0.034])],
 ];
-/** Where the conceptus is on a day (along the tube's centre line while it is in the tube). */
+// The channel is drawn on the cut face at z = 0.033. Lift the centre in
+// the opened segment until the morula has cleared the uterine ostium.
+function openedTubeAt(u: number): V3 {
+  return add(tubeAt(u), [0, 0, 0.066 * (1 - ss(U_ISTH, U_ISTH + 0.035, u))]);
+}
+
 export function routeAt(day: number): V3 {
   const d = Math.max(ROUTE[0][0], Math.min(ROUTE[ROUTE.length - 1][0], day));
   let i = 1;
@@ -306,8 +287,8 @@ export function routeAt(day: number): V3 {
   const [d0, u0, p0] = ROUTE[i - 1];
   const [d1, u1, p1] = ROUTE[i];
   const k = ss(0, 1, (d - d0) / (d1 - d0));
-  if (u0 != null && u1 != null) return tubeAt(lerp(u0, u1, k));
-  return mix3(p0 ?? tubeAt(u0!), p1 ?? tubeAt(u1!), k);
+  if (u0 != null && u1 != null) return openedTubeAt(lerp(u0, u1, k));
+  return mix3(p0 ?? openedTubeAt(u0!), p1 ?? openedTubeAt(u1!), k);
 }
 
 /** The conceptus's pose by day (the same numbers the next stages use). */
@@ -348,7 +329,7 @@ export const C_SCALE = 0.052;
 
 // ———————————————————————————— the model ————————————————————————————
 
-const UNIT = () => cachedMesh('w1t-unit', [], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 16, sides: 22 }));
+const UNIT = () => cachedMesh('w1t-unit', [], () => blob({ center: [0, 0, 0], radii: [1, 1, 1], rings: 26, sides: 36 }));
 const placed = (c: V3, r: V3, axes: readonly [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]): M4 => {
   const m = identity();
   for (let k = 0; k < 3; k++) {
@@ -370,37 +351,61 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
 
   // ———— the uterus ————
   const D = byRegion(dome());
-  for (const [rid, m] of Object.entries(D)) items.push({ key: `ut-back-${rid}`, id: rid, groups: ['umetokia'], mesh: m, color: TC.peri, deep: darker(TC.peri, 0.5), tissue: 'membrane', ground: true });
+  for (const [rid, m] of Object.entries(D)) items.push({ key: `ut-back-${rid}`, id: rid, groups: ['umetokia'], mesh: m, color: TC.peri, deep: darker(TC.peri, 0.5), tissue: 'membrane', outline: false });
   const rings: [string, Mesh, string, string, 'membrane' | 'muscle' | 'mesenchyme'][] = [
-    ['perimetrioa', ring('w1t-peri', (a) => rU(a) * 0.955, rU, 0), TC.peri, darker(TC.peri, 0.45), 'membrane'],
-    ['miometrioa', ring('w1t-myo', rE, (a) => rU(a) * 0.955, 0.001), TC.myo, darker(TC.myo, 0.5), 'muscle'],
-    ['endometrioa', ring('w1t-endo', rC, rE, 0.002), TC.endo, darker(TC.endo, 0.5), 'mesenchyme'],
+    ['perimetrioa', ring('w1t-peri', serosa, outer, 0.008), TC.peri, darker(TC.peri, 0.45), 'membrane'],
+    ['miometrioa', ring('w1t-myo', inner, serosa, 0.028), TC.myo, darker(TC.myo, 0.5), 'muscle'],
+    ['endometrioa', ring('w1t-endo', lining, inner, 0.018), TC.endo, darker(TC.endo, 0.5), 'mesenchyme'],
   ];
   for (const [id, mesh, color, deep, tissue] of rings) {
-    for (const [rid, m] of Object.entries(byRegion(mesh))) items.push({ key: `ut-${id}-${rid}`, id, groups: [rid, 'umetokia'], mesh: m, color, deep, tissue, ground: id !== 'endometrioa' });
+    for (const [rid, m] of Object.entries(byRegion(mesh))) items.push({ key: `ut-${id}-${rid}`, id, groups: [rid, 'umetokia'], mesh: m, color, deep, tissue, ground: id !== 'endometrioa', outline: false });
   }
-  items.push({ key: 'ut-cavity', id: 'umetoki-barrunbea', groups: ['endometrioa'], mesh: cavityBack(), color: TC.cavity, deep: darker(TC.cavity, 0.5), tissue: 'epithelium' });
+  items.push({ key: 'ut-cavity', id: 'umetoki-barrunbea', groups: ['endometrioa'], mesh: cavityBack(), color: '#c27b90', deep: '#542940', tissue: 'epithelium', outline: false });
+  // Corkscrew glands terminate inside the lining, short of the muscle.
+  const glands = cachedMesh('w1t-glandular-wall', [], () => merge([-1,1].flatMap(side =>
+    Array.from({length: 24}, (_,j) => {
+      const i = 2 + j * 4;
+      if (side > 0 && i >= 27 && i <= 42) return null;
+      const path = Array.from({length: 17},(_,k): V3 => {
+        const v = k/20;
+        const p = bandPoint(side,i,lining,inner,v,0.008 + 0.018*Math.sin(Math.PI*v));
+        const tangent = norm(sub(lining[i+1],lining[i-1]));
+        const wave = v*0.024*Math.sin(k*0.9+j);
+        return add(p,[side*tangent[0]*wave,tangent[1]*wave,0]);
+      });
+      return tubeParts(path,{radius: u => 0.008 + u*0.004, sides: 6, ref: Z, capEnd: true}).mesh;
+    }).filter((mesh): mesh is Mesh => mesh !== null))));
+  items.push({key: 'glands', id: 'umetoki-guruina', groups: ['endometrioa'], mesh: glands, color: '#ffe1cc', deep: '#9e5263', outline: false});
+  pts['umetoki-guruina'] = bandPoint(-1,58,lining,inner,0.43,0.036);
   // The interstitial part shows as a channel through the wall's cut.
-  items.push({ key: 'tube-channel', id: 'atal-interstiziala', groups: ['umetoki-tronpa'], mesh: channel(), color: TC.mucosa, deep: darker(TC.mucosa, 0.5), tissue: 'epithelium', outline: false });
+  items.push({ key: 'tube-channel', id: 'atal-interstiziala', groups: ['umetoki-tronpa'], mesh: channel(), color: '#b46577', deep: '#762e4d', tissue: 'epithelium', outline: false });
   // The ovarian ligament (unnamed context): ovary to the uterus's side under the tube.
   const lig = cachedMesh('w1t-lig', [], () => tubeParts(curve3([add(OVARY_C, [-0.8, 0.05, 0]), [0.0, -0.1, -0.25], add(UC, [1.05, 0.25, -0.35])], 24), { radius: () => 0.06, ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }).mesh);
-  items.push({ key: 'ligament', mesh: lig, color: TC.ligament, deep: darker(TC.ligament, 0.5), tissue: 'membrane', ground: true });
+  items.push({ key: 'ligament', mesh: lig, color: TC.ligament, deep: darker(TC.ligament, 0.5), tissue: 'membrane', outline: false });
 
-  // Name points on the cut (right side), the regions on the myometrium, the cavity's middle.
-  const onCut = (a: number, r: number, z = 0.008): V3 => add(UC, add(mul(dirA(a), r), [0, 0, z]));
-  pts['perimetrioa'] = onCut(-0.12, rU(-0.12) * 0.978);
-  pts['miometrioa'] = onCut(-0.25, lerp(rE(-0.25), rU(-0.25) * 0.955, 0.5));
-  // On the cavity's right side; beside the blastocyst once it is in the cavity (the close-ups frame only that).
-  pts['endometrioa'] = day >= 5 ? onCut(0.05, lerp(rC(0.05), rE(0.05), 0.55)) : onCut(-0.5, lerp(rC(-0.5), rE(-0.5), 0.55));
-  pts['umetokiaren-fundusa'] = onCut(Math.PI / 2 + 0.25, lerp(rE(Math.PI / 2 + 0.25), rU(Math.PI / 2 + 0.25), 0.5));
-  pts['umetokiaren-gorputza'] = onCut(Math.PI - 0.35, lerp(rE(Math.PI - 0.35), rU(Math.PI - 0.35), 0.55));
-  pts['umetokiaren-lepoa'] = onCut(-Math.PI / 2 - 0.12, lerp(rC(-Math.PI / 2 - 0.12), rU(-Math.PI / 2 - 0.12), 0.6));
+  // Name points on the cut (left side), the regions on the myometrium, the cavity's middle.
+  pts['perimetrioa'] = bandPoint(-1,62,serosa,outer,0.45,0.01);
+  pts['miometrioa'] = bandPoint(-1,74,inner,serosa,0.48,0.03);
+  pts['endometrioa'] = bandPoint(day >= 5 ? 1 : -1,day >= 5 ? 60 : 66,lining,inner,0.55,0.02);
+  pts['umetokiaren-fundusa'] = bandPoint(-1,15,inner,serosa,0.53,0.03);
+  pts['umetokiaren-gorputza'] = bandPoint(-1,55,inner,serosa,0.55,0.03);
+  pts['umetokiaren-lepoa'] = bandPoint(-1,110,inner,serosa,0.6,0.03);
   pts['umetoki-barrunbea'] = add(UC, [-0.32, 0.45, cavityWallZ(-0.32, 0.45) + 0.01]);
 
   // ———— the tube ————
   const parts: [string, number, number][] = [['atal-interstiziala', 0, U_ISTH], ['istmoa', U_ISTH, U_AMP], ['anpulua', U_AMP, U_INF], ['infundibulua', U_INF, 1]];
-  for (const [id, u0, u1] of parts) items.push({ key: `tube-${id}`, id, groups: ['umetoki-tronpa'], mesh: halfTube(`w1t-${id}`, u0, u1), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium' });
-  items.push({ key: 'fimbriae', id: 'finbriak', groups: ['umetoki-tronpa'], mesh: fimbriae(ovul), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium' });
+  for (const [id, u0, u1] of parts) items.push({ key: `tube-${id}`, id, groups: ['umetoki-tronpa'], mesh: halfTube(`w1t-${id}`, u0, u1), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium', outline: false });
+  items.push({ key: 'fimbriae', id: 'finbriak', groups: ['umetoki-tronpa'], mesh: fimbriae(ovul), color: TC.tube, deep: darker(TC.tube, 0.5), tissue: 'epithelium', outline: false });
+  const folds = cachedMesh('w1t-folds', [], () => merge([-1,1].flatMap(side =>
+    [0.35,0.82].map(angle => {
+      const path = LINE.slice(idx(U_ISTH)).map((p,j) => {
+        const i = j + idx(U_ISTH), a = angle + 0.07*Math.sin(0.6*i);
+        const r = 0.93*rIn(ARC[i]);
+        return add(p,add(mul(normalAt(i),side*r*Math.cos(a)),mul(Z,-r*Math.sin(a))));
+      });
+      return tubeParts(path,{radius: u => 0.008 + 0.009*u, sides: 7, ref: Z}).mesh;
+    }))));
+  items.push({key:'folds', id:'umetoki-tronpa', mesh:folds, color:'#f8a6ac', deep:'#8d3851', outline:false});
   const onStrip = (u: number, side: number): V3 => {
     const i = idx(u);
     return add(tubeAt(u), add(mul(normalAt(i), side * (rIn(u) + rOut(u)) / 2), [0, 0, 0.01]));
@@ -420,7 +425,7 @@ export function tractModel(pose: TractPose, o: TractOpts = {}) {
 
   // ———— the ovary: whole, small follicles on it, the mature one facing the fimbriae ————
   const unit = UNIT();
-  items.push({ key: 'ovary', id: 'obulutegia', mesh: unit, matrix: placed(OVARY_C, OVARY_R), color: TC.ovary, deep: darker(TC.ovary, 0.5), tissue: 'mesenchyme' });
+  items.push({ key: 'ovary', id: 'obulutegia', mesh: unit, matrix: placed(OVARY_C, OVARY_R), color: TC.ovary, deep: darker(TC.ovary, 0.5), tissue: 'mesenchyme', outline:false });
   SMALL_FOLLICLES.forEach((f, k) => items.push({ key: `fol-${k}`, id: 'obulutegia', mesh: unit, matrix: placed(onOvary(f.d, 0.96), [f.r, f.r, f.r]), color: mixHex(TC.follicle, TC.ovary, 0.35), deep: darker(TC.follicle, 0.5), tissue: 'mesenchyme', outline: false }));
   const burst = ss(0.35, 0.7, ovul);
   const luteum = ss(0.6, 1, ovul);

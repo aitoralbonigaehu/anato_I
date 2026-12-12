@@ -604,7 +604,7 @@ function layerBox(key: string, y0: (x: number, z: number) => number, y1: (x: num
   return cachedMesh(key, deps, () =>
     merge([
       // The cut face (towards the viewer).
-      grid(48, 4, (u, v) => {
+      grid(144, 3, (u, v) => {
         const x = lerp(-WX, WX, u);
         return [x, lerp(y0(x, 0), y1(x, 0), v), 0];
       }, [0, WALL_Y + 1, 10]),
@@ -625,7 +625,7 @@ function layerBox(key: string, y0: (x: number, z: number) => number, y1: (x: num
 }
 
 /** A surface of the block (the epithelium below, the perimetrium on top). */
-function sheetY(key: string, y: (x: number, z: number) => number, facing: V3, deps: readonly number[], nu = 64, nv = 40) {
+function sheetY(key: string, y: (x: number, z: number) => number, facing: V3, deps: readonly number[], nu = 144, nv = 40) {
   return cachedMesh(key, deps, () => grid(nu, nv, (u, v) => {
     const x = lerp(-WX, WX, u), z = lerp(WZ, 0, v);
     return [x, y(x, z), z];
@@ -644,7 +644,7 @@ const ARTERIES = [-3.05, -0.85, 0.95, 3.05].map((x0, i) =>
   curve3(
     Array.from({ length: 16 }, (_, k): V3 => {
       const u = k / 15;
-      return [x0 + 0.2 * Math.sin(u * 14 + i), WALL_Y + ENDO + MYO * 0.35 - u * (ENDO + MYO * 0.35 - 0.35), -0.03 + 0.0 * Math.cos(u * 14 + i)];
+      return [x0 + 0.16 * Math.sin(u * 14 + i), WALL_Y + ENDO + MYO * 0.35 - u * (ENDO + MYO * 0.35 - 0.35), -0.006 + 0.028 * Math.cos(u * 14 + i)];
     }),
     60,
   ),
@@ -800,7 +800,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
           // Keep the nucleus in the depth pass. Two transparent objects with
           // the same centre sort inconsistently when the learner orbits them.
           sphereItem(`blast-nucleus-${n}-${j}-${i}`, 'blastomeroak', morula ? ['morula'] : [], c, r * 0.29 * Math.sqrt(amount * translucency), AX,
-            '#925575', '#401a38', { mesh: coarse, calm: true, outline: false });
+            '#c68faf', '#633551', { mesh: coarse, calm: true, outline: false });
         };
         if (n > 0) nucleus(p, G.r, 1 - ss(0, 0.25, e), 0);
         if (K && e > 0.68) for (const k of [0, 1]) {
@@ -812,7 +812,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
           key: `furrow-${n}-${j}`, id: 'blastomeroak', groups: ['kontzeptua'],
           mesh: dividingCell(n, j, e), matrix: placeM(at([0, 0, 0]), AX, [1, 1, 1]),
           color: CC.cell, deep: CC.cellDeep, tissue: 'epithelium',
-          opacity: 1 - translucency * 0.31, thin: 0.35, calm: true,
+          opacity: 1 - translucency * 0.43, thin: 0.35, calm: true,
         });
         return;
       }
@@ -850,7 +850,7 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
             compact * (previous ? 1 - ss(0, 0.35, e) : forming), forming);
           continue;
         }
-        const shellOpacity = isZyg ? lerp(1, 0.7, clamp01(pose.pronuclei)) : 1 - 0.31 * translucency;
+        const shellOpacity = isZyg ? lerp(1, 0.7, clamp01(pose.pronuclei)) : 1 - 0.43 * translucency;
         const surface: Partial<Item3> = shellOpacity < 1 ? { opacity: shellOpacity, thin: 0.35, calm: true } : {};
         if (generation >= 1 && generation <= 3) {
           surface.mesh = packedCell(generation, idx);
@@ -1139,9 +1139,12 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     const S = opening ?? shell('w1-zona', ZONA_OUT, ZONA_IN, zc, null, 0, true);
     // Let the opening reach the widest section before pulling the remnant clear.
     const dx = opening ? -0.42 * ss(0.62, 0.86, loss) : 0;
-    const fz = Math.max(clamp01(pose.sperm), 0.64 * (1 - ss(4, 5, gen)) * (1 - ck));
-    const zo = 0.34 * ss(0, 0.14, zonaK);
-    const zcol = mixHex(CC.zona, CC.zonaFert, fz);
+    const fz = clamp01(pose.sperm);
+    // Keep the coat detectable at its silhouette without tinting every
+    // nucleus through two overlapping translucent surfaces.
+    const clearCoat = (1 - ss(3, 4, gen)) * (1 - ck) * (1 - fz);
+    const zo = lerp(0.34, 0.17, clearCoat) * ss(0, 0.14, zonaK);
+    const zcol = mixHex(mixHex(CC.zona, '#dbadbf', clearCoat), CC.zonaFert, fz);
     const base = { id: 'mintz-peluzidoa', groups: ['kontzeptua'], matrix: placeM([dx, cy, 0], AX, [1, 1, 1]), color: zcol, deep: darker(zcol, 0.45), tissue: 'membrane' as const, thin: 0.6, outline: zonaK > 0.14, calm: fz > 0.5 };
     items.push({ key: 'zona-out', mesh: S.outer, ...base, opacity: lerp(zo, 0.42, fz) * fade('mintz-peluzidoa') });
     items.push({ key: 'zona-in', mesh: S.inner, ...base, opacity: lerp(zo * 0.6, 0.3, fz) * fade('mintz-peluzidoa'), outline: false });
@@ -1205,10 +1208,31 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     const mY = () => WALL_Y + ENDO;
     const pY = () => WALL_Y + ENDO + MYO;
     const tY = () => WALL_Y + ENDO + MYO + PERI;
-    const base = (key: string, id: string, groups: string[] | undefined, mesh: Mesh, color: string, deep: string, extra: Partial<Item3> = {}): Item3 => ({ key, id, groups, mesh, color, deep, tissue: 'mesenchyme', opacity: wall, ...extra });
+    const base = (key: string, id: string, groups: string[] | undefined, mesh: Mesh, color: string, deep: string, extra: Partial<Item3> = {}): Item3 => ({ key, id, groups, mesh, color, deep, tissue: 'mesenchyme', outline: false, opacity: wall, ...extra });
     const epiG = implant > 0.05 ? ['endometrioa', 'habiratzea'] : ['endometrioa'];
     items.push(base('w-epi-surf', 'endometrio-epitelioa', epiG, sheetY('w1-epi', sY, [0, -10, 0], [im]), CC.epith, darker(CC.epith, 0.5), { tissue: 'epithelium' }));
     items.push(base('w-epi-face', 'endometrio-epitelioa', epiG, layerBox('w1-epi-box', sY, eY, [im]), mixHex(CC.epith, '#ffffff', 0.1), darker(CC.epith, 0.5), { tissue: 'epithelium' }));
+    // Both sides of the contact share the same landmarks. Moving the maternal
+    // cells apart reveals the invading cells at the cut, even facing straight on.
+    const sites = [-0.32, 0, 0.32];
+    for (const nuclei of [false, true]) {
+      const key = nuclei ? 'w-nuclei' : 'w-columns';
+      const strip = cachedMesh(key, [im], () => merge(Array.from({ length: 110 }, (_, j) => {
+        const x = (j - 54.5) * 0.08;
+        const gap = sites.reduce((sum, centre) => sum + Math.sign(x - centre) * Math.max(0, 1 - Math.abs(x - centre) / 0.16), 0);
+        const shifted = x + 0.049 * gap * im;
+        return blob({ center: [shifted, sY(shifted, 0) + EPI * 0.53, nuclei ? 0.029 : 0],
+          radii: nuclei ? [0.015, 0.024, 0.01] : [0.039, 0.059, 0.032], rings: 6, sides: 10 });
+      })));
+      items.push(base(key, 'endometrio-epitelioa', epiG, strip, nuclei ? '#953665' : '#f6a4ad', nuclei ? '#502342' : '#ba5969'));
+    }
+    if (im > 0) {
+      const tips = cachedMesh('w-contact', [im], () => merge(sites.map((x, i) => {
+        const reach = im * (i === 1 ? 0.157 : 0.127);
+        return blob({ center: [x, sY(x, 0) - 0.057 + reach / 2, 0.019], radii: [0.049, 0.073 + reach / 2, 0.039], rings: 10, sides: 16 });
+      })));
+      items.push(base('w-contact', 'trofoblastoa', ['habiratzea', 'mutur-enbrionarioa', 'blastozistoa'], tips, cellColour(true), cellDeep(true), { opacity: wall * im }));
+    }
     items.push(base('w-stroma', 'endometrio-estroma', ['endometrioa'], layerBox('w1-stroma', eY, mY, [im]), CC.stromaCut, darker(CC.stroma, 0.5), { ground: true }));
     items.push(base('w-myo', 'miometrioa', undefined, layerBox('w1-myo', mY, pY, []), CC.myo, darker(CC.myo, 0.5), { ground: true, tissue: 'muscle' }));
     items.push(base('w-peri', 'perimetrioa', undefined, layerBox('w1-peri', pY, tY, []), CC.peri, darker(CC.peri, 0.45), { ground: true, tissue: 'membrane' }));
@@ -1230,7 +1254,8 @@ export function conceptusModel(pose: ConceptusPose, o: ConceptusOpts = {}) {
     pts['umetoki-guruina'] = GLANDS[3][24];
     pts['amaren-odol-hodiak'] = ARTERIES[2][36];
     pts['umetoki-barrunbea'] = [-3.2, WALL_Y - 1.6, -0.2];
-    pts['habiratzea'] = [0.32, surfaceY(0.32, 0, im) + 0.02, 0.004];
+    pts['habiratzea'] = [0.32, surfaceY(0.32, 0, im) + 0.045 * im, 0.055];
+    if (im > 0.15) pts['trofoblastoa'] = [0, sY(0, 0) - 0.057 + 0.0785 * im, 0.058];
   }
   return { items, pts };
 }

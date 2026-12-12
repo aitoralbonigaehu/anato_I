@@ -1,4 +1,9 @@
+import { UveaLesson, CiliaryLesson } from '@/components/scenes/begia/FocusLessons';
+import { ScleraLesson, HyaloidLesson, CorneaLesson, LidLesson } from '@/components/scenes/begia/WallLessons';
 import type { StageDef } from '@/lib/sim/types';
+import { GlobeLesson } from '@/components/scenes/begia/GlobeLesson';
+import { IrisLesson } from '@/components/scenes/begia/IrisLesson';
+import { ChamberLesson } from '@/components/scenes/begia/ChamberLesson';
 import {
   Chambers24,
   Ciliary24,
@@ -42,7 +47,13 @@ export const stages24a: StageDef[] = [
     intro: 'Begiak hiru geruza ditu: erretina (barruan), koroidea (tartekoa) eta esklerotika (kanpokoa, gogorrena). Argia erretinara heltzeko aurreko egitura guztiak gardenak dira; esklerotikaren aurreko atal gardena kornea da. Atalek jatorri ezberdinak dituzte: azaleko ektodermoa, dientzefaloko neuroektodermoa, gandor neuraleko zelulak eta mesodermo paraxiala.',
     duration: 36,
     source: src24('1. Sarrera'),
-    views: [vGlobe(Intro24)],
+    views: [vGlobe(Intro24), {
+      ...vGlobe(GlobeLesson),
+      id: 'begia-ebakia',
+      label: 'Geruzen ebakia',
+      plane: 'xehetasuna',
+      description: 'Begi helduaren 3D ebakia: hiru geruzak eta argiaren bidea, korneatik erretinaraino.',
+    }],
     beats: [
       {
         at: S_INTRO[0],
@@ -122,7 +133,12 @@ export const stages24a: StageDef[] = [
     intro: 'Ubea begiaren tarteko geruza da: atzeko zazpi zortzirenak koroidea dira, eta aurrean gorputz ziliarra eta irisa. Koroideko odol hodiek erretinaren kanpoko geruzak elikatzen dituzte.',
     duration: 24,
     source: src24('3.2.1. Koroidea'),
-    views: [vGlobe(Uvea24)],
+    views: [vGlobe(Uvea24), {
+      ...vGlobe(UveaLesson),
+      orientation: { top: 'Goikoa', bottom: 'Behekoa' },
+      id: 'ubea', label: 'Ubea eta hodiak', plane: 'xehetasuna',
+      description: 'Ikusi koroidearen odol-hodiak eta aurrealdeko egiturak.',
+    }],
     beats: [
       {
         at: S_UVEA[0],
@@ -173,7 +189,13 @@ export const stages24a: StageDef[] = [
     intro: 'Irisa ikusmen koparen muturretan garatzen da, kristalinoaren inguruan: kanpotik ikusten dugun begiaren koloredun zatia. Erdiko zuloa begi ninia da. Irisaren muskuluek (nerbio sistema autonomoa) begi ninia zabaldu edo estutzen dute argiaren arabera.',
     duration: 36,
     source: src24('3.2.2. Irisa'),
-    views: [vGlobe(Iris24)],
+    views: [vGlobe(Iris24), {
+      ...vGlobe(IrisLesson),
+      id: 'niniaren-mugimendua',
+      label: 'Niniaren mugimendua',
+      plane: 'xehetasuna',
+      description: 'Begi niniaren aurreko eta alboko ikuspegiak. Ikusi nola aldatzen den irekidura irisa mugitzen denean.',
+    }],
     beats: [
       {
         at: S_IRIS[0],
@@ -212,7 +234,7 @@ export const stages24a: StageDef[] = [
         notes: ['w24/3.2.2/p4/s1-s3'],
         idea: 'Irisaren muskuluak (autonomoak): ninia zabaldu edo estutu.',
         key: 'Irisaren muskuluak: nerbio sistema autonomoa. Ninia ez da mugitzen, muskuluak baizik.',
-        text: 'Irisean muskulu batzuk daude, estutu edo zabaldu egiten direnak begi ninitik sartzen den izpi kontzentrazioa kontrolatuz; nerbio sistema autonomoak kontrolatzen ditu. Irisa uzkurtzean begi ninia zabaldu egiten da, eta muskuluak hedatzean estutu. Kontuz: ninia ez da mugitzen, mugitzen direnak muskuluak dira.',
+        text: 'Iriseko bi muskuluk kontrolatzen dute begi niniaren diametroa. Muskulu erradiala uzkurtzean, irisaren barruko ertza kanporantz mugitzen da eta ninia zabaltzen da. Esfinter zirkularra uzkurtzean, ertza erdirantz doa eta ninia estutzen da. Nerbio sistema autonomoak kontrolatzen ditu bi muskuluak.',
         focus: ['begi-niniaren-muskuluak', 'irisa', 'begi-ninia'],
         view: '3d',
       },
@@ -249,7 +271,11 @@ export const stages24a: StageDef[] = [
     intro: 'Irisaren eta koroidearen mugan gorputz ziliarra eta muskulu ziliarra eratzen dira. Muskulu ziliarretik kristalinora euspen lotailua doa: kristalinoaren kurbadura aldatzen du enfokatzeko. Gorputz ziliarrak humore urtsua ekoizten du. Erretinaren aurreko 1/5 itsua da; atzeko 4/5 ikusmen erretina.',
     duration: 48,
     source: src24('3.2.3. Gorputz eta muskulu ziliarrak'),
-    views: [vGlobe(Ciliary24)],
+    views: [vGlobe(Ciliary24), {
+      ...vGlobe(CiliaryLesson),
+      id: 'fokua', label: 'Enfokatzea', plane: 'xehetasuna',
+      description: 'Alderatu urruneko eta hurbileko ikusmena. Behatu zuntzen tentsioa eta kristalinoaren kurbadura.',
+    }],
     beats: [
       {
         at: S_CIL[0],
@@ -350,7 +376,12 @@ export const stages24a: StageDef[] = [
     intro: 'Esklerotika begiaren geruzarik gogorrena da: exoeskeletoa, babesa. Begiaren atal zuria da, begi osoaren inguruan. Aurrean gardena da argia pasatzeko: kornea. Kornea osasuntsuak ez du odol hodirik. Transplanteetan errefusa gerta daiteke.',
     duration: 24,
     source: src24('3.3. Esklerotika/geruza fibrosoa'),
-    views: [vGlobe(Sclera24)],
+    views: [vGlobe(Sclera24), {
+      ...vGlobe(ScleraLesson),
+      orientation: { top: 'Goikoa', bottom: 'Behekoa' },
+      id: 'kanpoko-geruza', label: 'Zuntzak eta gardentasuna', plane: 'xehetasuna',
+      description: 'Biratu kanpoko geruza eta ikusi kornearen gardentasuna.',
+    }],
     beats: [
       {
         at: S_SCL[0],
@@ -403,7 +434,11 @@ export const stages24a: StageDef[] = [
     intro: 'Hasieran kristalinoa odoleztatzen zuen arteria hialoidea desagertu egiten da, eta gorputz beirakararen gai gelatinakaran haren marka gelditzen da: hodi hialoidea. Erretinaren erdiko arteria eta zaina nerbioaren barnetik sartu eta erretinaren gainetik adarkatzen dira. Humore beirakarak erretinari eusten laguntzen du. Desprendimenduan, erretina neurosentsoriala pigmentu epiteliotik askatzen da.',
     duration: 36,
     source: src24('3.3.1. Arteria'),
-    views: [vGlobe(Hyaloid24)],
+    views: [vGlobe(Hyaloid24), {
+      ...vGlobe(HyaloidLesson),
+      id: 'odol-hodiak', label: 'Arteriatik hodira', plane: 'xehetasuna',
+      description: 'Ikusi arteriaren atzerakada eta erretinako bi geruzen arteko bereizketa.',
+    }],
     beats: [
       {
         at: S_HYAL[0],
@@ -478,7 +513,11 @@ export const stages24a: StageDef[] = [
     intro: 'Kornea ez ezik, kristalinoaren aurreko mesenkima ere gardentzen da: bakuolizazio prozesu batean (apoptosia) hutsune txiki bat agertzen da, aurreko ganbararen hasikina, eta handituz aurreko ganbara osatzen da. Begi niniaren mintza endekatzen denean argiaren bidea libre geratzen da.',
     duration: 30,
     source: src24('3.3.2. Kornearen eraketa'),
-    views: [vGlobe(Cornea24)],
+    views: [vGlobe(Cornea24), {
+      ...vGlobe(CorneaLesson),
+      id: 'mintza', label: 'Niniaren mintza', plane: 'xehetasuna',
+      description: 'Jarraitu aurreko ganbararen garapenari eta mintzaren desagerpenari.',
+    }],
     beats: [
       {
         at: S_CORNEA[0],
@@ -538,7 +577,13 @@ export const stages24a: StageDef[] = [
     intro: 'Begiak hiru ganbara ditu: aurrekoa (kornea, irisa eta kristalinoaren artean), atzekoa (irisaren azpian, kristalinoaren inguruan) eta gorputz beirakararena. Humore urtsua gorputz ziliarrak ekoizten du eta Schlemm hodian xurgatzen da. Xurgapena gutxitzean presioa nola igo daitekeen ikusiko dugu, eta horrek ikusmen nerbioan izan dezakeen eragina.',
     duration: 40,
     source: src24('4. Ganbarak'),
-    views: [vGlobe(Chambers24)],
+    views: [vGlobe(Chambers24), {
+      ...vGlobe(ChamberLesson),
+      id: 'likidoaren-ibilbidea',
+      label: 'Likidoaren ibilbidea',
+      plane: 'xehetasuna',
+      description: 'Jarraitu humore urtsuari atzeko ganbaratik Schlemm hodiraino.',
+    }],
     beats: [
       {
         at: S_CHAMB[0],
@@ -619,7 +664,11 @@ export const stages24a: StageDef[] = [
     intro: 'Betazalak kornearen aurrekaldean eratzen dira, larruazalean: bi tolespen (goian eta behean) hazten dira. 10. astean batuta daude eta 26. astean berriro irekitzen dira. Pigmentodun epitelioak soberako argia xurgatzen du.',
     duration: 30,
     source: src24('5. Betazalak'),
-    views: [vGlobe(Lids24)],
+    views: [vGlobe(Lids24), {
+      ...vGlobe(LidLesson),
+      id: 'tolespenak', label: 'Bi tolespenak', plane: 'xehetasuna',
+      description: 'Alderatu 10. eta 26. asteetako betazalen kokapena.',
+    }],
     beats: [
       {
         at: S_LIDS[0],
