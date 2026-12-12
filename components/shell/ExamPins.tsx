@@ -35,10 +35,21 @@ const totalRecords=examPins.flatMap(p=>p.refs).length;
 const byPlate=(pin:ExamPin)=>[pin,...orderForGroup(pin.board.card.id).filter(p=>p!==pin)];
 const jump=()=>document.getElementById('gezia')?.scrollIntoView({block:'start'});
 type Props={initial?:string;openGroup:(id:string)=>void;openRow:(id:string)=>void;openTopic:(n:number)=>void};
-export function ExamPins({initial,openGroup,openRow,openTopic}:Props){
+export function useExamPinMarks(){
   const [temporary,keep]=useState<Saved>();
   const record=useSyncExternalStore(subscribe,snapshot,()=>empty);
   const state=temporary??parse(record);
+  function persist(next:Saved){
+    try{
+      localStorage.setItem(studyKey(cacheKey),JSON.stringify(next));
+      window.dispatchEvent(new Event('exam-pins'));
+      keep(undefined);
+    }catch{keep(next);}
+  }
+  return {state,persist,temporary:!!temporary};
+}
+export function ExamPins({initial,openGroup,openRow,openTopic}:Props){
+  const {state,persist,temporary}=useExamPinMarks();
   const [target,focus]=useState(initial);
   const from=target?pinById.get(target)??orderForGroup(target)[0]:undefined;
   const [menu,showMenu]=useState(false);
@@ -51,11 +62,7 @@ export function ExamPins({initial,openGroup,openRow,openTopic}:Props){
   const wrong=byStudyOrder.filter(p=>state.marks[p.uid]==='again');
   const seen=Object.keys(state.marks).filter(id=>state.marks[id]==='ok');
   function write(next:Saved){
-    try{
-      localStorage.setItem(studyKey(cacheKey),JSON.stringify(next));
-      window.dispatchEvent(new Event('exam-pins'));
-      keep(undefined);
-    }catch{keep(next);}
+    persist(next);
     focus(undefined);
     const url=new URL(window.location.href);
     if(url.searchParams.has('multzoa')){

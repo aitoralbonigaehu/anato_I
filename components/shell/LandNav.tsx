@@ -32,7 +32,7 @@ export function Wordmark({ size = 22 }: { size?: number }) {
 type Section = 'kronologia' | 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'berriak' | 'aurrerapena' | 'analisia';
 
 /** The site bar; `current` marks the page you are on (aria-current), so the bar also says where you are. */
-export function LandNav({ current, help }: { current?: Section; help?: ReactNode }) {
+export function LandNav({ current, help, examTopic }: { current?: Section; help?: ReactNode; examTopic?:number }) {
   const here = (s: Section) => (s === current ? ('page' as const) : undefined);
   return (
     <header className={`land-nav ${atlasStyles.nav}`}>
@@ -45,7 +45,7 @@ export function LandNav({ current, help }: { current?: Section; help?: ReactNode
         <Link href="/#gaiak">Gaiak</Link>
         {/* The study pages (classrooms, derivatives, arrow quizzes, images and, under them, the structures'
             atlas, the plate cards) and Kimu: one menu, so the bar keeps three entries and the simulator. */}
-        <StudyMenu current={current} />
+        <StudyMenu current={current} examTopic={examTopic} />
         <NewsLink current={current === 'berriak'} />
         <span className="nav-sep" aria-hidden />
         <SearchKey />

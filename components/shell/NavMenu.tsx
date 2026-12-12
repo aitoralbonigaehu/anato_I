@@ -6,7 +6,7 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia';
+export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia' | 'hamabost' | 'irudigakoak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
@@ -15,6 +15,8 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: '22 gai, urratsez urrats ikasteko eta irudiekin praktikatzeko' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'analisia', href: '/azterketa', label: 'Azterketa', note: 'zer ikasi lehenik · testak, irudiak eta zuhaitzak' },
+  { id: 'hamabost', href: '/azterketa?atala=15min', label: 'Apunteak · 15 min', note: 'gaia zortzi urratsetan errepasatu', sub: true },
+  { id: 'irudigakoak', href: '/azterketa?atala=irudiak', label: 'Irudi nagusiak', note: 'azterketarako irudi eta gezi hautatuak', sub: true },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
   { id: 'belortzioak', href: '/belortzioak', label: 'Belortzioak', note: 'gezia → izena' },
   { id: 'irudiak', href: '/irudiak', label: 'Irudiak', note: 'PDFetako irudiak, izenak estalita: markatu eta errepasatu', pick: true },
@@ -37,7 +39,7 @@ export function SimLink({ fallback, children, ...rest }: Omit<ComponentProps<typ
 }
 
 /** One «Ikasgela ▾» key in the site bar instead of six links; it says when the page you are on is one of them. */
-export function StudyMenu({ current }: { current?: string }) {
+export function StudyMenu({ current, examTopic }: { current?: string; examTopic?:number }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const at = ITEMS.find((i) => i.id === current);
@@ -90,7 +92,7 @@ export function StudyMenu({ current }: { current?: string }) {
             <Link
               key={i.id}
               role="menuitem"
-              href={i.href}
+              href={examTopic&&i.href.startsWith('/azterketa')?i.href+(i.href.includes('?')?'&':'?')+'multzoa=gaia-'+examTopic:i.href}
               className={[i.id === 'analisia' && 'nav-menu-course', i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
               title={i.small ? i.note : undefined}
               aria-current={i.id === current ? 'page' : undefined}

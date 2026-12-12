@@ -6,5 +6,5 @@ export default async function ExamPage({ searchParams }: {
   searchParams: Promise<{ atala?: string; multzoa?: string }>;
 }) {
   const { atala, multzoa } = await searchParams;
-  return <ExamPlan section={atala} group={multzoa} />;
+  return <ExamPlan key={JSON.stringify([atala,multzoa])} section={atala} group={multzoa} />;
 }

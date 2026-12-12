@@ -1,0 +1,178 @@
+[
+  {
+    "topic": 1,
+    "uid": "01.01-2",
+    "question": "Seigarren egunean, kanpoko geruzaren zein alde hasten da endometrioan sartzen?",
+    "answer": "Enbrioi-poloan dagoen trofoblastoa hasten da sartzen, enbrioblastoaren ondoan.",
+    "why": "Mintz peluzidoa galtzean, polo horretako zelulek zuzenean ukitzen dute amaren mukosa.",
+    "evidence": "2021eko eta 2023ko ohikoetan seigarren egunean zer falta zen galdetu zuten, baina ez dago gai honetako irudi-galdera zuzenik."
+  },
+  {
+    "topic": 2,
+    "uid": "02.01-3",
+    "question": "Seinalatutako ilarako zelulak zakuaren alboetara hedatzean, zer mintz eratzen dute?",
+    "answer": "Heuserren mintza edo mintz exozelomikoa eratzen dute.",
+    "why": "Hipoblastoak sabaia osatzen du eta mintzak hasierako bitelo-zakuaren gainerako pareta estaltzen du.",
+    "evidence": "25–26ko bi deialdietan hasierako bitelo-zakua eskatu zuten irudi desberdinetan eta urte bereko lehen kontrolean Heuserren mintza."
+  },
+  {
+    "topic": 3,
+    "uid": "03.01-3",
+    "question": "Zer agertu behar da seinalatutako ehunean biloxka sekundarioa tertziario bihurtzeko?",
+    "answer": "Fetuaren odol-kapilarrak agertu behar dira.",
+    "why": "Mesodermoa barruan sartzean biloxka sekundarioa eratzen da eta bertan odol-hodiak sortzean tertziarioa.",
+    "evidence": "23–24ko ohikoko zerrendan kanpoko zorroa eta korion-plaka ageri dira eta 25–26ko ez-ohikoan biloxken arteko gunea eskatu zuten."
+  },
+  {
+    "topic": 4,
+    "uid": "04.01-3",
+    "question": "Alboko tolesturak hurbiltzen direnean, zer bi egitura gelditzen dira lepo estu honen bidez lotuta?",
+    "answer": "Erdiko hestea eta bitelo-zakua lotuta gelditzen dira.",
+    "why": "Endodermoaren zati bat enbrioi barrura sartzen da eta kanpoko zakuarekiko lotura estutu egiten da.",
+    "evidence": "2023ko eta 23–24ko ohikoetan zeharkako tolespenaren kausa galdetu zuten, baina ez dago gai honetako irudi-galdera zuzenik."
+  },
+  {
+    "topic": 5,
+    "uid": "05.01-2",
+    "question": "Bihotzaren atzean kimu hau agertu berri bada, zein beste kimu falta da oraindik mutur kaudalean?",
+    "answer": "Beheko gorputz-adarraren hasikina falta da.",
+    "why": "Goiko adarraren hasikina laugarren astearen amaieran agertzen da eta behekoa bizpahiru egun geroago.",
+    "evidence": "25–26ko ohikoko testak adarren hasikinak noiz agertzen diren galdetu zuen, baina ez dago gai honetako irudi-galdera zuzenik."
+  },
+  {
+    "topic": 6,
+    "uid": "06.01-3",
+    "question": "Ertz leun hori amniosarekin elkartzeko, zein barrunbe desagertu behar da bien artetik?",
+    "answer": "Korion-barrunbea desagertu behar da.",
+    "why": "Amnios-barrunbea handitu ahala, amniosa korion leunera hurbiltzen da eta biek mintz amniokorionikoa eratzen dute.",
+    "evidence": "25–26ko ohikoan amnios-barrunbea eta ez-ohikoan korion hostotsua eskatu zituzten panel berean, lehen kontrolean berriz korion-barrunbea."
+  },
+  {
+    "topic": 7,
+    "uid": "07.05-0",
+    "question": "Zein mintzek ixten du gezi urdinaren bidea pleuraren eta peritoneoaren artean?",
+    "answer": "Mintz pleuroperitonealak ixten du pasabidea.",
+    "why": "Mintz pleuroperikardikoak ere pleura mugatzen du, baina bihotzaren aldetik.",
+    "evidence": "Finaletan ez dago gai honetako irudi-galdera zuzenik eta 25–26ko bigarren kontrolean erretenen irudia ageri da, erantzuna idatzi gabe."
+  },
+  {
+    "topic": 8,
+    "uid": "08.01-4",
+    "question": "Hipofisiaren atzeko zerrenda urdina hezurtzean, zein hezurren oinaldea sortzen da?",
+    "answer": "Okzipitalaren oinaldea sortzen da.",
+    "why": "Kartilago parakordalak atzean daude eta aurreko hipofisi-kartilagoek esfenoidearen gorputza ematen dute.",
+    "evidence": "25–26ko ohikoan hipofisi-kartilagoa eta ez-ohikoan begizulo-hegoa eskatu zituzten burezurraren oinarri berean."
+  },
+  {
+    "topic": 9,
+    "uid": "09.01-0",
+    "question": "Muinetik muskulu gorri hauetara doan axoia zein sustraitik irten eta zein adarretatik iristen da?",
+    "answer": "Aurreko sustraitik irten eta atzeko adar primariotik iristen da.",
+    "why": "Axoi motorrak aurreko sustraitik irteten dira eta nerbio mistoaren atzeko adarrak bizkarreko muskulu epaxialak inerbatzen ditu.",
+    "evidence": "Aztertutako sei finaletan ez dago gai honi esleitutako galderarik eta apunteetako ebakiak sustraiak eta adarrak batera erakusten ditu."
+  },
+  {
+    "topic": 10,
+    "uid": "10.02-1",
+    "question": "Zein egitura txertatuko da aurikularen eskuinaldean atzeko pareta leuna eratzeko?",
+    "answer": "Zain-sinuaren eskuineko adarra txertatuko da.",
+    "why": "Ezkerreko adarrak sinu koronarioa ematen du eta ezkerreko aurikularen pareta leuna birika-zainetatik dator.",
+    "evidence": "25–26ko ez-ohikoko kopiak zain-sinua eta hasierako aurikula batera aipatzen ditu eta 2023ko ohikoko testak sinuaren eratorria galdetu zuen."
+  },
+  {
+    "topic": 11,
+    "uid": "11.05-1",
+    "question": "Zein bentrikulurekin geratzen da konektatuta gezi urdinaren irteera, trenkada kiribila osatu ondoren?",
+    "answer": "Birika-enborra eskuineko bentrikuluarekin geratzen da konektatuta.",
+    "why": "Trenkada aortikopulmonarra kiribildu egiten da eta horrela aorta ezkerreko bentrikuluarekin lerrokatzen da.",
+    "evidence": "25–26ko ohikoan bentrikulu arteko trenkada eta ez-ohikoan trenkada aortikopulmonarra eskatu zituzten sekuentzia bereko bi pausotan."
+  },
+  {
+    "topic": 12,
+    "uid": "12.01-2",
+    "question": "Hiru adar bakoitietatik erdikoa seinalatuta, zein heste-zatik egiten du bira haren inguruan?",
+    "answer": "Erdiko hestearen lakioak egiten du bira haren inguruan.",
+    "why": "Goiko arteria mesenterikoa da biraketa-ardatza eta beste bi adarrek aurreko eta atzeko hestea odoleztatzen dituzte.",
+    "evidence": "23–24ko ohikoko zerrendan beheko mesenterikoa ageri da eta 25–26ko ohikoan enbor zeliakoa eskatu zuten."
+  },
+  {
+    "topic": 13,
+    "uid": "13.01-2",
+    "question": "Jaiotzaren ondoren, gibeleko zein lotailu geldituko da hodi honen enbrioi barruko zatia itxitakoan?",
+    "answer": "Gibelaren lotailu biribila geldituko da.",
+    "why": "Zilborretik sartzen den ezkerreko zainak lotailu biribila ematen du eta hodi benosoak zain-lotailua.",
+    "evidence": "25–26ko ohikoan porta zaina eskatu zuten irudian eta ez-ohikoko testak jaiotzako zirkulazio-aldaketak landu zituen."
+  },
+  {
+    "topic": 14,
+    "uid": "14.04-1",
+    "question": "Hodi morearen atzean, zein hodi berdek jarraitzen du urdailerantz?",
+    "answer": "Hestegorriak jarraitzen du urdailerantz.",
+    "why": "Aurreko hestearen alde bentraletik arnasbidea sortzen da eta alde dortsaletik hestegorria.",
+    "evidence": "23–24ko ohikoko zerrendan hodi laringotrakiala ageri da, baina jatorrizko irudia ez dago egiaztatuta."
+  },
+  {
+    "topic": 15,
+    "uid": "15.05-1",
+    "question": "Kimu honen adarkadurek gernua jasoko dute, baina nondik dator horietara irekitzen den hodixka distala?",
+    "answer": "Hodixka distala blastema metanefrikotik sortzen da.",
+    "why": "Ureter-kimuak hodi biltzaileak sortzen ditu eta nefronaren azken zatia haietako batekin elkartzen da.",
+    "evidence": "25–26ko ez-ohikoan ureterra eskatu zuten irudian eta bi deialdietako testetan nefronari buruzko aukera aldatu zuten."
+  },
+  {
+    "topic": 16,
+    "uid": "16.01-2",
+    "question": "Seinalatutako hodi kiribilak eta bertara iristen diren hodixka eferenteek jatorri bera al dute?",
+    "answer": "Epididimoaren hodia Wolff hoditik dator eta hodixka eferenteak mesonefrosaren hodixka epigenitaletatik.",
+    "why": "Hodixka eferenteek barrabil-sarea epididimoarekin lotzen dute eta epididimoaren hodiak deferentean jarraitzen du.",
+    "evidence": "25–26ko ohikoan deferentea eta ez-ohikoan umetoki-tronparen hasikina eskatu zituzten eta ez-ohikoko testean bi hodien eratorriak alderatu zituzten."
+  },
+  {
+    "topic": 17,
+    "uid": "17.03-1",
+    "question": "Kanpoko koska urdin honetatik abiatuta, tinpano-mintzaren zein aldetara iristen da sortuko den hodia?",
+    "answer": "Kanpoko entzumen-hodia tinpano-mintzaren kanpoko aldera iristen da.",
+    "why": "Lehen arraila ektodermoz estalita dago eta pareko lehen poltsak barrualdeko tinpano-kutxa ematen du.",
+    "evidence": "23–24ko ohikoko irudi-zerrendan luzapen maxilarra ageri da. 2023ko eta 23–24ko ohikoetako testetan arkuak eta poltsak bereiztea eskatu zuten."
+  },
+  {
+    "topic": 18,
+    "uid": "18.01-2",
+    "question": "Erdiko pieza horiak aho-sabaiaz gain goiko ezpainaren zein zati ematen du?",
+    "answer": "Goiko ezpainaren erdialdea edo filtruma ematen du.",
+    "why": "Bi sudur-luzapen medialek maxilar arteko segmentua eratzen dute eta alboetako luzapen maxilarrek aho-sabai sekundarioaren plakak ematen dituzte.",
+    "evidence": "25–26ko ohikoan aho-sabaiko gandorra eta ez-ohikoan hasierako aho-sabaia eskatu zituzten eta ez-ohikoko testak ezpainaren erdialdea landu zuen."
+  },
+  {
+    "topic": 19,
+    "uid": "19.01-2",
+    "question": "Nerbio honi mihiraino jarraituz gero, zein zatitan eramaten ditu dastamena eta sentsibilitate orokorra batera?",
+    "answer": "Mihiaren atzeko herenean bi sentsazioak glosofaringeoak eramaten ditu.",
+    "why": "Aurreko bi herenetan funtzioak banatuta daude, dastamena tinpano-kordari dagokio eta sentsibilitate orokorra mihi-nerbioari.",
+    "evidence": "25–26ko ohikoan bagoa eta ez-ohikoan aurpegi-nerbioa eskatu zituzten eta 2021eko ez-ohikoko testak mihiaren dastamena landu zuen."
+  },
+  {
+    "topic": 20,
+    "uid": "20.01-4",
+    "question": "Xixku berdearen hormak erraboila eratzean, zer bihurtzen da barruko espazioa?",
+    "answer": "Laugarren bentrikuluaren beheko zatia bihurtzen da.",
+    "why": "Mielentzefaloak beheko zatia osatzen du eta alboko metentzefalo urdinak goikoa.",
+    "evidence": "25–26ko bost xixkuen irudi berean metentzefaloa eskatu zuten ohikoan eta telentzefaloa ez-ohikoan."
+  },
+  {
+    "topic": 21,
+    "uid": "21.07-3",
+    "question": "Mintz honen goiko aldean Cortiren organoa badago, zein barrunbe dago azpian?",
+    "answer": "Oinalde-mintzaren azpian tinpano-arrapala dago.",
+    "why": "Bestibulu-arrapala koklea-hodiaren beste aldean dago, bestibulu-mintzaren gainetik.",
+    "evidence": "Finaletan ez dago belarriaren irudi-galderarik, baina 2023ko eta 23–24ko ohikoetako testek Cortiren organoa koklea-hodiarekin lotu zuten."
+  },
+  {
+    "topic": 22,
+    "uid": "F4-2",
+    "question": "Seinalatutako koparen bi geruzetatik, zeinek sortzen du erretinaren pigmentu-epitelioa?",
+    "answer": "Koparen kanpoko geruzak pigmentu-epitelioa sortzen du.",
+    "why": "Barruko geruza erretina neural bihurtzen da eta erdiko xixku urdina azaleko ektodermotik dator.",
+    "evidence": "25–26ko ohikoan ildo koroideoa eta ez-ohikoan kristalino-xixkua eskatu zituzten orri bereko bi ikuspegitan."
+  }
+]

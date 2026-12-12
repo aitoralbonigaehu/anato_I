@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { short } from '@/lib/exam-report';
 import { asCall, photoCalls, testsById } from '@/lib/exam-photos';
 import { bridgeSummary, buckets, compareWithin, types, when, type LinkRow } from '@/lib/exam-locations';
+import { finalById } from '@/lib/exam-study';
+import { NoteEvidence } from './ExamNoteEvidence';
 import { PinImage } from './ExamPinImage';
 import s from './exam-links.module.css';
 
@@ -27,8 +29,13 @@ function StudyLink({row,openGroup,practice}:{row:LinkRow}&Props) {
       <h4><i/>{types[i]} · {row[name].length}</h4>
       {row[name].map(id=>{
         const item=testsById.get(id)!;
+        const answer=finalById.get(id)!;
         return <details key={id}><summary><b>{asCall(id)}</b> {item.text}</summary>
           <p>Jasotako enuntziatua · {item.original||item.text}</p>
+          <strong>{answer.answer}</strong>
+          <p>{answer.why}</p>
+          {answer.note&&<small>{answer.note}</small>}
+          <NoteEvidence anchors={answer.anchors}/>
         </details>;
       })}
     </div>)}

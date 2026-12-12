@@ -27,10 +27,10 @@ test('each surviving identification contributes at most once to a strength categ
   }
 });
 test('all 22 topics have a practice plate, 44 listed targets are located, the two unspecified regions are not assigned a precise point',()=>{
-  expect(platesCount).toBe(49);
+  expect(platesCount).toBe(66);
   expect(pinSets.every(set=>set.items.length)).toBe(true);
   expect(pinSets).toHaveLength(22);
-  expect(pins.length).toBe(219);
+  expect(pins.length).toBe(262);
   expect(pins.length).toBe(pinById.size);
   expect(pinForPhoto.size).toBe(44);
   expect(examPins).toHaveLength(43);

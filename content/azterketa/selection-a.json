@@ -1,0 +1,208 @@
+[
+  {
+    "topic": 1,
+    "rule": "Blastozistoan hiru toki bereizi behar dira, kanpoko geruza, polo bateko zelulak eta barrunbea. 6. egunean zein estalki falta den galdetu dute bi aldiz.",
+    "items": [
+      {"name":"Mintz peluzidoa","reason":"Morularen inguruko estalki jarraitua da. 6. egunerako galdua du blastozistoak, eta trofoblastoak endometrioa uki dezake.","uid":"01.09-0","refs":["A1","C1"]},
+      {"name":"Enbrioblastoa","reason":"Polo bakarrean metatutako zelulak dira. Multzo horretatik epiblastoa eta hipoblastoa bereiziko dira.","uid":"01.01-0","refs":[]},
+      {"name":"Trofoblastoa","reason":"Blastozisto osoa inguratzen duen zelula-ilara da. Enbrioblastoaren ondoko zatitik hasten da habiratzea.","uid":"01.01-2","refs":[]},
+      {"name":"Blastozelea","reason":"Enbrioblastoaren azpiko hutsune handia da. Likidoz betetako espazio txikiak elkartzean agertzen da.","uid":"01.01-1","refs":[]},
+      {"name":"Morula","reason":"3. eguneko 16 zelula inguruko bola trinkoak mintz peluzidoa dauka oraindik. Blastozelea agertzean blastozistoa bereizten da.","uid":"01.09-1","refs":[]},
+      {"name":"Blastomeroak","reason":"Morularen barruko zelula txikiak dira. Segmentazioan haien kopurua handitzen da eta bakoitzaren tamaina txikitzen da.","uid":"01.09-2","refs":[]},
+      {"name":"Umetoki-tronparen anpulua","reason":"Obulutegitik hurbil dagoen tarte zabala da. Hemen elkartzen dira gametoak, istmora heldu aurretik.","uid":"01.02-0","refs":[]},
+      {"name":"Tronparen istmoa","reason":"Anpuluaren eta umetokiaren arteko tarte estua da. Morulak zeharkatu egiten du umetokiko barrunberantz.","uid":"01.02-1","refs":[]},
+      {"name":"Endometrioa","reason":"Umetokiaren barrunbea tapizatzen duen mukosa da. Blastozistoa bertan habiatzen da eta miometrioa sakonago dago.","uid":"","refs":[]},
+      {"name":"Koroa erradiatua","reason":"Obozitoaren inguruko zelula-geruza da. Espermatozoideak geruza hori zeharkatzen du mintz peluzidora iritsi aurretik.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 2,
+    "rule": "Bi iruditan hasierako bitelo-zakua eskatu dute. Diskoaren bi aldeak bereizteko, epiblastoaren gainetik amniosa dago eta hipoblastoaren azpitik bitelo-zakua.",
+    "items": [
+      {"name":"Hasierako bitelo-zakua","reason":"Diskoaren azpiko barrunbe handia da. Hipoblastoak sabaia eratzen du eta Heuserren mintzak gainerako horma.","uid":"02.01-0","refs":["#F5"]},
+      {"name":"Hasierako bitelo-zakua garai lakunarrean","reason":"Mintz horiak mugatutako erdiko hutsuneak barrunbe exozelomiko izena ere badu. Inguruko hutsune txikiak kanpoko mesodermoan daude.","uid":"02.04-0","refs":["#E6"]},
+      {"name":"Amnios-barrunbea","reason":"Epiblastoaren gaineko ilargierdi txikia da. Goiko pareta amnioblastoek osatzen dute.","uid":"02.01-1","refs":[]},
+      {"name":"Epiblastoa","reason":"Amnios-barrunbearen zoruko zelula altuak dira. Hirugarren astean enbrioiaren hiru ernetze-geruzak emango dituzte.","uid":"02.01-2","refs":[]},
+      {"name":"Hipoblastoa","reason":"Bitelo-zakuari begira dagoen zelula kubiko txikien ilara da. Bertatik hedatzen da Heuserren mintza.","uid":"02.01-3","refs":[]},
+      {"name":"Heuserren mintza","reason":"Hipoblastotik abiatuta zitotrofoblastoaren barrualdea estaltzen duen lerro mehea da. Hasierako bitelo-zakua ixten du.","uid":"","refs":[]},
+      {"name":"Sinzitiotrofoblastoko lakuna","reason":"Kanpoko geruzako hutsune adarkatuan amaren odola sartzen da endometrioko sinusoideetatik.","uid":"02.04-2","refs":[]},
+      {"name":"Sinzitiotrofoblastoa","reason":"Endometrioan barneratzen den kanpoko masa nukleoaniztuna da. Lakunak haren barruan irekitzen dira.","uid":"","refs":[]},
+      {"name":"Zitotrofoblastoa","reason":"Sinzitioaren azpiko banakako zelulen ilara da. Kanporantz haztean biloxka primarioen erdigunea osatzen du.","uid":"","refs":[]},
+      {"name":"Korion-barrunbea","reason":"Amniosaren eta korionaren arteko espazioa da. Enbrioiz kanpoko mesodermoko hutsuneak elkartzean sortzen da.","uid":"06.01-2","refs":[]},
+      {"name":"Finkapen-pedikulua","reason":"Amniosa eta bitelo-zakua korion-plakari lotzen dizkion ehun-zubia da. Zilbor-hestearen osagai bihurtuko da.","uid":"03.01-4","refs":[]},
+      {"name":"Notokorda","reason":"Hodi neuralaren azpiko erdiko kordoi trinkoa hirugarren astean agertzen da. Bigarren asteko bi orriko diskoan oraindik falta da.","uid":"10.03-3","refs":["A2","D10"]}
+    ]
+  },
+  {
+    "topic": 3,
+    "rule": "Biloxken marrazkian hiru helburu aldatu dira. Fetuaren aldean korion-plaka dago, amaren aldean kanpoko zorroa eta tarteetan amaren odola.",
+    "items": [
+      {"name":"Biloxken arteko gunea","reason":"Biloxken adarren arteko eremu zabalean amaren odola dago. Fetuaren odola adarren barruko kapilarretan dabil.","uid":"03.01-0","refs":["#F9"]},
+      {"name":"Kanpoko zorro zitotrofoblastikoa","reason":"Biloxken muturrak amaren aldean lotzen dituen geruzak endometrioari finkatzen dio koriona.","uid":"03.01-1","refs":["#D7"]},
+      {"name":"Korion-plaka","reason":"Biloxken oinarriak lotzen dituen banda da. Bertako fetu-hodiak biloxken barrurantz adarkatzen dira.","uid":"03.01-2","refs":["#D8"]},
+      {"name":"Enbrioi barruko zeloma","reason":"Somitaren alboan irekitzen den zirrikitua da, alboko mesodermoaren pareta-orriaren eta errai-orriaren artean.","uid":"03.02-0","refs":["#D16"]},
+      {"name":"Biloxkaren barruko mesodermoa","reason":"Biloxkaren ardatzeko ehun argia fase sekundarioan sartzen da. Kapilarrak agertzean biloxka tertziarioa da.","uid":"03.01-3","refs":[]},
+      {"name":"Biloxka tertziarioaren kapilarrak","reason":"Biloxkaren barruko hodi txikiak korion-plakako hodiekin lotzen dira. Kanpoan amaren odolak inguratzen du biloxka.","uid":"03.01-5","refs":[]},
+      {"name":"Enbrioi barruko mesodermoa","reason":"Ektodermoaren eta endodermoaren arteko geruza da. Lerro primitibotik barrura migratutako epiblastoko zelulek eratzen dute.","uid":"03.19-0","refs":["D17"]},
+      {"name":"Behin betiko endodermoa","reason":"Bitelo-zakuari begira dagoen beheko orria da. Epiblastotik migratutako lehen zelulek hipoblastoa ordezkatzen dute.","uid":"03.19-1","refs":["F1"]},
+      {"name":"Ektodermoa","reason":"Diskoaren gainazalean gelditutako epiblastoko zelulek osatzen dute. Notokordaren gainean loditu eta plaka neurala ematen du.","uid":"03.19-2","refs":["B5"]},
+      {"name":"Somita","reason":"Hodi neuralaren alboetako bloke trinkoak mesodermo paraxialetik datoz. Alboko mesodermoa urrunago dago, zelomaren bi aldeetan.","uid":"03.02-2","refs":[]},
+      {"name":"Finkapen-pedikulua","reason":"Korion-plakatik enbrioiraino doan ehun-zubian fetuaren zirkulazioa biloxken hodiekin lotzen da.","uid":"03.01-4","refs":[]},
+      {"name":"Lerro primitiboa","reason":"Epiblastoaren erdiko lerroan, mutur kaudalean, luzatzen den lodigunea da. Bertatik barneratzen dira zelulak gastrulazioan.","uid":"","refs":[]},
+      {"name":"Notokorda","reason":"Erdiko ardatz trinkoa da, hodi neuralaren azpian eta endodermoaren gainean. Plaka neuralaren eraketa induzitzen du.","uid":"10.03-3","refs":[]},
+      {"name":"Mintz bukofaringeoa","reason":"Diskoaren mutur zefalikoan ektodermoa eta endodermoa zuzenean ukitzen dira. Antzeko lotura dago kloaka-mintzean, mutur kaudalean.","uid":"","refs":[]},
+      {"name":"Bitarteko mesodermoa","reason":"Somitaren eta alboko mesodermoaren arteko zerrenda estutik gernu-sistemaren aitzindariak garatzen dira, giltzurrunarenak barne.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 4,
+    "rule": "Zeharkako ebakian somitetatik hasi eta bitelo-zakurainoko loturari jarraitu. Alboko tolespena somiten hazkundearekin lotzen da eta zefalokaudala nerbio-sistemaren luzatzearekin.",
+    "items": [
+      {"name":"Somitak","reason":"Hodi neuralaren alboetako bloke parekatuak haztean alboko ertzak hurbiltzen dira. Guztira 42–44 bikote sortzen dira.","uid":"03.02-2","refs":["A5","D11","C11","D6"]},
+      {"name":"Hodi onfalomesenterikoa edo bitelinoa","reason":"Tolespenak estututako lepo honen argiak bitarteko hestea kanpoko bitelo-zakuarekin lotzen du. Finkapen-pedikuluak, berriz, zilbor-hodiak daramatza.","uid":"04.01-3","refs":[]},
+      {"name":"Hasierako hestea","reason":"Notokordaren azpian geratzen den hodiak estaldura endodermikoa du. Tolespenak bitelo-zakuaren zati bat gorputzean barneratzen du.","uid":"04.01-4","refs":[]},
+      {"name":"Bitelo-zakua","reason":"Enbrioiaren alde bentralean kanpoan geratzen den zakua da. Hestearekiko lotura estutu egiten da tolespenarekin.","uid":"04.01-2","refs":[]},
+      {"name":"Hodi neurala","reason":"Notokordaren gaineko obaloak barruko argia du. Nerbio-sistema zentralaren aitzindaria da eta haren luzatzeak tolespen zefalokaudala eragiten du.","uid":"04.01-0","refs":[]},
+      {"name":"Amnios-barrunbea","reason":"Enbrioiaren bizkarretik alboko ertzetara zabaltzen den espazioa da. Tolespenek aurrera egin ahala enbrioia inguratzen du.","uid":"04.01-1","refs":[]},
+      {"name":"Notokorda","reason":"Hodi neuralaren eta hestearen arteko puntu trinkoa da. Ornoarteko diskoaren nukleo mamitsuan irauten du.","uid":"10.03-3","refs":[]},
+      {"name":"Finkapen-pedikulua","reason":"Mutur kaudaletik korionerantz doan zubiak zilbor-hodiak hartzen ditu. Tolespenak alde bentralera eramaten du.","uid":"03.01-4","refs":[]},
+      {"name":"Esklerotoma","reason":"Somitaren atal bentromedialeko zelulek notokorda eta hodi neurala inguratzen dituzte. Ornoak eta saihetsak ematen dituzte.","uid":"","refs":[]},
+      {"name":"Dermatoma","reason":"Somitaren azaleko atala epidermisaren azpian geratzen da. Bizkarreko dermisa eratzen du.","uid":"","refs":[]},
+      {"name":"Miotoma","reason":"Dermatomaren azpiko zelula-geruzatik gorputz-paretako eta gorputz-adarretako muskuluen aitzindariak ateratzen dira.","uid":"","refs":[]},
+      {"name":"Aurreko neuroporoa","reason":"Hodi neuralaren mutur zefalikoko irekidurak amniosarekin komunikatzen du. 25. egunerako ixten da.","uid":"","refs":[]},
+      {"name":"Atzeko neuroporoa","reason":"Mutur kaudaleko irekidura da. Aurrekoa itxita dagoenean oraindik zabalik egon daiteke, 28. eguneraino apunteen arabera.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 5,
+    "rule": "Bihotzaren goragunea eta isatsa dira bi erreferentziak. Lehenengoaren atzean goiko adarraren hasikina agertzen da eta isatsetik hurbil behekoa, egun batzuk geroago.",
+    "items": [
+      {"name":"Goi-adarraren hasikina","reason":"Bihotzaren goragunearen atzean dagoen koskor zabala da. 4. astearen amaieran agertzen da, beheko adarrarena baino lehen.","uid":"05.01-2","refs":["E4"]},
+      {"name":"Behe-adarraren hasikina","reason":"Isatsaren ondoko koskorra da, gerri eta sakro mailan. Goiko adarraren hasikina baino 2–3 egun geroago agertzen da.","uid":"05.01-3","refs":["E4"]},
+      {"name":"Faringe-arkuak","reason":"Buruaren eta bihotzaren arteko erliebe paraleloak dira. Lepoan biltzen dira, eta somiten ilarak bizkar osoari jarraitzen dio.","uid":"05.01-1","refs":[]},
+      {"name":"Somitak","reason":"Bizkarreko kurba isatseraino markatzen duten koskorrak dira. 28. egun inguruan 28 bikote inguru bereiz daitezke.","uid":"05.01-4","refs":[]},
+      {"name":"Kristalinoaren plakoda","reason":"Buruaren alboan lehen arkuaren aurretik dagoen lodigunea da. Barneratzean kristalino-xixkua eratuko du.","uid":"05.01-0","refs":[]},
+      {"name":"Bihotzaren goragunea","reason":"Faringe-arkuen azpiko goragune bentral handia da. Goiko adarraren hasikina goragune horren alde dortsalean bilatzen da.","uid":"","refs":[]},
+      {"name":"Sudur-plakoda","reason":"Aurpegiaren aurreko ertzeko lodigune parekatua da. Kristalinoaren plakoda alboago dago, begiaren parean.","uid":"","refs":[]},
+      {"name":"Entzumen-plakoda","reason":"Buruaren atze-alboko ektodermoan dago. Barneratu eta askatzean barne-belarria emango duen entzumen-xixkua sortzen da.","uid":"","refs":[]},
+      {"name":"Esku-plaka","reason":"Goiko adarraren mutur distala lautzean bereizten da. Lehen ertzadurak zati proximaletik banatzen du.","uid":"","refs":[]},
+      {"name":"Hatzetako izpiak","reason":"Plakaren ertzerantz doazen zerrendek hatzen kokapena markatzen dute. Izpiarteko ildoak tartean daude eta eskuan agertzen dira lehenik.","uid":"","refs":[]},
+      {"name":"Mesonefrosaren gandorra","reason":"Enborreko alboko goragune luzanga da, adarren hasikinen artean. Bitarteko mesodermotik dator eta somiten ilara dortsaletik bereizten da.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 6,
+    "rule": "Irudietan biloxkei eusten dien korion hostotsua eskatu dute. Mintz amniokorionikoaren testetan, berriz, biloxkak galdu dituen kontrako aldea da gakoa.",
+    "items": [
+      {"name":"Korion hostotsua","reason":"Biloxka adarkatuak mantentzen dituen ertza da. Dezidua basalarekin elkartzen da eta karenaren fetu-aldea osatzen du.","uid":"06.01-1","refs":["#F6","#D6"]},
+      {"name":"Korion leuna","reason":"Biloxkak galdu dituen arku mehea da. Amniosarekin fusionatzean mintz amniokorionikoa ematen du.","uid":"06.01-3","refs":["B4","C13","E3"]},
+      {"name":"Amnios-barrunbea","reason":"Enbrioia zuzenean inguratzen duen hutsunea da. Handitu ahala kanpoko korion-barrunbea hartzen du.","uid":"06.01-0","refs":["#E4"]},
+      {"name":"Paretako dezidua","reason":"Ezarpen-gunetik urrun dagoen umetoki-pareta estaltzen du. Dezidua kapsularra endekatzean korion leunarekin elkartzen da.","uid":"06.01-5","refs":["#D5"]},
+      {"name":"Dezidua basala","reason":"Biloxken muturren eta umetokiaren paretaren artean dago. Karenaren amaren aldeko osagaia da.","uid":"06.01-4","refs":[]},
+      {"name":"Korion-barrunbea","reason":"Amniosaren eta korionaren arteko ilargierdia da. Amniosa korion leunarekin elkartzean desagertzen da.","uid":"06.01-2","refs":[]},
+      {"name":"Dezidua kapsularra","reason":"Korion leunaren kanpoko estalkia da eta umetokiko barrunbera begira dago. Hazkundearekin mehetu eta endekatzen da.","uid":"","refs":[]},
+      {"name":"Mintz amniokorionikoa","reason":"Bi mintzek bat egindako estalkia da, amniosa barrutik eta korion leuna kanpotik. Erditzean hausten da.","uid":"","refs":["B4","C13","E3"]},
+      {"name":"Sinzitiotrofoblastoa","reason":"Biloxka askearen kanpoko geruzak amaren odola ukitzen du. 5. hilabetean truke-hesiaren bi geruzetako bat da.","uid":"","refs":["A6"]},
+      {"name":"Fetuaren kapilar-endotelioa","reason":"Biloxkaren barruko argia mugatzen du. Fetuaren odola ukitzen duen geruzak sinzitiotrofoblastoarekin osatzen du mehetutako karena-muga.","uid":"","refs":["A6"]},
+      {"name":"Hasierako zilbor-eraztuna","reason":"Finkapen-pedikulua eta hodi bitelinoa elkarrengandik hurbil igarotzen diren irekidura da. Heste-lakioak geroago sartzen dira.","uid":"","refs":["B3"]},
+      {"name":"Zilbor-arteriak","reason":"Zilbor-hestearen ebakian bi hodi parekatuak dira. Odola fetutik karenara daramate.","uid":"","refs":[]},
+      {"name":"Zilbor-zaina","reason":"Bi arterien ondoan dagoen hodi bakarra da. Karenako odol oxigenatua feturantz eramaten du.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 7,
+    "rule": "Zelomaren ebakian lehenik bi orriak kokatu. Gero mintzaren beste aldean bihotza ala abdomena dagoen begiratu, pleuroperikardikoa eta pleuroperitoneala bereizteko.",
+    "items": [
+      {"name":"Enbrioi barruko zeloma","reason":"Alboko mesodermoaren bi orrien arteko tarte hutsa da. Bertatik sortzen dira perikardio-, pleura- eta peritoneo-barrunbeak.","uid":"03.02-0","refs":["#D16","E2"]},
+      {"name":"Septum transversuma","reason":"Erdiko hodien azpiko ilargierdi zabalak hasieran bi kanal uzten ditu irekita. Diafragmaren erdiko tendoia ematen du.","uid":"07.02-0","refs":[]},
+      {"name":"Erreten perikardioperitoneala","reason":"Septum transversumaren atze-alboetako bide parekatuek perikardio-barrunbea eta peritoneo-barrunbea komunikatzen dituzte.","uid":"07.05-0","refs":[]},
+      {"name":"Mintz pleuroperitoneala","reason":"Aortaren alboetatik zeharkako trenkadara hedatzen da. Alde bereko erretena itxi eta pleura peritoneotik bereizten du.","uid":"07.02-1","refs":[]},
+      {"name":"Mintz pleuroperikardikoa","reason":"Birikaren eta bihotzaren artean hazten da. Bi alboetako mintzak elkartzean pleura-barrunbeak perikardio-barrunbetik bereizten dira.","uid":"07.07-0","refs":[]},
+      {"name":"Aurreko hestea","reason":"Aortaren azpiko eraztuna da. Inguruko mesenkimak diafragmaren gerrialdeko muskulatura ematen du.","uid":"07.02-2","refs":[]},
+      {"name":"Alboko mesodermoaren pareta-orria","reason":"Zelomaren kanpoaldean dago, ektodermoaren ondoan. Gorputz-paretari jarraitzen dio.","uid":"","refs":[]},
+      {"name":"Alboko mesodermoaren errai-orria","reason":"Zelomaren heste aldeko geruza da, endodermoari itsatsia. Hestearen muskulu leuna ematen du.","uid":"","refs":[]},
+      {"name":"Nerbio frenikoa","reason":"Tolestura pleuroperikardikoan behera doa diafragmaraino. Trenkada lepoan sortzeak azaltzen du C3–C5 jatorria.","uid":"","refs":[]},
+      {"name":"Beheko kaba zaina","reason":"Aurreko hestearen aldamenean dagoen zain handiak diafragmaren erdiko tendoia zeharkatzen du. Aorta atzerago igarotzen da.","uid":"07.02-3","refs":[]},
+      {"name":"Aorta","reason":"Erdiko ebakian hestegorriaren atzean dagoen arteria handia da. Alboetan mintz pleuroperitonealak bereizten dira.","uid":"07.02-4","refs":[]},
+      {"name":"Perikardio-barrunbea","reason":"Bihotz-hodiaren kanpoko espazioa da. Birikak alboetan haztean mintz pleuroperikardikoek pleura-barrunbeetatik banatuko dute.","uid":"10.01-3","refs":[]}
+    ]
+  },
+  {
+    "topic": 8,
+    "rule": "Garezurraren oinaldeko irudi berean gezi bat erdiko zuloaren ertzera joan da eta bestea aurreko hego estura. Erdiko plaka eta alboko kartilagoak bereizteak hezur bakoitzaren jatorria argitzen du.",
+    "items": [
+      {"name":"Begizulo-hegoa","reason":"Alboko bi zirietatik aurreko estua da. Esfenoidearen hego txikia sortzen du.","uid":"08.01-1","refs":["#F10","C14"]},
+      {"name":"Hipofisi-kartilagoa","reason":"Erdiko zuloa inguratzen du, bi hegoen artean. Esfenoidearen gorputza ematen du.","uid":"08.01-0","refs":["#E15"]},
+      {"name":"Hego tenporala","reason":"Begizulo-hegoaren atzeko ziri zabala da. Hezurtze endokondralaren bidez esfenoidearen hego handia ematen du.","uid":"08.01-2","refs":["B9","F15"]},
+      {"name":"Kapsula periotikoa","reason":"Hegoen atzeko masa biribilduak barne-belarria inguratzen du. Tenporalaren harkaitza eta apofisi mastoidea ematen ditu.","uid":"08.01-3","refs":["A7","D7"]},
+      {"name":"Okzipitalaren ezkata","reason":"Zulo okzipitalaren atzean buru-ganga osatzen duen zati zabala da. Mesodermo paraxialeko mesenkimatik eratzen da mintzezko hezurtzez.","uid":"08.12-0","refs":["E5"]},
+      {"name":"Kartilago parakordala","reason":"Hipofisi-kartilagoaren atzetik zulo okzipitalerantz luzatzen den zerrenda da. Okzipitalaren oinaldearen eraketan parte hartzen du.","uid":"08.01-4","refs":[]},
+      {"name":"Garezurreko trenkadatxoak","reason":"Hipofisi-kartilagoaren aurrean daude erdiko lerroan. Etmoidearen gorputza ematen dute.","uid":"","refs":[]},
+      {"name":"Orno-gorputza","reason":"Ornoaren aurreko bloke trinkoan esklerotoma baten erdi kaudala eta hurrengoaren erdi kraniala elkartzen dira.","uid":"","refs":[]},
+      {"name":"Nukleo mamitsua","reason":"Ornoarteko diskoaren erdigune biguna da. Orno-gorputzen parean desagertutako notokordak hemen irauten du.","uid":"","refs":[]},
+      {"name":"Eraztun fibrosoa","reason":"Diskoaren kanpoko eraztunak nukleo mamitsua inguratzen du. Inguruko mesenkimatik garatzen da.","uid":"","refs":[]},
+      {"name":"Aurreko fontanela","reason":"Bi frontal eta bi parietalen arteko mintzezko gune zabala da. Atzeko fontanela baino beranduago ixten da.","uid":"","refs":[]},
+      {"name":"Atzeko fontanela","reason":"Bi parietalen eta okzipitalaren ezkataren artean dago. Apunteetan lehen bi hilabeteetan kokatzen da itxiera.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 9,
+    "rule": "Gai honetako galdera zuzenik ez dago jasota. Muinetik kanpora jarraituz, gongoila duen atzeko sustraia nerbio mistoaren aurretik dago eta muskulura doan atzeko adarra ondoren.",
+    "items": [
+      {"name":"Bizkarreko muskulu sakonak","reason":"Orno-arkuaren alboetako masa epaxialak dira. Nerbio espinalen atzeko adarretako zuntz motorrak jasotzen dituzte.","uid":"09.01-0","refs":[]},
+      {"name":"Gorputz-paretako muskulu hipaxialak","reason":"Alboetatik sabelerantz luzatzen diren zerrendak dira. Aurreko adarrak iristen zaizkie, gorputz-adarretako muskuluei bezala.","uid":"09.01-1","refs":[]},
+      {"name":"Atzeko sustraia","reason":"Bizkar-muinaren alde dortsalera iristen den bidean gongoil bat dago. Zuntz sentsitiboak eramaten ditu muinera.","uid":"09.01-2","refs":[]},
+      {"name":"Aurreko sustraia","reason":"Muinetik gongoilaren azpitik irteten den sustraiak zuntz motorrak daramatza. Atzeko sustraiarekin bat egiten du.","uid":"09.01-3","refs":[]},
+      {"name":"Gongoil espinala","reason":"Atzeko sustraiaren lodigune obalatua da. Gandor neuraletik datozen neurona sentsitiboen somak biltzen ditu.","uid":"09.01-4","refs":[]},
+      {"name":"Nerbio espinal mistoa","reason":"Bi sustraien elkargunetik bi adarren banaketarainoko tarte laburra da. Zuntz motorrak eta sentsitiboak ditu.","uid":"","refs":[]},
+      {"name":"Atzeko adar primarioa","reason":"Nerbio mistotik bizkarreko muskulu sakonetara itzultzen da. Atzeko sustraiak ez bezala, zuntz motorrak ere baditu.","uid":"","refs":[]},
+      {"name":"Aurreko adar primarioa","reason":"Nerbio mistotik gorputz-paretara eta adarretara luzatzen da. Zuntz sentsitiboak eta motorrak ditu.","uid":"","refs":[]},
+      {"name":"Miotoma","reason":"Dermatomaren azpian dagoen somita-zatiak gorputz-paretako eta gorputz-adarretako muskulu ildaskatuen aitzindariak ematen ditu.","uid":"","refs":[]},
+      {"name":"Somita okzipitalak","reason":"Buruaren eta lepoaren arteko lehen segmentuetatik mioblastoak mihira migratzen dira. Mihiaren barneko muskuluak eratzen dituzte.","uid":"","refs":[]},
+      {"name":"Begiaren goiko muskulu laprana","reason":"Begi-globoaren gainetik zeharka doa. Hirugarren somitomerotik dator eta IV. nerbio troklearra dagokio.","uid":"","refs":[]},
+      {"name":"Begiaren alboko muskulu zuzena","reason":"Begi-globoaren kanpoko aldean luzatzen da. Bosgarren somitomerotik dator eta VI. nerbio aldentzaileak inerbatzen du.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 10,
+    "rule": "Bi ebakitan endokardio-hodiak eskatu dituzte. Lehenik argi bat ala bi dauden begiratu. Bihotz-hodi kurbatuan zainak elkartzen diren muturretik arteria-irteerarantz jarraitu.",
+    "items": [
+      {"name":"Endokardio-hodi pareak","reason":"Alboko tolesturen behealdean bi obalo bereiziak dira. Zeharkako tolespenak erdiko lerrorantz eramaten ditu.","uid":"10.03-0","refs":["#E11"]},
+      {"name":"Endokardio-hodiak fusioan","reason":"Aurreko hestearen azpian bi argiak elkar ukitzen ari dira. Fusioa osatzean hodi bakarra geratzen da.","uid":"10.01-0","refs":["#D15"]},
+      {"name":"Zain-sinua","reason":"Zainen elkargunea hasierako aurikularen azpian dago. Kopiak bi izenak dakartza. Sinuaren eskuineko adarrak aurikularen atzeko pareta leuna ematen du.","uid":"10.02-0","refs":["#F13","C15"]},
+      {"name":"Arteria-konoa","reason":"Bulboaren erdiko zatia da, bentrikuluen eta enbor arteriosoaren artean. Bi bentrikuluen irteera leunak ematen ditu.","uid":"10.09-0","refs":["B7","D19"]},
+      {"name":"Enbor arteriosoa","reason":"Arteria-konoaren ondoko irteera komuna da. Trenkada kiribilak aortaren eta birika-enborraren hasierak bereizten ditu bertan.","uid":"11.01-1","refs":["E7","F17"]},
+      {"name":"Hasierako aurikula","reason":"Zainen elkargunearen gaineko zabalgunea da. Bihotz-lakioa eratzean atzera, gora eta ezkerrera mugitzen da.","uid":"10.02-1","refs":[]},
+      {"name":"Hasierako bentrikulua","reason":"Aurikularen eta bulboaren arteko zabalguneak ezkerreko bentrikuluaren zati trabekulatua ematen du.","uid":"10.02-2","refs":[]},
+      {"name":"Arteria-bulboa","reason":"Lakioaren irteerako bihurgunean dago. Hurbileko zatiak eskuineko bentrikuluaren atal trabekulatua ematen du.","uid":"10.02-3","refs":[]},
+      {"name":"Mesokardio dortsala","reason":"Bihotz-hodia perikardioaren atzeko paretari lotzen dion zubi mehea da. Erdialdea desagertzean perikardioaren zeharkako sinua sortzen da.","uid":"10.01-2","refs":[]},
+      {"name":"Perikardio-barrunbea","reason":"Bihotz-hodiaren kanpoaldeko hutsune zabalak hodia inguratzen du. Odola barruko eraztunaren argitik doa.","uid":"10.01-3","refs":[]},
+      {"name":"Aorta-zakua","reason":"Arteria-muturraren azken zabalgunea da, arku aortikoak abiatu aurretik. Eskuineko luzapenak enbor brakiozefalikoa ematen du.","uid":"10.02-4","refs":[]},
+      {"name":"Eskuineko zain kardinal komuna","reason":"Aurreko eta atzeko kardinalek bat egin ondoren zain-sinura doan tarte laburra da, Cuvierren hodia ere deitua.","uid":"10.02-5","refs":[]},
+      {"name":"Sinu koronarioa","reason":"Bihotzaren atzealdean dagoen zain-kanala da. Zain-sinuaren ezkerreko adarretik dator, ezkerreko aurikularen zain lapranarekin batera.","uid":"","refs":[]},
+      {"name":"Aurreko hestea","reason":"Bihotz-hodiaren gaineko eraztun endodermikoa da. Bi hodien artean mesokardio dortsala ikus daiteke.","uid":"10.01-1","refs":[]},
+      {"name":"Aorta dortsala","reason":"Notokordaren alboetako hodi parekatuak dira oraindik. Endokardio-hodiak ebaki berean beherago daude, alde bentralean.","uid":"10.03-2","refs":[]}
+    ]
+  },
+  {
+    "topic": 11,
+    "rule": "Bihotzeko ebakian geziaren muturra da gakoa. Behetik hazten den paretak bentrikuluak bereizten ditu eta goiko kiribilak aorta eta birika-enborra.",
+    "items": [
+      {"name":"Bentrikulu arteko trenkada","reason":"Bi bentrikuluen arteko paretak behean muskulu-zatia du eta goian mintzezkoa. Irudidun kopiak muskularra dio eta besteak mintzezkoa.","uid":"11.06-0","refs":["#E7"]},
+      {"name":"Trenkada aortikopulmonarra","reason":"Arteria-irteeren artean kiribiltzen den banda da. Enbor arteriosoa aortan eta birika-enborrean banatzen du.","uid":"11.05-0","refs":["#F14"]},
+      {"name":"Birika-enborra","reason":"Eskuineko bentrikuluaren irteeratik abiatzen da eta bi birika-arterietan banatzen da. Aorta ezkerreko bentrikulutik dator.","uid":"11.05-1","refs":[]},
+      {"name":"Aorta","reason":"Ezkerreko bentrikuluaren irteerari jarraituz aurkitzen da, birika-enborrarekin gurutzatzean. Bien hasierak enbor arteriosotik datoz.","uid":"11.05-2","refs":[]},
+      {"name":"Septum primuma","reason":"Aurikula arteko bi orrietatik ezkerrekoa da. Zulo obalaren balbula osatzen du eta jaiotzean eskuineko orriaren kontra estutzen da.","uid":"11.03-0","refs":["F12"]},
+      {"name":"Septum secunduma","reason":"Primumaren eskuinaldeko ilargierdiak behean zulo obala uzten du. Jaiotzean primumak irekidura hori estaltzen du.","uid":"11.03-1","refs":["F12"]},
+      {"name":"Zulo obala","reason":"Septum secundumaren beheko irekiduratik fetuaren odola eskuineko aurikulatik ezkerrera igarotzen da.","uid":"11.03-2","refs":[]},
+      {"name":"Ostium secunduma","reason":"Septum primumaren goialdeko irekidura da. Beheko ostium primuma guztiz itxi aurretik agertzen da.","uid":"","refs":[]},
+      {"name":"Bentrikulu arteko muskulu-trenkada","reason":"Bentrikuluen zorutik gorantz hazten den zati zabalak goian komunikazio txiki bat uzten du.","uid":"11.01-0","refs":[]},
+      {"name":"Bentrikulu arteko mintzezko trenkada","reason":"Muskulu-trenkadaren gaineko zati mehea da, irteeren azpian. Bi bentrikuluen arteko azken irekidura ixten du.","uid":"","refs":[]},
+      {"name":"Trenkada tronkokonala","reason":"Irteera-bideen arteko paretak bi infundibulu bereizten ditu konoaren mailan. Gorago arteria handien arteko trenkadarekin jarraitzen du.","uid":"11.06-1","refs":[]},
+      {"name":"Endokardio-kuxinak","reason":"Erreten aurikulobentrikularraren goiko eta beheko goraguneak erdian elkartzean bi pasabide bereizten dira.","uid":"","refs":[]},
+      {"name":"Ezkerreko erreten atriobentrikularra","reason":"Endokardio-kuxinen ezkerrean gelditzen den pasabideak ezkerreko aurikula eta bentrikulua komunikatzen ditu.","uid":"11.01-2","refs":[]},
+      {"name":"Eskuineko aurikularen belarritxoa","reason":"Eskuineko aurikularen alboko luzakinak hasierako aurikularen pareta trabekulatua gordetzen du. Atzeko pareta leuna zain-sinutik dator.","uid":"11.06-2","refs":[]},
+      {"name":"Ezkerreko bentrikulua","reason":"Irteera aortarantz duen ganbera da. Atal trabekulatua hasierako bentrikulutik dator eta irteera leuna arteria-konotik.","uid":"11.06-3","refs":[]}
+    ]
+  }
+]
