@@ -6,11 +6,12 @@ import { matchNames, moment, passages, photoHistory, searchNotes, type Hint } fr
 import { asCall } from '@/lib/exam-photos';
 import { extracts, finalById, priorMatches } from '@/lib/exam-study';
 import { calls } from '@/lib/exam-report';
+import type { createEvidence } from '@/lib/exam-evidence-order';
 import s from './exam-study.module.css';
 import c from './exam-audio.module.css';
 
 type Open=(q:Hint)=>void;
-type Props={topic:number;hints:Hint[];open:Open};
+type Props={topic:number;hints:Hint[];open:Open;evidence?:ReturnType<typeof createEvidence>};
 export function History({code}:{code:string}){
   const found=photoHistory(code);
   if(!found.length)return <small>Ez dugu irudi honi lotutako aurreko gezirik aurkitu.</small>;
@@ -31,12 +32,14 @@ export function History({code}:{code:string}){
   </section>;
 }
 
-function Excerpt({notes,hints,open}:{notes:ClassClue[];hints:Hint[];open:Open}){
+function Excerpt({notes,hints,open,evidence}:{notes:ClassClue[]}&Omit<Props,'topic'>){
   const q=notes[0];
+  const rank=evidence?.note(q);
   const photo=hints.find(x=>moment(x)===moment(q));
   return <article className={c.excerpt}>
-    <div><small>{stamp(q)}</small><span data-exam={q.tag==='Azterketa'}>{q.tag}</span></div>
+    <div><small>{stamp(q)}</small><span data-exam={q.tag==='Azterketa'}>{rank?.label??q.tag}</span></div>
     {notes.map(note=><p key={note.study}>{note.study}</p>)}
+    {rank&&<small className={c.reason}>{rank.reason}</small>}
     {photo&&<button onClick={()=>open(photo)}>Irudia ikusi · {classFigure(photo.code)?.title} ↗</button>}
     <details className={s.fold}><summary>Irakaslearen hitzak</summary>
       <blockquote>{q.text}</blockquote>
@@ -45,13 +48,14 @@ function Excerpt({notes,hints,open}:{notes:ClassClue[];hints:Hint[];open:Open}){
   </article>;
 }
 
-export function AudioNotes({topic,hints,open}:Props){
+export function AudioNotes({topic,hints,open,evidence}:Props){
   const notes=passages(useClassMaterial().clues,topic);
   const tags=['Guztiak','Azterketa','Ahozkoa','Kontrola','Muga edo ñabardura','Irudiaren arrastoa','Kontzeptua'];
   const [tag,choose]=useState(notes.some(([q])=>q.tag==='Azterketa')?'Azterketa':'Guztiak');
   const [query,search]=useState('');
   const filtered=notes.filter(list=>searchNotes(list,query));
   const results=filtered.filter(list=>tag==='Guztiak'||list.some(q=>q.tag===tag));
+  if(evidence)results.sort(([a],[b])=>evidence.compare(a,b));
   return <div className={c.notes}>
     <div className={c.search}>
       <input type="search" aria-label="Bilatu klaseko pasarteetan" placeholder="Bilatu egitura, irudia edo minutua…" value={query} onChange={e=>{search(e.target.value);choose('Guztiak');}}/>
@@ -63,17 +67,20 @@ export function AudioNotes({topic,hints,open}:Props){
       </select>
     </div>
     <p className={s.hint} aria-live="polite">{results.length} pasarte · {results.filter(([q])=>hints.some(h=>moment(h)===moment(q))).length} irudirekin. K11 eta K12 behin bakarrik zenbatu dira.</p>
-    {results.map(list=><Excerpt key={moment(list[0])} notes={list} hints={hints} open={open}/>)}
+    {results.map(list=><Excerpt key={moment(list[0])} notes={list} hints={hints} open={open} evidence={evidence}/>)}
     {!results.length&&<button className={s.subtle} onClick={()=>{choose('Guztiak');search('');}}>Bilaketa garbitu</button>}
   </div>;
 }
 
-function SignalChart({row,hints,open}:{row:AudioTopic;hints:Hint[];open:Open}){
+function SignalChart({row,hints,open,evidence}:{row:AudioTopic}&Omit<Props,'topic'>){
   const {clues,topics}=useClassMaterial();
   const [chosen,pick]=useState(0);
-  const signal=row.signals[chosen];
+  const ordered=evidence?[...row.signals].sort(evidence.compareSignals):row.signals;
+  const signal=ordered[chosen];
+  const rank=evidence?.signal(signal);
   const notes=passages(clues,row.topic);
   const related=notes.filter(([q])=>signal.moments.includes(moment(q)));
+  if(evidence)related.sort(([a],[b])=>evidence.compare(a,b));
   const linked=hints.filter(x=>signal.moments.includes(moment(x)));
   const high=Math.max(...row.signals.map(v=>v.hits),1);
   const [session,start,hits]=signal.peak;
@@ -84,14 +91,16 @@ function SignalChart({row,hints,open}:{row:AudioTopic;hints:Hint[];open:Open}){
     <div className={c.chart}>
       <div>
         <small>Zenbat bloketan aipatu da? · {row.blocks} guztira</small>
-        {row.signals.map((v,i)=><button key={v.label} aria-pressed={i===chosen} onClick={()=>pick(i)}>
+        {evidence&&<small className={c.legend}>Ordena zantzuen arabera · Barrak aipamenen arabera</small>}
+        {ordered.map((v,i)=><button key={v.label} aria-pressed={i===chosen} onClick={()=>pick(i)}>
           <span>{v.label}</span><b>{v.hits}</b>
           <i><i style={{width:100*v.hits/high+'%'}}/></i>
         </button>)}
       </div>
       <section>
-        <span className={s.eyebrow}>Hautatutako egitura</span>
+        <span className={s.eyebrow}>{rank?.label??'Hautatutako egitura'}</span>
         <h3>{signal.label}</h3>
+        {rank&&<small className={c.reason}>{rank.reason}</small>}
         <strong>{signal.hits} / {row.blocks} bloke</strong>
         <small>{signal.sessions.map(k=>'K'+num(k)).join(' · ')}</small>
         <div className={c.peak}>
@@ -112,10 +121,10 @@ function SignalChart({row,hints,open}:{row:AudioTopic;hints:Hint[];open:Open}){
         {!related.length&&<small>Aipamen hauek transkripzio osoan daude, hautatutako pasarteetatik kanpo.</small>}
       </section>
     </div>
-    {related.map(list=><Excerpt key={moment(list[0])} notes={list} hints={hints} open={open}/>)}
+    {related.map(list=><Excerpt key={moment(list[0])} notes={list} hints={hints} open={open} evidence={evidence}/>)}
   </div>;
 }
-export function AudioSignals({topic,hints,open}:Props){
+export function AudioSignals({topic,hints,open,evidence}:Props){
   const {signals,topics}=useClassMaterial();
   const [n,set]=useState(topic||hints[0]?.topic||1);
   const row=signals.find(r=>r.topic===n);
@@ -130,6 +139,6 @@ export function AudioSignals({topic,hints,open}:Props){
         <p>Bi minutuko tarte finkoak alderatu ditugu. Berdinketan lehenengoa ageri da. Galderak terminoaren arabera lotu dira, gai bereko enuntziatuetan eta haien laburpenetan bilatuta. Loturak ez du esan nahi galdera bera errepikatu denik.</p>
       </details>
     </div>
-    {row?.signals.length?<SignalChart key={n} row={row} hints={hints} open={open}/>:<p>Ez dago gai honetarako zenbaketarik.</p>}
+    {row?.signals.length?<SignalChart key={n+'-'+!!evidence} row={row} hints={hints} open={open} evidence={evidence}/>:<p>Ez dago gai honetarako zenbaketarik.</p>}
   </>;
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { classFigure, num, stamp } from '@/lib/exam-class-study';
 import { useClassMaterial, useHintPhotos } from '@/lib/exam-class-context';
 import { moment, passages, photoHistory, type Hint } from '@/lib/exam-audio';
+import { createEvidence } from '@/lib/exam-evidence-order';
 import { AudioNotes, AudioSignals, History } from './ExamAudio';
 import a from './exam-audio.module.css';
 import { CourseFigure } from './ExamBoard';
@@ -16,15 +17,21 @@ export function ExamHintPhotos({topic}:{topic:number}) {
   return <AudioDesk key={topic} topic={topic} hints={hints}/>;
 }
 
-function AudioDesk({topic,hints}:{topic:number;hints:Hint[]}){
+function AudioDesk({topic,hints:original}:{topic:number;hints:Hint[]}){
   const {clues,signals}=useClassMaterial();
+  const [evidenceOn,order]=useState(true);
+  const evidence=useMemo(()=>createEvidence(clues,signals),[clues,signals]);
+  const ranked=evidenceOn?evidence:undefined;
+  const hints=useMemo(()=>ranked?[...original].sort(ranked.compare):original,[original,ranked]);
   const [view,setView]=useState(0);
   const [focus,pick]=useState(0);
+  const [filter,choose]=useState('all');
   const start=useRef<HTMLDivElement>(null);
   const notes=passages(clues,topic);
   const warnings=notes.filter(list=>list.some(q=>q.tag==='Azterketa')).length;
   const count=signals.filter(r=>!topic||r.topic===topic).reduce((sum,r)=>sum+r.blocks,0);
   function open(q:Hint){
+    choose('all');
     pick(hints.indexOf(q));
     setView(0);
     start.current?.scrollIntoView({block:'start'});
@@ -36,15 +43,26 @@ function AudioDesk({topic,hints}:{topic:number;hints:Hint[]}){
         {name}<small>{[hints.length+' pista',warnings?warnings+' abisu':notes.length+' pasarte',count.toLocaleString('eu-ES')+' bloke'][i]}</small>
       </button>)}
     </nav>
-    <div hidden={view!==0}>{view===0&&<HintReader hints={hints} initial={focus} remember={pick}/>}</div>
-    <div hidden={view!==1}><AudioNotes topic={topic} hints={hints} open={open}/></div>
-    <div hidden={view!==2}><AudioSignals topic={topic} hints={hints} open={open}/></div>
+    <label className={c.order}>
+      Ordenatu
+      <select value={evidenceOn?'evidence':'original'} onChange={e=>{
+        order(e.target.value==='evidence');pick(0);
+      }}>
+        <option value="evidence">Azterketako zantzuak ↓</option>
+        <option value="original">{view===2?'Aipamen kopurua ↓':'Ohiko ordena'}</option>
+      </select>
+    </label>
+    <div hidden={view!==0}>{view===0&&<HintReader hints={hints} index={focus} select={pick}
+      filter={filter} choose={choose} evidence={ranked}/>}</div>
+    <div hidden={view!==1}><AudioNotes topic={topic} hints={hints} open={open} evidence={ranked}/></div>
+    <div hidden={view!==2}><AudioSignals topic={topic} hints={hints} open={open} evidence={ranked}/></div>
   </div>;
 }
 
-function HintReader({hints,initial,remember}:{hints:Hint[];initial:number;remember:(n:number)=>void}) {
-  const [filter,choose]=useState('all');
-  const [index,select]=useState(initial);
+function HintReader({hints,index,select,filter,choose,evidence}:{
+  hints:Hint[];index:number;select:(n:number)=>void;filter:string;choose:(v:string)=>void;
+  evidence?:ReturnType<typeof createEvidence>;
+}) {
   const top=useRef<HTMLDivElement>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const warnings=hints.filter(q=>q.explicit);
@@ -53,16 +71,13 @@ function HintReader({hints,initial,remember}:{hints:Hint[];initial:number;rememb
   const current=list[index];
   if(!current)return <p>Ez dago irudi batekin lotutako pistarik gai honetan.</p>;
   const figure=classFigure(current.code)!;
+  const rank=evidence?.note(current);
   const art=<CourseFigure figure={figure} blind={false} open={[]} toggle={()=>{}}/>;
   const related=current.code==='20.07'||(current.session===26&&current.time==='07:52');
   const others=hints.filter(q=>q.code===current.code&&moment(q)!==moment(current));
 
-  function move(i:number){
-    remember(hints.indexOf(list[i]));
-    select(i);
-  }
   function jump(i:number) {
-    move(i);
+    select(i);
     top.current?.focus({preventScroll:true});
     top.current?.scrollIntoView({block:'start'});
   }
@@ -70,25 +85,25 @@ function HintReader({hints,initial,remember}:{hints:Hint[];initial:number;rememb
   return <div ref={top} tabIndex={-1} className={c.reader}>
     <div className={c.toolbar}>
       <select aria-label="Irudien iragazkia" className={a.filter} value={filter} onChange={e=>{
-        const next=e.target.value;
-        choose(next);select(0);remember(hints.indexOf((next==='history'?linked:next==='warnings'?warnings:hints)[0]));
+        choose(e.target.value);select(0);
       }}>
         <option value="all">Pista guztiak · {hints.length}</option>
         {warnings.length>0&&<option value="warnings">Abisuak · {warnings.length}</option>}
         {linked.length>0&&<option value="history">Aurrekariak · {linked.length}</option>}
       </select>
       <div className={c.nav}>
-        <button aria-label="Aurreko pista" onClick={()=>move(index-1)} disabled={index===0}>←</button>
+        <button aria-label="Aurreko pista" onClick={()=>select(index-1)} disabled={index===0}>←</button>
         <span>{index+1} / {list.length}</span>
-        <button aria-label="Hurrengo pista" onClick={()=>move(index+1)} disabled={index===list.length-1}>→</button>
+        <button aria-label="Hurrengo pista" onClick={()=>select(index+1)} disabled={index===list.length-1}>→</button>
       </div>
     </div>
-    <article key={index} className={c.spread} aria-live="polite">
+    <article key={moment(current)} className={c.spread} aria-live="polite">
       <div className={c.lead}>
-        <span className={s.eyebrow}>{num(current.topic)}. gaia · {current.explicit?'Azterketako abisua':current.priority?'Lehentasunezko pista':'Klaseko pista'}</span>
+        <span className={s.eyebrow}>{num(current.topic)}. gaia · {rank?rank.label:current.explicit?'Azterketako abisua':current.priority?'Lehentasunezko pista':'Klaseko pista'}</span>
         <h3>{figure.title}</h3>
         <blockquote>«{current.excerpt}»</blockquote>
         <small>{stamp(current)}</small>
+        {rank&&<div className={c.reason}>{rank.reason}</div>}
       </div>
       <figure>
         <button className={c.art} aria-label="Irudia handitu" onClick={()=>dialog.current?.showModal()}>
@@ -97,8 +112,7 @@ function HintReader({hints,initial,remember}:{hints:Hint[];initial:number;rememb
         <figcaption>{related?'Erreferentzia osagarria':'Azalpenetik ondorioztatutako irudia'} · {figure.source}</figcaption>
         {others.length>0&&<div className={a.more}>Irudi honi lotutako beste pasarteak
           {others.map(q=><button key={moment(q)} onClick={()=>{
-            const i=hints.indexOf(q);
-            choose('all');select(i);remember(i);
+            choose('all');select(hints.indexOf(q));
             top.current?.scrollIntoView({block:'start'});
           }}>K{num(q.session)} · {q.time} ↗</button>)}
         </div>}
@@ -120,8 +134,8 @@ function HintReader({hints,initial,remember}:{hints:Hint[];initial:number;rememb
     </article>
     <div className={c.index} aria-label="Pisten zerrenda" role="group">
       {list.map((q,i)=><button key={q.session+'-'+q.time+'-'+i} aria-current={index===i?'step':undefined} onClick={()=>jump(i)}>
-        <span>{num(q.topic)}</span>
-        <b>{classFigure(q.code)?.title}</b>
+        <span>{evidence?'#'+(i+1):num(q.topic)}</span>
+        <b>{evidence&&num(q.topic)+' · '}{classFigure(q.code)?.title}</b>
         <small>{q.explicit?'Abisua · ':''}K{num(q.session)} · {q.time}</small>
       </button>)}
     </div>

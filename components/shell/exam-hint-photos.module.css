@@ -1,4 +1,8 @@
 .reader {min-width:0;scroll-margin-top:calc(var(--navH,60px) + 10px);overflow-wrap:anywhere}
+.order {display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:14px;font-weight:600}
+.order select {color:var(--jade);background:var(--wash);border:1px solid color-mix(in srgb,var(--jade) 35%,transparent);border-radius:10px;font:inherit;min-height:40px;padding:7px 12px;min-width:0}
+.order option {color:var(--text);background:var(--bg)}
+.reason {margin-top:8px;color:var(--jade);font-size:14px;line-height:1.45}
 .toolbar,.nav {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .toolbar {margin:0 0 15px}
 .nav {margin-left:auto;font:550 13px var(--font-mono),monospace}
@@ -32,6 +36,9 @@
 .index button[aria-current],.index button:hover {background:var(--quiet)}
 .index button[aria-current] {box-shadow:inset 3px 0 var(--jade)}
 @media(max-width:760px) {
+  .order {font-size:13px;gap:8px;margin-bottom:8px}
+  .order select {flex:1;padding:6px 8px}
+  .reason {font-size:13px;margin-top:5px}
   .spread {display:flex;flex-direction:column;gap:12px}
   .toolbar {margin-bottom:10px}
   .nav {font-size:12px;gap:5px}
