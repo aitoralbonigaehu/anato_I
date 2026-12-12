@@ -11,6 +11,7 @@ import s from './exam-plan.module.css';
 import { ExamReview, useExamProgress } from './ExamReview';
 import { ExamStudy } from './ExamStudy';
 import { ExamClassGate } from './ExamClassGate';
+import { QuestionPage } from './ExamQuestionDesk';
 import { ExamCross } from './ExamCross';
 import { ExamPins } from './ExamPins';
 import links from './exam-links.module.css';
@@ -156,7 +157,7 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
   </div>;
 }
 
-const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak'];
+const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak','galderak','berrikusteko'];
 const imageSections=[1,4,5];
 type ExamPlanProps = {section?:string;group?:string};
 
@@ -211,6 +212,10 @@ function ExamContent({section,group}: ExamPlanProps) {
   const analysis = '/irudiak/azterketa/analisia?gaia=' + selected + '&modua=' + (images ? 'irudiak' : 'testa');
   const caution = entry.hits < 2 ? 'Datu gutxi' : entry.counts[0]+entry.counts[1] > 0 ? 'Helburua errepikatu da' : 'Galdera aldatu da';
   const pictureList = active.figures.filter(f => f.exams.length || f.level === 1);
+  if(mode===13||mode===14)return <div className="landing">
+    <LandNav current="analisia" examTopic={selected}/>
+    <QuestionPage topic={selected} review={mode===14} change={switchMode}/>
+  </div>;
   if(mode===0||mode>=7)return <div className="landing">
     {mode===0&&<LandNav current="analisia" examTopic={selected}/>}
     <ExamStudy topic={selected} allHints={mode===12&&!linkedTopic} shortMode={mode===7} photosOnly={mode>=8} classMode={mode>=9?mode:undefined} marks={progress.marks} temporary={temporary}

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { byFamily, type ReviewQuestion } from '@/lib/exam-drills';
 import { NoteEvidence } from './ExamNoteEvidence';
+import { QuestionStar } from './QuestionStar';
 import s from './exam-drills.module.css';
 
 export function ChoiceCard({q,picked,answer}:{q:ReviewQuestion;picked?:number;answer:(value:number)=>void}) {
@@ -11,6 +12,7 @@ export function ChoiceCard({q,picked,answer}:{q:ReviewQuestion;picked?:number;an
   return <section className={s.card} aria-label={'Galdera '+q.label}>
     <div className={s.meta}><b>#{q.label}</b><span>{q.adapted?'Moldatua':'Bankuko kopia'}</span><span>{q.topic}. gaia</span></div>
     <h3>{q.cue}</h3>
+    <QuestionStar id={'bank:'+q.uid}/>
     <div className={s.options}>
       {q.options.map((o,i)=>{
         const state=!revealed?undefined:i===q.correct?'correct':i===picked?'wrong':'other';

@@ -5,6 +5,7 @@ import { finalById, priorMatches, references, type StudyTopic, type WrittenQuest
 import { NoteEvidence } from './ExamNoteEvidence';
 import { QuestionBank } from './ExamAnalysis';
 import { FamilyPractice } from './ExamChoice';
+import { QuestionStar } from './QuestionStar';
 import s from './exam-study.module.css';
 
 export type Chapter = { unit:StudyTopic; change:(index:number,id?:string)=>void };
@@ -14,6 +15,7 @@ function Partial({item:q,num}:{item:PartialExtract;num:number}){
   return <details className={s.question}>
     <summary><span>{label(num)}</span><div><small>{nameOf(q)} · Laburtuta</small>{q.question}</div></summary>
     <div className={s.response}>
+      <QuestionStar id={'part:'+q.uid}/>
       <strong>{q.answer}</strong>
       {q.exact.length>0&&<p>Helburu bera · {references(q.exact)}</p>}
       {q.near.length>0&&<p>Gai-atal berean · {references(q.near)}</p>}
@@ -34,6 +36,7 @@ function Written({item:q,num,expanded=false}:{item:WrittenQuestion;num:number;ex
       <span>{label(num)}</span><span><small>{facts.join('  /  ')}{q.group.length>1?' · '+(q.group.length-1)+' errepikapen':''}{q.incomplete?' · Zati bat falta da':''}</small>{q.text}</span>
     </button>
     {open&&<div className={s.response}>
+      <QuestionStar id={'test:'+q.group[0]}/>
       {q.group.length>1&&<div className={s.pills}>{q.group.map(id=><button key={id} aria-pressed={id===source} onClick={()=>{select(id);pick('');}}>{asCall(id)}</button>)}</div>}
       <Attempt key={source} id={source} picked={picked} pick={pick} negative={negative}/>
       {picked&&<>
@@ -110,6 +113,7 @@ export function Questions({unit:u,change}:Chapter){
         <summary><span>{label(i+1)}</span><div><small>{asCall(r.id)} · {r.photo.image?r.photo.approximate?'Antzeko ikuspegia':'Irudia gordeta':'Izena soilik'}</small>
           {r.id==='E7'?'Bentrikulu arteko trenkada':r.photo.target}</div></summary>
         <div className={s.response}>
+          <QuestionStar id={'photo:'+r.id}/>
           <p>{r.tip}</p>
           {r.core.length>0&&<p>Testean zuzenean · {references(r.core)}</p>}
           <div className={s.pills}><button onClick={()=>change(1,r.card.id)}>Irudiak alderatu →</button>

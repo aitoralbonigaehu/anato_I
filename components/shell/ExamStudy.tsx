@@ -17,6 +17,7 @@ import { rows, Tree } from './ExamAnalysis';
 import { ExamKeys } from './ExamKeys';
 import { Core, Compare, Drawing, Patterns } from './ExamStudyTheory';
 import { Questions, Sample, type Chapter } from './ExamStudyQuestions';
+import { QuestionLinks, QuestionDesk } from './ExamQuestionDesk';
 import { NewQuestions, Priorities, num } from './ExamStudyPins';
 import shared from './exam-analysis.module.css';
 import s from './exam-study.module.css';
@@ -129,7 +130,7 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
         {step===1&&<><p className={s.lead}>{u.lesson.lead}</p><Drawing unit={u}/></>}
         {step===2&&<Compare unit={u}/>}
         {step===3&&<div className={shared.main+' '+s.embed}><Tree row={row}/></div>}
-        {step===4&&<Sample unit={u}/>}
+        {step===4&&<><QuestionLinks topic={u.topic} change={p.change}/><Sample unit={u}/></>}
         {step===5&&<Priorities {...c} quick/>}
         {step===6&&<><p className={s.hint}>Aurreko galderetan oinarritutako bi ariketa berri.</p><NewQuestions unit={u} compact/></>}
         {step===7&&<>
@@ -193,6 +194,7 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
       </div>
     </div>
     <h1>{row.title}</h1>
+    <QuestionLinks topic={t} change={p.change}/>
     <nav className={s.jumps} aria-label="Gaiaren atalak">
       {labels.map((label,i)=><a key={i} href={'#'+anchors[i]}><span>{num(i+1)}</span> {label}</a>)}
     </nav>
@@ -212,7 +214,11 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
     </section>
     <section id={anchors[1]} className={s.section}>
       <div className={s.eyebrow}>02 · Galderak</div><h2>Zer galdetu dute?</h2>
-      <Questions {...c}/>
+      <QuestionDesk topic={t} change={p.change} embedded/>
+      <details className={s.fold}>
+        <summary>Galdera-familiak eta irudien arteko loturak</summary>
+        <Questions {...c}/>
+      </details>
     </section>
     <section id={anchors[2]} className={s.section}>
       <div className={s.eyebrow}>03 · Irudiak · {photoSelections[t-1].points.length} egitura</div>
