@@ -7,6 +7,8 @@ import { classSelections, classClues } from '@/lib/exam-class-study';
 import type { LocalPassage } from '@/lib/local-class-transcript';
 import { ClassTranscript } from './ExamClassTranscript';
 import { Findings } from './ExamClassEvidence';
+import { ExamHintPhotos } from './ExamHintPhotos';
+import { topicHintCount } from '@/lib/exam-hint-photos';
 import css from './exam-class.module.css';
 import { Wordmark } from './LandNav';
 import { StudyMenu } from './NavMenu';
@@ -24,6 +26,7 @@ type Actions={
   shortMode:boolean;
   photosOnly:boolean;
   classMode?:number;
+  allHints?:boolean;
   select:(n:number)=>void;
   change:Chapter['change'];
   marks:Record<number,Mark>;
@@ -34,7 +37,8 @@ const anchors=['teoria','galderak','egiturak','ereduak'];
 const labels=['Teoria','Galderak','Egiturak','Ereduak'];
 const known=(p:Actions)=>Object.values(p.marks).filter(x=>x==='ok').length;
 function Picker({actions:p}:{actions:Actions}){
-  return <select className={s.picker} aria-label="Gaia hautatu" value={p.topic} onChange={e=>p.select(+e.target.value)}>
+  return <select className={s.picker} aria-label="Gaia hautatu" value={p.allHints?0:p.topic} onChange={e=>+e.target.value?p.select(+e.target.value):p.change(12)}>
+    {p.classMode===12&&<option value={0}>Pistak · Gai guztiak</option>}
     {rows.map(r=><option key={r.topic} value={r.topic}>{num(r.topic)} · {r.title} {p.marks[r.topic]==='ok'?'✓':p.marks[r.topic]==='again'?'↻':''}</option>)}
   </select>;
 }
@@ -147,6 +151,13 @@ function Deck({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
 }
 
 function Index({actions:p}:{actions:Actions}){
+  if(p.classMode===12)return <aside className={s.sidebar}>
+    <p>Azterketako pistak</p>
+    <button aria-current={p.allHints?'step':undefined} onClick={()=>p.change(12)}><span>✦</span><span>Gai guztiak</span><small>{topicHintCount(0)}</small></button>
+    {rows.map(r=><button key={r.topic} aria-current={!p.allHints&&p.topic===r.topic?'step':undefined} onClick={()=>p.select(r.topic)}>
+      <span>{num(r.topic)}</span><span>{r.title}</span><small>{topicHintCount(r.topic)}</small>
+    </button>)}
+  </aside>;
   return <aside className={s.sidebar}>
     <p>{p.classMode?'Klaseko pistak · 1–22':p.photosOnly?'Irudi nagusiak · 1–22':'Azterketa · '+known(p)+'/22'}</p>
     {rows.map(r=><button key={r.topic} aria-current={p.topic===r.topic?'step':undefined} onClick={()=>p.select(r.topic)}>
@@ -174,7 +185,7 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
           </div>
         </details>
         <button className={s.openPhotos} onClick={()=>p.change(8,'gaia-'+t)}>Irudi nagusiak</button>
-        <button className={s.openPhotos} onClick={()=>p.change(9,'gaia-'+t)}>Klaseko pistak</button>
+        <button className={s.ink} onClick={()=>p.change(12)}>Azterketako pistak + irudiak</button>
         <button className={s.openPhotos} onClick={()=>p.change(10,'gaia-'+t)}>Transkripzioak</button>
         <button className={s.ink} onClick={()=>p.change(7,'gaia-'+t)}>Apunte bisualak · 15 min →</button>
       </div>
@@ -228,19 +239,29 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
   const t=u.topic;
   const pick=(p.classMode?classSelections:photoSelections)[t-1];
   const [full,setFull]=useState<LocalPassage[]>([]);
+  const hints=p.classMode===12;
+  const scope=p.allHints?0:t;
   return <div className={s.album}>
     <header className={s.deckHead}>
       <Link href="/" aria-label="Hasiera"><Wordmark size={19}/></Link>
-      <div className={s.deckMenu}><StudyMenu current={p.classMode===10?'transkripzioak':p.classMode?'pistak':'irudigakoak'} examTopic={p.topic}/></div>
+      <div className={s.deckMenu}><StudyMenu current={hints?'azterketa-pistak':p.classMode===10?'transkripzioak':p.classMode?'pistak':'irudigakoak'} examTopic={p.topic}/></div>
       <Picker actions={p}/>
-      <span className={s.meter}>{pick.plates.length} irudi · {pick.points.length} gezi</span>
+      <span className={s.meter}>{hints?topicHintCount(scope)+' pista':pick.plates.length+' irudi · '+pick.points.length+' gezi'}</span>
       <button className={s.closeDeck} onClick={()=>p.change(0,'gaia-'+t)}>Azterketa ↗</button>
     </header>
     <div className={s.layout}>
       <Index actions={p}/>
-      <main className={s.page} key={t}>
+      {hints?<main className={s.page} key={'hints-'+scope}>
+        <h1 className={css.hintHeading}>Azterketako pistak + irudiak</h1>
+        <ExamHintPhotos topic={scope}/>
+        {!p.allHints&&<div className={css.launch}>
+          <button onClick={()=>p.change(12)}>Gai guztietako pistak →</button>
+          <button onClick={()=>p.change(9,'gaia-'+t)}>Geziak praktikatu →</button>
+        </div>}
+      </main>:<main className={s.page} key={t}>
         <div className={s.eyebrow}>{p.classMode?'Klaseko pistak':'Irudi nagusiak'} · {num(t)}. gaia · {pick.plates.length} irudi</div>
         <h1>{rows[t-1].title}</h1>
+        <button className={css.hintLink} onClick={()=>p.change(12,'gaia-'+t)}>Azterketako pistak + irudiak · {topicHintCount(t)} →</button>
         {p.classMode?<nav className={css.tabs} aria-label="Klaseko pistak">
           {['Lehentasunak','Transkripzioak','Analisia'].map((name,i)=><button key={name} onClick={()=>p.change(i+9,'gaia-'+t)}
             aria-pressed={p.classMode===i+9}>{name}<small>{[pick.points.length+' gezi',classClues.filter(q=>q.topic===t).length+' ohar','Testa × irudiak'][i]}</small></button>)}
@@ -253,7 +274,7 @@ function Photos({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
           <button className={s.openPhotos} onClick={()=>p.change(7,'gaia-'+t)}>15 min · Gaia errepasatu</button>
           {t<22&&<button className={s.ink} onClick={()=>p.select(t+1)}>Hurrengo gaia →</button>}
         </div>
-      </main>
+      </main>}
     </div>
   </div>;
 }

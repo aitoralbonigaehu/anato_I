@@ -2,6 +2,7 @@ import { test,expect } from 'vitest';
 import { classSelections, classClues, classFigure, classTopics, panelPassages } from '@/lib/exam-class-study';
 import { photosById, testsById } from '@/lib/exam-photos';
 import { existsSync } from 'node:fs';
+import { hintPhotos,topicHintCount } from '@/lib/exam-hint-photos';
 
 test('class practice keeps priority arrows grouped into plates in all 22 topics',()=>{
   expect(classSelections.map(t=>t.topic)).toEqual(Array.from({length:22},(_,i)=>i+1));
@@ -39,4 +40,19 @@ test('duplicate heart recording, palate cut and final eye illustrations stay dis
   expect(panelPassages(18,'E9').some(q=>q.time==='17:42')).toBe(true);
   expect(panelPassages(22,'E5').some(q=>q.time==='06:49')).toBe(true);
   expect(classFigure('SAB')?.page).not.toBe(classFigure('18.01')?.page);
+});
+test('one-tap view gives every topic a picture and a verbatim hint, warnings first',()=>{
+  const explicit=hintPhotos.filter(q=>q.explicit);
+  expect(explicit).toHaveLength(14);
+  expect(hintPhotos.slice(0,explicit.length)).toEqual(explicit);
+  expect(hintPhotos[0].excerpt).toContain('beti jausten da azterketan');
+  expect(topicHintCount(0)).toBe(140);
+  for(let n=1;n<=22;n++)expect(topicHintCount(n)).toBeGreaterThan(0);
+  for(const q of hintPhotos){
+    expect(q.session).not.toBe(12);
+    expect(q.text).toContain(q.excerpt);
+    expect(q.excerpt.length).toBeGreaterThan(10);
+    expect(classFigure(q.code)?.topic).toBe(q.topic);
+    expect(q.explicit).toBe(q.tag==='Azterketa');
+  }
 });

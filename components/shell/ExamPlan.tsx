@@ -154,7 +154,7 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
   </div>;
 }
 
-const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak'];
+const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak'];
 const imageSections=[1,4,5];
 export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const { progress, save, temporary } = useExamProgress();
@@ -202,7 +202,7 @@ export function ExamPlan({section,group}:{section?:string;group?:string}) {
   const pictureList = active.figures.filter(f => f.exams.length || f.level === 1);
   if(mode===0||mode>=7)return <div className="landing">
     {mode===0&&<LandNav current="analisia" examTopic={selected}/>}
-    <ExamStudy topic={selected} shortMode={mode===7} photosOnly={mode>=8} classMode={mode>=9?mode:undefined} marks={progress.marks} temporary={temporary}
+    <ExamStudy topic={selected} allHints={mode===12&&!linkedTopic} shortMode={mode===7} photosOnly={mode>=8} classMode={mode>=9?mode:undefined} marks={progress.marks} temporary={temporary}
       select={n=>{select(n);window.scrollTo({top:0,behavior:'instant'});}}
       change={(i,id)=>{save({...progress,cursor:selected});switchMode(i,id);}}
       mark={(n,value)=>save({cursor:n,marks:{...progress.marks,[n]:value}})}/>

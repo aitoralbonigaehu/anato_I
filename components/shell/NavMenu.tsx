@@ -6,7 +6,7 @@ import { openKimu } from '@/components/kimu/store';
 import { weeks } from '@/content/registry-lite';
 import { resumeHref, useLastPlace } from './progress';
 
-export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia' | 'hamabost' | 'irudigakoak' | 'pistak' | 'transkripzioak';
+export type StudySection = 'ikasgela' | 'apunteak' | 'azkar' | 'fitxak' | 'belortzioak' | 'irudiak' | 'eskema' | 'lehentasunak' | 'nireirudiak' | 'eratorriak' | 'egiturak' | 'analisia' | 'hamabost' | 'irudigakoak' | 'pistak' | 'transkripzioak' | 'azterketa-pistak';
 
 /** The study pages, all under one «Ikasgela» entry of the site bar (the structures' atlas sits under the images). */
 /** `pick`: the recommended way in (marked); `small`: one quiet line, its note on hover. */
@@ -15,8 +15,9 @@ const ITEMS: { id: StudySection; href: string; label: string; note: string; sub?
   { id: 'apunteak', href: '/apunteak', label: 'Apunte bisualak', note: '22 gai, urratsez urrats ikasteko eta irudiekin praktikatzeko' },
   { id: 'eratorriak', href: '/eratorriak', label: 'Eratorriak', note: 'nondik datoz, zer bihurtzen dira' },
   { id: 'analisia', href: '/azterketa', label: 'Azterketa', note: 'zer ikasi lehenik · testak, irudiak eta zuhaitzak' },
+  { id: 'azterketa-pistak', href: '/azterketa?atala=azterketa-pistak', label: 'Azterketako pistak + irudiak', note: 'irakaslearen hitzak eta dagokien irudia batera', sub: true },
   { id: 'transkripzioak', href: '/azterketa?atala=transkripzioak', label: 'Transkripzioak', note: '26 klase · azalpenak eta irudiak minutuz minutu', sub: true },
-  { id: 'pistak', href: '/azterketa?atala=pistak', label: 'Klaseko pistak', note: 'lehentasunezko geziak, transkripzioak eta analisia', sub: true },
+  { id: 'pistak', href: '/azterketa?atala=pistak', label: 'Lehentasunezko geziak', note: 'gai bakoitzeko egitura nagusiak praktikatu', sub: true },
   { id: 'hamabost', href: '/azterketa?atala=15min', label: 'Apunteak · 15 min', note: 'gaia zortzi urratsetan errepasatu', sub: true },
   { id: 'irudigakoak', href: '/azterketa?atala=irudiak', label: 'Irudi nagusiak', note: 'azterketarako irudi eta gezi hautatuak', sub: true },
   { id: 'azkar', href: '/irudiak/azkar', label: 'Saio azkarra', note: 'irudiak eta Belortzioak nahasian, izenez izen' },
@@ -119,7 +120,7 @@ export function StudyMenu({ current, examTopic }: { current?: string; examTopic?
             <Link
               key={i.id}
               role="menuitem"
-              href={examTopic&&i.href.startsWith('/azterketa')?i.href+(i.href.includes('?')?'&':'?')+'multzoa=gaia-'+examTopic:i.href}
+              href={examTopic&&i.id!=='azterketa-pistak'&&i.href.startsWith('/azterketa')?i.href+(i.href.includes('?')?'&':'?')+'multzoa=gaia-'+examTopic:i.href}
               className={[i.id === 'analisia' && 'nav-menu-course', i.sub && 'is-sub', i.small && 'is-small', i.pick && 'is-pick'].filter(Boolean).join(' ') || undefined}
               title={i.small ? i.note : undefined}
               aria-current={i.id === current ? 'page' : undefined}

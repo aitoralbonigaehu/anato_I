@@ -5,6 +5,9 @@
 .tabs button small {display:block;margin-top:3px;color:inherit;opacity:.82;font-weight:400}
 .launch {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
 .launch button {color:var(--jade)}
+.hintLink {display:block;margin:14px 0;color:var(--jade);font-size:15px;font-weight:650;text-align:left}
+.hintLink:hover {text-decoration:underline}
+main[class]>h1.hintHeading {font-size:clamp(23px,3vw,36px);margin:0 0 12px}
 .launch button:hover,.tabs button:hover {box-shadow:inset 0 0 0 1px var(--jade)}
 .tools {grid-template-columns:2fr 1fr 1fr;margin:18px 0 14px}
 .tools :is(input,select) {border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);background:var(--bg);font:inherit;font-size:15px;min-width:0}
