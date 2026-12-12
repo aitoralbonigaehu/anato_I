@@ -871,6 +871,21 @@
 .tools button:hover:not(:disabled), .readout button:hover { background: #f4f2ee; }
 .tools button[aria-pressed=true], .tools button[aria-pressed=true]:hover { color: #fff; background: #302c27; }
 .listTitle { font-size: 13px; }
+.side .order button {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+  min-height: 32px;
+  height: auto;
+  padding: 3px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.side .order button[aria-pressed=true] {
+  background: var(--warm-soft);
+  color: var(--ink-warm);
+  font-weight: 600;
+}
 .listTitle button { color: var(--ink-warm); background: var(--warm-soft); }
 .readout {
   min-height: 52px;
@@ -901,6 +916,7 @@
 .legend .row .flag { width: 32px; justify-content: center; color: var(--text-3); }
 .legend .row .flag:hover { background: var(--surface-3); color: var(--text); }
 .legendName { overflow-wrap: anywhere; }
+.legendName small { display: block; color: var(--text-3); font-size: 11px; }
 .main button:focus-visible { outline: 2px solid #bf521e; outline-offset: -2px; }
 .unlocated { font-size: 12px; line-height: 1.35; }
 .unlocated ul { margin-block: 0; }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { studyKey } from '@/lib/study/storage-scope';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
+import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, nearbyItems, normalizeName, sameKey, type BelItem, type BelKind, type BelMerged, type BelPlate, type BelSystem } from '@/content/belortzioak';
 import { LandFoot, LandNav } from './LandNav';
 import { arrange, H, type Placed } from '@/lib/belortzioakLayout';
 import s from './belortzioak.module.css';
@@ -640,6 +640,7 @@ export function Figure({ plate, mode, numbers, clean = false, zoom = 1, focusPoi
 
 export function Belortzioak() {
   const [scope, setScope] = useState<Scope>('denak');
+  const [byDistance, setByDistance] = useState(false);
   const [plateId, setPlateId] = useState(BEL_PLATES[0].id);
   const [mode, setMode] = useState<Mode>('esploratu');
   const [style, setStyle] = useState<Style>('aukerak');
@@ -668,7 +669,9 @@ export function Belortzioak() {
 
   const q = quiz && !quiz.total ? null : quiz?.queue[0] ?? null;
   const sq = study?.queue[0] ?? null;
-  const shown = plateOf(sq?.plate ?? q?.plate ?? plateId);
+  const sourcePlate = plateOf(sq?.plate ?? q?.plate ?? plateId);
+  const nearby = byDistance && !!sourcePlate.merge;
+  const shown = useMemo(() => nearby ? { ...sourcePlate, items: nearbyItems(sourcePlate) } : sourcePlate, [sourcePlate, nearby]);
   const asked = sq ? (itemOf(shown, sq.key) ?? null) : q ? (itemOf(shown, q.key) ?? null) : null;
   const merged = mergedOf(shown);
   const list = scope === 'fusio' ? BEL_MERGED.map((g) => g === merged ? shown : g.all) : scope === 'denak' ? BEL_PLATES : BEL_PLATES.filter((p) => p.system === scope);
@@ -698,7 +701,7 @@ export function Belortzioak() {
     const bounds = list.getBoundingClientRect();
     if (top < bounds.top) list.scrollTop += top - bounds.top;
     else if (bottom > bounds.bottom) list.scrollTop += bottom - bounds.bottom;
-  }, [active, shown.id]);
+  }, [active, shown.id, nearby]);
 
   // Progress and preferences kept in this browser; whether this computer has the figures.
   useEffect(() => {
@@ -1119,13 +1122,13 @@ export function Belortzioak() {
 
         {merged ? (
           <div ref={layerNav} className={s.kinds} role="group" aria-label="Egitura mota" data-tour="bel-irudiak">
-            <button className={shown === merged.all ? 'is-on' : ''} aria-pressed={shown === merged.all} onClick={() => open(merged.all)} disabled={studying || (!!quiz?.review && !finished)}>
+            <button className={sourcePlate === merged.all ? 'is-on' : ''} aria-pressed={sourcePlate === merged.all} onClick={() => open(merged.all)} disabled={studying || (!!quiz?.review && !finished)}>
               Denak <small>{merged.all.items.length}</small>
             </button>
             {merged.kinds.map((k) => {
               const def = KIND.get(k.kind)!;
               return (
-                <button key={k.kind} className={shown === k.plate ? 'is-on' : ''} aria-pressed={shown === k.plate} style={{ ['--kc' as string]: def.color }} onClick={() => open(k.plate)} disabled={studying || (!!quiz?.review && !finished)}>
+                <button key={k.kind} className={sourcePlate === k.plate ? 'is-on' : ''} aria-pressed={sourcePlate === k.plate} style={{ ['--kc' as string]: def.color }} onClick={() => open(k.plate)} disabled={studying || (!!quiz?.review && !finished)}>
                   <i aria-hidden="true" />
                   {def.title} <small>{k.plate.items.length}</small>
                 </button>
@@ -1237,6 +1240,12 @@ export function Belortzioak() {
 
             {!quiz && !study && mode === 'esploratu' && (
               <>
+                {merged && (
+                  <div className={`seg ${s.order}`} role="group" aria-label="Egituren ordena">
+                    <button className={!nearby ? 'is-on' : ''} aria-pressed={!nearby} onClick={() => setByDistance(false)}>Motaren arabera</button>
+                    <button className={nearby ? 'is-on' : ''} aria-pressed={nearby} onClick={() => setByDistance(true)}>Hurbiltasunaren arabera</button>
+                  </div>
+                )}
                 <div className={s.listTitle}>
                   {merged && !cover ? (
                     <input type="search" value={search} placeholder="Bilatu egitura…" aria-label="Bilatu egitura" onChange={(e) => setSearch(e.target.value)} />
@@ -1245,14 +1254,15 @@ export function Belortzioak() {
                     {cover ? 'Erakutsi izenak' : 'Estali izenak'}
                   </button>
                 </div>
-                {merged && <p className="lab-keys">Talde bakoitzean, goitik behera eta ezkerretik eskuinera.</p>}
-                <ol ref={legend} key={shown.id} className={s.legend}>
+                {merged && <p className="lab-keys">{nearby ? 'Egiturak irudian duten hurbiltasunaren arabera.' : 'Talde bakoitzean, goitik behera eta ezkerretik eskuinera.'}</p>}
+                <ol ref={legend} key={`${shown.id}-${nearby}`} className={s.legend}>
                   {!visibleItems.length && <li className={s.noResults}>Ez dago bat datorren egiturarik.</li>}
                   {visibleItems.map((it, i) => {
                     const hidden = covered(it.key);
                     // Spatial order can interleave the original copies' headings.
                     const headOf = (x: BelItem | undefined) => (merged ? (x?.kind ? KIND.get(x.kind)!.title : undefined) : x?.group);
-                    const head = headOf(it) && headOf(it) !== headOf(visibleItems[i - 1]) ? headOf(it) : null;
+                    const head = !nearby && headOf(it) !== headOf(visibleItems[i - 1]) ? headOf(it) : null;
+                    const category = nearby && !hidden ? headOf(it) : undefined;
                     const b = cards[it.key]?.b ?? 0;
                     return (
                       <Fragment key={it.key}>
@@ -1262,9 +1272,9 @@ export function Belortzioak() {
                           onPointerLeave={() => setLegendFocus(null)}>
                           <button onClick={() => pick(it.key)} aria-pressed={pinned === it.key} data-active={active === it.key}
                             onFocus={(e) => e.currentTarget.matches(':focus-visible') && setLegendFocus(it.key)} onBlur={() => setLegendFocus(null)}
-                            aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : `${it.tag}: ${it.name}`}>
+                            aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : `${it.tag}: ${it.name}${category ? `, ${category}` : ''}`}>
                             <span className={`num-chip${it.ink ? ` ${s.chipRed}` : ''}${markClass(marks[it.key], s.chipMarkRed, s.chipMarkOrange)}${it.kind ? ` ${s.chipKind}` : ''}`} style={kindColor(it)}>{it.tag}</span>
-                            <span className={s.legendName}>{hidden ? 'Sakatu ikusteko' : it.name}</span>
+                            <span className={s.legendName}>{hidden ? 'Sakatu ikusteko' : it.name}{category && <small>{category}</small>}</span>
                             {it.from && !hidden && <small className={s.source} title={plateOf(it.from).title}>{Number(it.from.slice(1))}. or.</small>}
                             {cards[it.key] && <span className={`${s.meter} ${b >= KNOWN ? s.isKnown : s.isWeak}`} title={b >= KNOWN ? 'Badakizu' : 'Errepasatzeko'} />}
                           </button>

@@ -1060,3 +1060,34 @@ export const BEL_MERGED: BelMerged[] = Object.entries(MERGE).map(([id, g]) => {
 
 /** Every merged figure, each kind on its own. */
 export const BEL_MERGED_PLATES: BelPlate[] = BEL_MERGED.flatMap((g) => [g.all, ...g.kinds.map((k) => k.plate)]);
+
+/** Follow neighbouring focus points across systems, measuring in the displayed drawing's pixels. */
+export function nearbyItems(plate: BelPlate): BelItem[] {
+  const [width, height] = plate.size;
+  const remaining = new Set(plate.items);
+  const route: BelItem[] = [];
+  // Start at the aortic sac where available. In embryo 1, pair it with the arterial bulb.
+  const sac = plate.items.find((item) => item.key === 'p07:8' || item.key === 'p06:a');
+  const bulb = sac?.key === 'p07:8' && plate.items.find((item) => item.key === 'p07:5');
+  if (sac) route.push(sac);
+  if (bulb) route.push(bulb);
+  for (const item of route) remaining.delete(item);
+
+  while (remaining.size) {
+    const point = route.at(-1)?.targets[0];
+    let best: BelItem | undefined;
+    let shortest = Infinity;
+    for (const item of remaining) {
+      const [x, y] = item.targets[0];
+      // Start other drawings at the top. Equal distances keep the original legend order.
+      const distance = point ? Math.hypot((x - point[0]) * width, (y - point[1]) * height) : y;
+      if (distance < shortest) {
+        best = item;
+        shortest = distance;
+      }
+    }
+    route.push(best!);
+    remaining.delete(best!);
+  }
+  return route.map((item, index) => ({ ...item, tag: String(index + 1) }));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, normalizeName, sameKey } from '@/content/belortzioak';
+import { BEL_ITEMS, BEL_KINDS, BEL_MERGED, BEL_MERGED_PLATES, BEL_PLATES, BEL_SYSTEMS, matchesName, nearbyItems, normalizeName, sameKey } from '@/content/belortzioak';
 import mergeJson from '@/content/belortzioak-merge.json';
 import { arrange, H } from '@/lib/belortzioakLayout';
 import { belStructureAt, evaluateBelLocation, optionsFor } from '@/components/shell/Belortzioak';
@@ -371,6 +371,30 @@ describe('belortzioak: merged figures (one drawing, the names of all its copies)
     expect(kindOf('f-2', 'Barea')).toBe('linfa');
     expect(kindOf('f-1', 'Bitelo-zainak')).toBe('zainak');
     expect(kindOf('f-1', '1. aorta-arkua')).toBe('arteriak');
+  });
+
+  it('starts the first embryo with the nearby aortic sac and arterial bulb across systems', () => {
+    const first = BEL_MERGED_PLATES.find((p) => p.id === 'f-1')!;
+    const route = nearbyItems(first);
+    expect(route.slice(0, 2).map((item) => [item.name, item.kind])).toEqual([
+      ['Aorta-zakua', 'arteriak'], ['Arteria-bulboa', 'bihotza'],
+    ]);
+  });
+
+  it('follows the nearest remaining focus in pixels without changing the grouped legend', () => {
+    for (const plate of BEL_MERGED_PLATES) {
+      const original = plate.items.map(({ key, tag }) => [key, tag]);
+      const route = nearbyItems(plate);
+      expect(plate.items.map(({ key, tag }) => [key, tag])).toEqual(original);
+      expect(route.map((item) => item.key).sort()).toEqual(plate.items.map((item) => item.key).sort());
+      expect(route.map((item) => item.tag)).toEqual(plate.items.map((_, i) => String(i + 1)));
+      const [width, height] = plate.size;
+      for (let i = plate.id === 'f-1' ? 2 : 1; i < route.length; i++) {
+        const [x, y] = route[i - 1].targets[0];
+        const distances = route.slice(i).map(({ targets: [[tx, ty]] }) => Math.hypot((tx - x) * width, (ty - y) * height));
+        expect(distances[0]).toBe(Math.min(...distances));
+      }
+    }
   });
 
   it('numbers merged figures by focus point in the same reading order across layers', () => {
