@@ -274,8 +274,6 @@ interface FigureProps {
   numbers: boolean;
   clean?: boolean;
   zoom?: number;
-  focusPoint?: Pt;
-  previewPoint?: Pt;
   covered: (key: string) => boolean;
   active: string | null;
   onHover: (key: string | null) => void;
@@ -293,14 +291,14 @@ interface FigureProps {
   tour?: string;
 }
 
-export function Figure({ plate, mode, numbers, clean = false, zoom = 1, focusPoint, previewPoint, covered, active, onHover, onPick, marks, asked, answered, tap, onTap, missing, src, tour }: FigureProps) {
+export function Figure({ plate, mode, numbers, clean = false, zoom = 1, covered, active, onHover, onPick, marks, asked, answered, tap, onTap, missing, src, tour }: FigureProps) {
   const st = stageOf(plate, clean);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; origin: Pt; moved: boolean } | null>(null);
-  const [center, setCenter] = useState<Pt>(focusPoint ?? [0.5, 0.5]);
+  const [center, setCenter] = useState<Pt>([0.5, 0.5]);
   const span = 1 / zoom;
   const clamp = (v: number) => Math.min(1 - span / 2, Math.max(span / 2, v));
-  const [cx, cy] = previewPoint ?? center;
+  const [cx, cy] = center;
   const origin: Pt = [clamp(cx), clamp(cy)];
   const figureId = useId();
   const explore = mode === 'esploratu';
@@ -1170,14 +1168,12 @@ export function Belortzioak() {
               </div>
             )}
             <Figure
-              key={`${shown.id}-${clean && zoom > 1 ? pinned ?? 'zoom' : 'fit'}`}
+              key={`${shown.id}-${clean && zoom > 1 ? 'zoom' : 'fit'}`}
               plate={shown}
               mode={quizMode}
               numbers={showNumbers}
               clean={clean}
               zoom={clean ? zoom : 1}
-              focusPoint={pinnedItem?.targets[0]}
-              previewPoint={legendFocus ? activeItem?.targets[0] : undefined}
               covered={covered}
               active={quiz ? null : active}
               onHover={(key) => { setLegendFocus(null); setHovered(key); }}
