@@ -38,23 +38,35 @@ function Diagram({ drawing, blind, open, toggle }: QuizProps & { drawing: ExamDr
   </>;
 }
 
-export function CourseFigure({ figure, blind, open, toggle }: QuizProps & { figure: ExamFigure }) {
+export function CourseFigure({ figure, blind, open, toggle, pin }: QuizProps & { figure: ExamFigure; pin?:{x:number;y:number} }) {
   const clip = useId();
   const [w,h]=figure.size;
   const [l,t,r,b]=figure.crop.length===4?figure.crop:[0,0,1,1];
   const cw=(r-l)*w,ch=(b-t)*h;
   return <svg viewBox={[l*w,t*h,cw,ch].join(' ')} className={s.svg} role="group"
-    aria-label={blind?'Identifikatu estalitako egiturak':figure.title}>
+    aria-label={blind?(pin?'Identifikatu geziak seinalatzen duena':'Identifikatu estalitako egiturak'):figure.title}>
     <defs><clipPath id={clip}><rect x={l*w} y={t*h} width={cw} height={ch}/></clipPath></defs>
     <g clipPath={'url(#'+clip+')'}>
       <image href={figure.id===figure.page?'/belortzioak-irudiak/'+figure.id+'.webp':'/irudiak-pdf/'+figure.page+'.jpg'} width={w} height={h}/>
-      {blind && figure.parts.map(([x,y,a,d],i)=> a>0 && d>0 && !open.includes(i) &&
+      {figure.id.endsWith('-xixkua')&&<>
+        <rect x={l*w+.748*cw} y={t*h} width={.252*cw} height={.355*ch} fill="white"/>
+        <rect x={l*w+.608*cw} y={t*h+.749*ch} width={.392*cw} height={.251*ch} fill="white"/>
+      </>}
+      {figure.id.endsWith('-kopa')&&<rect x={l*w} y={t*h+.693*ch} width={.278*cw} height={.2*ch} fill="white"/>}
+      {blind && pin && figure.parts.map(([x,y,a,d],i)=>a>0 && d>0 &&
+        <rect key={i} x={l*w+x*cw} y={t*h+y*ch} width={a*cw} height={d*ch} fill="white"/>)}
+      {blind && !pin && figure.parts.map(([x,y,a,d],i)=> a>0 && d>0 && !open.includes(i) &&
         <g key={i} role="button" className={s.hotspot} tabIndex={0} aria-label={i+1+'. izena erakutsi'}
           onClick={()=>toggle(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(i);}}}>
           <rect x={l*w+x*cw} y={t*h+y*ch} width={a*cw} height={d*ch} rx={2} fill="#224845" stroke="white"/>
           <text x={l*w+(x+a/2)*cw} y={t*h+(y+d/2)*ch} dominantBaseline="central" textAnchor="middle" fill="white"
             fontSize={Math.min(.8*d*ch,a*cw*.63,.033*cw)} fontWeight="bold">{i+1}</text>
         </g>)}
+      {pin&&<g transform={'translate('+(l*w+pin.x*cw/100)+' '+(t*h+pin.y*ch/100)+') scale('+Math.min(cw,ch)/300+') rotate('+(pin.x<50?pin.y<50?90:0:pin.y<50?180:270)+')'}
+        aria-hidden="true" fill="#db174b" stroke="white" strokeWidth="1.7" strokeLinejoin="round">
+        <path d="M1.5 -1.5 L8 -18 L11 -13.6 L27 -29.6 L30.2 -26.4 L14 -10.4 L18 -8 Z"/>
+        <circle r="2.1" strokeWidth=".85"/>
+      </g>}
     </g>
   </svg>;
 }

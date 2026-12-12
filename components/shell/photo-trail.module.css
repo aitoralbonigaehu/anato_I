@@ -71,6 +71,9 @@
 .partials { margin:22px 0; padding:0 0 0 15px; border-left:3px solid var(--brand); font-size:.92rem; }
 .partials b { color:var(--brand); }
 .partials p { margin-top:5px; }
+.main .launch { display:flex; flex-wrap:wrap; gap:7px; margin:4px 0 12px; }
+.main .launch button { padding:7px 12px; font-size:.88rem; font-weight:600; border-radius:20px; }
+.main .launch button:first-child { color:var(--bg); background:var(--text); }
 .transfer { margin-top:24px; }
 .transfer h3 { margin:0 0 16px; }
 .bridge { border-top:1px solid var(--line); padding:15px 0; }

@@ -122,14 +122,15 @@ export function PhotoLesson({card,onTopic}:{card:PhotoCard;onTopic:(n:number)=>v
   </section>;
 }
 
-export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:number)=>void;initial?:string}) {
+export function PhotoTrail({topic,openTopic,initial,practice,cross}:{practice:(id:string)=>void;cross:(id:string)=>void;topic:number;openTopic:(n:number)=>void;initial?:string}) {
   const [which,set]=useState(initial||ordered[0].id);
   const [filter,limit]=useState(0);
+  const [type,chooseType]=useState('');
   const [query,search]=useState('');
   const card=ordered.find(q=>q.id===which)??ordered[0];
   const index=ordered.indexOf(card);
   const normalized=query.toLocaleLowerCase().trim();
-  const options=ordered.filter(q=>(!filter||q.topics.includes(filter))&&(!normalized||
+  const options=ordered.filter(q=>(!type||q.group===type)&&(!filter||q.topics.includes(filter))&&(!normalized||
     [q.title,q.spot,q.near,q.extra,q.summary,...evidenceFor(q).map(e=>e.target),...q.links.map(l=>l.prompt+' '+l.why)].join(' ').toLocaleLowerCase().includes(normalized)));
   const current=options.indexOf(card);
   const here=byNumber[topic-1];
@@ -143,7 +144,7 @@ export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:
     if(scroll)document.getElementById('photo-case')?.scrollIntoView({block:'start'});
   }
   function apply(n:number) {
-    limit(n);search('');
+    limit(n);search('');chooseType('');
     const next=n?byNumber[n-1].cards:ordered;
     choose(next.find(c=>c.topics[0]===n)??next[0],false);
   }
@@ -159,7 +160,7 @@ export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:
     <div className={s.rollup}>
       {['same','serie','target','near'].map(t=>{
         const matches=ordered.filter(v=>v.group===t);
-        return <button key={t} aria-pressed={card.group===t} onClick={()=>{search('');limit(0);choose(matches[0],false);}}>
+        return <button key={t} aria-pressed={type===t} onClick={()=>{search('');limit(0);chooseType(type===t?'':t);if(type!==t)choose(matches[0],false);}}>
           <b>{matches.length}</b><span>{groupNames[t]}</span></button>;
       })}
     </div>
@@ -177,6 +178,7 @@ export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:
             {byNumber.map(row=><option key={row.topic} value={row.topic}>{row.topic}. {row.title}</option>)}
           </select>
           <input type="search" aria-label="Bilatu irudietan" placeholder="Bilatu egitura bat…" value={query} onChange={e=>search(e.target.value)}/>
+          {type&&<button onClick={()=>chooseType('')}>{groupNames[type]} ×</button>}
           {filter!==topic&&!query&&<button onClick={()=>apply(topic)}>{here.topic}. gaiko loturak →</button>}
         </div>
         <div className={s.list}>
@@ -199,6 +201,8 @@ export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:
             <button aria-label="Hurrengo lotura" disabled={current<0||current===options.length-1} onClick={()=>choose(options[current+1])}>→</button></div>
         </div>
         <div className={s.row}><h2>{card.title}</h2><div className={s.pick}>{card.topics.map(n=><button key={n} onClick={()=>openTopic(n)}>{n}. gaia ↗</button>)}</div></div>
+        <div className={s.launch}><button onClick={()=>practice(card.id)}>Geziak landu →</button>
+          {!!card.refs.length&&<button onClick={()=>cross(card.refs[0])}>Testarekin alderatu ↗</button>}</div>
         <PhotoLesson key={card.id} card={card} onTopic={openTopic}/>
         <div className={s.foot}>
           {current>0&&<button onClick={()=>choose(options[current-1])}>← Aurrekoa</button>}
@@ -208,7 +212,7 @@ export function PhotoTrail({topic,openTopic,initial}:{topic:number;openTopic:(n:
     </div>
     <section id="gaiak" className={s.all}><h2>Irudiak gaika</h2><p>{photographicLinks.length} lotura multzo. Gai bat baino gehiago lantzen dituztenak dagozkien gai guztietan ageri dira.</p>
       {byNumber.map(row=><div key={row.topic}><b>{row.topic}. {row.title}</b>
-        <div>{row.cards.map(c=><button key={c.id} onClick={()=>{limit(0);search('');choose(c);}}>{c.title} →</button>)}</div>
+        <div>{row.cards.map(c=><button key={c.id} onClick={()=>{limit(0);chooseType('');search('');choose(c);}}>{c.title} →</button>)}</div>
       </div>)}
     </section>
   </div>;
