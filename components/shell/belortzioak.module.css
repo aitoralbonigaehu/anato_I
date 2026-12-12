@@ -851,6 +851,7 @@
   gap: 6px;
 }
 .tools {
+  position: relative;
   padding: 7px 10px;
   border-bottom: 1px solid #eae8e3;
   color: #474039;
@@ -897,7 +898,23 @@
 }
 .readout > div { display: flex; align-items: center; gap: 10px; }
 .readout > div:has(b) { color: #28221d; font-weight: 600; }
-.readout b { color: #ad471a; font-family: var(--font-mono); }
+.readout b, .pointerLabel b { color: #ad471a; font-family: var(--font-mono); }
+.tools .pointerLabel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 10px;
+  z-index: 3;
+  max-width: calc(100% - 20px);
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 14px;
+  font-weight: 600;
+  color: #28221d;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
 .lab .side {
   display: flex;
   flex-direction: column;

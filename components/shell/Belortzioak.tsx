@@ -679,27 +679,19 @@ export function Belortzioak() {
   // A merged figure's numbers come from several copies (two "3"s), so it always shows names.
   const showNumbers = labels === 'numbers' && !merged;
   const at = list.findIndex((p) => p.id === shown.id);
-  const active = legendFocus ?? hovered ?? pinned;
+  const active = hovered ?? pinned;
+  const legendActive = legendFocus ?? pinned;
   const activeItem = active ? itemOf(shown, active) : undefined;
   const quizMode: Mode = sq ? 'zer' : q ? q.kind : mode;
   const studying = !!study && !!sq;
   const exploring = !quiz && !study && mode === 'esploratu';
   const clean = exploring && labels === 'clean';
   const pinnedItem = pinned ? itemOf(shown, pinned) : undefined;
-  const legend = useRef<HTMLOListElement>(null);
-
-  // Keep the corresponding name in view without scrolling the document or
-  // moving a row while the student is pointing at the list itself.
-  useEffect(() => {
-    const list = legend.current;
-    if (!list || list.matches(':hover, :focus-within')) return;
-    const row = list.querySelector<HTMLElement>('[data-active=true]');
-    if (!row) return;
-    const { top, bottom } = row.getBoundingClientRect();
-    const bounds = list.getBoundingClientRect();
-    if (top < bounds.top) list.scrollTop += top - bounds.top;
-    else if (bottom > bounds.bottom) list.scrollTop += bottom - bounds.bottom;
-  }, [active, shown.id, nearby]);
+  // The list remembers the last row visited while the pointer explores the drawing.
+  const previewRow = (key: string) => {
+    setLegendFocus(key);
+    setHovered(key);
+  };
 
   // Progress and preferences kept in this browser; whether this computer has the figures.
   useEffect(() => {
@@ -1152,6 +1144,11 @@ export function Belortzioak() {
           <div className={s.viewer}>
             {exploring && (
               <div className={s.tools}>
+                {hovered && activeItem && (
+                  <span className={s.pointerLabel} role="status">
+                    <b>{activeItem.tag}</b> {covered(activeItem.key) ? 'Sakatu izena ikusteko' : activeItem.name}
+                  </span>
+                )}
                 <div role="group" aria-label="Irudiaren etiketak">
                   <button aria-pressed={clean} onClick={() => setLabels('clean')}>Irudia</button>
                   <button aria-pressed={!clean && !showNumbers} onClick={() => { setLabels('names'); setZoom(1); }}>Izenak</button>
@@ -1176,7 +1173,7 @@ export function Belortzioak() {
               zoom={clean ? zoom : 1}
               covered={covered}
               active={quiz ? null : active}
-              onHover={(key) => { setLegendFocus(null); setHovered(key); }}
+              onHover={setHovered}
               onPick={pick}
               marks={marks}
               asked={asked}
@@ -1189,7 +1186,7 @@ export function Belortzioak() {
             {exploring && (
               <div className={s.readout}>
                 <div role="status">
-                  {activeItem ? <><b>{activeItem.tag}</b> {covered(activeItem.key) ? 'Sakatu izena ikusteko' : activeItem.name}</> :
+                  {pinnedItem && pinnedItem.key !== hovered ? <><b>{pinnedItem.tag}</b> {covered(pinnedItem.key) ? 'Sakatu izena ikusteko' : pinnedItem.name}</> :
                     clean && zoom > 1 ? 'Arrastatu irudia mugitzeko' : 'Pasatu sagua egituraren gainetik edo ukitu irudian'}
                 </div>
                 {pinnedItem && <button onClick={() => setPinned(null)} aria-label="Kendu hautapena">×</button>}
@@ -1251,7 +1248,7 @@ export function Belortzioak() {
                   </button>
                 </div>
                 {merged && <p className="lab-keys">{nearby ? 'Egiturak irudian duten hurbiltasunaren arabera.' : 'Talde bakoitzean, goitik behera eta ezkerretik eskuinera.'}</p>}
-                <ol ref={legend} key={`${shown.id}-${nearby}`} className={s.legend}>
+                <ol key={`${shown.id}-${nearby}`} className={s.legend}>
                   {!visibleItems.length && <li className={s.noResults}>Ez dago bat datorren egiturarik.</li>}
                   {visibleItems.map((it, i) => {
                     const hidden = covered(it.key);
@@ -1263,11 +1260,11 @@ export function Belortzioak() {
                     return (
                       <Fragment key={it.key}>
                         {head && <li className={s.groupHead}>{head}</li>}
-                        <li className={`${s.row} ${active === it.key ? s.isOn : ''}${hidden ? ` ${s.isCovered}` : ''}`}
-                          onPointerEnter={(e) => e.pointerType !== 'touch' && setLegendFocus(it.key)}
-                          onPointerLeave={() => setLegendFocus(null)}>
-                          <button onClick={() => pick(it.key)} aria-pressed={pinned === it.key} data-active={active === it.key}
-                            onFocus={(e) => e.currentTarget.matches(':focus-visible') && setLegendFocus(it.key)} onBlur={() => setLegendFocus(null)}
+                        <li className={`${s.row} ${legendActive === it.key ? s.isOn : ''}${hidden ? ` ${s.isCovered}` : ''}`}
+                          onPointerEnter={(e) => e.pointerType !== 'touch' && previewRow(it.key)}
+                          onPointerLeave={() => setHovered(null)}>
+                          <button onClick={() => { setLegendFocus(it.key); pick(it.key); }} aria-pressed={pinned === it.key} data-active={legendActive === it.key}
+                            onFocus={(e) => e.currentTarget.matches(':focus-visible') && previewRow(it.key)} onBlur={() => setHovered(null)}
                             aria-label={hidden ? `${it.tag}: estalita, sakatu ikusteko` : `${it.tag}: ${it.name}${category ? `, ${category}` : ''}`}>
                             <span className={`num-chip${it.ink ? ` ${s.chipRed}` : ''}${markClass(marks[it.key], s.chipMarkRed, s.chipMarkOrange)}${it.kind ? ` ${s.chipKind}` : ''}`} style={kindColor(it)}>{it.tag}</span>
                             <span className={s.legendName}>{hidden ? 'Sakatu ikusteko' : it.name}{category && <small>{category}</small>}</span>
