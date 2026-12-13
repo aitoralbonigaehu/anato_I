@@ -16,6 +16,7 @@ import { ExamCross } from './ExamCross';
 import { ExamPins } from './ExamPins';
 import links from './exam-links.module.css';
 import { ExamDrills } from './ExamDrills';
+import { ExamSprint } from './ExamSprint';
 import { PhotoTrail } from './ExamPhotoTrail';
 import { byNumber, ordered } from '@/lib/exam-photos';
 import review from './exam-review.module.css';
@@ -157,7 +158,7 @@ function Pairs({ entry, photos }: { entry: Entry; photos: boolean }) {
   </div>;
 }
 
-const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak','galderak','berrikusteko'];
+const sections = ['errepasoa','loturak','analisia','proba','gurutzaketak','geziak','ibilbidea','15min','irudiak','pistak','transkripzioak','aurkikuntzak','azterketa-pistak','galderak','berrikusteko','40min'];
 const imageSections=[1,4,5];
 type ExamPlanProps = {section?:string;group?:string};
 
@@ -212,6 +213,9 @@ function ExamContent({section,group}: ExamPlanProps) {
   const analysis = '/irudiak/azterketa/analisia?gaia=' + selected + '&modua=' + (images ? 'irudiak' : 'testa');
   const caution = entry.hits < 2 ? 'Datu gutxi' : entry.counts[0]+entry.counts[1] > 0 ? 'Helburua errepikatu da' : 'Galdera aldatu da';
   const pictureList = active.figures.filter(f => f.exams.length || f.level === 1);
+  if(mode===15)return <div className="landing">
+    <ExamSprint exit={()=>switchMode(0)} openTopic={n=>{select(n);switchMode(0,'gaia-'+n);}}/>
+  </div>;
   if(mode===13||mode===14)return <div className="landing">
     <LandNav current="analisia" examTopic={selected}/>
     <QuestionPage topic={selected} review={mode===14} change={switchMode}/>
@@ -228,7 +232,8 @@ function ExamContent({section,group}: ExamPlanProps) {
     <main className={shared.main + ' ' + s.main}>
       <div className={s.top}>
         <div><p className="eyebrow">Anatomia I · 1–22. gaiak</p><h1>Beste batzuk</h1></div>
-        <div className={review.mode}>{[0,1,3,2].map(i=><button key={i} aria-pressed={mode===i||(i===1&&imageSections.includes(mode))} onClick={()=>switchMode(i)}>{['Gaiz gai','Irudiak + testa','Analisia','Proba'][i]}</button>)}</div>
+        <div className={review.mode}>{[0,1,3,2].map(i=><button key={i} aria-pressed={mode===i||(i===1&&imageSections.includes(mode))} onClick={()=>switchMode(i)}>{['Gaiz gai','Irudiak + testa','Analisia','Proba'][i]}</button>)}
+          <button aria-pressed={false} onClick={()=>switchMode(15)}>40 min</button></div>
         <div className={s.links}><a href="#gaiak">Gai guztiak ↓</a><Link prefetch={false} href={analysis}>Iturriak eta maiztasunak →</Link><Link prefetch={false} href="/irudiak/azterketa">Irudiak praktikatu →</Link></div>
       </div>
       {imageSections.includes(mode)&&<div className={links.subnav} aria-label="Irudien atalak">

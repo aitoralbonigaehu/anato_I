@@ -43,7 +43,7 @@ describe('Beste batzuk', () => {
     expect(locked).toContain('Ikasgelara');
     expect(locked).not.toContain(valid.pin);
     for (const section of ['errepasoa', 'loturak', 'analisia', 'proba', 'gurutzaketak', 'geziak', 'ibilbidea',
-      '15min', 'irudiak', 'pistak', 'transkripzioak', 'aurkikuntzak', 'azterketa-pistak', 'galderak', 'berrikusteko', 'unknown']) {
+      '15min', 'irudiak', 'pistak', 'transkripzioak', 'aurkikuntzak', 'azterketa-pistak', 'galderak', 'berrikusteko', '40min', 'unknown']) {
       expect(render(section)).toBe(locked);
     }
   });

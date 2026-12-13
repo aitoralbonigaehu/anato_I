@@ -163,6 +163,7 @@ function Index({actions:p}:{actions:Actions}){
   </aside>;
   return <aside className={s.sidebar}>
     <p>{p.classMode?'Klaseko pistak · 1–22':p.photosOnly?'Irudi nagusiak · 1–22':'Beste batzuk · '+known(p)+'/22'}</p>
+    {!p.photosOnly&&<button className={s.sprintLink} onClick={()=>p.change(15)}><span>★</span><span>Azterketa aurreko errepasoa</span><small>40 min</small></button>}
     {rows.map(r=><button key={r.topic} aria-current={p.topic===r.topic?'step':undefined} onClick={()=>p.select(r.topic)}>
       <span>{num(r.topic)}</span><span>{r.title}</span><small>{p.photosOnly?(p.classMode?classSelections:photoSelections)[r.topic-1].plates.length:p.marks[r.topic]==='ok'?'✓':p.marks[r.topic]==='again'?'↻':''}</small>
     </button>)}
@@ -181,6 +182,7 @@ function Topic({actions:p,chapter:c}:{actions:Actions;chapter:Chapter}){
         <details className={s.toolMenu}>
           <summary>Tresnak ⌄</summary>
           <div>
+            <button onClick={()=>p.change(15)}>Errepasoa · 40 min</button>
             <button onClick={()=>p.change(6,'gaia-'+t)}>Azken errepasoa</button>
             <button onClick={()=>p.change(3,'gaia-'+t)}>Proba egin</button>
             <button onClick={()=>p.change(1,u.photoGroup)}>Irudiak + testa</button>
