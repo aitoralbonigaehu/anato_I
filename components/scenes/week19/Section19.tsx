@@ -30,7 +30,7 @@ const specCrest: StageSpec<SectionPose, SectionOpts> = {
     {
       to: { fold: 0.72 },
       run: [0.15, 0.95],
-      cam: VIEW(8.4, -0.4),
+      cam: VIEW(9.6, -0.95),
       fit: false,
       glide: 0.06,
       dim: ['plaka-neurala', 'gandor-neurala'],
@@ -43,7 +43,7 @@ const specCrest: StageSpec<SectionPose, SectionOpts> = {
     {
       to: { fold: 1, crest: 0.18 },
       run: [0.05, 0.75],
-      cam: VIEW(8.0, -0.3),
+      cam: VIEW(9.2, -0.85),
       fit: false,
       glide: 0.05,
       dim: ['hodi-neurala', 'gandor-neurala', 'azaleko-ektodermoa'],
@@ -189,7 +189,8 @@ const specLayers: StageSpec<SectionPose, SectionOpts> = {
   ],
   steps: [
     {
-      to: { mature: 0, chain: 0, preaortic: 0, adrenal: 0, melano: 0, schwann: 0 },
+      // The crest's derivatives stay where they settled: it is the same embryo, a week on.
+      to: { mature: 0 },
       run: [0, 0.8],
       cam: CLOSE(4.4, -0.05),
       fit: false,
@@ -342,7 +343,7 @@ const specCrest31: StageSpec<SectionPose, SectionOpts> = {
     {
       to: { fold: 0.72 },
       run: [0.15, 0.95],
-      cam: VIEW(8.4, -0.4),
+      cam: VIEW(9.6, -0.95),
       fit: false,
       glide: 0.06,
       dim: ['plaka-neurala', 'gandor-neurala'],
@@ -355,7 +356,7 @@ const specCrest31: StageSpec<SectionPose, SectionOpts> = {
     {
       to: { fold: 1, crest: 0.18 },
       run: [0.05, 0.75],
-      cam: VIEW(8.0, -0.3),
+      cam: VIEW(9.2, -0.85),
       fit: false,
       glide: 0.05,
       dim: ['hodi-neurala', 'gandor-neurala', 'azaleko-ektodermoa'],
@@ -497,7 +498,8 @@ const specLayers31: StageSpec<SectionPose, SectionOpts> = {
   ],
   steps: [
     {
-      to: { mature: 0, chain: 0, preaortic: 0, adrenal: 0, melano: 0, schwann: 0 },
+      // The crest's derivatives stay where they settled: it is the same embryo, a week on.
+      to: { mature: 0 },
       run: [0, 0.8],
       cam: CLOSE(4.4, -0.05),
       fit: false,

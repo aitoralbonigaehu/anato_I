@@ -423,6 +423,59 @@ export function extrudeProfile(d2: F2, lo: P2, hi: P2, h: number, z0: number, z1
   return b.mesh();
 }
 
+/**
+ * Outlines given point by point (a section drawn from its own formulas: a body's back, a folding plate) extruded from
+ * z0 to z1: walls straight along z and two flat caps. Outer outlines in either sense (turned counter-clockwise here),
+ * `holes` cut out of them. Wall normals are averaged along a smooth outline and split where it turns by more than
+ * `crease` degrees. `front: false` leaves the z1 cap out (a cut face drawn by another mesh, e.g. a cell relief).
+ */
+export function extrudeLoops(outer: P2[][], z0: number, z1: number, o: { holes?: P2[][]; crease?: number; front?: boolean } = {}): Mesh {
+  const clean = (l: P2[], ccw: boolean) => {
+    const out: P2[] = [];
+    for (const p of l) {
+      const last = out[out.length - 1];
+      if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 1e-6) out.push(p);
+    }
+    while (out.length > 2 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) <= 1e-6) out.pop();
+    return area2(out) > 0 === ccw ? out : out.reverse();
+  };
+  const loops = [...outer.map((l) => clean(l, true)), ...(o.holes ?? []).map((l) => clean(l, false))].filter((l) => l.length > 2);
+  const sharp = Math.cos(((o.crease ?? 35) * Math.PI) / 180);
+  const b = new Builder();
+  for (const l of loops) {
+    const n = l.length;
+    const sn = l.map((p, i) => {
+      const q = l[(i + 1) % n];
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      const len = Math.hypot(dx, dy) || 1;
+      return [dy / len, -dx / len] as P2;
+    });
+    const at = (seg: number, other: number): V3 => {
+      const a = sn[seg], c = sn[other];
+      if (a[0] * c[0] + a[1] * c[1] < sharp) return [a[0], a[1], 0];
+      const x = a[0] + c[0], y = a[1] + c[1], len = Math.hypot(x, y) || 1;
+      return [x / len, y / len, 0];
+    };
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const ni = at(i, (i + n - 1) % n), nj = at(i, j);
+      const A = b.v([l[i][0], l[i][1], z0], ni), B = b.v([l[j][0], l[j][1], z0], nj);
+      const C = b.v([l[j][0], l[j][1], z1], nj), D = b.v([l[i][0], l[i][1], z1], ni);
+      b.idx.push(A, B, C, A, C, D);
+    }
+  }
+  const { pts, tris } = fillLoops(loops);
+  for (const [z, s] of [[z1, 1], [z0, -1]] as const) {
+    if (s > 0 && o.front === false) continue;
+    const base = b.pos.length / 3;
+    for (const p of pts) b.v([p[0], p[1], z], [0, 0, s]);
+    for (let t = 0; t < tris.length; t += 3)
+      if (s > 0) b.idx.push(base + tris[t], base + tris[t + 1], base + tris[t + 2]);
+      else b.idx.push(base + tris[t], base + tris[t + 2], base + tris[t + 1]);
+  }
+  return b.mesh();
+}
+
 /** Keep 1 retains coordinates at or below the cut plane. Keep -1 retains coordinates at or above it. */
 export interface Cut {
   axis: 0 | 1 | 2;
