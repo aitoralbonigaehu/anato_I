@@ -1,6 +1,6 @@
 'use client';
 
-import { Callouts, Note, type SceneProps } from '@/components/kit';
+import { Callouts, Note, useScene, type SceneProps } from '@/components/kit';
 import { Loading3D, Stage3D } from '@/components/kit/three/Stage3D';
 import { seg } from '@/lib/sim/anim';
 import { add, cross, deg, dot, mix3, mul, norm, sub, type M4, type V3 } from '@/lib/three-d/math';
@@ -436,7 +436,7 @@ function camAt(t: number) {
   return { yaw: deg(y0 + (y1 - y0) * u), elev: deg(e0 + (e1 - e0) * u), dist: d0 + (d1 - d0) * u, u: k === 0 ? 1 : u };
 }
 
-export function buildCalvaria(t: number, reduced: boolean) {
+export function buildCalvaria(t: number, reduced: boolean, cameraTime = t) {
   const G = geoOf(GEO);
   const grow = reduced ? (t >= CAL_T.grow + 0.01 ? 1 : 0) : seg(t, CAL_T.grow + 0.01, CAL_T.bones + 0.03);
   const growing = vis(t, CAL_T.grow, CAL_T.bones + 0.04);
@@ -479,7 +479,7 @@ export function buildCalvaria(t: number, reduced: boolean) {
       if (fontSize[i] < 0.01) return;
       items.push({ key: `font${i}`, id: f.id, groups: ['fontanelak'], mesh: G.fonts[i].m, hit: G.fonts[i].h, matrix: mould(mold, [0, 0, 0]), color: '#7cc8f0', deep: '#1a4a6a', tissue: 'membrane', show: sutures, clip: { o: O, keep: holes[i] }, outline: false });
     });
-  const c = camAt(t);
+  const c = camAt(cameraTime);
   const target: V3 = [0, 0.02, 0];
   const eye = add(target, [Math.sin(c.yaw) * Math.cos(c.elev) * c.dist, Math.sin(c.elev) * c.dist, Math.cos(c.yaw) * Math.cos(c.elev) * c.dist]);
   const scene: Scene3 = { camera: { eye, target, fov: 30, shift: [0, 8] }, items };
@@ -492,7 +492,8 @@ export function buildCalvaria(t: number, reduced: boolean) {
 const onVault = (q: V3, out = 0.006): V3 => add(surfaceAlong(head, O, norm(q), 2).p, mul(norm(q), out));
 
 function Calvaria3DView({ t, reduced }: SceneProps) {
-  const { scene, grow, growing, mold, pfClose, afClose, sutures, fontSize, calm } = buildCalvaria(t, reduced);
+  const { studyMotion, studyInterval } = useScene();
+  const { scene, grow, growing, mold, pfClose, afClose, sutures, fontSize, calm } = buildCalvaria(t, reduced && !studyMotion, studyInterval?.[1]);
   const mon = afClose > 0.5 ? '18. hilabetea' : pfClose > 0.5 ? '1.–2. hilabetea' : 'jaiotzean';
   const bones = vis(t, CAL_T.bones);
   const sides = vis(t, CAL_T.side);

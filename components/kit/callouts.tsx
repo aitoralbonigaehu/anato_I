@@ -238,7 +238,9 @@ export function Callouts({ items, dim = 1, axes = true, ...o }: Opts & { items: 
   // It also stops short of the bottom captions (y ≈ 612), whose band grows with the names on small frames.
   const bottomL = Math.min(left[1], 612 - 23 * pills.k, kimu ? kimu.y0 - 20 * pills.k : Infinity);
   const leftCol: [number, number] = [Math.min(Math.max(left[0], keyEnd), bottomL - 40), bottomL];
-  const pos = layoutCallouts(live, { width, k: pills.k, bandL: pills.left ? band : undefined, bandR: pills.right ? band : undefined, toolsR, ...o, left: leftCol, right: rightCol });
+  const gutter = pills.gutter ?? 0;
+  const pos = layoutCallouts(live, { width, k: pills.k, xl: 24 - gutter, xr: 976 + gutter,
+    bandL: pills.left ? band : undefined, bandR: pills.right ? band : undefined, toolsR, ...o, left: leftCol, right: rightCol });
   return (
     <>
       {live.map((c) => {

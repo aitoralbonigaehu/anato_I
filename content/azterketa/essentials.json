@@ -1,0 +1,366 @@
+[
+  {
+    "topic": 1,
+    "heading": "Morulatik blastozistora",
+    "core": "Ernalkuntza umetoki-tronparen anpuluan gertatzen da. 6. egunean, mintz peluzidoa galduta, enbrioblastoaren ondoko trofoblastoak endometrioa ukitzen du.",
+    "columns": ["Unea","Zer aldatzen da?","Emaitza"],
+    "rows": [
+      ["Obulazioa","Obozito sekundarioa askatzen da","II. meiosiaren metafasean geldituta"],
+      ["Ernalkuntza","II. meiosia amaitzen da","Gametoen fusioak zigotoa ematen du"],
+      ["Segmentazioa","Blastomero gehiago eta txikiagoak","Tamaina osoa bere horretan"],
+      ["3. eguna","16 zelula inguru trinkotuta","Morula mintz peluzidoaren barruan"],
+      ["4.–5. egunak","Likidoz betetako hutsuneak elkartzen dira","Blastozistoa, blastozelea barruan"],
+      ["Habiratzearen hasiera","Trofoblastoa endometrioan sartzen da","Enbrioi-poloa mukosari lotuta"]
+    ],
+    "trap": "6. egunean kanpoko geruza trofoblastoa da. Enbrioblastoa polo batean dago eta blastozelea barrunbea da.",
+    "anchors": ["w1/3.2/p17","w1/4.2/p3","w1/4.3/p3","w1/4.4/p3","w1/4.5/p3","w1/4.5/p4"]
+  },
+  {
+    "topic": 2,
+    "heading": "Bi orriko diskoaren bi aldeak",
+    "core": "Bigarren astean enbrioblastoak bi orriko diskoa eratzen du. Epiblastoa amnios-barrunbeari begira dago eta hipoblastoa bitelo-zakuari begira.",
+    "columns": ["Egitura","Non edo nondik?","Zer sortzen da?"],
+    "rows": [
+      ["Amnioblastoak","Zitotrofoblasto ondoko epiblastotik","Amnios-barrunbearen sabaia"],
+      ["Heuserren mintza","Hipoblastotik hedatzen da","Hasierako bitelo-zakua mugatzen du hipoblastoarekin"],
+      ["Sinzitiotrofoblastoa","Trofoblastoaren kanpoaldean","Bakuolak handitu eta lakuak eratzen dira"],
+      ["Enbrioiz kanpoko mesodermoa","Barruko hutsuneak elkartzean","Korion-barrunbea"],
+      ["Zitotrofoblastoa","Sinzitiotrofoblastoan sartzen da","Biloxka primarioaren erdigunea"],
+      ["Hipoblastoko zelula berriak","Heuserren mintzaren barrualdean","Bitelo-zaku sekundarioa"]
+    ],
+    "trap": "Bigarren astearen amaieran bitelo-zakua sekundarioa da eta biloxkak primarioak dira. Lerro primitiboa eta notokorda hirugarren astean agertzen dira.",
+    "anchors": ["w2/1/p13","w2/1/p14","w2/2/p6","w2/3/p7","w2/4/p4","w2/4/p5"]
+  },
+  {
+    "topic": 3,
+    "heading": "Epiblastotik hiru ernetze-geruzetara",
+    "core": "15.–16. egunetan lerro primitiboa agertzen da epiblastoaren alde kaudalean eta gastrulazioa hasten da. Enbrioiaren hiru ernetze-geruzak epiblastotik datoz.",
+    "columns": ["Zelulak edo egitura","Zer gertatzen da?","Emaitza"],
+    "rows": [
+      ["Lehen zelula migratzaileak","Hipoblastoa ordezkatzen dute","Beheko geruza, endodermoa"],
+      ["Hurrengo zelula migratzaileak","Bi geruzen artean kokatzen dira","Enbrioi barruko mesodermoa"],
+      ["Azaleko zelulak","Epiblastoan geratzen dira","Goiko geruza, ektodermoa"],
+      ["Bitarteko mesodermoa","Mesodermo paraxialaren eta albokoaren artean","Giltzurrunaren aitzindariak"],
+      ["Notokorda eta lamina prekordala","Ektodermoaren loditzea induzitzen dute","Plaka neurala"],
+      ["Biloxka primarioa","Enbrioiz kanpoko mesodermoa sartzen da","Biloxka sekundarioa"],
+      ["Biloxka sekundarioa","Erdigunean odol-hodiak sortzen dira","Biloxka tertziarioa"]
+    ],
+    "trap": "Biloxkaren barruko hodietan enbrioiaren odola dabil. Amaren odola biloxken arteko espazioan dago.",
+    "anchors": ["w3/1/p8","w3/1/p9","w3/1/p10","w4/2/p3","w3/4/p6","w3/4/p9"]
+  },
+  {
+    "topic": 4,
+    "heading": "Tolespenak eta somiten banaketa",
+    "core": "Somiten hazkundeak alboko ertzak hurbiltzen ditu zeharkako tolespenean. Nerbio-sistema zentralaren luzetarako hazkundeak tolespen zefalokaudala eragiten du.",
+    "columns": ["Egitura","Kopurua edo kokapena","Zer gertatzen da?"],
+    "rows": [
+      ["Somita okzipitalak","4 bikote","Lehen bikotea desagertzen da"],
+      ["Zerbikalak eta torazikoak","8 eta 12 bikote","Lepoan eta toraxean kokatzen dira"],
+      ["Lunbarrak eta sakroak","5 eta 5 bikote","Gerrialdean eta sakroan kokatzen dira"],
+      ["Somita kokzigeoak","8–10 bikote","Azken 5–7 bikoteak desagertzen dira"],
+      ["Esklerotoma","Notokordaren eta hodi neuralaren inguruan","Ornoak eta saihetsak eratzen ditu"],
+      ["Dermatoma","Somitaren atzeko paretan","Bizkarreko dermisa eratzen du"],
+      ["Miotoma","Dermatomaren azpian","Gorputz-paretako eta adarretako muskuluak eratzen ditu"]
+    ],
+    "trap": "5. astearen amaierarako 42–44 bikote sortu dira guztira. Kopuru horretan gero desagertzen diren bikoteak ere sartzen dira.",
+    "anchors": ["w4/3.1/p4","w4/3.1/p12","w4/3.1/p16","w4/3.1/p18","w10/1/p9","w10/1/p10"]
+  },
+  {
+    "topic": 5,
+    "heading": "Enbrioiaren adina kanpoko itxuraren arabera",
+    "core": "Organogenesiaren garai nagusia 3. astetik 8. astearen amaierara doa. 9. astean fetu-aroa hasten da.",
+    "columns": ["Unea","Kanpoko ezaugarria","Zer bereizten da?"],
+    "rows": [
+      ["28. egun inguruan","28 somita bikote inguru","Bizkarrean somitak, lepoan faringe-arkuak"],
+      ["4. astearen amaieran","Goiko adarren hasikinak","Bihotzaren alde dortsalean"],
+      ["2–3 egun geroago","Beheko adarren hasikinak","Finkapen-pedikuluaren alde kaudalean"],
+      ["42. egun inguruan","Lehen ertzadura","Zati proximala eta distala"],
+      ["Zati distala lautzean","Esku- eta oin-plakak","Lau ildok bost hatz mugatzen dituzte"],
+      ["48. egun inguruan","Bigarren ertzadura","Hiru segmentu adar bakoitzean"]
+    ],
+    "trap": "Goiko adarrean besoa, besaurrea eta eskua bereizten dira. Behekoan, izterra, berna eta oina.",
+    "anchors": ["w5/1/p2","w5/1/p5","w5/1/p12","w5/1/p15","w5/1/p18","w5/2/p2"]
+  },
+  {
+    "topic": 6,
+    "heading": "Koriona, karena eta zilbor-hestea",
+    "core": "Enbrioi-poloan biloxkak hazten dira eta korion hostotsua eratzen da. Kontrako poloan biloxkak endekatzen dira eta korion leuna geratzen da.",
+    "columns": ["Egitura","Osagaiak","Emaitza edo funtzioa"],
+    "rows": [
+      ["Korion leuna","Amniosarekin fusionatzen da","Mintz amniokorionikoa eratzen du"],
+      ["Korion hostotsua","Dezidua basalarekin elkartzen da","Karenaren fetu-aldea osatzen du"],
+      ["Hasierako karena-muga","Endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa","Amaren eta fetuaren odolak bereizten ditu"],
+      ["5. hilabeteko biloxka askeak","Fetuaren kapilar-endotelioa eta sinzitiotrofoblastoa","Muga meheagoak trukea errazten du"],
+      ["Hasierako zilbor-eraztuna","Finkapen-pedikulua eta hodi bitelinoa","Bi zelomak ere komunikatuta daude"],
+      ["Finkapen-pedikulua","Alantoidea eta zilbor-hodiak","Bi arteria eta zain bat"]
+    ],
+    "trap": "Haurdunaldiak 280 egun edo 40 aste irauten du azken hilekoaren lehen egunetik zenbatuta. Ernalkuntzatik, berriz, 266 egun edo 38 aste.",
+    "anchors": ["w6/2/p4","w6/2/p14","w6/1.4/p5","w6/4/p4","w6/4/p6","w5/2/p7"]
+  },
+  {
+    "topic": 7,
+    "heading": "Zeloma nola banatzen den",
+    "core": "Enbrioi barruko zeloma alboko mesodermoaren pareta-orriaren eta errai-orriaren arteko espazioa da. Bertatik sortzen dira perikardio-, pleura- eta peritoneo-barrunbeak.",
+    "columns": ["Egitura","Kokapena edo jatorria","Eginkizuna"],
+    "rows": [
+      ["Septum transversuma","Bihotzaren alde kaudalean","Perikardioa eta peritoneoa partzialki banatzen ditu"],
+      ["Bi erreten perikardioperitoneal","Trenkadaren atze-alboetan","Goiko eta beheko barrunbeak komunikatzen dituzte"],
+      ["Mintz pleuroperikardikoak","Birikaren eta bihotzaren artean","Pleura eta perikardioa bereizten dituzte"],
+      ["Mintz pleuroperitonealak","Pleuraren eta peritoneoaren artean","Bi barrunbeen arteko pasabidea ixten dute"],
+      ["Aurreko hestearen inguruko mesenkima","Hestegorriaren inguruan","Diafragmaren gerrialdeko muskulatura eratzen du"],
+      ["Gorputz-paretako muskuluak","Beheko sei somita torazikoetatik","Diafragmaren kanpoko eraztuna eratzen dute"]
+    ],
+    "trap": "Septum transversumak bi erreten uzten ditu irekita. Mintz pleuroperitonealak trenkadaren atzeko ertzekin elkartzean ixten dira biak.",
+    "anchors": ["w7/1/p4","w7/2/p10","w7/2.2/p9","w7/3.1/p4","w7/3.1/p5","w7/3.1/p6"]
+  },
+  {
+    "topic": 8,
+    "heading": "Garezurraren oinaldeko kartilagoak",
+    "core": "Garezurraren oinaldean kartilagotik abiatzen da hezurtze endokondrala. Hipofisi-hodiaren aurreko mesenkima gandor neuraletik dator eta atzekoa mesodermo paraxialetik.",
+    "columns": ["Aitzindaria","Kokapena","Hezurra edo atala"],
+    "rows": [
+      ["Kartilago parakordalak","Erdiko plakaren atzealdean","Okzipitalaren atal basilarra"],
+      ["Hipofisi-kartilagoak","Parakordalen aurrean","Esfenoidearen gorputza"],
+      ["Garezurreko trenkadatxoak","Hipofisi-kartilagoen aurrean","Etmoidearen gorputza"],
+      ["Kapsula periotikoa","Alboko plakaren atzealdean","Tenporalaren harkaitza eta apofisi mastoidea"],
+      ["Hego tenporala","Kapsula periotikoaren aurrean","Esfenoidearen hego handia"],
+      ["Begizulo-hegoa","Hego tenporalaren aurrean","Esfenoidearen hego txikia"],
+      ["Mesodermo paraxialeko mesenkima","Buru-gangaren atzealdean","Okzipitalaren ezkata, mintzezko hezurtzez"]
+    ],
+    "trap": "Hego tenporalak esfenoidearen hego handia ematen du. Tenporalaren zati petrosoa eta mastoidea kapsula periotikotik datoz.",
+    "anchors": ["w8/3.1.2/p5","w8/3.1.2/p6","w8/3.1.2/p10","w8/3.1.2/p11","w8/3.1.1/p5"]
+  },
+  {
+    "topic": 9,
+    "heading": "Muskuluen jatorria eta inerbazioa",
+    "core": "Bizkarreko muskulu sakonak epaxialak dira. Gorputz-paretaren aurreko eta alboko muskuluak eta gorputz-adarretakoak hipaxialak dira.",
+    "columns": ["Muskulua","Enbrioi-jatorria","Inerbazioa edo bereizgarria"],
+    "rows": [
+      ["Bizkarreko muskulu sakonak","Miotomaren zati epaxiala","Nerbio espinalen atzeko adarrak"],
+      ["Gorputz-adarretako muskuluak","Miotomaren zati hipaxiala","Nerbio espinalen aurreko adarrak"],
+      ["Mihiaren barneko muskuluak","Somita okzipitaletako mioblastoak","XII. bikotea, nerbio hipoglosoa"],
+      ["Begiaren goiko muskulu laprana","3. somitomeroaren mesodermoa","IV. bikotea, nerbio troklearra"],
+      ["Begiaren alboko muskulu zuzena","5. somitomeroaren mesodermoa","VI. bikotea, nerbio aldentzailea"],
+      ["Hesteko muskulu leuna","Alboko mesodermoaren errai-orria","Hestearen pareta uzkurtzen du"],
+      ["Miokardioa","Alboko mesodermoaren errai-orria","Mioblastoak ez dira elkarren artean fusionatzen"]
+    ],
+    "trap": "Iriseko esfinterra eta muskulu dilatatzailea leunak dira, baina ikusmen-kopako neuroektodermotik datoz.",
+    "anchors": ["w9/2.2.2/p23","w9/2.2.2/p24","w9/2.1.1/p4","w9/3/p7","w9/4/p3","w24/3.2.2/p4"]
+  },
+  {
+    "topic": 10,
+    "heading": "Bihotz-hodiaren atalak eta eratorriak",
+    "core": "Zeharkako tolespenak bi endokardio-hodiak erdiko lerroan elkartzen ditu. Hodia okertzean mutur kraniala eskuinera doa eta aurikula ezkerrera.",
+    "columns": ["Hasierako atala","Helmuga","Zer eratzen du?"],
+    "rows": [
+      ["Bulboaren hurbileko zatia","Eskuineko bentrikulua","Atal trabekulatua"],
+      ["Hasierako bentrikulua","Ezkerreko bentrikulua","Atal trabekulatua"],
+      ["Arteria-konoa, bulboaren erdialdea","Bi bentrikuluak","Irteera leunak edo infundibuluak"],
+      ["Enbor arteriosoa, bulboaren urruneko zatia","Aorta eta birika-enborra","Sustraiak eta hasierako zatiak"],
+      ["Zain-sinuaren eskuineko adarra","Eskuineko aurikula","Atzeko pareta leuna"],
+      ["Zain-sinuaren ezkerreko adarra","Bihotzaren atzealdea","Sinu koronarioa eta ezkerreko aurikularen zain laprana"],
+      ["Birika-zainen paretak","Ezkerreko aurikula","Atzeko pareta leuna"]
+    ],
+    "trap": "Arteria-konoa bentrikuluen barruko irteerei dagokie. Enbor arteriosotik bi arteria handien hasierak sortzen dira.",
+    "anchors": ["w10/1/p10","w10/3.1/p4","w10/3.1/p5","w10/3.1/p6","w10/3.4/p7","w10/3.4/p13"]
+  },
+  {
+    "topic": 11,
+    "heading": "Bihotzeko trenkadak eta pasabideak",
+    "core": "Fetuan odola eskuineko aurikulatik ezkerrera igarotzen da zulo obaletik. Jaiotzean birika-zainetatik odol gehiago iristen da eta ezkerreko aurikulako presioa igotzen da.",
+    "columns": ["Egitura","Kokapena","Pasabidea edo ondorioa"],
+    "rows": [
+      ["Septum primuma","Bi trenkadetatik ezkerrekoa","Goian ostium secunduma dauka"],
+      ["Septum secunduma","Primumaren eskuinean","Behean zulo obala uzten du"],
+      ["Zulo obalaren balbula","Septum primumaren zatia","Jaiotzean secundumaren kontra estutzen da"],
+      ["Endokardio-kuxinak","Erreten aurikulobentrikularrean","Eskuineko eta ezkerreko erretenak bereizten dituzte"],
+      ["Bentrikulu arteko muskulu-trenkada","Behetik gora hazten da","Goian irekidura uzten du"],
+      ["Mintzezko trenkada","Muskulu-trenkadaren gainean","Bentrikuluen arteko irekidura ixten du"],
+      ["Trenkada aortikopulmonarra","Enbor arteriosoan, kiribil forman","Aorta eta birika-enborra bereizten ditu"]
+    ],
+    "trap": "Jaiotzean presio-aldaketak zulo obala funtzionalki ixten du. Bi trenkaden fusio anatomikoa geroago gertatzen da eta osatugabea izan daiteke.",
+    "anchors": ["w11/2.2/p3","w11/2.2/p4","w11/2.2/p7","w11/3/p7","w11/4/p6","w11/5.2/p3"]
+  },
+  {
+    "topic": 12,
+    "heading": "Arteria-arkuen eskuina eta ezkerra",
+    "core": "Eskuineko nerbio laringeo atzekariak eskuineko subklabioaren hasiera inguratzen du. Ezkerrekoa aortaren makoaren azpitik igarotzen da, lotailu arteriosoaren ondoan.",
+    "columns": ["Jatorria","Arteria edo zatia","Lotura nagusia"],
+    "rows": [
+      ["Zaku aortikoaren eskuineko luzapena","Enbor brakiozefalikoa","Eskuineko karotida komuna eta subklabioa"],
+      ["Bi III. arkuak","Karotida komunak","Barneko karotiden hasiera ere bai"],
+      ["Eskuineko IV. arkua","Eskuineko subklabioaren hasiera","Eskuineko atzekariaren bihurgunea"],
+      ["Ezkerreko IV. arkua","Aortaren makoaren zati bat","Ezkerreko karotida komunaren eta subklabioaren artean"],
+      ["VI. arkuen hurbileko zatiak","Birika-arterien hasierak","Alde bakoitzean bere birikara"],
+      ["Ezkerreko VI. arkuaren zati distala","Hodi arteriosoa","Ezkerreko birika-arteria eta aorta lotzen ditu"],
+      ["Sabeleko aortaren aurreko adarrak","Enbor zeliakoa, goiko eta beheko mesenterikoak","Aurreko, bitarteko eta atzeko hestea, hurrenez hurren"]
+    ],
+    "trap": "Zilbor-arteria barneko arteria iliakoarekin lotzen da. Kanpoko iliakoak iztai-lotailuaren azpitik igarotzean arteria femoral izena hartzen du.",
+    "anchors": ["w12/2.2.2/p8","w12/2.3.2/p4","w12/2.3.2/p9","w12/2.4/p13","w12/2.4/p14","w12/2.6/p5"]
+  },
+  {
+    "topic": 13,
+    "heading": "Fetuaren zainak eta jaiotzako itxierak",
+    "core": "Karenatik datorren odolaren zati bat ezkerreko zilbor-zainetik hodi benosora eta handik beheko bena kabara doa. Horrela, gibeleko sarearen zati handi bat saihesten du.",
+    "columns": ["Hasierako egitura","Kokapena edo ibilbidea","Eratorria edo azken lotura"],
+    "rows": [
+      ["Eskuineko hodi hepatokardiakoa","Gibelaren eta bihotzaren artean","Beheko kabaren gibel-segmentua"],
+      ["Eskuineko kardinal azpiko zaina","Giltzurrunaren parean","Beheko kabaren giltzurrun-segmentua, apunteen arabera"],
+      ["Aurreko bi zain kardinalak","Bien arteko anastomosia","Ezkerreko zain brakiozefalikoa"],
+      ["Azigos zaina","Eskuineko saihetsarteko odola jasotzen du","Goiko bena kaban irekitzen da"],
+      ["Ezkerreko zilbor-zaina","Zilborretik gibelera","Gibelaren lotailu biribila"],
+      ["Hodi benosoa","Gibelaren gainazalean","Gibelaren zain-lotailua"],
+      ["Hodi arteriosoa","Birika-arteriatik aortara","Lotailu arteriosoa"]
+    ],
+    "trap": "Zilbor-arterien urrutiko zatiak itxi eta bi zilbor-lotailu medial bihurtzen dira. Hurbileko zatiek irekita jarraitzen dute eta maskuriko goiko arteriak ematen dituzte.",
+    "anchors": ["w13/2.2/p7","w13/3.1/p8","w13/3.2/p5","w13/2.3.1/p5","w13/4.2/p6","w13/4.2/p10"]
+  },
+  {
+    "topic": 14,
+    "heading": "Peritoneoa eta heste-lakioaren biraketa",
+    "core": "Heste-lakioak 270° biratzen du goiko arteria mesenterikoaren inguruan, aurretik ikusita erlojuaren kontrako noranzkoan. Irteeran 90° egiten ditu eta itzuleran 180°.",
+    "columns": ["Egitura edo multzoa","Adibideak edo eratorriak","Kokapena edo lotura"],
+    "rows": [
+      ["Peritoneo barruko organoak","Urdaila, barea, jejunoa eta ileona","Errai-peritoneoz inguratuta"],
+      ["Peritoneo atzeko organoak","Duodenoaren II.–IV. zatiak eta ia area osoa","Arearen buztana lotailu esplenoerrenalean egon daiteke"],
+      ["Peritoneo barruko kolonak","Zeharkakoa eta sigmoidea","Atzeko mesoa mantentzen dute"],
+      ["Peritoneo atzeko kolonak","Goranzkoa eta beheranzkoa","Atzeko paretari finkatuta"],
+      ["Aurreko mesogastrioa","Epiploi txikia eta lotailu faltziformea","Gibela urdailari eta aurreko paretari lotzen diete"],
+      ["Atzeko mesogastrioa","Epiploi handia, lotailu gastroesplenikoa eta esplenoerrenala","Poltsa omentala urdailaren atzean, barea ezkerrean"],
+      ["Lakioaren adar kaudala","Ileon distala, itsua, apendizea, goranzko kolona","Zeharkako kolonaren lehen bi herenak ere bai"]
+    ],
+    "trap": "Itsuaren hasikina itzultzen da azkenik, hasieran gibelaren azpira. Epiploi handiaren atzeko orriak zeharkako kolonaren errai-peritoneoarekin eta haren mesoarekin fusionatzen dira.",
+    "anchors": ["w14/3.2/p8","w14/3.2/p11","w14/3.2/p14","w14/4.1/p9","w14/4.2/p6","w14/4.4/p9"]
+  },
+  {
+    "topic": 15,
+    "heading": "Nefronaren eta hodi biltzaileen jatorria",
+    "core": "Metanefrosean, blastema metanefrikoak nefronaren epitelioa eratzen du. Hodi mesonefrikoaren mutur kaudaletik ateratzen den ureter-kimuak sistema biltzailea eratzen du.",
+    "columns": ["Jatorria","Eratutako egitura","Lotura edo funtzioa"],
+    "rows": [
+      ["Ureter-kimuaren zurtoina","Ureterra","Gernua maskurira eramaten du"],
+      ["Kimuaren mutur zabaldua","Giltzurrun-pelbisa","Kaliza nagusietan adarkatzen da"],
+      ["Kimuaren adarkadurak","Kaliza txikiak eta hodi biltzaileak","Nefronen gernua jasotzen dute"],
+      ["Blastema metanefrikoa","Bowmannen kapsula","Glomeruluarekin batera giltzurrun-korpuskulua eratzen du"],
+      ["Blastema metanefrikoa","Hodixka proximala, Henleren lakioa eta hodixka distala","Azkena hodi biltzailearekin elkartzen da"],
+      ["Sinu urogenitalaren goiko zati zabala","Gernu-maskuria","Erpina alantoidearekin lotuta dago"],
+      ["Alantoidearen enbrioi barruko zatia","Urakoa, gero erdiko zilbor-lotailua","Maskuriaren erpinetik zilborrera doa"]
+    ],
+    "trap": "Glomerulua odol-kapilarren sarea da eta Bowmannen kapsulak inguratzen du. Kapsularen eta hodi biltzailearen epitelioek jatorri desberdina dute.",
+    "anchors": ["w15/1.3/p7","w15/1.3/p8","w15/1.3/p14","w15/1.3/p15","w15/2.2/p6","w15/2.2/p7"]
+  },
+  {
+    "topic": 16,
+    "heading": "Wolffen eta Müllerren hodien eratorriak",
+    "core": "Wolffen hodi mesonefrikoak espermatozoideen irteera-bidearen zati handi bat eratzen du. Müllerren hodi paramesonefrikoetatik umetoki-tronpak, umetokiaren gorputza eta lepoa garatzen dira.",
+    "columns": ["Aitzindaria","Garapenean","Eratorria"],
+    "rows": [
+      ["Barrabil-kordoiak","Pubertaroan barrunbea irekitzen da","Hodixka seminiferoak"],
+      ["Mesonefrosaren hodixka epigenitalak","Barrabil-sarea epididimoarekin lotzen dute","Hodixka eferenteak"],
+      ["Wolffen hodia","Goiko zatia kiribiltzen da","Epididimoaren hodia"],
+      ["Wolffen hodia","Epididimoaren ondoren luzatzen da","Hodi deferentea"],
+      ["Wolffen hodiaren azken zatia","Semen-xixkuaren kimua ateratzen da","Kimuaren ondoko zatia, eiakulazio-hodia"],
+      ["Müllerren hodien goiko zatiak","Bereizita mantentzen dira","Bi umetoki-tronpak"],
+      ["Müllerren hodien beheko zatiak","Erdiko lerroan fusionatzen dira","Umetokiaren gorputza eta lepoa"]
+    ],
+    "trap": "Tolespen urogenital medialek ezpain txikiak ematen dituzte. Alboko goragune ezpain-eskrotaletatik ezpain handiak edo eskrotoa sortzen dira.",
+    "anchors": ["w16/3.1/p10","w16/3.2/p3","w16/3.2/p6","w16/3.2/p7","w16/3.4/p6","w16/6.1/p4"]
+  },
+  {
+    "topic": 17,
+    "heading": "Faringe-arkuak, poltsak eta arraildurak",
+    "core": "Faringe-arku bakoitzak bere nerbioa eta muskuluak ditu. Barruko poltsak endodermikoak dira eta kanpoko arraildurak ektodermikoak, hala nola kanpoko entzumen-hodia ematen duen I. arraildura.",
+    "columns": ["Arkuaren nerbioa","Arkuaren eratorriak","Zenbaki bereko poltsaren eratorriak"],
+    "rows": [
+      ["I. arkua, V3 adar motorra","Mastekatzeko muskuluak, mailua eta ingudea","Urrunean tinpano-kutxa, hurbilean Eustakioren tronpa"],
+      ["II. arkua, VII. aurpegi-nerbioa","Mimikako muskuluak eta estribua (ointokia)","Ahosabaiko amigdalaren epitelioa"],
+      ["III. arkua, IX. glosofaringeoa","Muskulu estilofaringeoa","Timoa eta beheko paratiroideak"],
+      ["IV. arkua, goiko laringe-nerbioa (X)","Faringeko tarteko eta beheko muskulu ertzatzaileak","Goiko paratiroideak"]
+    ],
+    "trap": "III. poltsako paratiroideak timoarekin jaisten direnez, IV. poltsakoen azpian geratzen dira. Nerbio bagoaren (X) adar atzekariak VI. arkuko laringe barneko muskuluak inerbatzen ditu.",
+    "anchors": ["w17/2.2.1/p3","w17/2.3.2/p3","w17/2.4.2/p3","w17/2.6.1/p5","w18/1.1.1/p3","w18/1.1.4/p8"]
+  },
+  {
+    "topic": 18,
+    "heading": "Ezpaina, ahosabaia eta mihiaren inerbazioa",
+    "core": "Bi sudur-luzakin medialak elkartzean maxilar arteko segmentua eratzen da. Bertatik datoz goiko ezpainaren erdialdea, lau ebakortzen hezur-atala eta ahosabai primarioa.",
+    "columns": ["Eskualdea","Jatorria edo nerbioa","Eratorria edo funtzioa"],
+    "rows": [
+      ["Goiko ezpainaren erdialdea","Bi sudur-luzakin medialak","Ezpainaren ildoa edo filtruma"],
+      ["Goiko maxilarraren mesenkima","Buruko gandor neurala","I. arkuko luzakin maxilarra"],
+      ["Ahosabai sekundarioa","Luzakin maxilarren ahosabai-plakak","Erdiko lerroan fusionatzen dira"],
+      ["Mihiaren aurreko bi herenak","V3 adarreko mihi-nerbioa","Sentsibilitate orokorra"],
+      ["Mihiaren aurreko bi herenak","Aurpegi-nerbioaren (VII) tinpano-korda","Dastamena"],
+      ["Mihiaren atzeko herena","IX. nerbio glosofaringeoa","Sentsibilitate orokorra eta dastamena"],
+      ["Epiglotisaren ingurua","Goiko laringe-nerbioa (X)","Sentsibilitate orokorra eta dastamena"]
+    ],
+    "trap": "Mihiaren barneko muskuluak somita okzipitaletatik datoz eta XII. nerbio hipoglosoak mugitzen ditu. Mihiaren zulo itsuak tiroidearen hasikinaren jatorria markatzen du.",
+    "anchors": ["w18/4.1/p14","w18/4.1/p17","w18/2.2/p5","w18/2.2/p7","w18/2.2/p9","w18/2.2/p15"]
+  },
+  {
+    "topic": 19,
+    "heading": "Hodi neurala eta gandor neurala",
+    "core": "Bizkarrezur-muinean mantuak gai grisa ematen du eta geruza marginalak gai zuria. Gandor neuraletik gongoil espinalak eta autonomoak, Schwannen zelulak eta melanozitoak sortzen dira.",
+    "columns": ["Egitura edo bidea","Kokapena edo helmuga","Funtzioa edo ondorioa"],
+    "rows": [
+      ["Oinalde-plaka bentrala","Muineko aurreko adarra","Axoi motorrak aurreko sustraitik irteten dira"],
+      ["Hegal-plaka dortsala","Muineko atzeko adarra","Atzeko sustraiko informazio sentsitiboa jasotzen du"],
+      ["Gongoil espinala","Atzeko sustraian, muinetik kanpo","Neurona sentsitiboen somak biltzen ditu"],
+      ["Alboko adarra","T1–L2 mailetan","Neurona sinpatiko gongoilaurrekoen somak"],
+      ["Bide eferente somatikoa","Enborreko eta adarretako eskeleto-muskuluetara","Borondatezko mugimendua bideratzen du"],
+      ["Errai-eferente berezia","Faringe-arkuetako muskulu ildaskatuetara","Mimika edo murtxikapena eragiten du"],
+      ["Errai-eferente orokorra","Erraietara eta guruinetara","Bagoaren zuntz parasinpatikoak talde honetakoak dira"]
+    ],
+    "trap": "Giltzurrun gaineko guruinaren muineko zelula kromafinak gandor neuraletik datoz. Guruinaren kortexa mesodermotik dator.",
+    "anchors": ["w19/4/p6","w19/4/p7","w19/5/p10","w19/5/p11","w19/5/p17","w20/3.2/p4"]
+  },
+  {
+    "topic": 20,
+    "heading": "Hiru xixkutatik bost eskualdetara",
+    "core": "Prosentzefaloa telentzefaloan eta dientzefaloan banatzen da. Erronbentzefaloak metentzefaloa eta mielentzefaloa ematen ditu eta mesentzefaloak izen bera gordetzen du.",
+    "columns": ["Bigarren mailako xixkua","Egitura nagusiak","Barrunbea"],
+    "rows": [
+      ["Telentzefaloa","Bi garun-hemisferioak","Alboko bi bentrikuluak"],
+      ["Dientzefaloa","Talamoa eta hipotalamoa","III. bentrikulua"],
+      ["Mesentzefaloa","Garun-enborraren goiko atala","Silvioren akueduktua, III. eta IV. bentrikuluen artean"],
+      ["Metentzefaloa","Zubia eta garuntxoa","IV. bentrikuluaren goiko zatia"],
+      ["Mielentzefaloa","Bizkarrezur-erraboila","IV. bentrikuluaren beheko zatia"]
+    ],
+    "trap": "Rathkeren poltsa estomodeoaren sabaiko ektodermotik igotzen da eta adenohipofisia ematen du. Hipotalamotik jaisten den infundibuluak neurohipofisia eratzen du.",
+    "anchors": ["w19/7/p4","w19/7/p5","w19/7/p6","w20/2.1.2/p3","w20/2.3/p7","w20/2.3.1/p3"]
+  },
+  {
+    "topic": 21,
+    "heading": "Kanpoko belarritik Cortiren organora",
+    "core": "Azaleko ektodermoko entzumen-plakoda barneratu eta askatzean otozistoa eratzen da. Atal bentraletik sakulua eta koklea-hodia garatzen dira, eta dortsaletik utrikulua eta hodi erdizirkularrak.",
+    "columns": ["Jatorria","Egitura","Kokapena edo lotura"],
+    "rows": [
+      ["I. faringe-arraildura","Kanpoko entzumen-hodia","Tinpano-mintzaren kanpoaldera iristen da"],
+      ["I. poltsaren urrutiko zatia","Tinpano-kutxa","Tarteko belarriaren barrunbea"],
+      ["I. poltsaren hurbileko zatia","Eustakioren tronpa","Tinpano-kutxa eta faringea lotzen ditu"],
+      ["I. eta II. arkuak","Tarteko belarriko hezurtxoak","I.etik mailua eta ingudea, II.etik estribua"],
+      ["Utrikuluaren hiru ebaginazioak","Hiru hodi erdizirkularrak","Orekan parte hartzen dute"],
+      ["Sakuluaren beheko muturra","Koklea-hodia","8. asterako bi bira eta erdi"],
+      ["Koklea-hodiaren epitelioa","Cortiren organoa","Mintz basilaren gainean, tinpano-arrapalaren ondoan"]
+    ],
+    "trap": "Tinpano-mintzak hiru geruza ditu. Kanpoan arrailduraren ektodermoa dago, erdian mesodermoa eta barruan poltsaren endodermoa.",
+    "anchors": ["w23/2.1/p3","w23/2.1.1/p3","w23/2.1.1/p7","w23/2.1.2/p3","w23/3.1/p6","w23/3.1/p9"]
+  },
+  {
+    "topic": 22,
+    "heading": "Kristalinoaren eta erretinaren jatorria",
+    "core": "Dientzefaloko neuroektodermotik ikusmen-xixkua hazten da eta, tolestean, bi geruzako ikusmen-kopa eratzen du. Pareko azaleko ektodermoa loditu eta kristalino-plakoda bihurtzen da.",
+    "columns": ["Abiapuntua","Garapenean","Emaitza edo lotura"],
+    "rows": [
+      ["Kristalino-plakoda","Barneratu eta azaletik askatzen da","Kristalino-xixkua"],
+      ["Xixkuaren atzeko pareta","Zelulak aurrerantz luzatzen dira","Kristalinoaren lehen zuntzak"],
+      ["Koparen kanpoko geruza","Pigmentua metatzen da","Erretinaren pigmentu-epitelioa"],
+      ["Koparen barneko geruza","Neuroblastoak bereizten dira","Erretina neurala"],
+      ["Koparen eta txortenaren behealdea","Ildo koroidea irekita dago","Arteria hialoidea bertatik igarotzen da"],
+      ["Erretinako gongoil-zelulak","Axoiak txortenean elkartzen dira","II. bikotea, ikusmen-nerbioa"],
+      ["Iriseko neuroektodermoa","Bi muskulu leun eratzen dira","Niniaren esfinterra eta dilatatzailea"]
+    ],
+    "trap": "Begi-globoa mugitzeko, IV. nerbioak goiko muskulu laprana inerbatzen du, VI.ak alboko zuzena eta III.ak gainerakoak. V1 adar oftalmikoa sentsitiboa da.",
+    "anchors": ["w24/1/p4","w24/2/p3","w24/2.1/p4","w24/3.1/p4","w24/6/p3","w9/2.1.1/p4"]
+  }
+]

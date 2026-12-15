@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ORDERED, momentOf, periodOf, simHref, whenOf, type Milestone, type SimMoment } from '@/content/chronology';
-import { nameOf } from '@/content/registry';
+import { nameOf } from '@/content/registry-lite';
 import { AgeScene, dayParts } from './Timeline';
 import { hueStyle } from './topicHue';
 import './timeline.css';
+import { topicNo } from '@/content/topic-no';
 
 /**
  * The home page's story of development, told by scrolling: the key dates of the notes, in order, each with
@@ -43,7 +44,7 @@ const CHAPTERS: Chapter[] = PICKS.flatMap((name) => {
 }).sort((a, b) => a.m.day - b.m.day);
 
 /** Scroll given to each chapter, in viewport heights. */
-const PER = 0.85;
+const PER = 0.6;
 const QUIZ_KEY = 'enbrioatlas:story-asmatu';
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
@@ -155,7 +156,7 @@ export function StoryScroll() {
             <AgeScene at={scene} className="tl-scene story-scene" />
             <figcaption>
               <span>
-                <b>{at.week}. gaia</b> · {at.stage.title}
+                <b>{topicNo(at.week)}. gaia</b> · {at.stage.title}
               </span>
               <Link className="btn small primary" href={simHref(at)}>
                 Ireki simulagailuan <span aria-hidden>→</span>

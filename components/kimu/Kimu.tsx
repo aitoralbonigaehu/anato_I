@@ -1,12 +1,13 @@
 'use client';
 
+import { studyKey } from '@/lib/study/storage-scope';
 import { usePathname, useRouter } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { KimuFrom, KimuPractice, KimuReply, KimuSource, KimuTarget } from '@/lib/kimu/types';
 import { recordAnswer, useAnswers } from '@/components/shell/answers';
 import { IconClose, IconPlay } from '@/components/shell/icons';
 import { KimuFace } from './KimuFace';
-import { getKimuHere, kimuHost, setKimuOpen, toggleKimu, useKimuHere, useKimuOpen } from './store';
+import { getKimuHere, kimuHost, setKimuOpen, toggleKimu, useKimuHere, useKimuOpen, warmKimu as warm } from './store';
 import './kimu.css';
 
 interface Msg {
@@ -35,7 +36,7 @@ const SIM_ASKS = ['Azaldu urrats hau', 'Zergatik gertatzen da hau?', 'Galdetu ni
 const readSaved = (): Msg[] => {
   if (typeof window === 'undefined') return [];
   try {
-    const saved = JSON.parse(window.sessionStorage.getItem(STORE) ?? '[]') as Msg[];
+    const saved = JSON.parse(window.sessionStorage.getItem(studyKey(STORE)) ?? '[]') as Msg[];
     return Array.isArray(saved) ? saved.slice(-MAX_MSGS) : [];
   } catch {
     return [];
@@ -55,16 +56,6 @@ const deepLink = (t: KimuTarget) => {
   return `/astea/${t.week}?${q.toString()}`;
 };
 
-/** Load the engine and build its indexes before the first question, when the browser is idle. */
-let warming: Promise<unknown> | null = null;
-const warm = () => {
-  warming ??= import('@/lib/kimu/engine').then((m) => {
-    const run = () => m.warmKimu();
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 2500 });
-    else setTimeout(run, 300);
-  });
-  return warming;
-};
 
 /** **bold** is the only formatting Kimu uses. */
 function Rich({ text }: { text: string }) {
@@ -207,7 +198,7 @@ export function Kimu() {
   }, []);
   useEffect(() => {
     try {
-      window.sessionStorage.setItem(STORE, JSON.stringify(msgs.slice(-MAX_MSGS)));
+      window.sessionStorage.setItem(studyKey(STORE), JSON.stringify(msgs.slice(-MAX_MSGS)));
     } catch {}
   }, [msgs]);
 

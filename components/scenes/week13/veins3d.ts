@@ -229,6 +229,8 @@ export interface VeinOpts {
   glass?: number;
   /** Blood colour of a vein by id, where the default (umbilical red, the rest blue) is not what it carries (the fetal IVC above the ductus venosus: mixed). */
   blood?: Record<string, string>;
+  /** Another blue for the veins drawn by blood (the see-through circulation needs a lighter one to stand off the dark ground). */
+  venous?: string;
 }
 
 const SKIN = '#f1c7ab';
@@ -458,7 +460,8 @@ export function veinModel(pose: VeinPose, o: VeinOpts = {}): VeinModel {
   /** One vessel item. */
   const push = (key: string, id: string | undefined, line: V3[], color: string, r: number | ((u: number) => number), show = 1, extra: Partial<Item3> = {}) => {
     if (show <= 0.01 || line.length < 2) return;
-    const b = id ? (o.blood?.[id] ?? bloodOf(id)) : VC.deo2;
+    const b0 = id ? (o.blood?.[id] ?? bloodOf(id)) : VC.deo2;
+    const b = b0 === VC.deo2 ? (o.venous ?? b0) : b0;
     const col = b ? mixHex(b, color, pose.colour) : color;
     const k = (id ? (lit(id, extra.groups) ? 1 : 1 - 0.78 * (dim?.k ?? 0)) : 1) * (1 - 0.72 * faint) * (1 - 0.45 * glassK);
     items.push({ key, id, ...tubeParts(line, { radius: typeof r === 'number' ? () => r : r, ref: [0, 0, 1], sides: 12, capStart: true, capEnd: true }), color: col, deep: darker(col), tissue: 'vessel', show, opacity: k, ...extra });
@@ -606,7 +609,9 @@ export function veinModel(pose: VeinPose, o: VeinOpts = {}): VeinModel {
       push(V.vitHep.key, vSide, l2, V.vitHep.color, goingRadius(V.vitHep.r, hepGone), left(hepGone) * vit, { groups: ['bitelo-zainak'] });
       pts[`bitelo-zainak-hep${n}`] = mid(l2, 0.5);
       // Hepatocardiac channel: right → hepatic segment of the IVC; left (the left vitelline's proximal part) goes.
-      const l3 = L(V.hc);
+      // Include the first internal control point exactly (6 samples per
+      // span), shared by the ductus tip and the receiving vessel.
+      const l3 = R ? Lc(V.hc.key, V.hc.kps, 'v', 19) : L(V.hc);
       const hcGone = R ? 0 : clamp01(pose.lProx);
       const ivc = R && nm.hep > 0.5;
       push(V.hc.key, ivc ? 'kabaren-gibel-segmentua' : R ? 'eskuineko-hodi-hepatokardiakoa' : 'ezkerreko-hodi-hepatokardiakoa', l3, VC.vit,goingRadius(V.hc.r * (R ? 1 + 0.3 * pose.dv : 1), hcGone), left(hcGone) * vit, {
@@ -616,7 +621,7 @@ export function veinModel(pose: VeinPose, o: VeinOpts = {}): VeinModel {
       pts[R ? 'eskuineko-hodi-hepatokardiakoa' : 'ezkerreko-hodi-hepatokardiakoa'] = mid(l3, 0.45);
       if (R) pts['kabaren-gibel-segmentua'] = mid(l3, pose.dv > 0.5 ? 0.35 : 0.45);
       // From where the ductus venosus joins it up to the horn (the umbilical blood's way in).
-      if (R) lines['hcUpR'] = [at(J.hc1(-1), pose.dv), ...l3.slice(6)];
+      if (R) lines['hcUpR'] = l3.slice(6);
     }
 
     // ———— umbilical ————
@@ -802,11 +807,16 @@ export function veinModel(pose: VeinPose, o: VeinOpts = {}): VeinModel {
   }
   // Ductus venosus, on the liver's surface: then the ligamentum venosum.
   if (pose.dv0 > 0.01) {
-    const l = Lc('dv', CROSS.dv, 'v', 16);
+    const l = lineOf(CROSS.dv, dOf('v'), 16);
+    // Keep mesh, selectable anchor and route on the same growing segment.
+    const end = clamp01(pose.dv0) * (l.length - 1);
+    const i = Math.ceil(end);
+    const duct = [...l.slice(0, i), mix3(l[i - 1], l[i], end - i + 1)];
+    lines.dv = duct;
     const lg = clamp01(pose.venosum);
-    push('dv', lg > 0.5 ? 'gibeleko-lotailu-benosoa' : 'hodi-benosoa', grown(l, pose.dv0), mixHex(VC.umb, VC.ligament, lg), (u: number) => lerp(0.1, 0.045, lg) * (1 - 0.15 * Math.sin(Math.PI * u) * lg), 1, { groups: ['hodi-benosoa', 'gibeleko-lotailu-benosoa'], tissue: lg > 0.5 ? 'tendon' : 'vessel' });
-    pts['hodi-benosoa'] = mid(l, 0.5);
-    pts['gibeleko-lotailu-benosoa'] = mid(l, 0.5);
+    push('dv', lg > 0.5 ? 'gibeleko-lotailu-benosoa' : 'hodi-benosoa', duct, mixHex(VC.umb, VC.ligament, lg), (u: number) => lerp(0.1, 0.045, lg) * (1 - 0.15 * Math.sin(Math.PI * u) * lg), 1, { groups: ['hodi-benosoa', 'gibeleko-lotailu-benosoa'], tissue: lg > 0.5 ? 'tendon' : 'vessel' });
+    pts['hodi-benosoa'] = mid(duct);
+    pts['gibeleko-lotailu-benosoa'] = mid(duct);
   }
 
   // ———— the liver's own veins: the hepatic sinusoids ————

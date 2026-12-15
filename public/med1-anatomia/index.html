@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="eu" class="asig-color">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giza Anatomia I · Ikasi</title>
+  <meta name="theme-color" content="#206879">
+  <style>:root { --asig: #206879; }</style>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Anatomia I">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="metodo/icon-180.png">
+  <link rel="icon" type="image/png" href="metodo/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="metodo/estudio.css">
+  <link rel="stylesheet" href="metodo/leccion.css">
+  <link rel="stylesheet" href="metodo/mapa-buho.css">
+  <link rel="stylesheet" href="metodo/tabla-practica.css">
+  <link rel="stylesheet" href="metodo/grano.css">
+  <link rel="stylesheet" href="metodo/movil.css">
+  <script defer src="metodo/movil.js"></script>
+  <script>let t = "light"; try { t = localStorage.getItem("derma-theme") || "light"; } catch (e) {} if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;</script>
+  <script src="metodo/cursos.js"></script>
+  <script>
+    // (02/12/2026) Giza Anatomia I (Enbriologia), 1. maila, 1. lauhilekoa, 4.ekoaren motorrean (lehen: primero/).
+    // Diapositibak = komisioaren apunte osoak (22 gai); grisez zegoena («aurten ez da aipatu») kanpoan.
+    // Azterketa: 20 test galdera (5 aukera) + 15 argazki + ahozkoa. Test bankua: data/examenes.js (hitzez hitz, «Ha caído»);
+    // argazkiak: irudiak/ (Belortzioak, zenbakiak dituzten irudiak).
+    window.APP_CONFIG = CURSOS.config("med1-anatomia", {
+      standalone: true,
+      kicker: "Medikuntza · 1. maila",
+      noTour: true,
+      buhoAlternativo: "media/hontza.svg",
+      totalTemas: 22,
+      titulos: { ganat1: "Anatomiako terminoak eta garapenaren lehen astea", ganat2: "Garapenaren bigarren astea", ganat3: "Garapenaren hirugarren astea", ganat4: "Garapenaren laugarren astea: ernetze-orrien eratorriak", ganat5: "Enbrioi aroa eta fetu aroa: kanpoko itxura", ganat6: "Fetua eta karena", ganat7: "Gorputzaren barrunbeak", ganat8: "Hezur-sistema", ganat9: "Muskulu-sistema", ganat10: "Zirkulazio-aparatua I: bihotz lakioa", ganat11: "Zirkulazio-sistema II: bihotzaren trenkadak", ganat12: "Zirkulazio-sistema III: arteria-sistema", ganat13: "Zirkulazio-sistema IV: zain-sistema eta fetuaren zirkulazioa", ganat14: "Digestio-aparatua", ganat15: "Gernu-sistema", ganat16: "Sistema genitala: gonadak eta hodiak", ganat17: "Burua eta lepoa I: kraneoa eta faringe-arkuak", ganat18: "Burua eta lepoa II: poltsak, tiroidea, aurpegia eta ahoa", ganat19: "Nerbio-sistema", ganat20: "Entzefaloaren garapena", ganat21: "Belarria", ganat22: "Begia" },
+      short: { 1: "1. astea", 2: "2. astea", 3: "3. astea", 4: "4. astea", 5: "Enbrioi/fetu aroak", 6: "Fetua eta karena", 7: "Barrunbeak", 8: "Hezurrak", 9: "Muskuluak", 10: "Bihotz lakioa", 11: "Bihotz trenkadak", 12: "Arteriak", 13: "Zainak", 14: "Digestioa", 15: "Gernu-sistema", 16: "Genitala", 17: "Burua-lepoa I", 18: "Burua-lepoa II", 19: "Nerbio-sistema", 20: "Entzefaloa", 21: "Belarria", 22: "Begia" },
+      etiquetas: { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", 7: "7", 8: "8", 9: "9", 10: "10", 11: "11", 12: "12", 13: "13", 14: "14", 15: "15", 16: "16", 17: "17", 18: "18", 19: "19", 20: "20", 21: "21", 22: "22" },
+      slidesNote: "Komisioaren apunte osoa, argazkiekin. Grisez zegoena (aurten ez da aipatu) kendu da.",
+      coverNote: "aurtengo apunteak, 22 gai",
+      homeNote: "Azterketa: 20 test galdera (5 aukera), 15 argazki eta ahozkoa. Hasi diapositibekin, landu «Irudiak» (argazkiak) eta egin aurreko urteetako azterketak. Atal honetako aurrerapena nabigatzaile honetan gordetzen da.",
+      legend: [["a", "Egitura"], ["c", "Jatorria edo eratorria"], ["d", "Garaia"], ["n", "Zifra"], ["g", "Kontuz!"]],
+      datoEjemplo: "Hodi benosoa · gibelaren lotailu benosoa · jaiotzean",
+      extraNav: [{ href: "irudiak/index.html", ico: "🖼️", label: "Irudiak", title: "Belortzioak: zenbakiak dituzten irudiak, azterketako argazkiak bezala (ikasi, zer da?, non dago?, simulazioa)" }],
+      homeTxt: {
+        fichas: (n, b) => `${n} fitxa ${b} bloketan: egitura bakoitza, nondik datorren eta zer bihurtzen den.`,
+        tablas: (n, b) => `${n} taula ${b} bloketan: jatorria eta eratorriak aurrez aurre. Estali gelaxkak edo zutabeak eta bete buruz.`,
+        tests: "Test galderak bakarrik, geldialdirik gabe: gaiaren egitura, jatorri eta garaiak",
+        testsAll: "Test galderak bakarrik, geldialdirik gabe, gai guztietakoak"
+      },
+      labels: {
+        que: "Zer da", origen: "Jatorria", deriva: "Eratorriak", cuando: "Noiz", donde: "Non", como: "Nola", partes: "Atalak",
+        cifras: "Zifrak", clave: "Gakoa", fallo: "Kontuz", otros: "Gainera"
+      },
+      questions: {
+        que: "Zer da?", origen: "Nondik dator?", deriva: "Zer sortzen du?", cuando: "Noiz?", donde: "Non dago?", como: "Nola eratzen da?",
+        partes: "Zein atal ditu?", cifras: "Zein zifra garrantzitsu ditu?", clave: "Zein da gakoa?", fallo: "Zer ez da nahastu behar?", otros: "Zer gehiago jakin behar da?"
+      },
+      falsasDelTema: true, sinTestCampos: ["otros"], tapaPista: true
+    });
+  </script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="EnbrioAtlas atarira"><span class="brand-dot" aria-hidden="true">E</span><span><b>EnbrioAtlas</b></span></a>
+    <nav class="subjects" data-curso="1" aria-label="Irakasgaia"><a class="on" href="/med1-anatomia/index.html" aria-current="page">Anatomia I</a></nav>
+    <div class="top-right">
+      <button class="tool cloud" id="cloudBtn" type="button">Kontua</button>
+      <button class="tool" id="themeBtn" type="button" title="Modo claro u oscuro">Modo: claro</button>
+      <button class="tool" id="voiceAuto" type="button" title="Leer las fichas automáticamente al abrirlas">Voz auto: no</button>
+      <select class="tool" id="voicePick" title="Voz" aria-label="Voz"></select>
+      <button class="tool" id="voiceRate" type="button" title="Velocidad de la voz">1×</button>
+      <span class="streak" id="streak" title="Respuestas seguidas acertadas">Racha <b>0</b></span>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+  <div class="lightbox" id="lightbox" hidden><img alt=""><button type="button" aria-label="Cerrar">×</button></div>
+  <dialog class="cloud-dialog" id="cloudDialog" aria-label="Guardar progreso en la nube">
+    <button class="q-close dialog-x" type="button" data-dialog-close aria-label="Cerrar">×</button>
+    <div class="cloud-body"></div>
+  </dialog>
+  <script src="metodo/estudio-core.js"></script>
+  <script src="data/caidos-examenes.js"></script>
+  <script src="metodo/tablas-fotos.js"></script>
+  <script src="data/ganat1.js"></script>
+  <script src="data/ganat1-diapos.js"></script>
+  <script src="data/ganat2.js"></script>
+  <script src="data/ganat2-diapos.js"></script>
+  <script src="data/ganat3.js"></script>
+  <script src="data/ganat3-diapos.js"></script>
+  <script src="data/ganat4.js"></script>
+  <script src="data/ganat4-diapos.js"></script>
+  <script src="data/ganat5.js"></script>
+  <script src="data/ganat5-diapos.js"></script>
+  <script src="data/ganat6.js"></script>
+  <script src="data/ganat6-diapos.js"></script>
+  <script src="data/ganat7.js"></script>
+  <script src="data/ganat7-diapos.js"></script>
+  <script src="data/ganat8.js"></script>
+  <script src="data/ganat8-diapos.js"></script>
+  <script src="data/ganat9.js"></script>
+  <script src="data/ganat9-diapos.js"></script>
+  <script src="data/ganat10.js"></script>
+  <script src="data/ganat10-diapos.js"></script>
+  <script src="data/ganat11.js"></script>
+  <script src="data/ganat11-diapos.js"></script>
+  <script src="data/ganat12.js"></script>
+  <script src="data/ganat12-diapos.js"></script>
+  <script src="data/ganat13.js"></script>
+  <script src="data/ganat13-diapos.js"></script>
+  <script src="data/ganat14.js"></script>
+  <script src="data/ganat14-diapos.js"></script>
+  <script src="data/ganat15.js"></script>
+  <script src="data/ganat15-diapos.js"></script>
+  <script src="data/ganat16.js"></script>
+  <script src="data/ganat16-diapos.js"></script>
+  <script src="data/ganat17.js"></script>
+  <script src="data/ganat17-diapos.js"></script>
+  <script src="data/ganat18.js"></script>
+  <script src="data/ganat18-diapos.js"></script>
+  <script src="data/ganat19.js"></script>
+  <script src="data/ganat19-diapos.js"></script>
+  <script src="data/ganat20.js"></script>
+  <script src="data/ganat20-diapos.js"></script>
+  <script src="data/ganat21.js"></script>
+  <script src="data/ganat21-diapos.js"></script>
+  <script src="data/ganat22.js"></script>
+  <script src="data/ganat22-diapos.js"></script>
+  <script src="metodo/tabla-practica.js"></script>
+  <script src="data/examenes.js"></script>
+  <script src="metodo/estudio.js"></script>
+  <div id="app-listo" hidden></div>
+</body>
+</html>

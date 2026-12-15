@@ -1,7 +1,7 @@
-import { add, mix3, type M4, type V3 } from '@/lib/three-d/math';
+import { add, len, mix3, sub, type M4, type V3 } from '@/lib/three-d/math';
 import { curve3 } from '@/lib/three-d/mesh';
 import { cachedBlob } from '@/lib/three-d/mesh-cache';
-import { STREAM_ROUTE_N, type Item3, type Tissue3 } from '@/lib/three-d/scene';
+import type { Item3, Tissue3 } from '@/lib/three-d/scene';
 import { POSE0, blobParts, heartModel, mixHex, routeLength, tubeParts, vesselRouteOf, type HeartPose } from '@/components/scenes/week10/model3d';
 import { T } from '@/components/scenes/week10/common';
 
@@ -142,7 +142,7 @@ export interface ArtOpts {
   /** Vessels that are gone, as faint ghosts where they were (the notes' dashed lines, 0..1). */
   ghosts?: number;
   /** Blood flowing: phase (stage time × speed) and visibility; `ductus` also through the ductus arteriosus. */
-  flow?: { phase: number; show: number; ductus?: number } | null;
+  flow?: { phase: number; show: number; ductus?: number; ductusProgress?: number } | null;
   /** All the arteries see-through but one set (lit by ids): 0..1. */
   dim?: { ids: readonly string[]; k: number } | null;
 }
@@ -398,6 +398,7 @@ const DEO2 = new Set(['birika-arteria', 'eskuineko-birika-arteria', 'ezkerreko-b
 const COLOUR_BLOOD = (id: string, c: string, k: number) => mixHex(DEO2.has(id) ? T.deo2 : AC.blood, c, k);
 /** Every aortic arch also counts as "the aortic arches". */
 const ARCHES = new Set(['lehen-aorta-arkua', 'bigarren-aorta-arkua', 'hirugarren-aorta-arkua', 'laugarren-aorta-arkua', 'bostgarren-aorta-arkua', 'seigarren-aorta-arkua']);
+const DUCTUS_WALLS = new Set(['pulm-trunk', 'a6pL', 'a6dL', 'daMidL', 'daLowL']);
 
 export function arteryModel(pose: ArtPose, o: ArtOpts = {}): ArtModel {
   const items: Item3[] = [];
@@ -413,7 +414,9 @@ export function arteryModel(pose: ArtPose, o: ArtOpts = {}): ArtModel {
     if (show <= 0.01 || line.length < 2) return;
     const col = COLOUR_BLOOD(id, color, pose.colour);
     const groups = ARCHES.has(id) || (extra.groups ?? []).some((g) => ARCHES.has(g)) ? [...(extra.groups ?? []), 'aorta-arkuak'] : extra.groups;
-    const k = lit(id, groups) ? 1 : 1 - 0.78 * (dim?.k ?? 0);
+    // Cells run inside these vessels, so open a view through just their walls during the demonstration.
+    const glass = DUCTUS_WALLS.has(key) ? o.flow?.ductus ?? 0 : 0;
+    const k = (lit(id, groups) ? 1 : 1 - 0.78 * (dim?.k ?? 0)) * (1 - 0.65 * glass);
     items.push({ key, id, ...tubeParts(line, { radius: typeof r === 'number' ? () => r : r, ref: [0, 0, 1], sides: 14, capStart: true, capEnd: true }), color: col, deep: darker(col), tissue: 'vessel', show, opacity: k, ...extra, groups });
   };
   /** Where a vessel was (the notes' dashed outline), once it is going. */
@@ -536,7 +539,9 @@ export function arteryModel(pose: ArtPose, o: ArtOpts = {}): ArtModel {
       if (!R) pts['lotailu-arteriosoa'] = ldd[Math.round(N * 0.5)];
       if (pose.pulm > 0.01) {
         const l = line(V.pulm);
-        push(V.pulm.key, V.pulm.id, grown(l, pose.pulm), V.pulm.color, (u: number) => V.pulm.r * (1 - 0.3 * u), 1, { groups: [R ? 'eskuineko-birika-arteria' : 'ezkerreko-birika-arteria'] });
+        const branch = grown(l, pose.pulm);
+        push(V.pulm.key, V.pulm.id, branch, V.pulm.color, (u: number) => V.pulm.r * (1 - 0.3 * u), 1, { groups: [R ? 'eskuineko-birika-arteria' : 'ezkerreko-birika-arteria'] });
+        pts[`pulm-tip-${n}`] = branch[branch.length - 1];
         pts[`hasierako-birika-arteriak${n}`] = l[Math.round(N * 0.6)];
       }
     }
@@ -655,7 +660,7 @@ export function arteryModel(pose: ArtPose, o: ArtOpts = {}): ArtModel {
   }
 
   // ———— blood ————
-  if (o.flow && o.flow.show > 0.01) streams(items, lines, pose, o.flow);
+  if (o.flow && (o.flow.show > 0.01 || (o.flow.ductus ?? 0) > 0.01)) streams(items, lines, pose, o.flow);
 
   return { items, pts, lines };
 }
@@ -693,11 +698,10 @@ const CELL_MESH = () => cachedBlob({ center: [0, 0, 0], radii: [0.05, 0.036, 0.0
 
 /** Blood from the truncus out through each open arch into the dorsal aortas and down (or up to the head). */
 function streams(items: Item3[], L: Record<string, V3[]>, pose: ArtPose, flow: NonNullable<ArtOpts['flow']>) {
-  const speed = flow.phase;
-  const add_ = (key: string, route: V3[], grow: number) => {
+  const add_ = (key: string, route: V3[], grow: number, phase?: number) => {
     if (grow <= 0.01 || route.length < 2) return;
     const r = vesselRouteOf(route);
-    items.push({ key: `flow-${key}`, mesh: CELL_MESH(), color: T.o2, deep: T.o2Deep, tissue: 'skin', stream: { route: r, phase: speed / Math.max(0.5, routeLength(r)), grow, ...CELLS } });
+    items.push({ key: `flow-${key}`, mesh: CELL_MESH(), color: T.o2, deep: T.o2Deep, tissue: 'skin', stream: { route: r, phase: phase ?? flow.phase / Math.max(0.5, routeLength(r)), grow, ...CELLS } });
   };
   const trunk = pose.split > 0.5 ? L.aortaCh : L.truncus;
   for (const n of ['R', 'L']) {
@@ -712,6 +716,14 @@ function streams(items: Item3[], L: Record<string, V3[]>, pose: ArtPose, flow: N
   }
   // Ductus arteriosus: pulmonary trunk → left pulmonary artery start → ductus → descending aorta.
   const du = flow.ductus ?? 0;
-  if (du > 0.01 && L.pulmCh) add_('ductus', [...L.pulmCh, ...L.a6pL.slice(-3), ...L.a6dL.slice(1), ...L.daLowL.slice(2), ...L.fused.slice(1)], du);
-  void STREAM_ROUTE_N;
+  if (du > 0.01 && L.pulmCh && L.a6dL) {
+    // Start above the heart so the trail stays in view during the turn to the left nerve.
+    // The distal arch meets the dorsal aorta halfway along daMid.
+    L.ductus = [...L.pulmCh.slice(Math.round(N / 4)), ...L.a6pL, ...L.a6dL.slice(1), ...L.daMidL.slice(Math.ceil(N / 2)), ...L.daLowL.slice(1)];
+    // Stop the guide at the aorta. Let the cells continue past it so the leading cell never wraps there.
+    const length = (path: V3[]) => path.reduce((total, p, i) => i ? total + len(sub(p, path[i - 1])) : total, 0);
+    const guide = length(L.ductus);
+    const phase = flow.ductusProgress == null ? undefined : flow.ductusProgress * guide / (guide + length(L.fused));
+    add_('ductus', [...L.ductus, ...L.fused.slice(1)], du, phase);
+  }
 }

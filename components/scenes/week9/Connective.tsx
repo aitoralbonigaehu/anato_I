@@ -234,7 +234,9 @@ function Disc({ cy, arrive, split, fuse, lower }: { cy: number; arrive: number; 
     });
     return smoothPath([...arc(r1, false), ...arc(r0, true)], true, 0.1);
   };
-  const slide = (1 - arrive) * -90;
+  const slide = (1 - arrive) * -14;
+  const mass = seg(split, 0.35, 1);
+  const trail = split * (1 - seg(fuse, 0, 0.15));
   return (
     <g>
       <Part id={lower ? 'beheko-gorputz-adarraren-hasikina' : 'goiko-gorputz-adarraren-hasikina'} quiet>
@@ -245,21 +247,34 @@ function Disc({ cy, arrive, split, fuse, lower }: { cy: number; arrive: number; 
           <MesCell key={i} p={[cx + c.p[0], cy + c.p[1]]} r={c.r} a={c.a} fill={Q.lateral} opacity={0.85} />
         ))}
       </Part>
-      <Part id="muskulu-hedatzaileak" show={split} groups={['domeinu-abaxiala']}>
+      <Part id="muskulu-hedatzaileak" show={mass} groups={['domeinu-abaxiala']}>
         <path d={ring(DISC_R * 0.5, DISC_R * 0.9, 205, 335)} fill={HUE.extensor} opacity={0.55} />
       </Part>
-      <Part id="muskulu-tolestatzaileak" show={split} groups={['domeinu-abaxiala']}>
+      <Part id="muskulu-tolestatzaileak" show={mass} groups={['domeinu-abaxiala']}>
         <path d={ring(DISC_R * 0.5, DISC_R * 0.9, 25, 155)} fill={HUE.flexor} opacity={0.55} />
       </Part>
-      {/* Myoblasts slide in from the body-wall side and line up; then they fuse into multinucleated fibres. */}
+      {trail > 0 && (
+        <g transform={`translate(${cx} ${cy})`} opacity={trail * 0.72} pointerEvents="none">
+          <circle cx={-52} cy={0} r={3.5} fill={W.striated} />
+          <path d="M-52,0 A52,52 0 0 1 -30,-42.5" fill="none" stroke={HUE.extensor} strokeWidth={2.5} />
+          <path d="M-52,0 A52,52 0 0 0 -30,42.5" fill="none" stroke={HUE.flexor} strokeWidth={2.5} />
+        </g>
+      )}
       {arrive > 0.01 && (
         <g transform={`translate(${f1(slide)} 0)`} opacity={arrive}>
           <Part id={fuse > 0.5 ? 'zuntz-muskularrak' : 'mioblastoak'} groups={fuse > 0.5 ? ['muskulu-ildaskatuak'] : ['domeinu-abaxiala']}>
-          {[-0.74, -0.6, 0.6, 0.74].map((k, i) => {
-            const y = cy + k * DISC_R;
-            const half = Math.sqrt(DISC_R * 0.9 * DISC_R * 0.9 - (k * DISC_R) ** 2) - 8;
-            return <Fibre key={i} x0={cx - half} x1={cx + half} y={y} h={9} n={4} fuse={fuse} seed={i * 7 + (lower ? 3 : 0)} color={k < 0 ? HUE.extensor : HUE.flexor} />;
-          })}
+            {[-0.74, -0.6, 0.6, 0.74].map((k, i) => {
+              // Swing the same cells around the connective core, then widen each row for fusion.
+              const angle = Math.sign(k) * 60 * (1 - split);
+              const half = lerp(26, Math.sqrt((DISC_R * 0.9) ** 2 - (k * DISC_R) ** 2) - 8, split);
+              const color = k < 0 ? HUE.extensor : HUE.flexor;
+              return (
+                <g key={i} transform={`rotate(${f1(angle)} ${cx} ${cy})`}>
+                  <Fibre x0={cx - half} x1={cx + half} y={cy + k * DISC_R} h={9} n={4} fuse={fuse}
+                    seed={i * 7 + (lower ? 3 : 0)} color={split < 0.5 ? W.striated : color} />
+                </g>
+              );
+            })}
           </Part>
         </g>
       )}
@@ -278,6 +293,7 @@ export function LimbMuscles({ t }: SceneProps) {
   const go = seg(t, 0.48, 0.53);
   const arrive = seg(t, 0.5, 0.54);
   const split = seg(t, 0.54, 0.56);
+  const names = seg(t, 0.552, 0.56);
   const fuse = seg(t, 0.61, 0.69);
   const upC = centroid(BUDS.up);
   const lowC = centroid(BUDS.low);
@@ -313,13 +329,13 @@ export function LimbMuscles({ t }: SceneProps) {
 
       <Label id="domeinu-abaxiala" x={300} y={272} align="middle" ax={upC[0] + 10} ay={upC[1] + 20} show={seg(t, 0.48, 0.5)} />
       <Label id="goiko-gorputz-adarraren-hasikina" x={640} y={60} ax={BUDS.up[0][0]} ay={BUDS.up[0][1]} small />
-      <Label id="muskulu-hedatzaileak" x={640} y={128} ax={DISC_X + DISC_R * 0.55} ay={BUDS.upY - DISC_R * 0.62} show={split} />
+      <Label id="muskulu-hedatzaileak" x={640} y={128} ax={DISC_X + DISC_R * 0.55} ay={BUDS.upY - DISC_R * 0.62} show={names} />
       <Label id="ehun-konektibozko-patroiak" x={640} y={190} ax={DISC_X + DISC_R * 0.3} ay={BUDS.upY + 6} />
-      <Label id="muskulu-tolestatzaileak" x={640} y={252} ax={DISC_X + DISC_R * 0.55} ay={BUDS.upY + DISC_R * 0.62} show={split} />
+      <Label id="muskulu-tolestatzaileak" x={640} y={252} ax={DISC_X + DISC_R * 0.55} ay={BUDS.upY + DISC_R * 0.62} show={names} />
       <Label id="paretako-orria" x={640} y={330} ax={BUDS.wallX - 18} ay={330} small />
-      <Label id="muskulu-hedatzaileak" x={640} y={388} ax={DISC_X + DISC_R * 0.55} ay={BUDS.lowY - DISC_R * 0.62} show={split} />
+      <Label id="muskulu-hedatzaileak" x={640} y={388} ax={DISC_X + DISC_R * 0.55} ay={BUDS.lowY - DISC_R * 0.62} show={names} />
       <Label id="zuntz-muskularrak" x={640} y={450} ax={DISC_X + DISC_R * 0.45} ay={BUDS.lowY + DISC_R * 0.6} show={seg(fuse, 0.6, 1)} />
-      <Label id="muskulu-tolestatzaileak" x={640} y={512} ax={DISC_X + DISC_R * 0.55} ay={BUDS.lowY + DISC_R * 0.74} show={split} />
+      <Label id="muskulu-tolestatzaileak" x={640} y={512} ax={DISC_X + DISC_R * 0.55} ay={BUDS.lowY + DISC_R * 0.74} show={names} />
       <Label id="beheko-gorputz-adarraren-hasikina" x={640} y={576} ax={lowC[0]} ay={lowC[1] + 30} small />
       <Label id="somitak" x={300} y={600} ax={48} ay={BUDS.lowY + 80} small />
       <Label id="mioblastoak" x={330} y={306} align="middle" ax={tripAt(LOW_TRIPS[2], go)[0]} ay={tripAt(LOW_TRIPS[2], go)[1]} show={go} />

@@ -1,0 +1,967 @@
+[
+  {
+    "topic": 1,
+    "spots": [
+      {
+        "uid": "01.01-0",
+        "find": "Ezkerreko blastozistoan, bilatu goiko paretaren barrualdean pilatutako zelula urdinak.",
+        "distinguish": "Zelula multzo horrek enbrioiaren poloa markatzen du."
+      },
+      {
+        "uid": "01.01-1",
+        "find": "Ezkerreko irudian, begiratu zelula urdinen azpian zabaltzen den espazio zuriari.",
+        "distinguish": "Barrunbea da, eta trofoblastoak kanpotik mugatzen du."
+      },
+      {
+        "uid": "01.01-2",
+        "find": "Jarraitu ezkerreko blastozistoaren beheko ertza osatzen duen zelula berdeen ilarari.",
+        "distinguish": "Enbrioblastoa polo batean pilatzen da eta geruza honek blastozisto osoa inguratzen du."
+      },
+      {
+        "uid": "01.09-0",
+        "find": "Eskuineko zelula multzoaren inguruan, bilatu hiru irudietan jarraitua den eraztun gorri lodia.",
+        "distinguish": "Segmentazioan kanpoko estalkia mantentzen da eta habiratu aurretik galtzen da."
+      },
+      {
+        "uid": "01.09-1",
+        "find": "Eskuineko irudian, begiratu eraztun gorriaren barrua ia osorik betetzen duen zelula multzo trinkoari.",
+        "distinguish": "Blastozistoaren barrunbe handia oraindik ez da agertu."
+      },
+      {
+        "uid": "01.09-2",
+        "find": "Erdiko irudian, bilatu eraztun gorri bakarraren barruan elkarren kontra dauden lau zelula arrosak.",
+        "distinguish": "Zatiketa bakoitzean zelula gehiago eta txikiagoak agertzen dira, multzoaren tamaina handitu gabe."
+      },
+      {
+        "uid": "01.02-0",
+        "find": "Jarraitu tronpari obulutegiaren gainetik, eskuineko inbutuaren aurreko bihurgune zabalera iritsi arte.",
+        "distinguish": "Ernalkuntza tarte zabal horretan gertatu ohi da eta istmoa umetokitik hurbilago dago."
+      },
+      {
+        "uid": "01.02-1",
+        "find": "Bilatu umetokiaren goiko angelutik eskuinerantz ateratzen den tarte mehea, tronpa zabaldu aurretik.",
+        "distinguish": "Anpuluaren eta umetokiaren arteko pasabide estua da."
+      }
+    ]
+  },
+  {
+    "topic": 2,
+    "spots": [
+      {
+        "uid": "02.01-0",
+        "find": "Bilatu disko urdinaren azpiko barrunbe zuri handia, mintz horiz inguratua.",
+        "distinguish": "Barrunbe exozelomikoa ere esaten zaio."
+      },
+      {
+        "uid": "02.04-0",
+        "find": "Disko urdinaren azpian, jarraitu erdiko hutsune handia mugatzen duen lerro horiari.",
+        "distinguish": "Enbrioi kanpoko mesodermoaren hutsune txikiak zakuaren kanpoaldean daude."
+      },
+      {
+        "uid": "02.01-1",
+        "find": "Bi barrunbe zurietatik, hautatu zelula urdinen gaineko ilargierdi txikia.",
+        "distinguish": "Bitelo-zakua diskoaren beste aldean dago."
+      },
+      {
+        "uid": "02.01-2",
+        "find": "Bilatu goiko hutsune txikiaren zorua eratzen duten zelula urdin altuak.",
+        "distinguish": "Hipoblastoko zelulak txikiagoak dira eta bitelo-zakura begira daude."
+      },
+      {
+        "uid": "02.01-3",
+        "find": "Begiratu disko urdinaren azpian bitelo-zakuaren sabaia osatzen duen zelula ilara meharrari.",
+        "distinguish": "Epiblastoak amnios-barrunbearen zorua eratzen du."
+      },
+      {
+        "uid": "02.04-2",
+        "find": "Kanpoko geruza berde ilunaren barruan, bilatu goialdeko gune gorri adarkatuak.",
+        "distinguish": "Amaren sinusoideak trofoblastoaren kanpoan daude eta lakunetara irekitzen dira."
+      }
+    ]
+  },
+  {
+    "topic": 3,
+    "spots": [
+      {
+        "uid": "03.01-0",
+        "find": "Begiratu bi biloxken artean beherantz sartzen den eremu gorri zabalari.",
+        "distinguish": "Amaren odola dago bertan eta fetuarena biloxken barruko kapilarretan doa."
+      },
+      {
+        "uid": "03.01-1",
+        "find": "Goialdean, jarraitu biloxken muturrak endometrioaren azpian elkartzen dituen geruza grisari.",
+        "distinguish": "Korion-plaka kontrako ertzean dago, fetuaren aldean."
+      },
+      {
+        "uid": "03.01-2",
+        "find": "Bilatu biloxken oinarriak lotzen dituen beheko banda zuria, odol-hodi horizontalekin.",
+        "distinguish": "Banda honetatik ateratzen dira biloxken barnera doazen fetuaren odol-hodiak."
+      },
+      {
+        "uid": "03.02-0",
+        "find": "Beheko eskuineko ebakian, bilatu somitaren azpian bi orri gorriak bereizten dituen zirrikitua.",
+        "distinguish": "Pareta-orriaren eta errai-orriaren arteko espazioa da."
+      },
+      {
+        "uid": "03.01-3",
+        "find": "Eskuineko biloxkaren barruan, bilatu kapilar urdinak eta gorriak inguratzen dituen ehun argia.",
+        "distinguish": "Biloxka sekundarioak mesodermoa du eta tertziarioak kapilarrak ere baditu."
+      },
+      {
+        "uid": "03.02-2",
+        "find": "Beheko eskuineko ebakian, bilatu hodi urdinaren alboetako bi masa gorri trinkoak.",
+        "distinguish": "Mesodermo paraxialetik datoz eta zeloma alboko mesodermoan irekitzen da."
+      },
+      {
+        "uid": "03.19-0",
+        "find": "Eskuineko ebakian, bilatu gezi beltzen azpian eta lerro horiaren gainean zabaltzen den geruza gorria.",
+        "distinguish": "Lerro primitibotik barrura migratutako zelulek bi orrien arteko tartea betetzen dute."
+      },
+      {
+        "uid": "03.19-1",
+        "find": "Ezkerreko ebakian, jarraitu notokorda beltzaren azpitik bitelo-zakuaren sabaia osatzen duen lerro hori meheari.",
+        "distinguish": "Epiblastotik migratutako lehen zelulek hipoblastoa ordezkatzen dute."
+      },
+      {
+        "uid": "03.19-2",
+        "find": "Ezkerreko ebakian, bilatu erdiko puntu beltzaren eta alboetako banda gorrien gaineko geruza urdin jarraitua.",
+        "distinguish": "Epiblastoaren gainazalean gelditutako zelulek eratzen dute eta notokordaren gainean plaka neurala garatzen da."
+      },
+      {
+        "uid": "03.01-5",
+        "find": "Eskuineko biloxkaren ezkerreko adarrean, bilatu muturrean uztaiak osatzen dituzten hodi urdin eta gorriak.",
+        "distinguish": "Fetuaren odola hodi horien barruan doa eta amaren odolak biloxka kanpotik inguratzen du."
+      }
+    ]
+  },
+  {
+    "topic": 4,
+    "spots": [
+      {
+        "uid": "04.01-3",
+        "find": "Erdiko ebakian, jarraitu enbrioiaren barrualdetik beheko zaku biribileraino doan lepo estuari.",
+        "distinguish": "Erdiko hestea bitelo-zakuarekin lotzen du."
+      },
+      {
+        "uid": "04.01-4",
+        "find": "Eskuineko ebakian, bilatu notokordaren azpian mesenteriotik zintzilik dagoen hodi txikia.",
+        "distinguish": "Endodermoz estalitako hodi horren gainean dago hodi neural urdina."
+      },
+      {
+        "uid": "04.01-2",
+        "find": "Ezkerreko ebakian, jarraitu enbrioiaren azpitik kanpora irteten den poltsa zabalari.",
+        "distinguish": "Erdiko ebakian zaku horrek hestearekin duen lotura estutu egin da."
+      },
+      {
+        "uid": "04.01-0",
+        "find": "Ezkerreko ebakian, begiratu erdiko lerroan notokordaren gainean dagoen obalo urdinari.",
+        "distinguish": "Notokorda azpiko puntu ilun trinkoa da."
+      },
+      {
+        "uid": "04.01-1",
+        "find": "Ezkerrean, bilatu kanpoko arkuaren eta enbrioiaren bizkar urdinaren arteko tarte argia.",
+        "distinguish": "Alboko tolespenekin barrunbe horrek enbrioia inguratzen du."
+      }
+    ]
+  },
+  {
+    "topic": 5,
+    "spots": [
+      {
+        "uid": "05.01-1",
+        "find": "Eskuineko marrazkian, bilatu buruaren eta bihotzaren goragunearen arteko erliebe labur paraleloak.",
+        "distinguish": "Somiten ilara bizkarrean luzatzen da, isatserantz."
+      },
+      {
+        "uid": "05.01-0",
+        "find": "Buruaren alboan, bilatu lehen arkuaren aurrean dagoen eraztun txiki horixka.",
+        "distinguish": "Sudurreko plakoda aurpegiaren aurreko ertzetik hurbilago dago."
+      },
+      {
+        "uid": "05.01-2",
+        "find": "Bilatu bihotzaren goragunearen atzean, somiten ilararen aurrean, agertzen den koskor zabala.",
+        "distinguish": "Beheko adarraren hasikina mutur kaudaletik hurbilago dago."
+      },
+      {
+        "uid": "05.01-3",
+        "find": "Jarraitu bizkarraren kurbari beherantz eta bilatu isatsaren ondoan barrurantz irteten den koskorra.",
+        "distinguish": "Goi-adarraren hasikina bihotzaren parean dago."
+      },
+      {
+        "uid": "05.01-4",
+        "find": "Jarraitu enbrioiaren kanpoko kurban zehar isatseraino luzatzen den koskor txikien ilarari.",
+        "distinguish": "Faringe-arkuak buru azpian bakarrik ageri dira."
+      }
+    ]
+  },
+  {
+    "topic": 6,
+    "spots": [
+      {
+        "uid": "06.01-0",
+        "find": "Ezkerreko irudian, bilatu enbrioi kurbatuaren bizkarrari itsatsitako hutsune zuri txikia.",
+        "distinguish": "Korion-barrunbea amniosaren kanpoaldera zabaltzen da."
+      },
+      {
+        "uid": "06.01-1",
+        "find": "Ezkerreko irudian, bilatu enbrioiaren eskuinaldean hatz itxurako biloxkak mantentzen dituen ertza.",
+        "distinguish": "Karenaren fetu-aldea osatzen du eta dezidua basala amaren aldea da."
+      },
+      {
+        "uid": "06.01-5",
+        "find": "Ezkerrean, jarraitu umetokiaren barruko pareta arrosari, ezarpen-gunetik urrun dagoen aldean.",
+        "distinguish": "Dezidua basala biloxken atzean dago, ezarpen-gunean."
+      },
+      {
+        "uid": "06.01-2",
+        "find": "Ezkerreko irudian, bilatu amniosaren eta korionaren arteko ilargierdi zuria, enbrioiaren ezkerrean.",
+        "distinguish": "Amnios-barrunbea handitu ahala tarte hori desagertzen da."
+      },
+      {
+        "uid": "06.01-3",
+        "find": "Ezkerreko irudian, jarraitu biloxkarik gabeko beheko arku meheari, alde hostotsuaren parean.",
+        "distinguish": "Amniosarekin elkartzen den korionaren zatia da."
+      },
+      {
+        "uid": "06.01-4",
+        "find": "Ezkerreko irudian, bilatu biloxken muturren eta umetokiaren paretaren arteko geruza arrosa.",
+        "distinguish": "Korion hostotsuak fetuaren aldetik egiten du bat geruza honekin."
+      }
+    ]
+  },
+  {
+    "topic": 7,
+    "spots": [
+      {
+        "uid": "07.02-0",
+        "find": "Bilatu erdiko bi hodi txikien azpian zabaltzen den ilargierdi arrosa.",
+        "distinguish": "Diafragmaren erdiko tendoia sortzen du."
+      },
+      {
+        "uid": "07.02-1",
+        "find": "Goialdean, bilatu aortaren alboetako bi eremu argiak, beheko atal arrosarekin muga egiten dutenak.",
+        "distinguish": "Mintz bakoitzak alde bereko erreten perikardioperitoneala ixten du."
+      },
+      {
+        "uid": "07.05-0",
+        "find": "Ezkerreko enbrioian, jarraitu disko arrosaren atzetik igarotzen diren gezi urdinei.",
+        "distinguish": "Bi kanal horiek perikardio-barrunbea eta peritoneo-barrunbea komunikatzen dituzte hasieran."
+      },
+      {
+        "uid": "07.02-2",
+        "find": "Ebakian, bilatu erdiko uztai horia, hodi urdinaren eskuinaldean eta aortaren azpian.",
+        "distinguish": "Inguruko mesodermoak diafragmaren zutabeak eratzen laguntzen du."
+      },
+      {
+        "uid": "07.07-0",
+        "find": "Goiko ebakian, bilatu birika-hasikinaren eta bihotzaren artean erdirantz hazten den ezkerreko tolesdura gorria.",
+        "distinguish": "Pleura-barrunbea eta perikardio-barrunbea bereizten ditu. Nerbio frenikoa tolesduraren barruan doa."
+      }
+    ]
+  },
+  {
+    "topic": 8,
+    "spots": [
+      {
+        "uid": "08.01-0",
+        "find": "Burezurraren erdian, begiratu zulo biribilaren eskuineko ertzari, hego laranjen artean.",
+        "distinguish": "Esfenoidearen gorputza ematen du eta alboko kartilagoek hegoak osatzen dituzte."
+      },
+      {
+        "uid": "08.01-1",
+        "find": "Eskuineko erdian, bilatu ziri laranja estua, hego laranja zabalaren aurrean.",
+        "distinguish": "Esfenoidearen hego txikia sortzen du."
+      },
+      {
+        "uid": "08.01-2",
+        "find": "Begiratu eskuineko aldeko bi hego laranjetatik zabalagoari, begizulo-hegoaren atzean dagoenari.",
+        "distinguish": "Esfenoidearen hego handia sortzen du."
+      },
+      {
+        "uid": "08.01-3",
+        "find": "Beheko eskuinaldean, bilatu hegoetatik bereizita dagoen masa laranja biribildua.",
+        "distinguish": "Tenporalaren harkaitza eratzen du eta barne-belarria inguratzen du."
+      },
+      {
+        "uid": "08.01-4",
+        "find": "Jarraitu erdiko zerrenda urdinari, hipofisiaren zulotik atzeko zulo handirantz.",
+        "distinguish": "Okzipitalaren oinaldearekin lotzen da eta hipofisi-kartilagoa haren aurrean dago."
+      },
+      {
+        "uid": "08.12-0",
+        "find": "B irudian, jarraitu atzeko joskura lambdoidea urdinari. Joskuraren eta garezurraren atzeko ertzaren artean dago ezkata.",
+        "distinguish": "Parietala joskuraren aurrean dago. Okzipitalaren ezkata buru-gangan eratzen da mintzezko hezurtzez."
+      }
+    ]
+  },
+  {
+    "topic": 9,
+    "spots": [
+      {
+        "uid": "09.01-0",
+        "find": "Bilatu bizkar-muinaren gaineko bi masa gorri txikiak, ornoaren arkuaren alboetan.",
+        "distinguish": "Nerbio espinalaren atzeko adar primarioak inerbatzen ditu."
+      },
+      {
+        "uid": "09.01-1",
+        "find": "Jarraitu gorputzaren alboetan beherantz luzatzen diren bi muskulu-zerrenda gorriei.",
+        "distinguish": "Aurreko adar primarioak iristen dira gorputzaren alboko eta aurreko paretetara."
+      },
+      {
+        "uid": "09.01-2",
+        "find": "Bizkar-muinetik irten eta goiko bide horiari jarraitu, lodigune obalaturaino.",
+        "distinguish": "Gongoilak neurona sentsitiboen gorputzak biltzen ditu."
+      },
+      {
+        "uid": "09.01-3",
+        "find": "Jarraitu bizkar-muinaren beheko aldetik irteten den hari horiari, gongoilaren azpitik.",
+        "distinguish": "Zuntz motorrak daramatza eta atzeko sustraiarekin elkartzen da nerbio mistoa osatzeko."
+      },
+      {
+        "uid": "09.01-4",
+        "find": "Eskuinean, jarraitu muinetik datorren atzeko sustrai horiari, nerbio mistoaren aurreko lodigune obalaturaino.",
+        "distinguish": "Gongoilak neurona sentsitiboen somak biltzen ditu. Aurreko sustraia azpitik igarotzen da, lodigunerik gabe."
+      }
+    ]
+  },
+  {
+    "topic": 10,
+    "spots": [
+      {
+        "uid": "10.03-0",
+        "find": "Eskuineko ebakian, bilatu bi tolesturen beheko muturretan dauden hutsune obalatu txikiak.",
+        "distinguish": "Oraindik binaka daude eta erdiko lerroan elkartuko dira."
+      },
+      {
+        "uid": "10.01-0",
+        "find": "Ezkerreko ebakian, bilatu aurreko hestearen azpian elkarren kontra dauden bi argi zuriak.",
+        "distinguish": "Eskuineko ebakian fusioa amaitu da eta argi bakarra geratzen da."
+      },
+      {
+        "uid": "10.02-0",
+        "find": "Jarraitu zain urdinei elkarguneraino, bihotzeko atal urdin biribilduaren azpian eta ezkerrean.",
+        "distinguish": "Zainen sarrera da eta odola hasierako aurikulara bideratzen du."
+      },
+      {
+        "uid": "10.02-1",
+        "find": "Bilatu bihotzaren goiko koskor urdina, koskor gorriaren ezkerrean eta zainen elkargunearen gainean.",
+        "distinguish": "Zain-sinutik odola hartu eta atal bentrikularrera bidaltzen du."
+      },
+      {
+        "uid": "10.01-2",
+        "find": "Eskuineko ebakian, bilatu bihotz-hodiari aurreko hestearen azpian eusten dion zubi mehea.",
+        "distinguish": "Zubiaren erdiko zatia desagertzean perikardioaren zeharkako sinua eratzen da."
+      },
+      {
+        "uid": "10.01-3",
+        "find": "Eskuineko ebakian, begiratu bihotz-hodi biribila bi alboetatik inguratzen duen espazio zuriari.",
+        "distinguish": "Endokardio-hodiaren argia eraztun laranjaren barruan dago."
+      },
+      {
+        "uid": "10.09-0",
+        "find": "Jarraitu bentrikulutik gora doan gezi beltzari. Haren puntan dago irteera zuri leuna, goiko zulo beltzaren azpian.",
+        "distinguish": "Konoak bi bentrikuluen irteera leunak ematen ditu. Gorago dagoen enbor arteriosotik aortaren eta birika-enborraren hasierak datoz."
+      },
+      {
+        "uid": "10.02-2",
+        "find": "Bihotzaren alde gorrian, bilatu beheko zati biribil eta zabala, aurikula urdinaren eskuinaldean.",
+        "distinguish": "Ezkerreko bentrikuluaren zati trabekulatua ematen du eta bulboaren hurbileko zatiak eskuinekoa."
+      },
+      {
+        "uid": "10.02-3",
+        "find": "Jarraitu bentrikulu gorritik gora estutzen den atal kurbatuari, aorta-zakuaren azpiraino.",
+        "distinguish": "Bulboaren erdialdea arteria-konoa da eta urruneko zatia enbor arteriosoa."
+      }
+    ]
+  },
+  {
+    "topic": 11,
+    "spots": [
+      {
+        "uid": "11.06-0",
+        "find": "Bilatu bihotzaren behealdetik bi bentrikuluen artean gora egiten duen pareta argia.",
+        "distinguish": "Irteeretako trenkada kiribila gorago dago, bi gezien artean."
+      },
+      {
+        "uid": "11.05-0",
+        "find": "Ezkerreko bihotzean, jarraitu gorantz kiribiltzen den banda horiari, bi gezien artean.",
+        "distinguish": "Aortaren eta birika-enborraren irteerak bereizten ditu."
+      },
+      {
+        "uid": "11.05-1",
+        "find": "Erdiko bihotzean, jarraitu gezi urdinari ezkerretik gora irteten den muturreraino.",
+        "distinguish": "Eskuineko bentrikulutik dator eta birika-arterietan banatzen da."
+      },
+      {
+        "uid": "11.05-2",
+        "find": "Erdiko bihotzean, jarraitu gezi arrosari gezi urdinaren aurretik eskuinerantz gurutzatzen den tokian.",
+        "distinguish": "Ezkerreko bentrikuluaren irteera da eta birika-enborra eskuinekoarena."
+      },
+      {
+        "uid": "11.03-0",
+        "find": "Goialdean, bilatu trenkada horiaren atzetik eskuinera ageri den xafla urdin mehea.",
+        "distinguish": "Zulo obalaren balbula osatzen du. Jaiotzean ezkerreko aurikulako presioak septum secundumaren kontra estutzen du."
+      },
+      {
+        "uid": "11.03-1",
+        "find": "Bilatu bi aurikulen arteko xafla hori zabala. Gezi arrosa beheko irekiduratik igarotzen da.",
+        "distinguish": "Septum primumaren eskuinaldean hazten da. Beheko ertzak zulo obala mugatzen du."
+      },
+      {
+        "uid": "11.03-2",
+        "find": "Jarraitu gezi arrosari ezkerretik eskuinera. Lehenik xafla horiaren beheko irekidura zeharkatzen du.",
+        "distinguish": "Zulo obala septum secundumean dago. Ostium secunduma, berriz, atzeko xafla urdinaren goialdean dago."
+      },
+      {
+        "uid": "11.01-1",
+        "find": "Bilatu ebakiaren goialdeko hodi bertikal bakarra, bi aurikula zurien artean eta bentrikuluen gainetik.",
+        "distinguish": "Arteria-konoa beherago dago eta bi bentrikuluen irteera leunak ematen ditu."
+      },
+      {
+        "uid": "11.06-1",
+        "find": "Bi geziak gurutzatzen diren tokian, bilatu irteera-hodiaren barruan kiribiltzen den banda horia.",
+        "distinguish": "Bentrikulu arteko trenkada beherago dago, bihotzaren bi barrunbe handien artean."
+      }
+    ]
+  },
+  {
+    "topic": 12,
+    "spots": [
+      {
+        "uid": "12.01-0",
+        "find": "Jarraitu beheranzko aortari eta bilatu sabelerantz irteten diren hiru adar bakoitietatik lehena.",
+        "distinguish": "Aurreko hestearen lurraldea odoleztatzen du."
+      },
+      {
+        "uid": "12.01-1",
+        "find": "Aortaren beheko kurban, bilatu isatsaren inguruko hesterantz igotzen den azken adar bakoitia.",
+        "distinguish": "Atzeko hesteari dagokio eta goiko mesenterikoa erdiko hesteari."
+      },
+      {
+        "uid": "12.02-0",
+        "find": "Eskuineko marrazkian, begiratu enbor moretik alboetara zabaltzen diren adarren hasierari.",
+        "distinguish": "VI. arkuen hurbileko zatiek birika-arterien hasierak ematen dituzte."
+      },
+      {
+        "uid": "12.08-0",
+        "find": "Bilatu aortaren makotik irudiaren ezkerrerantz ateratzen den adar lodiaren lehen sardexkaren aurreko zatia.",
+        "distinguish": "Aorta-zakuaren eskuineko adarretik dator."
+      },
+      {
+        "uid": "12.08-1",
+        "find": "Irudiaren ezkerrean, jarraitu lehen sardexkatik gorantz doan adarrari, barneko eta kanpoko karotidak bereizi arte.",
+        "distinguish": "III. aorta-arkutik dator eta subklabioa alborantz doa."
+      },
+      {
+        "uid": "12.01-2",
+        "find": "Bilatu aortaren adar bakoitia enbor zeliakoaren eta beheko mesenterikoaren artean, heste-lakiorantz doana.",
+        "distinguish": "Erdiko hesteak arteria horren inguruan egiten du bira."
+      },
+      {
+        "uid": "12.08-4",
+        "find": "Irudiaren ezkerreko lehen sardexkan, jarraitu alborantz irten eta beherantz makurtzen den adar gorriari.",
+        "distinguish": "Sardexkaren beste adarra eskuineko karotida komuna da eta leporantz igotzen da."
+      },
+      {
+        "uid": "12.08-2",
+        "find": "Irudiaren eskuinaldean, bilatu birika-hodi moreen gainetik igaro eta beherantz bihurtzen den arku gorria.",
+        "distinguish": "Enbor brakiozefalikoa makoaren hasieratik irteten den lehen adarra da."
+      },
+      {
+        "uid": "12.08-3",
+        "find": "Bilatu irudiaren eskuineko birika-adar morea beheranzko aortarekin lotzen duen zubi ilun laburra.",
+        "distinguish": "Ezkerreko seigarren arkuaren zati distala da eta jaiotzaren ondoren lotailu arterioso bihurtzen da."
+      }
+    ]
+  },
+  {
+    "topic": 13,
+    "spots": [
+      {
+        "uid": "13.01-0",
+        "find": "Eskuineko gibelean, jarraitu duodenoaren ondotik gibeleko beheko ertzera igotzen den zain urdinari.",
+        "distinguish": "Hesteetako odola gibelera eramaten du eta zilbor-zainak karenatik ekartzen du."
+      },
+      {
+        "uid": "13.01-1",
+        "find": "Eskuineko irudian, bilatu gibel barruko bide urdin zeiharra, zilbor-zainetik beheko kabaraino.",
+        "distinguish": "Odolaren zati batek gibeleko sinusoideak saihesteko bidea da."
+      },
+      {
+        "uid": "13.01-2",
+        "find": "Eskuineko panelean, jarraitu gibelaren beheko eskuinaldetik sartzen den hodi urdin lodiari.",
+        "distinguish": "Karenatik dator eta gibel barruan hodi benosoarekin komunikatzen da."
+      },
+      {
+        "uid": "13.01-3",
+        "find": "Bilatu eskuineko gibelaren goiko ertzetik bertikalki irteten den hodi urdin zabala.",
+        "distinguish": "Gibel-zainak eta hodi benosoa bertan amaitzen dira."
+      },
+      {
+        "uid": "13.01-4",
+        "find": "Duodenoaren azpian, bilatu zain bertikalarekin elkartzen den eskuinaldeko adar urdin laburra.",
+        "distinguish": "Goiko zain mesenterikoarekin bat egitean porta zaina osatzen du."
+      },
+      {
+        "uid": "13.05-0",
+        "find": "Ezkerreko eskeman, jarraitu gibel-segmentu grisari beherantz, bi zainak elkartzen dituen zubiaren gainetik dagoen tarte zuriraino.",
+        "distinguish": "Aurreko ikuspegian, enbrioiaren eskuina irudiaren ezkerrean dago. Zain horrek beheko kabaren giltzurrun-segmentua ematen du apunteetako eskeman."
+      }
+    ]
+  },
+  {
+    "topic": 14,
+    "spots": [
+      {
+        "uid": "14.01-0",
+        "find": "Duodeno berdearen bihurgunean, bilatu bizkarrezurrerantz irteten den kimu berde biribil txikia.",
+        "distinguish": "Arearen atzeko hastapena duodenotik irteten da eta aurrekoa behazun-hodiaren ondoan dago."
+      },
+      {
+        "uid": "14.01-1",
+        "find": "Gibelaren azpian, jarraitu hodi berde laburrari odol-hodi urdinen artetik duodenoraino.",
+        "distinguish": "Hodi zistikoak behazun-xixkua eta gibel-hodi komuna lotzen ditu."
+      },
+      {
+        "uid": "14.01-2",
+        "find": "Enbrioiaren mutur kaudalean, bilatu atzeko heste berdearen amaierako zabalgunea, zilbor-hestearen azpian.",
+        "distinguish": "Trenkada uroerrektalak sinu urogenitala eta uzki-ondesteko hodia bereiziko ditu."
+      },
+      {
+        "uid": "14.03-0",
+        "find": "Eskuineko ebakian, bilatu barea atzeko paretarekin giltzurrunaren parean lotzen duen toles laranja laburra.",
+        "distinguish": "Lotailu gastroesplenikoa baretik urdailera doa."
+      },
+      {
+        "uid": "14.25-0",
+        "find": "Eskuineko irudian, bilatu urdail obalatuaren eta are berdearen arteko tarte zuria.",
+        "distinguish": "Epiploi handia beherago zintzilik dagoen toles luzea da."
+      },
+      {
+        "uid": "14.04-1",
+        "find": "Jarraitu hestegorri berdearen aurrean beherantz doan hodi moreari, bi adarretan banatu aurretik.",
+        "distinguish": "Goian laringearekin jarraitzen du eta behean bi bronkio nagusiak ematen ditu."
+      },
+      {
+        "uid": "14.14-0",
+        "find": "Eskuineko hiru ebakietatik lehenengoan, bilatu urdail obalatuaren gaineko zerrenda, bakuola urdinak dituena.",
+        "distinguish": "Urdaila atzeko paretari lotzen dio eta bertatik eratzen dira barearen lotailuak eta epiploi handia."
+      },
+      {
+        "uid": "14.14-1",
+        "find": "Eskuineko hiru ebakietatik lehenengoan, begiratu urdailaren azpiko bi lerro gorrien arteko zerrenda estuari.",
+        "distinguish": "Gibela haztean bi zati bereizten dira bertan, epiploi txikia eta lotailu faltziformea."
+      },
+      {
+        "uid": "14.27-0",
+        "find": "Jarraitu urdailaren makurdura handitik behera zintzilik dagoen gantzezko mantal horiari.",
+        "distinguish": "Atzeko mesogastriotik dator eta zeharkako kolonaren mesoarekin fusionatzen da."
+      },
+      {
+        "uid": "14.28-0",
+        "find": "Goialdean, bilatu gibel morearen eta urdail zuriaren arteko ziri gorri ildaskatua.",
+        "distinguish": "Makurdura txikia gibelarekin lotzen du eta aurreko mesogastriotik dator."
+      },
+      {
+        "uid": "14.27-1",
+        "find": "Behazun-xixkuaren azpian, bilatu duodenoaren gaineko tarte iluna, zerrenda zurixkaren ezkerrean.",
+        "distinguish": "Poltsa omentalaren sarrera da eta lotailu duodenohepatikoa du aurreko mugan."
+      },
+      {
+        "uid": "14.03-1",
+        "find": "Eskuineko ebakian, jarraitu urdail obalatutik barearen beheko muturrera doan toles laranja kurbatuari.",
+        "distinguish": "Lotailu esplenoerrenalak barea atzeko paretari lotzen dio, giltzurrunaren parean."
+      },
+      {
+        "uid": "14.28-1",
+        "find": "Bilatu gibel morearen ezkerreko ertzean dagoen banda gorria, aurreko gorputz-paretaren ondoan.",
+        "distinguish": "Igitai-formako lotailu honek gibela aurreko paretari lotzen dio eta epiploi txikiak urdailari."
+      },
+      {
+        "uid": "14.27-2",
+        "find": "Behazun-xixkuaren azpian, jarraitu gibeletik duodenora jaisten den ertz zurixkari, hiato ilunaren ondoan.",
+        "distinguish": "Epiploi txikiaren ertz libre horretan porta zaina, gibel-arteria eta koledokoa igarotzen dira."
+      },
+      {
+        "uid": "14.01-4",
+        "find": "Duodeno berdearen eskuinaldean, bilatu koledokoaren azpiko kimu txikia, hodi urdinaren ondoan.",
+        "distinguish": "Arearen aurreko hastapena behazun-bidearen ondoan sortzen da eta atzekoa duodenoaren kontrako aldean."
+      },
+      {
+        "uid": "14.24-0",
+        "find": "Beheko ebakian, bilatu tarteko hestetik beherantz luzatzen den pasabidea, bi horma horien artean.",
+        "distinguish": "Hodi bitelinoak tarteko hestea eta enbrioitik kanpoko bitelo-zakua lotzen ditu."
+      },
+      {
+        "uid": "14.21-0",
+        "find": "Ezkerreko irudian, jarraitu heste-lakioaren bi adarren artean zeiharka sartzen den arteria gorri nagusiari.",
+        "distinguish": "Lakioak arteria horren inguruan egiten du bira eta haren adarrek tarteko hestea odoleztatzen dute."
+      },
+      {
+        "uid": "14.08-0",
+        "find": "Ezkerreko ebakian, bilatu alantoidearen eta atzeko hestearen artean kloakarantz jaisten den ziri argia.",
+        "distinguish": "Kloaka bi zatitan banatzen du, aurreko sinu urogenitala eta atzeko hodi anoerrektala."
+      }
+    ]
+  },
+  {
+    "topic": 15,
+    "spots": [
+      {
+        "uid": "15.01-0",
+        "find": "Bilatu bizkarrezurraren beheko kurbaren aurrean dagoen masa more obalatua, egitura berdearen azpian.",
+        "distinguish": "Ureterra masa horren barruko ertzetik ateratzen da."
+      },
+      {
+        "uid": "15.01-1",
+        "find": "Jarraitu giltzurrun moretik maskurirantz doan hodi meheari, odol-hodien azpitik igarotzen denean.",
+        "distinguish": "Ureter-kimutik dator, giltzurrun-pelbisa eta hodi biltzaileak bezala."
+      },
+      {
+        "uid": "15.02-0",
+        "find": "Ebakian, bilatu ezkerreko zain morearen azpiko zirkulu iluna, hodixka bihurgunetsuaren muturrean.",
+        "distinguish": "Wolff hodia da eta hodixka mesonefrikoek bertara isurtzen dute."
+      },
+      {
+        "uid": "15.02-4",
+        "find": "Ezkerrean, jarraitu glomerulu gorritik kanpoko zirkulu ilunera doan bide zuri bihurgunetsuari.",
+        "distinguish": "Hodixka horietako batzuek barrabilaren hodixka eferenteak emango dituzte."
+      },
+      {
+        "uid": "15.02-1",
+        "find": "Erdiko aorta gorritik ezkerrerantz, bilatu hodixkaren muturrak inguratzen duen kapilar multzo gorria.",
+        "distinguish": "Atzeko zain kardinala gorago eta kanporago dago, morez margotuta."
+      },
+      {
+        "uid": "15.05-1",
+        "find": "Jarraitu hodi arrosari mutur kaudaleraino eta bilatu masa more txikian sartzen den adartxoa.",
+        "distinguish": "Kimuak sistema biltzailea eratzen du eta blastema metanefrikoak nefronak."
+      },
+      {
+        "uid": "15.05-2",
+        "find": "Isatsaren parean, bilatu hodi arrosaren muturra inguratzen duen masa more biribila, odol-hodi gorriaren azpian.",
+        "distinguish": "Barruko ureter-kimuak hodi biltzaileak sortzen ditu eta inguruko ehunak nefronaren epitelioa."
+      },
+      {
+        "uid": "15.01-5",
+        "find": "Jarraitu giltzurrun moretik ateratzen den ureterrari, pelbisaren aurrealdeko ilargierdi more zabalera iritsi arte.",
+        "distinguish": "Giltzurrun-pelbisa ureterraren beste muturrean dago, giltzurrunaren barneko ertzean."
+      },
+      {
+        "uid": "15.05-4",
+        "find": "Zilbor-hestearen azpian, bilatu enbrioiaren mutur kaudalean heste berdearen amaierako zabalgunea.",
+        "distinguish": "Trenkada uroerrektalak barrunbe hori bi zatitan banatuko du."
+      },
+      {
+        "uid": "15.05-5",
+        "find": "Bilatu kloaka berdearen beheko ertzean alantoidearen eta atzeko hestearen artean sartzen den ziria.",
+        "distinguish": "Trenkada mesodermoz osatuta dago eta kloaka-mintzerantz hazten da."
+      }
+    ]
+  },
+  {
+    "topic": 16,
+    "spots": [
+      {
+        "uid": "16.01-0",
+        "find": "Eskuinean, jarraitu epididimoaren isatsetik gorantz luzatzen den hodi urdin luzeari, goiko bihurguneraino.",
+        "distinguish": "Wolff hoditik dator eta semen-xixkua haren alboko ebaginazioa da."
+      },
+      {
+        "uid": "16.02-0",
+        "find": "Ezkerreko panelean, bilatu mesonefrosaren kanpoaldetik jaisten den hodi gorriaren goiko mutur irekia.",
+        "distinguish": "Müller hodiaren zati kranial hori pareko hoditik bereizita mantentzen da."
+      },
+      {
+        "uid": "16.01-3",
+        "find": "Ezkerrean, bilatu hodixka urdinak jasotzen dituen hodi bertikala eta jarraitu beherantz.",
+        "distinguish": "Haren jarraipena eskuineko marrazkiko hodi deferentean ikus daiteke."
+      },
+      {
+        "uid": "16.01-2",
+        "find": "Eskuineko barrabilaren alboan, bilatu hodixka eferenteen azpiko hodi urdin oso kiribildua.",
+        "distinguish": "Beheko muturretik aurrera hodi deferenteak ibilbide zuzenagoa du."
+      },
+      {
+        "uid": "16.02-2",
+        "find": "Eskuineko irudian, bilatu tronpen artean zabaltzen den triangelu gorria, lepo estuaren gainean.",
+        "distinguish": "Müller hodien zati kaudalak elkartzean eratzen da."
+      },
+      {
+        "uid": "16.02-1",
+        "find": "Ezkerreko irudian, jarraitu hodi gorriari hodi urdinaren aurretik gurutzatu eta erdialdean parekoarekin elkartu arte.",
+        "distinguish": "Hodi urdina Wolff hodia da eta mesonefrosaren hodixkak jasotzen ditu."
+      },
+      {
+        "uid": "16.09-2",
+        "find": "Erdiko marrazkian, bilatu erdiko ildoaren ezkerrean dagoen erliebe zabala, barruko toles estutik kanpora.",
+        "distinguish": "Ezpain handiak goragune horietatik datoz eta ezpain txikiak barruko tolesetatik."
+      },
+      {
+        "uid": "16.09-0",
+        "find": "Erdiko marrazkian, begiratu ildo ilunaren ezkerreko ertzean dagoen toles estuari, tuberkuluaren azpian.",
+        "distinguish": "Kanpoko goragune zabalagoek ezpain handiak edo eskrotoa eratzen dituzte."
+      },
+      {
+        "uid": "16.09-1",
+        "find": "Ezkerreko marrazkian, bilatu erdiko zerrenda ilunaren goiko muturrean dagoen irtengune biribila.",
+        "distinguish": "Erdiko egitura bakarra da eta alboetako goragune ezpain-eskrotalak binaka daude."
+      }
+    ]
+  },
+  {
+    "topic": 17,
+    "spots": [
+      {
+        "uid": "17.03-0",
+        "find": "Bilatu ebakiaren goiko ezkerreko lehen goragune marroia, barruan lau puntu koloredun dituena.",
+        "distinguish": "Lehen arkuaren muskuluak trigeminoaren barail-adarrak inerbatzen ditu."
+      },
+      {
+        "uid": "17.03-1",
+        "find": "Eskuineko kanpoaldean, bilatu lehen bi goraguneen arteko koska urdina.",
+        "distinguish": "Kanpoko ektodermotik barrurantz sartzen da eta kanpoko entzumen-meatua ematen du."
+      },
+      {
+        "uid": "17.03-2",
+        "find": "Ezkerrean, jarraitu barneko lerro horiari bigarren eta hirugarren arkuen arteko sakonuneraino.",
+        "distinguish": "Endodermoz estalita dago eta aho-sabaiko amigdalaren epitelioa sortzen du."
+      },
+      {
+        "uid": "17.03-3",
+        "find": "Eskuineko ertzean, zenbatu goitik hirugarren goragune marroiraino, bigarren arrail urdinaren azpian.",
+        "distinguish": "Nerbio glosofaringeoa dagokio eta bigarren arkuari aurpegi-nerbioa."
+      },
+      {
+        "uid": "17.02-0",
+        "find": "Bilatu trigeminoaren gongoil handiaren eskuinaldean bigarren arkura makurtzen den adar hori mehea.",
+        "distinguish": "Bigarren arkuaren nerbioa da eta aurpegiko mimikaren muskuluak inerbatzen ditu."
+      },
+      {
+        "uid": "17.02-2",
+        "find": "Irudiaren ezkerraldean, bilatu hiru adar ematen dituen zabalgune hori handia, begiaren atzean.",
+        "distinguish": "Hiru adarretatik barail-adarrak bakarrik daramatza zuntz motorrak."
+      },
+      {
+        "uid": "17.03-4",
+        "find": "Ezkerrean, jarraitu barruko ertz horiari lehen eta bigarren goraguneen arteko lehen koskaraino.",
+        "distinguish": "Barruko poltsak tinpano-kutxa eta Eustakioren tronpa ematen ditu. Kanpoko koska urdina I. arraila da."
+      },
+      {
+        "uid": "17.02-1",
+        "find": "Glosofaringeo mehearen eskuinean, jarraitu goiko adar ugarietatik beherantz luzatzen den enbor hori lodiari.",
+        "distinguish": "Glosofaringeoa hirugarren arkura doa eta bagoaren adarrak laugarren eta seigarren arkuetara."
+      }
+    ]
+  },
+  {
+    "topic": 18,
+    "spots": [
+      {
+        "uid": "18.01-0",
+        "find": "Eskuineko aho-sabaian, bilatu lau ebakortzen atzean erpina duen triangelu horia.",
+        "distinguish": "Maxilar arteko segmentutik dator eta atzeko eremu gorria alboko plaketatik."
+      },
+      {
+        "uid": "18.03-0",
+        "find": "Irudiaren ezkerrean, bilatu sudur-albo urdinaren eta barailaren artean dagoen ziri laranja.",
+        "distinguish": "Sudur-luzapen lateraletik ildo nasolakrimalak bereizten du."
+      },
+      {
+        "uid": "E9-0",
+        "find": "Bilatu erdiko arraildura beltzaren bi aldeetan luzatzen diren bi plaka argietako ezkerrekoa.",
+        "distinguish": "Luzapen maxilarretatik datoz eta elkartzean bigarren mailako aho-sabaia osatzen dute."
+      },
+      {
+        "uid": "18.01-2",
+        "find": "Ezkerreko marrazkian, bilatu bi luzapen gorrien artean sartzen den erdiko pieza horia.",
+        "distinguish": "Bi sudur-luzapen medialak elkartzean sortzen da."
+      },
+      {
+        "uid": "18.03-2",
+        "find": "Ezkerreko sudur-zulo beltzaren kanpoaldean, bilatu eremu horiaren eta laranjaren arteko koskor urdina.",
+        "distinguish": "Sudurraren hegoa ematen du eta luzapen mediala erdialdean dago."
+      },
+      {
+        "uid": "18.01-1",
+        "find": "Eskuinean, jarraitu triangelu horiaren erpinetik atzerantz doan erdiko josturari, eremu gorrian.",
+        "distinguish": "Jostura horrek alboetako bi plaken elkargunea markatzen du."
+      },
+      {
+        "uid": "18.03-1",
+        "find": "Bilatu ezkerreko sudur-zulo beltzaren eta aurpegiaren erdiko lerroaren arteko eremu horia.",
+        "distinguish": "Zuloaren kanpoko ertzeko koskor urdinak sudurraren hegoa ematen du."
+      }
+    ]
+  },
+  {
+    "topic": 19,
+    "spots": [
+      {
+        "uid": "19.01-0",
+        "find": "Belarri-xixku biribiletik ezkerrerantz, bilatu glosofaringeoaren atzean lepo aldera jaisten den sorta horia.",
+        "distinguish": "IV. eta VI. arkuak inerbatzen ditu eta toraxeraino jaisten da."
+      },
+      {
+        "uid": "19.01-1",
+        "find": "Bilatu belarri-xixkuaren eta trigeminoaren arteko sorta horia, hodi urdinaren azpian kakoa egiten duena.",
+        "distinguish": "II. arkuari dagokio eta mihiaren aurreko bi herenen dastamena eramaten du."
+      },
+      {
+        "uid": "19.01-2",
+        "find": "Belarri-xixkuaren ezkerrean, bilatu hodi urdinaren azpitik jaisten den adar hori laburra, bagoaren aurrean.",
+        "distinguish": "III. arkuari dagokio eta mihiaren atzeko herenaren dastamena eramaten du."
+      },
+      {
+        "uid": "19.01-3",
+        "find": "Begiaren gainean, bilatu hodi urdina gurutzatu eta hiru adarretan zabaltzen den multzo horia.",
+        "distinguish": "Barail-adarra lehen arkurantz doa eta adar oftalmikoa begirantz."
+      },
+      {
+        "uid": "19.02-0",
+        "find": "Enbrioiaren ezkerreko kurban, bilatu aurreko eta atzeko sustrai horien elkargunetik ateratzen den enborra.",
+        "distinguish": "Atzeko sustraiak zuntz sentsitiboak dakartza eta aurrekoak zuntz motorrak daramatza."
+      },
+      {
+        "uid": "19.09-0",
+        "find": "Enbrioiaren ezkerreko kurban, bilatu nerbio-sare zabalaren azpiko lehen zabalgune hori obala, orno-muinaren ondoan.",
+        "distinguish": "Atzeko sustraian dago. Gandor neuraletik datozen neurona sentsitiboen gorputzak biltzen ditu."
+      },
+      {
+        "uid": "19.03-0",
+        "find": "Zeharkako ebakian, bilatu lerro etenaren azpiko eremu urdin iluna, hodi zentralaren ezkerrean.",
+        "distinguish": "Alde bentralean neurona motorrak garatzen dira. Ildo mugatzailearen gaineko hegal-plakak informazio sentsitiboa jasotzen du."
+      },
+      {
+        "uid": "19.02-2",
+        "find": "Enbrioiaren ezkerreko kurban, bilatu muinaren ondoko lodigune horia, nerbio mistoaren hasieran.",
+        "distinguish": "Gongoilak neurona sentsitiboen gorputzak biltzen ditu eta aurreko sustraiak ez du gongoilik."
+      },
+      {
+        "uid": "19.02-1",
+        "find": "Ezkerreko lepoaldean, bilatu lodigune horiaren azpiko hari mehea, nerbio mistoarekin elkartu aurretik.",
+        "distinguish": "Zuntz motorrak bizkar-muinetik ateratzen dira bide horretatik eta sentsitiboak atzeko sustraitik sartzen dira."
+      }
+    ]
+  },
+  {
+    "topic": 20,
+    "spots": [
+      {
+        "uid": "20.01-0",
+        "find": "Bilatu istmoaren azpian dagoen xixku urdina, atal gorriaren eta berdearen artean.",
+        "distinguish": "Zubia eta garuntxoa ematen ditu eta mielentzefaloak erraboila."
+      },
+      {
+        "uid": "20.01-1",
+        "find": "Irudiaren ezkerreko muturrean, bilatu eremu marroiaren aurretik irteten den xixku horia.",
+        "distinguish": "Garun-hemisferioak bertatik datoz eta barrunbeek alboko bentrikuluak eratzen dituzte."
+      },
+      {
+        "uid": "20.02-0",
+        "find": "Goiko ebakian, bilatu dientzefaloaren hormako goragune grisa, hipotalamoaren gainean eta epifisiaren aurrean.",
+        "distinguish": "Dientzefalotik dator eta hirugarren bentrikuluaren alboko paretan dago."
+      },
+      {
+        "uid": "20.03-0",
+        "find": "Bilatu buruaren goiko bihurguneko zati gorri laburra, xixku horiaren eta berdearen artean.",
+        "distinguish": "Haren barrunbea garuneko akueduktu bihurtzen da."
+      },
+      {
+        "uid": "20.01-3",
+        "find": "Begiratu hemisferio horiaren eta mesentzefalo gorriaren artean dagoen eremu marroiari.",
+        "distinguish": "Talamoa eta hipotalamoa bertatik datoz, baita ikusmen-xixkuak ere."
+      },
+      {
+        "uid": "20.01-4",
+        "find": "Jarraitu xixku urdinetik bizkar-muinerantz eta bilatu lepoaren bihurguneko tarte berdea.",
+        "distinguish": "Erraboila eratzen du eta zubia ondoko metentzefalotik dator."
+      },
+      {
+        "uid": "20.03-2",
+        "find": "Jarraitu buruaren bihurgune gorritik bizkar-muin urdineraino doan xixku berde luzangari.",
+        "distinguish": "Bi zati ematen ditu, metentzefaloa alde kranialean eta mielentzefaloa alde kaudalean."
+      },
+      {
+        "uid": "20.02-1",
+        "find": "Goiko ebakian, bilatu talamoaren azpian dagoen eremu grisa, lerro etenaren ezkerrean eta infundibuluaren ondoan.",
+        "distinguish": "Hirugarren bentrikuluaren zorua eratzen laguntzen du eta talamoa gorago dago."
+      }
+    ]
+  },
+  {
+    "topic": 21,
+    "spots": [
+      {
+        "uid": "21.03-0",
+        "find": "Eskuineko irudian, jarraitu goiko zakutxotik jaitsi eta behean kiribiltzen den hodiari.",
+        "distinguish": "Sakulutik irteten den ebaginazioa da eta haren barruan Cortiren organoa garatzen da."
+      },
+      {
+        "uid": "21.03-1",
+        "find": "Eskuineko irudian, bilatu kiribilaren gainean hodi labur batez lotutako zakutxo obala.",
+        "distinguish": "Hodi sakulokoklearrak beheko kiribilarekin lotzen du."
+      },
+      {
+        "uid": "21.07-0",
+        "find": "Beheko ebakian, bilatu bi barrunbe zuri handien arteko triangelua, gorriz mugatua.",
+        "distinguish": "Endolinfa dauka eta bi arrapalek perilinfa dute."
+      },
+      {
+        "uid": "21.07-1",
+        "find": "Beheko ebakian, begiratu triangelu gorriaren goiko mintz zeiharraren gainetik zabaltzen den espazio zuriari.",
+        "distinguish": "Bestibulu-mintzak koklea-hoditik bereizten du."
+      },
+      {
+        "uid": "21.07-2",
+        "find": "Beheko ebakian, bilatu triangelu gorriaren eta nerbio-zuntzen azpiko barrunbe zuri zabala.",
+        "distinguish": "Oinalde-mintzak koklea-hoditik bereizten du."
+      },
+      {
+        "uid": "21.07-3",
+        "find": "Beheko ebakian, jarraitu triangelu gorriaren zorua osatzen duen lerroari, entzumen-zelulen azpitik.",
+        "distinguish": "Cortiren organoa bertan bermatzen da eta azpian tinpano-arrapala dago."
+      },
+      {
+        "uid": "21.07-5",
+        "find": "Beheko ebakian, bilatu koklea-hodiko zelula gorriak, zoruko lerroaren gainean eta mintz beltzaren azpian.",
+        "distinguish": "Entzumen-hartzaileak zelula multzo horretan daude. Azpian duten oinalde-mintzak koklea-hodia eta tinpano-arrapala bereizten ditu."
+      },
+      {
+        "uid": "21.08-0",
+        "find": "Jarraitu ezkerreko hezurtxoaren kirtenari beherantz eta bilatu azpiko pareta zeiharra, hiru koloreko geruzekin.",
+        "distinguish": "Kanpoko entzumen-bidea eta tinpano-kutxa bereizten ditu. Kanpotik barrura ektodermoa, tarteko ehun mesodermikoa eta endodermoa ditu."
+      }
+    ]
+  },
+  {
+    "topic": 22,
+    "spots": [
+      {
+        "uid": "E5-0",
+        "find": "Bilatu koparen beheko ertzetik txortenean zehar ezkerrerantz luzatzen den zirrikitu iluna.",
+        "distinguish": "Arteria hialoidea arraildura horretatik sartzen da."
+      },
+      {
+        "uid": "F4-0",
+        "find": "Bilatu koparen ahoan dagoen eraztun urdina, kanpoko lerro beltzaren eta geruza laranjaren artean.",
+        "distinguish": "Azaleko ektodermotik dator eta erretina koparen neuroektodermotik."
+      },
+      {
+        "uid": "E5-2",
+        "find": "Ezkerrean, jarraitu beheko ildoa daraman zati estuari, eskuineko kopa zabaleraino.",
+        "distinguish": "Kopa dientzefaloarekin lotzen du eta ikusmen-nerbioaren axoiak bertatik igaroko dira."
+      },
+      {
+        "uid": "F4-1",
+        "find": "Jarraitu beheko ezkerretik sartu eta xixku urdinaren atzean adarkatzen den lerro gorriari.",
+        "distinguish": "Ildo koroideotik sartzen da eta garatzen ari den kristalinoa odoleztatzen du."
+      },
+      {
+        "uid": "F4-2",
+        "find": "Bilatu xixku urdina atzetik inguratzen duten bi geruza laranja kurbatuak.",
+        "distinguish": "Kanpoko geruzak erretinaren pigmentu-epitelioa ematen du eta barrukoak erretina neurala."
+      }
+    ]
+  }
+]

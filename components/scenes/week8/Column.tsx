@@ -192,6 +192,7 @@ export function ColumnCoronal({ t }: SceneProps) {
   const nerve = seg(t, BZ_T.muscles + 0.005, BZ_T.muscles + 0.03);
   const flow = seg(t, BZ_T.arteries, BZ_T.arteries + 0.02);
   const gap = 4 * split + 8 * disc; // half-gap at each segment centre
+  const origins = seg(t, BZ_T.split, BZ_T.split + 0.012) * (1 - disc);
   const myoX = lerp(300, 196, myoIn);
   return (
     <g>
@@ -311,6 +312,24 @@ export function ColumnCoronal({ t }: SceneProps) {
             <rect key={k} x={500 - HW + 10} y={YB(k + 1) - IH} width={2 * HW - 20} height={2 * IH} fill={INTER} opacity={0.45} />
           ))}
         </Part>
+        {/* Track two adjacent segments across the change of Part. The inner pair survives
+            on the same body, clear of the notochord and the intersegmental band. */}
+        {origins > 0 && (
+          <g opacity={origins} pointerEvents="none" stroke="#432a20" strokeWidth={5} strokeLinecap="round">
+            {[1, 2].map((k) =>
+              [-1, 1].map((half) => {
+                const joins = k === 1 ? half === 1 : half === -1;
+                if (!joins && merge === 1) return null;
+                const y = YC(k) + half * (PITCH / 2 - IH + gap) / 2;
+                return (
+                  <g key={`${k}-${half}`} data-segment={k} transform={`translate(536 ${y})`} opacity={joins ? 1 : 1 - merge}>
+                    <path d={k === 1 ? 'M-8,10L8,-10' : 'M-14,10L2,-10M-2,10L14,-10'} />
+                  </g>
+                );
+              }),
+            )}
+          </g>
+        )}
         {/* Resegmentation: the cleft through the middle of each segment, and the lower half joining the next. */}
         <Part id="birsegmentazioa" show={split > 0.01 ? 1 - seg(t, BZ_T.disc, BZ_T.disc + 0.03) : 0}>
           {KS.map((k) => (
@@ -369,7 +388,7 @@ export function ColumnCoronal({ t }: SceneProps) {
         Birsegmentazioa: segmentu bakoitza goiko eta beheko erdietan banatzen da
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, BZ_T.fuse, BZ_T.disc)}>
-        Beheko erdia ugaldu eta azpiko segmentuaren goiko erdiarekin fusionatu: orno bakoitza bi segmentutatik
+        Goiko segmentuaren beheko erdia eta azpikoaren goikoa elkartzen dira
       </Note>
       <Note x={500} y={612} tone="accent" show={vis(t, BZ_T.disc, BZ_T.nucleus)}>
         Segmentu baten goiko eta beheko erdien artean gelditzen diren zeluletatik: ornoarteko diskoa

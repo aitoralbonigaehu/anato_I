@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Defs } from '@/components/kit/Defs';
 import { SceneContext } from '@/components/kit/context';
-import { getWeek } from '@/content/registry';
+import { useScene } from '@/content/week-loader';
 import { QUIET_CTX } from './HeroFold';
 import { SceneView } from '@/components/kit';
 
@@ -28,7 +28,17 @@ const SHOTS: Record<number, { stage: string; view: string; rest: number }> = {
   14: { stage: 'mesenterioa', view: '3d', rest: 0.75 },
   15: { stage: 'mesonefrosa', view: '3d', rest: 0.95 },
   16: { stage: 'hodi-genitalak-arrak', view: '3d', rest: 0.95 },
+  17: { stage: 'lehen-arkua-kartilagoak', view: '3d', rest: 0.9 },
+  18: { stage: 'aurpegi-fusioa', view: '3d', rest: 0.9 },
+  19: { stage: 'bost-xixkuak', view: '3d', rest: 0.9 },
 };
+
+/**
+ * Topics whose card scene is a 3D model show a poster instead: the simulator's own frame on the real GPU
+ * (scripts/quality/topic-posters.mjs, which keeps the list of moments). A live model in a 290 px card was
+ * slow to build, framed for the simulator, and brought the scene's names and insets with it.
+ */
+const POSTERS = new Set([12, 13, 14, 15, 16, 17, 18, 19]);
 
 const PLAY_S = 4.5;
 const BACK_S = 0.5;
@@ -46,13 +56,26 @@ const subscribeReduced = (cb: () => void) => {
 };
 
 export function TopicShot({ week, hot }: { week: number; hot: boolean }) {
+  if (POSTERS.has(week)) {
+    return (
+      <span className="lp-shot is-poster" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 640 px WebP, already sized */}
+        <img src={`/topic-shots/${week}.webp`} alt="" loading="lazy" decoding="async" width={640} height={410} />
+      </span>
+    );
+  }
+  return <LiveShot week={week} hot={hot} />;
+}
+
+function LiveShot({ week, hot }: { week: number; hot: boolean }) {
   const shot = SHOTS[week];
-  const view = shot ? getWeek(week)?.stages.find((s) => s.id === shot.stage)?.views.find((v) => v.id === shot.view) : undefined;
   const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
   const box = useRef<HTMLSpanElement>(null);
   // Scenes are only drawn once the card is near the screen (eight of them at once is wasted work).
   const [near, setNear] = useState(false);
+  // The topic's scene code is fetched with it (the homepage keeps every topic's scenes out of its first load).
+  const Scene = useScene(week, shot?.stage ?? '', shot?.view ?? '', near && !!shot);
   const [t, setT] = useState(shot?.rest ?? 1);
   const cur = useRef(t);
 
@@ -80,8 +103,7 @@ export function TopicShot({ week, hot }: { week: number; hot: boolean }) {
     return () => cancelAnimationFrame(raf);
   }, [hot, near, reduced, shot]);
 
-  if (!view) return <span className="lp-shot" ref={box} aria-hidden />;
-  const Scene = view.scene;
+  if (!Scene) return <span className="lp-shot" ref={box} aria-hidden />;
   return (
     <span className="lp-shot" ref={box} aria-hidden>
       {mounted && near && (

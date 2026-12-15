@@ -1,52 +1,68 @@
 'use client';
 
+import { studyKey } from '@/lib/study/storage-scope';
+import { cycleSceneMark, sceneMarkKey, useSceneMarks } from '@/lib/study/scene-marks';
+import { requestProgressSync } from '@/components/account/account';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
-import { SceneContext, type QuizFlash, type SceneContextValue } from '@/components/kit/context';
+import { GhostContext, SceneContext, type QuizFlash, type SceneContextValue } from '@/components/kit/context';
 import { getWeek, isSpace, partsOf, nameOf, structures, weeks } from '@/content/registry';
 import { firstSeenOf, periodOf, weekOfDay } from '@/content/chronology';
-import { clockLabel, spanOf } from '@/lib/sim/age';
-import { doneAt } from '@/lib/sim/beat-completion';
+import { spanOf } from '@/lib/sim/age';
+import { sceneTime } from '@/lib/sim/scene-time';
+import { doneAt, viewOfBeat } from '@/lib/sim/beat-completion';
+import { useDiagramPractice } from './DiagramPractice';
+import { studyRange, supportsMotionStudy } from '@/lib/sim/process-study';
+import { questionReview } from '@/lib/sim/question-review';
 import { mentionedIn } from '@/lib/sim/mentions';
 import { categoryColor, categoryLabel } from '@/lib/sim/palette';
 import type { PlaneKind, StageDef, StructureCategory, StructureDef, WeekDef } from '@/lib/sim/types';
 import { Glossary } from './Glossary';
-import { IconBook, IconCalendar, IconChevron, IconNotes, IconClock, IconExpand, IconHelp, IconImage, IconLayers, IconMore, IconQuiz, IconShrink, IconTag, IconTarget, IconTree } from './icons';
+import { IconBook, IconCalendar, IconChevron, IconNotes, IconClock, IconExpand, IconHelp, IconImage, IconLayers, IconMore, IconQuiz, IconShrink, IconSpark, IconTag, IconTarget, IconTree } from './icons';
 import { Popover } from './Popover';
 import { Wordmark, isWip } from './LandNav';
 import { AskCard, Player, TourCard, ideaOf } from './Player';
 import { knownBefore, namedAt } from './named';
+import { plateFor } from '@/lib/sim/study-plates';
 import { Help, useHelp } from './Help';
 import { TourHost } from './tour/TourHost';
 import { useTourBusy } from './tour/store';
-import { Questions } from './Questions';
 import { Inspector } from './Inspector';
-import { NotesPanel } from './NotesPanel';
-import type { NotesAnchor } from '@/content/notes-text';
+import { NotesPanel, useSkipBlue } from './NotesPanel';
+import { blueSteps, isBlueStep, nextShown, stageAllBlue, taughtBeat, taughtStage } from '@/lib/sim/skip-blue';
+import { TaughtOnly } from '@/lib/sim/taught-context';
+import { describePassage, linkedReading, readingSequence, readingUrl, type PassageChoice, type ReadingPlace } from '@/lib/sim/note-evidence';
 import { NowCard } from './NowCard';
 import { Locator, type CutStop, type Crumb } from './Locator';
 import { shapeFor } from './Specimen';
 // Register the worker requester; meshes are built only when a 3D view actually asks for them.
-import '@/lib/three-d/geo-client';
+import { warmGeo } from '@/lib/three-d/geo-client';
 import { nextRenderDeadline, renderTiming } from '@/lib/three-d/render-policy';
 import { perfCount } from '@/lib/perf';
 import type { ViewSnap } from './ViewBridge';
 import { ViewTravel, revealPlan, travelPlan, type TravelPlan } from './ViewTravel';
 import { ViewZoom, hubPlan, zoomPlan, type ZoomPlan } from './ViewZoom';
 import { CavityRoad } from './CavityRoad';
+import { liveSchemeOf, plateChanges, plateOf, recapEndingAt, recapFor, stageIndexOf } from '@/content/sim-scheme';
+import { EskemaPanel } from './scheme/EskemaPanel';
+import { EskemaRecap } from './scheme/EskemaRecap';
+import eskemaStyles from './scheme/eskema.module.css';
+import motionStyles from './frame-comparison.module.css';
 import { IconRail, Outline, StageInfo, StageNav } from './SidePanel';
 import { Viewport } from './Viewport';
 import { ViewSwitch } from './ViewSwitch';
 import { WeekNav } from './WeekNav';
 import { KimuFace } from '@/components/kimu/KimuFace';
-import { registerKimuHost, setKimuHere, toggleKimu, useKimuOpen } from '@/components/kimu/store';
+import { registerKimuHost, setKimuHere, toggleKimu, useKimuOpen, warmKimu } from '@/components/kimu/store';
 import { NarrationTransport, type AudioSnapshot } from './narrate';
 import { getNarrationSegments, narratedFrame, needsStageRestart, type NarrationKind } from '@/lib/sim/narration';
 import { getPref, setPlayMode, setPref, usePref, type PlayMode } from './prefs';
 import { markVisited, useStudyPosition, useVisited } from './progress';
+import { useStageStudy } from '@/components/study/useActivity';
 import { recordAnswer } from './answers';
-import { imageId } from '@/content/pool';
+import { imageId } from '@/content/pool-keys';
 import { sectionLabel, sectionOf } from '@/content/notes';
 import { examDatesAt } from '@/content/examDates';
 import { formationFrame, formationOf, type Formation } from '@/content/formation';
@@ -56,13 +72,17 @@ import { hasClass, lessonOf } from '@/content/klasea';
 import { stepsOf } from '@/lib/klasea/engine';
 import type { Lesson } from '@/lib/klasea/types';
 import { Board } from '@/components/klasea/Board';
-import { ClassDock } from '@/components/klasea/ClassDock';
 import { KimuWalker } from '@/components/klasea/KimuWalker';
 import { useKlasea, type ClassDriver, type ClassLink } from '@/components/klasea/useKlasea';
 import { hasRoom } from './eratorriak/roomWeeks';
 import { RUN_COMMAND, SearchKey } from './CommandBar';
 import { ThemeKey } from './ThemeKey';
 import { hueStyle } from './topicHue';
+import { inLine, rememberTaldea, topicNo } from '@/content/topic-no';
+
+// Loaded when opened: both bring the whole question pool (a second of work) that the simulator itself does not need to show a scene.
+const Questions = dynamic(() => import('./Questions').then((m) => m.Questions), { ssr: false });
+const ClassDock = dynamic(() => import('@/components/klasea/ClassDock').then((m) => m.ClassDock), { ssr: false });
 
 interface Pos {
   i: number;
@@ -145,9 +165,15 @@ const stepExtrasOf = (week: number, stage: StageDef, guided: boolean) => {
 
 /** Minimum caption dwell in normal playback, with extra time for longer explanations. */
 const captionDwellMs = (stage: StageDef, k: number) => Math.max(5500, (stage.beats[k]?.text.length ?? 0) * 80);
+/** Eskema mode: the step's text AND its drawing beside the picture: each step stays a little longer. */
+const SCHEME_DWELL = 1.15;
 
 /** Quick replay dwell: just long enough to read the step's main idea. */
 const quickDwellMs = (stage: StageDef, k: number) => Math.max(1600, ideaOf(stage.beats[k]).length * 38);
+
+function chooseTarget(ids: string[]) {
+  return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+}
 
 /** How long a paused step takes to play itself out when stepped to (ms): its own pace, kept brief. */
 /**
@@ -267,11 +293,16 @@ function readDeepLink(week: WeekDef) {
   const eg = params.get('egitura');
   const une = Number(params.get('une'));
   const idx = sid ? week.stages.findIndex((s) => s.id === sid) : -1;
+  const namesReview = idx >= 0 && params.get('izenak') === '1';
+  const taught = params.get('ikasgaia');
   const reviewed = formationOf(params.get('eraketa'));
   const formation = reviewed?.week === week.week && reviewed.stage === sid ? reviewed : undefined;
   return {
     stageIndex: idx >= 0 ? idx : null,
+    passage: sid && idx >= 0 ? linkedReading(params, week.week, sid) : null,
     viewId: formation?.view ?? (idx >= 0 ? vid : null),
+    namesReview,
+    taughtOnly: namesReview && (taught === '1' || taught === '0') ? taught === '1' : undefined,
     structure: !formation && eg && structures.has(eg) ? eg : null,
     t: formation?.start ?? (idx >= 0 && une > 0 && une <= 1 ? une : 0),
     play: !!formation || (idx >= 0 && params.get('jolastu') === '1'),
@@ -313,7 +344,7 @@ const BACK_KEY = 'enbrioatlas:back';
 
 const readBack = (week: number, stage: string): Back | null => {
   try {
-    const raw = window.sessionStorage.getItem(BACK_KEY);
+    const raw = window.sessionStorage.getItem(studyKey(BACK_KEY));
     const b = raw ? (JSON.parse(raw) as Back & { to: string }) : null;
     return b && b.to === `${week}/${stage}` && (!b.at || Date.now() - b.at < 1_800_000) ? b : null;
   } catch {
@@ -362,10 +393,12 @@ function saidIn(text: string, ids: readonly string[]) {
 
 export function Simulator({ weekNumber }: { weekNumber: number }) {
   const week = getWeek(weekNumber) ?? weeks[0];
+  const sceneMarks = useSceneMarks();
   const router = useRouter();
   const reduced = usePrefersReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
   const appRef = useRef<HTMLDivElement>(null);
+  const plateSpace = useRef<HTMLDivElement>(null);
 
   const [pos, setPos] = useState<Pos>({ i: 0, t: 0 });
   const [playing, setPlaying] = useState(false);
@@ -406,10 +439,20 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const [helpOpen, setHelpOpen] = useHelp();
   const tourBusy = useTourBusy();
   const [nowOpen, setNowOpen] = useState(false);
+  const liveScheme = liveSchemeOf(week.week);
   const guidedPref = usePref('guided');
   const quick = usePref('quick');
-  const guided = guidedPref && !quick;
-  const mode: PlayMode = quick ? 'azkarra' : guided ? 'gidatua' : 'arrunta';
+  const schemePref = usePref('scheme');
+  const schemeOn = !!liveScheme && schemePref && !quick;
+  const guided = guidedPref && !quick && !schemeOn;
+  const mode: PlayMode = quick ? 'azkarra' : schemeOn ? 'eskema' : guided ? 'gidatua' : 'arrunta';
+  // Eskema mode: the panel beside the picture can be folded to a slim rail (E).
+  const [schemeFolded, setSchemeFolded] = useState(false);
+  // The side word on the picture's left edge (live while a 3D model turns): the drawing flips to match.
+  const [leftEdge, setLeftEdge] = useState<string | null>(null);
+  // Eskema mode: the section recap open over the picture, and the recaps already shown on their own.
+  const [recapOpen, setRecapOpen] = useState<string | null>(null);
+  const [recapSeen, setRecapSeen] = useState<ReadonlySet<string>>(() => new Set());
   const voice = usePref('voice');
   const [audioState, setAudioState] = useState<AudioSnapshot>({ status: 'idle', text: '', focus: [], segment: 0, count: 1, fraction: 0, error: '' });
   const [transport] = useState(() => new NarrationTransport(setAudioState));
@@ -426,11 +469,15 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
 
   // Micro-questions already answered or skipped on this visit (stage:step).
   const [asked, setAsked] = useState<string[]>([]);
-  /** The micro-question answered just now (its key), so the Next key lights up to go on. */
-  const [answered, setAnswered] = useState('');
+  // Keep the answer even if pausing or following an explanation unmounts
+  // its card. Only the first attempt belongs in the spaced review record.
+  const [attempts, setAttempts] = useState<Record<string, { pick: number | null; retry: boolean }>>({});
+  const [inspectedStep, setInspectedStep] = useState<string | null>(null);
+  const [practice, setPractice] = useState<{ key: string; resume: number | null } | null>(null);
   const outlineOpen = usePref('outline');
   const infoOpen = usePref('panel');
   const notesOpen = usePref('notes');
+  const [readingPlace, setReadingPlace] = useState<ReadingPlace | null>(null);
   const asksOn = usePref('asks');
   // Stage preview progress (0..1 + rest) while the quick overview animation runs; null otherwise.
   const [intro, setIntro] = useState<number | null>(null);
@@ -460,6 +507,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   // Deep links are applied once per week, on the first client render (the server can't see the query).
   // The URL-sync effect below waits for this, so it can't rewrite the query before it has been read.
   const [linkedWeek, setLinkedWeek] = useState<number | null>(null);
+  const [reviewFrame, setReviewFrame] = useState<(Pos & { week: number; view: string | null; taughtOnly?: boolean }) | null>(null);
   // A "play" deep link hands its position to the loop before the loop's first frame.
   const [linkPos, setLinkPos] = useState<Pos | null>(null);
   // Where a link opened the topic: the class offers to start at the chunk that teaches it.
@@ -483,6 +531,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       setPos({ i: link.stageIndex, t: link.t });
       const sid = week.stages[link.stageIndex].id;
       const vid = link.viewId;
+      if (link.namesReview) {
+        setLabelMode('guztiak');
+        setReviewFrame({ week: week.week, i: link.stageIndex, t: link.t, view: vid, taughtOnly: link.taughtOnly });
+      }
       if (vid) {
         setViewByStage((m) => ({ ...m, [sid]: vid }));
         setManualView((m) => ({ ...m, [sid]: true }));
@@ -491,7 +543,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
         setLinkPos({ i: link.stageIndex, t: link.t });
         setPlaying(true);
       }
-      setBack(readBack(week.week, sid));
+      setBack(link.passage ? null : readBack(week.week, sid));
+      setReadingPlace(link.passage?.restore ? {
+        ...link.passage, atStep: `${sid}:${beatIndexAt(week.stages[link.stageIndex], link.t)}`,
+      } : link.passage);
     }
     if (link.structure) {
       setSelected(link.structure);
@@ -511,22 +566,46 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const stage = week.stages[pos.i];
   const view = stage.views.find((v) => v.id === viewByStage[stage.id]) ?? stage.views[0];
   const Scene = view.scene;
+  // The neighbouring stages' heavy geometry is built off the main thread while this stage plays, so crossing into
+  // them is the camera flight and never a "3D eredua prestatzen" screen (the next stage first).
+  useEffect(() => {
+    const geoOfStage = (s: StageDef | undefined) => (s ? s.views.flatMap((v) => (v.scene as { geo?: string[] }).geo ?? []) : []);
+    const keys = [...geoOfStage(week.stages[pos.i + 1]), ...geoOfStage(week.stages[pos.i - 1])];
+    if (!keys.length) return;
+    const id = window.setTimeout(() => warmGeo([...new Set(keys)]), 1200);
+    return () => window.clearTimeout(id);
+  }, [week, pos.i]);
   // Heart views use `3d`; the other 3D views declare their off-thread geometry.
   const { frameMs, preserveCadence } = renderTiming();
   const modelFrameMs = view.id === '3d' || (view.scene as { geo?: string[] }).geo?.length ? frameMs : 0;
   const activeBeat = beatIndexAt(stage, pos.t);
-  const beat = stage.beats[activeBeat];
+  // "Skip blue" (notes panel, topics 15+, the default): playback and the step/stage keys pass over steps whose notes
+  // are all blue or grey, and a step shows its taught-only wording (its question too).
+  const skipBlue = useSkipBlue(week.week);
+  const reviewingFrame = reviewFrame?.week === week.week && reviewFrame.i === pos.i && reviewFrame.t === pos.t && (!reviewFrame.view || reviewFrame.view === view.id);
+  if (reviewFrame && !reviewingFrame) setReviewFrame(null);
+  const sceneTaughtOnly = (reviewingFrame ? reviewFrame.taughtOnly : undefined) ?? skipBlue;
+  const beat = skipBlue && stage.beats[activeBeat] ? taughtBeat(stage.beats[activeBeat]) : stage.beats[activeBeat];
+  const skipBlueRef = useRef(skipBlue);
+  useEffect(() => {
+    skipBlueRef.current = skipBlue;
+  });
   /** Where the stage sits in the notes, and the exam dates the current step shows. */
   const notesAt = sectionOf(week.week, stage.id);
   const dates = examDatesAt(week.week, stage.id, beat?.at);
   const fresh = freshAt(stage, activeBeat, week.week);
   const askKey = `${stage.id}:${activeBeat}`;
+  if (readingPlace && linkedWeek === week.week &&
+      ((readingPlace.restore && readingPlace.atStep !== askKey) || (playing && !readingPlace.origin))) {
+    setReadingPlace(null);
+  }
 
   // Each step opens in the view where it is best seen, unless the viewer chose a view for this stage.
+  // A step without its own view keeps the one before it, also when it is jumped to (a link, the step list, going back).
   const [autoViewKey, setAutoViewKey] = useState('');
   if (mounted && autoViewKey !== askKey) {
     setAutoViewKey(askKey);
-    const want = beat?.view;
+    const want = viewOfBeat(stage, activeBeat);
     if (want && !manualView[stage.id] && stage.views.some((v) => v.id === want) && view.id !== want) setViewByStage((m) => ({ ...m, [stage.id]: want }));
   }
   const chooseView = (id: string) => {
@@ -536,7 +615,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     setViewByStage((m) => ({ ...m, [stage.id]: id }));
   };
   // Guided mode asks the step's micro-question once its animation is done, before moving on.
-  const askNow = !formation && guided && playing && waiting && intro === null && asksOn && !!beat?.ask && !asked.includes(askKey);
+  const pendingAsk = !formation && guided && waiting && intro === null && asksOn && !!beat?.ask &&
+    !asked.includes(askKey) && pos.t >= doneAt(stage, activeBeat) - 1e-6;
+  const askNow = playing && pendingAsk;
+  const attempt = attempts[askKey];
 
   // Cross-fade: when the scene changes (stage or view), the previous one fades out over the new one.
   const sceneKey = `${week.week}/${stage.id}/${view.id}`;
@@ -590,8 +672,16 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   useEffect(() => {
     if (linkedWeek !== week.week || notesLinked.current === week.week) return;
     notesLinked.current = week.week;
-    const linked = new URLSearchParams(window.location.search).get('apunteak') === '1';
+    const query = new URLSearchParams(window.location.search);
+    const linked = query.get('apunteak') === '1';
     if (linked) { setPref('notes', true); setPref('panel', true); }
+    if (linked && query.has('jatorria') && query.has('esaldia')) {
+      const raf = requestAnimationFrame(() => {
+        setPanelOpen(false);
+        document.getElementById('reading-return')?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(raf);
+    }
     if (!formation && (linked || getPref('notes'))) {
       const raf = requestAnimationFrame(() => setPanelOpen(true));
       return () => cancelAnimationFrame(raf);
@@ -604,10 +694,12 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     url.searchParams.set('ikuspegia', view.id);
     if (getPref('notes')) url.searchParams.set('apunteak', '1');
     else url.searchParams.delete('apunteak');
-    for (const k of ['egitura', 'une', 'jolastu', 'eraketa', 'galderak']) url.searchParams.delete(k);
+    for (const k of ['egitura', 'jolastu', 'eraketa', 'galderak', 'esaldia', 'jatorria', 'tartea', 'planoa', 'unea']) url.searchParams.delete(k);
+    if (!reviewingFrame) for (const k of ['une', 'izenak', 'ikasgaia']) url.searchParams.delete(k);
     window.history.replaceState(null, '', url);
     markVisited(week.week, stage.id);
-  }, [linkedWeek, week.week, stage.id, view.id]);
+    rememberTaldea(week.week);
+  }, [linkedWeek, week.week, stage.id, view.id, reviewingFrame]);
 
   // While paused, the loop's position follows the committed one (deep links, scrubbing). While
   // playing, the loop owns it and every other move goes through `place`, so a late commit can't
@@ -630,13 +722,38 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     introClock.current = 0;
   }, [playing, voice, voiceStarted, transport]);
 
+  /** Playback reached the end of a stage: if it closes a notes section, pause on that section's recap
+   *  (Eskema mode with its column open, once a session per section). */
+  const recapAtEnd = useEffectEvent((stageId: string) => {
+    if (!schemeOn || schemeFolded || !liveScheme || find || travel || !plateOf(liveScheme, stageId)) return false;
+    const r = recapEndingAt(liveScheme, stageId);
+    if (!r || recapSeen.has(r.id)) return false;
+    setRecapSeen((s) => new Set(s).add(r.id));
+    setRecapOpen(r.id);
+    setPlaying(false);
+    return true;
+  });
+
   // Playback loop.
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || (askNow && !voice)) return;
     let raf = 0;
     let last = performance.now();
     let nextFrame = -Infinity;
-    const publish = (next: Pos) => {
+    // Entering a blue step (never one the viewer is already on): on to the next step that is not blue,
+    // into the next stage only when auto-continuing; with none left, stop at the last step's end.
+    const overBlue = (prev: Pos, next: Pos): Pos => {
+      const st = week.stages[next.i];
+      const k = beatIndexAt(st, next.t);
+      if ((prev.i === next.i && beatIndexAt(week.stages[prev.i], prev.t) === k) || !isBlueStep(st, k)) return next;
+      const to = nextShown(week.stages, next.i, k, 1);
+      if (to && (to.i === next.i || autoContinue)) return { i: to.i, t: to.k === 0 ? 0 : week.stages[to.i].beats[to.k].at + 0.000001 };
+      // Stop where we are (still on the last step that is not blue): no hop back to its completed frame.
+      setPlaying(false);
+      return prev;
+    };
+    const publish = (raw: Pos) => {
+      const next = skipBlueRef.current ? overBlue(live.current, raw) : raw;
       if (next.i === live.current.i && next.t === live.current.t) return;
       live.current = next;
       perfCount('simFrame');
@@ -685,6 +802,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
         transport.cancel(); setWaiting(false);
         if (k + 1 < st.beats.length) {
           publish({ i: p.i, t: st.beats[k + 1].at + .000001 });
+        } else if (recapAtEnd(st.id)) {
+          publish({ i: p.i, t: 1 });
         } else if (autoContinue && p.i + 1 < week.stages.length) {
           publish({ i: p.i + 1, t: 0 });
           introRef.current = 0; setIntro(0);
@@ -746,7 +865,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       // Playback, narrated observation and manual steps must all show the same completed frame.
       const boundary = doneAt(st, k);
       const elapsed = now - clock.current.start;
-      const dwell = quick ? quickDwellMs(st, k) : captionDwellMs(st, k);
+      const dwell = quick ? quickDwellMs(st, k) : captionDwellMs(st, k) * (schemeOn ? SCHEME_DWELL : 1);
       const hold = t >= boundary && (guided ? !skipHold.current : elapsed < dwell && !skipHold.current);
       const remainingSeconds = hold && !guided ? Math.max(1, Math.ceil((dwell - elapsed) / 1000)) : null;
       if (waitSecondsRef.current !== remainingSeconds) {
@@ -755,8 +874,14 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       }
       if (hold) t = Math.max(p.t, boundary);
       setWaiting(hold);
+      // A section's last stage ends: its recap opens (once a session) before anything goes on.
+      if (t >= 1 && recapAtEnd(st.id)) {
+        publish({ i: p.i, t: 1 });
+        return;
+      }
       let next: Pos = { i: p.i, t: Math.min(t, 1) };
-      if (t >= 1 && autoContinue && p.i < week.stages.length - 1) {
+      const lastQuestion = guided && hold && asksOn && st.beats[k]?.ask && !asked.includes(key);
+      if (t >= 1 && !lastQuestion && autoContinue && p.i < week.stages.length - 1) {
         next = { i: p.i + 1, t: 0 };
         if (!quick) {
           introRef.current = 0;
@@ -773,17 +898,17 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     document.addEventListener('visibilitychange', onVisibility);
     onVisibility();
     return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [playing, speed, autoContinue, week, guided, quick, voice, formation, find, voiceStarted, voiceConfigured, transport, view.id, modelFrameMs, preserveCadence]);
+  }, [playing, speed, autoContinue, week, guided, quick, schemeOn, voice, formation, find, voiceStarted, voiceConfigured, transport, view.id, modelFrameMs, preserveCadence, asksOn, asked, askNow]);
 
   // Auto-stop at the end of the stage (or of the week, when auto-continuing).
-  if (playing && !voice && intro === null && pos.t >= 1 && (!autoContinue || pos.i === week.stages.length - 1)) setPlaying(false);
+  if (playing && !voice && !askNow && intro === null && pos.t >= 1 && (!autoContinue || pos.i === week.stages.length - 1)) setPlaying(false);
 
   // Glide: while paused, a step the viewer moves to plays itself out (from its start to its complete
   // frame) instead of cutting, so what the caption describes is seen happening.
-  const glideRef = useRef<{ w: number; i: number; from: number; to: number; ms: number; start: number; then?: () => void } | null>(null);
+  const glideRef = useRef<{ w: number; i: number; from: number; to: number; ms: number; start: number; finish?: number } | null>(null);
   const [glideRun, setGlideRun] = useState(0);
   // The step being glided to: the caption shows it at once, before the frame reaches it.
-  const [glideAim, setGlideAim] = useState<{ w: number; i: number; k: number } | null>(null);
+  const [glideAim, setGlideAim] = useState<{ w: number; i: number; k: number; slow?: boolean; studying?: boolean } | null>(null);
   const glideBeat = glideAim && glideAim.w === week.week && glideAim.i === pos.i ? glideAim.k : null;
   const notesBeatIndex = glideBeat ?? activeBeat;
   const notesBeat = stage.beats[notesBeatIndex];
@@ -806,7 +931,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       }
       if (!g.start) g.start = now;
       const x = Math.min(1, (now - g.start) / g.ms);
-      const next = { i: g.i, t: g.from + (g.to - g.from) * steady(x) };
+      // An isolated motion already has its own tissue easing. Traverse scene
+      // time linearly and settle at the authored reading stop, in the same step.
+      const t = x === 1 ? g.finish ?? g.to : g.from + (g.to - g.from) * (g.finish === undefined ? steady(x) : x);
+      const next = { i: g.i, t };
       live.current = next;
       perfCount('glideFrame');
       setPos(next);
@@ -816,7 +944,6 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       }
       glideRef.current = null;
       setGlideAim(null);
-      g.then?.();
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -836,15 +963,14 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     live.current = next;
     setPos(next);
   };
-  const glideTo = (k: number, from: number, to: number, then?: () => void) => {
+  const glideTo = (k: number, from: number, to: number, slow = false) => {
     if (reduced || to - from < 0.002) {
       place({ i: pos.i, t: to });
-      then?.();
       return;
     }
     place({ i: pos.i, t: from });
-    glideRef.current = { w: week.week, i: pos.i, from, to, ms: glideMs(stage, from, to, guided), start: 0, then };
-    setGlideAim({ w: week.week, i: pos.i, k });
+    glideRef.current = { w: week.week, i: pos.i, from, to, ms: glideMs(stage, from, to, guided) * (slow ? 2 : 1), start: 0 };
+    setGlideAim({ w: week.week, i: pos.i, k, slow });
     setGlideRun((n) => n + 1);
   };
   const clearTour = () => setTour(null);
@@ -919,6 +1045,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     else if (getPref('fsAsk') && quick) setFsOffer(true);
   };
   const togglePlay = () => {
+    // Resuming an unanswered checkpoint at t=1 is still part of this step.
+    if (!playing && pendingAsk && !voice) { setPlaying(true); return; }
     const continuingNarration = voice && !!transport.key;
     setVoiceStarted(true);
     if (voice && !playing) transport.resume();
@@ -958,13 +1086,19 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     setSelected(null);
   };
   const gotoStage = (delta: number) => {
+    // "Skip blue": stages whose steps are all blue are passed over, and a stage opens at its first step that is not.
+    let i = pos.i + delta;
+    if (skipBlue) while (i >= 0 && i < week.stages.length && stageAllBlue(week.stages[i])) i += Math.sign(delta);
+    if (i < 0 || i >= week.stages.length) i = pos.i + delta;
     // While playing, a new stage opens with its quick preview.
-    if (playing && pos.i + delta >= 0 && pos.i + delta < week.stages.length) startIntro();
+    if (playing && i >= 0 && i < week.stages.length) startIntro();
     else endIntro();
     clearTour();
+    i = Math.min(week.stages.length - 1, Math.max(0, i));
+    const first = skipBlue ? nextShown([week.stages[i]], 0, 0, 1) : null;
     place({
-      i: Math.min(week.stages.length - 1, Math.max(0, pos.i + delta)),
-      t: 0,
+      i,
+      t: first && first.k > 0 ? week.stages[i].beats[first.k].at + 0.001 : 0,
     });
     setSelected(null);
   };
@@ -991,6 +1125,38 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     const onTheWay = pos.t < to && pos.t >= (stage.beats[kk - 1]?.at ?? 0);
     glideTo(kk, onTheWay ? pos.t : b.at + 0.001, to);
   };
+
+  // Plain values: the React Compiler memoizes them (manual useMemo here could not be preserved).
+  const stageIds = week.stages.map((s) => s.id);
+  const stageIdx = stageIndexOf(stageIds);
+  /** From the Eskema tree: watch a structure form (the step that makes it plays out). */
+  const watchForm = (at: { stage: string; beat: number }) => {
+    const idx = week.stages.findIndex((s) => s.id === at.stage);
+    if (idx < 0) return;
+    const st = week.stages[idx];
+    const k = Math.max(0, Math.min(st.beats.length - 1, at.beat));
+    if (idx === pos.i) {
+      setPlaying(false);
+      gotoBeat(k);
+      return;
+    }
+    endIntro();
+    clearTour();
+    setSelected(null);
+    place({ i: idx, t: k === 0 ? 0.001 : st.beats[k].at + 0.001 });
+    setPlaying(true);
+  };
+  // Eskema mode: the panel beside the picture, for stages that have a drawing.
+  const eskemaOn = schemeOn && !!liveScheme && !!plateOf(liveScheme, stage.id) && !find && !travel;
+  const recapHere = eskemaOn && liveScheme ? recapFor(liveScheme, stageIdx, stage.id) : null;
+  const recapShown = eskemaOn && recapOpen ? (liveScheme?.recaps?.find((r) => r.id === recapOpen) ?? null) : null;
+  const continueAfterRecap = () => {
+    setRecapOpen(null);
+    startIntro();
+    clearTour();
+    place({ i: pos.i + 1, t: 0 });
+    setPlaying(true);
+  };
   /**
    * Paused with the current step's change not yet seen (the stage not started, a scrub into the middle of
    * a step): the Next key then plays it out first, and says so ("Hasi", "Ikusi urratsa") instead of
@@ -1000,7 +1166,20 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   /** The micro-question is done (answered or skipped): on to the next step. */
   const doneAsk = () => {
     setAsked((a) => [...a, askKey]);
+    if (!voice) {
+      setWaiting(false);
+      if (pos.t >= 1 && pos.i + 1 < week.stages.length) return continueNext();
+      // A retry can jump straight to the hold without a playback tick.
+      // Resume within this step, or a fresh clock would clear skipHold.
+      clock.current.key = askKey;
+    }
     continueHold();
+  };
+  const answerQuestion = (pick: number) => {
+    if (!beat?.ask || attempt?.pick != null) return;
+    const retry = !!attempt?.retry;
+    if (!retry) recordAnswer(`mikro:${week.week}/${askKey}`, pick === beat.ask.answer, beat.ask.options[pick]);
+    setAttempts(prev => ({ ...prev, [askKey]: { pick, retry } }));
   };
   const stepBeat = (delta: number) => {
     // → during the preview starts step 1 (the Next key's "Hasi"); it no longer skips over it.
@@ -1020,6 +1199,14 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     }
     endIntro();
     const k = shownBeat + delta;
+    if (skipBlue) {
+      const to = nextShown(week.stages, pos.i, k, delta > 0 ? 1 : -1);
+      if (!to) return;
+      if (to.i === pos.i) return gotoBeat(to.k);
+      const st = week.stages[to.i];
+      place({ i: to.i, t: delta > 0 ? (to.k === 0 ? 0 : st.beats[to.k].at + 0.001) : doneAt(st, to.k) });
+      return;
+    }
     if (k < 0) {
       if (pos.i > 0) place({ i: pos.i - 1, t: 0.999 });
       return;
@@ -1077,7 +1264,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       return;
     }
     try {
-      window.sessionStorage.setItem(BACK_KEY, JSON.stringify({ ...here, to: `${w}/${stageId}` }));
+      window.sessionStorage.setItem(studyKey(BACK_KEY), JSON.stringify({ ...here, to: `${w}/${stageId}` }));
     } catch {
       // Without storage the jump still works; only the way back is lost.
     }
@@ -1104,7 +1291,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     setPlaying(false);
     const origin: Back = { week: week.week, stage: stage.id, t: pos.t, view: view.id, selected, title: stage.title };
     if (t.week !== week.week) {
-      try { window.sessionStorage.setItem(BACK_KEY, JSON.stringify({ ...origin, to: `${t.week}/${t.stage}` })); } catch {}
+      try { window.sessionStorage.setItem(studyKey(BACK_KEY), JSON.stringify({ ...origin, to: `${t.week}/${t.stage}` })); } catch {}
       const q = new URLSearchParams({ etapa: t.stage, une: String(f?.start ?? t.at) });
       if (f) { q.set('eraketa', f.structure); q.set('apunteak', '1'); }
       else if (t.structure) q.set('egitura', t.structure);
@@ -1130,7 +1317,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   // ——— The class: guided mode, on a topic that has one (content/klasea), Kimu teaching ———
   const lesson = lessonFor(week);
   const kimuOpen = useKimuOpen();
-  const classActive = mounted && guided && hasClass(week.week) && !formation && !find;
+  // The reader and the class board occupy the same column. Opening the
+  // original notes must make them available even in a narrated topic.
+  const classActive = mounted && guided && hasClass(week.week) && !notesOpen && !formation && !find;
   // Anything the student opens holds the class; it goes on (from the line's start) once closed.
   const classHold = selected ? 'Pausatuta: egitura bat irekita' : kimuOpen ? 'Pausatuta: Kimurekin' : questionsOpen ? 'Pausatuta: galderak irekita' : helpOpen || glossaryOpen ? 'Pausatuta' : null;
   /** Once the camera has arrived (a view change travels first) and the scene is still. */
@@ -1203,6 +1392,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     week: week.week, stage: stage.id, view: view.id, t: pos.t,
     ...(classChunk ? { chunk: classChunk } : {}),
   } : null, playing || (classOn && !klasea.paused));
+  // The progress page: times each stage was opened and time studied on it (only while in use).
+  useStageStudy(week.week, stage.id, linkedWeek === week.week, playing || (classOn && !klasea.paused));
   useEffect(() => {
     if (linkedWeek !== week.week) return;
     const url = new URL(window.location.href);
@@ -1224,7 +1415,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     setPlaying(false);
     setBack(null);
     try {
-      window.sessionStorage.removeItem(BACK_KEY);
+      window.sessionStorage.removeItem(studyKey(BACK_KEY));
     } catch {}
     if (back.href) {
       router.push(back.href);
@@ -1261,7 +1452,19 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const columnShown = drawer ? panelOpen : infoOpen || notesOpen || panelOpen;
   const summaryShown = columnShown && !notesOpen;
   const notesShown = columnShown && notesOpen;
+  // Eskema mode with its column open: a structure's card opens inside that column (never a third one).
+  const eskemaCard = eskemaOn && !schemeFolded && !notesOpen;
+  const inspector = (id: string) => (
+    <Inspector id={id} week={week} currentStageId={stage.id} onClose={() => setSelected(null)} onSelect={pick} onGoto={(w, sid) => gotoWeekStage(w, sid, id)} onReplay={replay}
+      onPractice={(c) => {
+        setQuestionsConcept(c);
+        setQuestionsOpen(true);
+      }}
+      onFind={findConcept}
+    />
+  );
   const openPanel = () => {
+    if (eskemaCard) return;
     if (narrow()) setPanelOpen(true);
     else if (!infoOpen) setPref('panel', true);
   };
@@ -1286,6 +1489,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   const togglePanel = () => {
     // The summary and the notes share the right column: from the notes, "Laburpena" swaps to the summary.
     if (notesOpen) {
+      setReadingPlace(null);
       setPref('notes', false);
       setNotesUrl(false);
       setPref('panel', true);
@@ -1306,25 +1510,80 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     setPref('notes', next);
     setSelected(null);
     if (next) {
+      if (classActive) { setPlaying(false); transport.cancel(); }
       setPref('panel', true);
       setPanelOpen(true);
       setOutlineKept(false);
-    } else setPanelOpen(false);
+    } else {
+      setReadingPlace(null);
+      setPanelOpen(false);
+    }
     setNotesUrl(next);
   };
-  const gotoNote = (ref: NotesAnchor) => {
+  const choosePlayMode = (next: PlayMode) => {
+    if (next === 'gidatua' && notesOpen && hasClass(week.week)) {
+      setReadingPlace(null);
+      setPref('notes', false);
+      setNotesUrl(false);
+      setPanelOpen(false);
+    }
+    setPlayMode(next);
+  };
+  const gotoNote = (ref: PassageChoice, source?: ReadingPlace, followClause = false) => {
     const target = getWeek(ref.week)?.stages.find(s => s.id === ref.stageId);
     const targetBeat = target?.beats[ref.beat];
-    if (!targetBeat) return;
+    if (!target || !targetBeat) return;
     setSelected(null);
     setPlaying(false);
+    setWaiting(false);
     if (ref.week === week.week) {
+      setReadingPlace(source ?? null);
       const i = week.stages.findIndex(s => s.id === ref.stageId);
-      seek(i, targetBeat.at + .00001);
+      // The reference is meaningful only in the intended plane. A view
+      // chosen earlier in this stage may show an entirely different section.
+      const intended = viewOfBeat(target, ref.beat) ?? target.views[0].id;
+      setManualView(m => ({ ...m, [ref.stageId]: false }));
+      setViewByStage(m => ({ ...m, [ref.stageId]: intended }));
+      setInspectedStep(null);
+      setPractice(null);
+      const time = source ? describePassage(ref, skipBlue).time : targetBeat.at + .00001;
+      // Only animate contiguous forward events in a single view. Quoting
+      // an earlier event must never run a biological process in reverse.
+      if (followClause && i === pos.i && view.id === intended &&
+          (ref.beat === activeBeat || ref.beat === activeBeat + 1) && time > pos.t) {
+        glideTo(ref.beat, pos.t, time);
+      } else {
+        seek(i, time);
+      }
+      if (source && narrow()) setPanelOpen(false);
+      if (source) requestAnimationFrame(() => {
+        const clause = followClause && document.getElementById('reading-clause');
+        (clause || document.getElementById('reading-return'))?.focus({ preventScroll: true });
+      });
+    } else if (source && ref.context) {
+      const home = { week: week.week, stageId: stage.id, view: view.id, time: pos.t };
+      // Browser Back and the in-app return both preserve the exact line and frame.
+      window.history.replaceState(window.history.state, '', readingUrl({ ...source, origin: home }));
+      router.push(readingUrl(source, home));
     } else {
       const q = new URLSearchParams({ etapa: ref.stageId, une: String(targetBeat.at + .00001), apunteak: '1' });
       router.push(`/astea/${ref.week}?${q}`);
     }
+  };
+
+  const returnToReading = () => {
+    if (!readingPlace) return;
+    stopGlide();
+    setPlaying(false);
+    setSelected(null);
+    setPractice(null);
+    setInspectedStep(null);
+    if (readingPlace.origin) {
+      router.replace(readingUrl(readingPlace));
+      return;
+    }
+    setPanelOpen(true);
+    setReadingPlace({ ...readingPlace, restore: true, atStep: askKey });
   };
 
   // ——— "Aurkitu" (find the structure) quiz ———
@@ -1341,11 +1600,11 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   };
 
   const nextTarget = (prev: string | null) => {
-    const ids = presentIds().filter((id) => id !== prev);
-    return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null;
+    return chooseTarget(presentIds().filter((id) => id !== prev));
   };
 
   const startFind = (want?: string) => {
+    stopGlide();
     setFormation(null);
     setPlaying(false);
     setSelected(null);
@@ -1398,7 +1657,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     window.setTimeout(
       () => {
         setFlash(null);
-        if (ok) setFind((f) => f && { ...f, target: nextTarget(f.target), message: null });
+        if (ok) {
+          const target = nextTarget(id);
+          setFind((f) => f?.target === id ? { ...f, target, message: null } : f);
+        }
       },
       ok ? 900 : 1100,
     );
@@ -1418,7 +1680,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     );
     window.setTimeout(() => {
       setFlash(null);
-      setFind((f) => f && { ...f, target: nextTarget(id), message: null });
+      const target = nextTarget(id);
+      setFind((f) => f?.target === id ? { ...f, target, message: null } : f);
     }, 1500);
   };
 
@@ -1536,12 +1799,209 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     return () => window.clearTimeout(id);
   }, [playing, focusMode, pos.t]);
 
+  // The class lights what Kimu names (or what a check has placed); names appear as they are said, and
+  // "Zer da hau?" hides the name it asks for.
+  const classFocus = classOn ? (klasea.checkFocus.length ? klasea.checkFocus : klasea.cmd.focus) : [];
+  /** What Kimu points at and the scene puts forward: the structure just named (or the chip just placed). */
+  const classPoint = classOn ? (klasea.checkFocus.length ? klasea.checkFocus[klasea.checkFocus.length - 1] : klasea.cmd.point) : null;
+  const spotting = classOn && klasea.cmd.check?.kind === 'zer-da-hau' && klasea.state.phase === 'ask' ? klasea.cmd.check.structure : null;
+  const classNamed = (() => {
+    if (!classOn) return null;
+    const said = new Set<string>(klasea.checkFocus);
+    stepsOf(lesson).forEach((s, i) => {
+      if (s.kind !== 'line' || i >= klasea.state.step) return;
+      for (const id of lesson.chunks[s.chunk].lines[s.line].focus ?? []) said.add(id);
+    });
+    // The line being said: a name shows as the voice says it.
+    for (const id of klasea.cmd.heardIds) said.add(id);
+    const all = klasea.cmd.allNames;
+    if (all && !spotting) return null;
+    return (id: string) => id !== spotting && !partsOf(spotting ?? '').includes(id) && (all || said.has(id) || knownBefore(id, week.week, stage));
+  })();
+  const [classLit, setClassLit] = useState(false);
+  const classFocusKey = `${sceneKey}|${classFocus.join(' ')}`;
+  useEffect(() => {
+    const ids = classFocusKey.split('|')[1].split(' ').filter(Boolean);
+    const raf = requestAnimationFrame(() => setClassLit(ids.some((id) => drawnIn(svgRef.current, id))));
+    return () => cancelAnimationFrame(raf);
+  }, [classFocusKey, mounted]);
+
+  // On a comparison plate the scene supplies its own names, including the primordium's name at that age.
+  const comparing = !playing && view.ownFocus && beat?.compareLabel && beat.completeAt !== undefined
+    && Math.abs(pos.t - (beat.compareAt ?? beat.completeAt)) < 0.0001;
+  const [reviewOrigin, setReviewOrigin] = useState<{
+    key: string; question: number; view: string; manual: boolean;
+  } | null>(null);
+  const motionAvailable = supportsMotionStudy(week.week) && !voice && !find && !formation && !classActive && !travel && intro === null && !tour;
+  const canStudy = motionAvailable && !askNow;
+  const clauses = canStudy && !playing && readingPlace && readingPlace.choice.stageId === stage.id &&
+    readingPlace.choice.beat === (glideBeat ?? activeBeat) && view.id === viewOfBeat(stage, glideBeat ?? activeBeat)
+    ? readingSequence(readingPlace, skipBlue) : undefined;
+  const demonstration = motionAvailable && view.id === viewOfBeat(stage, activeBeat) ? studyRange(stage, activeBeat, week.week) : null;
+  const range = askNow ? null : demonstration;
+  const rehearsing = attempt?.retry && !asked.includes(askKey);
+  const studyingGlide = !!glideAim?.studying && glideBeat === activeBeat;
+  const currentKey = range && !playing && (glideBeat === null || studyingGlide) ? sceneKey + '/' + activeBeat : null;
+  if (inspectedStep !== null && inspectedStep !== currentKey) setInspectedStep(null);
+  const studyMotion = inspectedStep !== null && inspectedStep === currentKey;
+  // The text filter can change while inspecting a mistake. Resolve the
+  // current wording again instead of retaining a prompt no longer taught.
+  const reviewLink = studyMotion && reviewOrigin?.key === currentKey
+    ? questionReview(week.week, stage, reviewOrigin.question, skipBlue) : undefined;
+  const reviewingMotion = reviewLink ? reviewOrigin : null;
+  if (reviewOrigin && !reviewingMotion) setReviewOrigin(null);
+  const playMotion = () => {
+    if (studyingGlide) return stopGlide();
+    if (!range || !studyMotion || reduced) return;
+    const from = pos.t >= range.to - 1e-5 ? range.from : Math.max(pos.t, range.from);
+    const fullMs = Math.max(3600, glideMs(stage, range.from, range.to, true));
+    const ms = Math.max(160, fullMs * (range.to - from) / (range.to - range.from));
+    place({ i: pos.i, t: from });
+    glideRef.current = { w: week.week, i: pos.i, from, to: range.to, ms, start: 0, finish: range.end };
+    setGlideAim({ w: week.week, i: pos.i, k: activeBeat, studying: true });
+    setGlideRun(n => n + 1);
+  };
+  // Taking a break must never skip a transition when the tablet wakes.
+  useEffect(() => {
+    if (!studyingGlide) return;
+    const pause = () => {
+      if (!glideRef.current?.finish) return;
+      glideRef.current = null;
+      setGlideAim(null);
+    };
+    const hidden = () => { if (document.hidden) pause(); };
+    const block = !studyMotion || reduced || helpOpen || questionsOpen || glossaryOpen || selected ||
+      kimuOpen || (drawer && panelOpen);
+    if (block) {
+      const raf = requestAnimationFrame(pause);
+      return () => cancelAnimationFrame(raf);
+    }
+    document.addEventListener('visibilitychange', hidden);
+    return () => document.removeEventListener('visibilitychange', hidden);
+  }, [studyingGlide, studyMotion, reduced, helpOpen, questionsOpen, glossaryOpen, selected, kimuOpen, drawer, panelOpen]);
+  // Only link directly adjacent movements. Never jump over an explanation,
+  // a change of view, or a step omitted in the current course mode.
+  const adjacentMotion = (delta: -1 | 1) => {
+    const k = activeBeat + delta;
+    if (!studyMotion || reviewingMotion || !stage.beats[k] || (skipBlue && blueSteps(stage)[k])) return;
+    const next = studyRange(stage, k, week.week);
+    if (!next || viewOfBeat(stage, k) !== view.id) return;
+    return { k, time: delta > 0 ? next.from : next.end };
+  };
+  const previousMotion = adjacentMotion(-1);
+  const nextMotion = adjacentMotion(1);
+  const inspectMotion = ({ k, time }: { k: number; time: number }) => {
+    setInspectedStep(sceneKey + '/' + k);
+    seek(pos.i, time);
+  };
+  const revisitQuestion = () => {
+    if (!reviewingMotion) return;
+    const { question, view: original, manual } = reviewingMotion;
+    setReviewOrigin(null);
+    setInspectedStep(null);
+    setSelected(null);
+    setViewByStage(m => ({ ...m, [stage.id]: original }));
+    setManualView(m => ({ ...m, [stage.id]: manual }));
+    seek(pos.i, doneAt(stage, question));
+    skipHold.current = false;
+    setWaiting(true);
+    setPlaying(true);
+  };
+  const retryQuestion = reviewingMotion && guided && asksOn ? revisitQuestion : undefined;
+  const omitBlue = () => {
+    if (!reviewingMotion || questionReview(week.week, stage, reviewingMotion.question, true)) return;
+    stopGlide();
+    const source = reviewingMotion.question;
+    // The question may still belong to the syllabus even when its visual
+    // explanation has just been filtered out. Return without grading it.
+    if (retryQuestion && !isBlueStep(stage, source) && taughtBeat(stage.beats[source]).ask) return retryQuestion();
+    setReviewOrigin(null);
+    setInspectedStep(null);
+    if (isBlueStep(stage, activeBeat)) {
+      const shown = nextShown(week.stages, pos.i, activeBeat, 1) ?? nextShown(week.stages, pos.i, activeBeat, -1);
+      if (shown) seek(shown.i, week.stages[shown.i].beats[shown.k].at + 0.00001);
+    }
+  };
+  const closeMotion = () => {
+    stopGlide();
+    if (retryQuestion) return retryQuestion();
+    setInspectedStep(null);
+  };
+  const review = askNow && motionAvailable ? questionReview(week.week, stage, activeBeat, skipBlue) : undefined;
+  const showReason = review ? () => {
+    const key = `${week.week}/${stage.id}/${review.view}/${review.k}`;
+    setAttempts(prev => ({ ...prev, [askKey]: { pick: null, retry: true } }));
+    setSelected(null);
+    setPlaying(false);
+    setWaiting(false);
+    setReviewOrigin({ key, question: activeBeat, view: view.id, manual: !!manualView[stage.id] });
+    setViewByStage(m => ({ ...m, [stage.id]: review.view }));
+    setManualView(m => ({ ...m, [stage.id]: false }));
+    setInspectedStep(key);
+    seek(pos.i, review.time);
+  } : undefined;
+  // Identify structures on the same live model, without a second WebGL scene.
+  const practiceKey = sceneKey + '/' + activeBeat;
+  const canIdentify = canStudy && view.id === viewOfBeat(stage, activeBeat) && !playing && (glideBeat === null || studyingGlide);
+  if (practice && (!canIdentify || practice.key !== practiceKey)) setPractice(null);
+  const testing = !!practice && canIdentify && practice.key === practiceKey;
+  const drill = useDiagramPractice(svgRef, testing ? practiceKey : null, beat?.focus ?? NONE);
+  const startPractice = () => {
+    setPractice({ key: practiceKey, resume: studyMotion ? pos.t : null });
+    setInspectedStep(null);
+    setWaiting(false);
+    setSelected(null);
+    seek(pos.i, range?.end ?? doneAt(stage, activeBeat));
+  };
+  const exitPractice = () => {
+    setPractice(null);
+    if (practice?.resume != null && range) inspectMotion({ k: activeBeat, time: practice.resume });
+  };
+
   // Keyboard shortcuts. The listener is subscribed once; the effect event always sees fresh state.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === ' ' && ((askNow && tag === 'BUTTON') ||
+      (e.target as HTMLElement)?.closest('.notes-panel, #reading-return, [data-clauses], [data-study-control], .ask button'))) return;
     // The question window has its own keys (1–4, Enter): only Escape reaches the simulator.
     if (questionsOpen && e.key !== 'Escape') return;
+    if ((testing || studyMotion) && !questionsOpen && !helpOpen && !glossaryOpen) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        stopGlide();
+        if (testing) setPractice(null);
+        else closeMotion();
+        return;
+      }
+      if (testing && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9]$/.test(e.key)) {
+        e.preventDefault();
+        const point = drill.numbers[Number(e.key) - 1];
+        if (point) drill.answer(point.id);
+        return;
+      }
+      if (testing && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && !e.repeat &&
+          drill.picked && drill.picked === drill.target?.id && !drill.done) {
+        e.preventDefault();
+        drill.move(1);
+        return;
+      }
+      if (e.key === ' ' && tag === 'BUTTON') return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (studyMotion && !e.repeat) playMotion();
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (studyMotion && range) {
+          const unit = (range.to - range.from) / (e.shiftKey ? 100 : 20);
+          const next = Math.min(range.to, pos.t) + (e.key === 'ArrowLeft' ? -unit : unit);
+          seek(pos.i, next >= range.to ? range.end : Math.max(range.from, next));
+        }
+        return;
+      }
+    }
     // In the class: Space pauses Kimu, the arrows go to the next or the last sentence.
     // + and − change the class's speed.
     if (classOn && (e.key === '+' || e.key === '=' || e.key === '-') && !e.ctrlKey && !e.metaKey) {
@@ -1572,8 +2032,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       if (e.shiftKey) gotoStage(-1);
       else stepBeat(-1);
     } else if (e.key.toLowerCase() === 'l') cycleLabels();
-    else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey) setPlayMode(mode === 'gidatua' ? 'arrunta' : mode === 'arrunta' ? 'azkarra' : 'gidatua');
+    else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey)
+      choosePlayMode(mode === 'gidatua' ? 'arrunta' : mode === 'arrunta' ? 'azkarra' : mode === 'azkarra' && liveScheme ? 'eskema' : 'gidatua');
     else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) setFocusMode((v) => !v);
+    else if (schemeOn && e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey && !e.altKey) setSchemeFolded((v) => !v);
     else if (e.key === '[') toggleOutline();
     else if (e.key === ']') togglePanel();
     else if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleNotes(); }
@@ -1604,62 +2066,55 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
-  // The class lights what Kimu names (or what a check has placed); names appear as they are said, and
-  // "Zer da hau?" hides the name it asks for.
-  const classFocus = classOn ? (klasea.checkFocus.length ? klasea.checkFocus : klasea.cmd.focus) : [];
-  /** What Kimu points at and the scene puts forward: the structure just named (or the chip just placed). */
-  const classPoint = classOn ? (klasea.checkFocus.length ? klasea.checkFocus[klasea.checkFocus.length - 1] : klasea.cmd.point) : null;
-  const spotting = classOn && klasea.cmd.check?.kind === 'zer-da-hau' && klasea.state.phase === 'ask' ? klasea.cmd.check.structure : null;
-  const classNamed = (() => {
-    if (!classOn) return null;
-    const said = new Set<string>(klasea.checkFocus);
-    stepsOf(lesson).forEach((s, i) => {
-      if (s.kind !== 'line' || i >= klasea.state.step) return;
-      for (const id of lesson.chunks[s.chunk].lines[s.line].focus ?? []) said.add(id);
-    });
-    // The line being said: a name shows as the voice says it.
-    for (const id of klasea.cmd.heardIds) said.add(id);
-    const all = klasea.cmd.allNames;
-    if (all && !spotting) return null;
-    return (id: string) => id !== spotting && !partsOf(spotting ?? '').includes(id) && (all || said.has(id) || knownBefore(id, week.week, stage));
-  })();
-  const [classLit, setClassLit] = useState(false);
-  const classFocusKey = `${sceneKey}|${classFocus.join(' ')}`;
-  useEffect(() => {
-    const ids = classFocusKey.split('|')[1].split(' ').filter(Boolean);
-    const raf = requestAnimationFrame(() => setClassLit(ids.some((id) => drawnIn(svgRef.current, id))));
-    return () => cancelAnimationFrame(raf);
-  }, [classFocusKey, mounted]);
-
   const ctx: SceneContextValue = {
+    studyMotion: studyMotion || testing,
+    studyInterval: studyMotion && range ? [range.from, range.to] : undefined,
     selected: find || !selectedLit ? null : selected,
     hovered: find ? hovered : hovered,
     focus: classOn ? classFocus : find || intro !== null ? [] : formation ? (formation.highlight ?? [formation.structure]) : voice && audioState.focus.length ? audioState.focus : (beat?.focus ?? []),
-    mentioned: classOn || find || intro !== null || formation || !beat ? NONE : saidIn(beat.text, stage.structures),
+    mentioned: comparing || classOn || find || intro !== null || formation || !beat ? NONE : saidIn(beat.text, stage.structures),
     dimContext: classOn ? classLit && !view.ownFocus : !formation && focusLit && !view.ownFocus && !find && intro === null,
     spotlight: classOn ? (classLit ? classPoint : null) : !find && intro === null && tour ? tour.items[tour.idx] : null,
     spotKeep: classOn,
-    showLabels: showLabels && intro === null,
+    showLabels: testing || (showLabels && intro === null),
+    numberOf: testing ? drill.numberOf : null,
+    asked: testing ? drill.picked : null,
     named: classOn ? (labelMode === 'urratsez' || spotting ? classNamed : null) : labelMode === 'urratsez' && !formation && !find ? namedAt(week.week, stage, glideBeat ?? activeBeat) : null,
     quiz: !!find,
-    quizFlash: flash,
+    quizFlash: testing && drill.picked ? { id: drill.picked, ok: drill.picked === drill.target?.id } : flash,
     nameOf,
     isSpace,
     partsOf,
-    onSelect,
+    onSelect: testing ? drill.answer : onSelect,
     onHover: hoverScene,
+    reviewMark: (id) => sceneMarks[sceneMarkKey({ week: week.week, id })]?.state,
+    onMarkLabel: travel ? undefined : (id, name) => {
+      cycleSceneMark({ week: week.week, stage: stage.id, view: view.id, t: pos.t, id, name, taughtOnly: sceneTaughtOnly });
+      requestProgressSync();
+    },
   };
 
   // Rings for step structures drawn too small to notice: the tour's current one, else the selection, else the step's.
   const spot = !find && intro === null && tour ? tour.items[tour.idx] : null;
-  const marks = classOn ? classFocus : find || intro !== null ? [] : formation ? [formation.structure] : spot ? [spot] : selected && selectedLit ? [selected] : voice && audioState.focus.length ? audioState.focus : (beat?.focus ?? []);
+  // These models supply moving callouts. Measuring every tiny cell for a second
+  // set of zoom pills obscures the movement and forces SVG layout during playback.
+  const guidedModel = supportsMotionStudy(week.week) && (view.id === '3d' || view.id === 'biraketa' ||
+    view.id === 'domeinuak-3d' || 'spec' in view.scene);
+  const stepMarks = guidedModel || (view.ownFocus && beat?.compareLabel) ? NONE : (beat?.focus ?? []);
+  const marks = classOn ? classFocus : find || intro !== null ? [] : formation ? [formation.structure] : spot ? [spot] : selected && selectedLit ? [selected] : voice && audioState.focus.length ? audioState.focus : stepMarks;
 
   // Legend: categories present in this stage.
   const legend = legendOf(stage.structures);
 
-  const day = lerpDay(stage.dayRange, pos.t);
-  /** The body this view is a cut of: younger than the running day when the drawing says so. */
-  const bodyDay = typeof view.age === 'number' ? view.age : (view.body ?? day);
+  const clockBeat = glideBeat ?? activeBeat;
+  const { day, label: timeLabel } = sceneTime(week.week, stage, view, clockBeat, pos.t);
+  // The locator may interpolate a silhouette. This is not a date for the learner.
+  const bodyDay = typeof view.age === 'number' ? view.age : (view.body ?? day ?? lerpDay(stage.dayRange, pos.t));
+  const landmarks = nowOpen && day === null ? stage.beats.flatMap((b, k) => {
+    if (sceneTaughtOnly && isBlueStep(stage, k)) return [];
+    const facing = stage.views.find(v => v.id === viewOfBeat(stage, k)) ?? stage.views[0];
+    return [{ k, idea: ideaOf(sceneTaughtOnly ? taughtBeat(b) : b), when: sceneTime(week.week, stage, facing, k, doneAt(stage, k)).label }];
+  }) : [];
 
   // A view change: the camera moves (travel or zoom) when it can; the live map in the stage bar shows
   // the old and the new plane on the body either way, so no card covers the picture.
@@ -1671,7 +2126,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
     // When the view of the same body changes (by the simulation or by the viewer), the camera travels from the old plane to the new one.
     const [fw, fs, fv] = seenView?.key.split('/') ?? [];
     const fromView = Number(fw) === week.week ? week.stages.find((x) => x.id === fs)?.views.find((x) => x.id === fv) : undefined;
-    const may = !formation && !reduced && !travel && intro === null && fromView && seenView;
+    // Jump to a review's exact evidence and back with a crossfade. A camera
+    // flight suspends study mode and would drop the return to the question.
+    const may = !reviewingMotion && !askNow && !formation && !reduced && !travel && intro === null && fromView && seenView;
     const plan = may ? travelPlan(week.week, bodyDay, fromView, view, seenView.day) : null;
     // A close-up of another view (of this stage, or one it names across a stage change): the camera dives
     // into where it is (or pulls back out). Across a stage change it runs while the stage's preview starts.
@@ -1747,13 +2204,15 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
 
   const nextStage = week.stages[pos.i + 1];
   // The topic's last stage ends on the next topic (or, after the last one, on the questions): no dead end.
-  const nextTopic = nextStage ? undefined : weeks.find((w) => w.week > week.week && !isWip(w));
+  // Topics 19–20 come in one version per class: the student stays in their class's line (content/topic-no.ts).
+  const line = inLine(weeks, week.week);
+  const nextTopic = nextStage ? undefined : line.find((w) => w.week > week.week && !isWip(w));
   const finish = nextStage
     ? undefined
     : nextTopic
-      ? { label: 'Hurrengo gaia', tip: `Hurrengo gaia: ${nextTopic.week}. ${nextTopic.title}`, onClick: () => router.push(`/astea/${nextTopic.week}`) }
+      ? { label: 'Hurrengo gaia', tip: `Hurrengo gaia: ${topicNo(nextTopic.week)}. ${nextTopic.title}`, onClick: () => router.push(`/astea/${nextTopic.week}`) }
       : { label: 'Galderak', tip: 'Gaiak amaituta: frogatu zure burua galderekin', onClick: () => { setQuestionsConcept(undefined); setQuestionsOpen(true); } };
-  const prevWeek = weeks[weeks.indexOf(week) - 1];
+  const prevWeek = line[line.indexOf(week) - 1];
   const prevStage = week.stages[pos.i - 1] ?? prevWeek?.stages[prevWeek.stages.length - 1];
   // The command bar (⌘K) runs the simulator's own actions through one event.
   const commandRef = useRef<(a: string) => void>(() => {});
@@ -1777,9 +2236,23 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
   }, []);
 
   const sceneT = intro !== null ? easeInOut(Math.min(1, intro)) : pos.t;
+  // The most recent jump takes priority. The older structure shortcut
+  // becomes available again once the sentence is back in view.
+  const returnChip = readingPlace && !readingPlace.restore ? (
+    <button type="button" className={`back-chip ${motionStyles.returnLink}${focusMode ? ' is-float' : ''}`}
+      onClick={returnToReading} id="reading-return">
+      <IconNotes size={15}/> Esaldira itzuli
+    </button>
+  ) : back && (
+    <button type="button" className={`back-chip${focusMode ? ' is-float' : ''}`} onClick={goBack} title={`Itzuli: ${back.title}`}>
+      <span aria-hidden>←</span> Bueltatu <b>{back.title}</b>
+    </button>
+  );
 
   return (
-    <div ref={appRef} className={`app${focusMode ? ' is-focus' : ''}${voice ? ' is-narrated' : ''}`} style={hueStyle(week.week)}>
+    // The default "taught this year" mode reaches the scenes (drawn here, beside the player) and the player.
+    <TaughtOnly.Provider value={sceneTaughtOnly}>
+    <div ref={appRef} className={`app ${motionStyles.simulator}${focusMode ? ' is-focus' : ''}${voice ? ' is-narrated' : ''}`} style={hueStyle(week.week)}>
       <header className="topbar">
         <Link href="/" className="tb-brand" title="Hasiera">
           <Wordmark size={20} />
@@ -1789,7 +2262,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
           {/* Ask (Kimu) first; testing yourself (Aurkitu, Galderak) is one menu; the right column's two panels
               are two quiet icons; everything else (glossary, chronology, help…) lives in the «⋯» menu. */}
           <SearchKey compact />
-          <button data-tour="kimu" className={`tool tool-main kimu-tool mobile-tool-hidden${kimuOpen ? ' is-on' : ''}`} onClick={toggleKimu} aria-label="Galdetu Kimuri" aria-expanded={kimuOpen} data-tip="Galdetu Kimuri: lekura eramango zaitu · K" data-tip-pos="bottom">
+          <button data-tour="kimu" className={`tool tool-main kimu-tool mobile-tool-hidden${kimuOpen ? ' is-on' : ''}`} onClick={toggleKimu} onPointerEnter={() => void warmKimu()} onFocus={() => void warmKimu()} aria-label="Galdetu Kimuri" aria-expanded={kimuOpen} data-tip="Galdetu Kimuri: lekura eramango zaitu · K" data-tip-pos="bottom">
             <KimuFace size={24} mood="happy" still /> <span className="tb-l">Kimu</span>
             <span className="tb-s" aria-hidden>Kimu</span>
           </button>
@@ -1808,6 +2281,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                 <button role="menuitem" onClick={() => { close(); if (find) setFind(null); else startFind(); }}>
                   <IconTarget size={16} /> {find ? 'Aurkitu amaitu' : 'Aurkitu'} <small>egitura irudian klikatu</small>
                 </button>
+                <Link role="menuitem" href="/aurrerapena#izenak-errepasatu" onClick={close}>
+                  <IconTag size={16} /> Izenak errepasatu <small>eszenan markatutakoak</small>
+                </Link>
               </div>
             )}
           </Popover>
@@ -1840,6 +2316,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                 <button className="mobile-menu-item" role="menuitem" onClick={() => { close(); setQuestionsConcept(undefined); setQuestionsOpen(true); }}>
                   <IconQuiz size={16} /> Galderak
                 </button>
+                <Link className="mobile-menu-item" role="menuitem" href="/aurrerapena#izenak-errepasatu" onClick={close}>
+                  <IconTag size={16} /> Izenak errepasatu
+                </Link>
                 <button className="mobile-menu-item" role="menuitem" onClick={() => { close(); toggleNotes(); }}>
                   <IconNotes size={16} /> Apunteak
                 </button>
@@ -1859,8 +2338,11 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                 >
                   <IconBook size={16} /> Glosarioa
                 </button>
-                <Link role="menuitem" href={`/kronologia?eguna=${Math.round(day)}`} onClick={close}>
-                  <IconClock size={16} /> Kronologia <small>zer dago egun honetan?</small>
+                <Link role="menuitem" href={day === null ? '/kronologia' : `/kronologia?eguna=${day}`} onClick={close}>
+                  <IconClock size={16} /> Kronologia <small>{day === null ? 'garapenaren mugarriak' : 'zer dago egun honetan?'}</small>
+                </Link>
+                <Link role="menuitem" href="/aurrerapena" onClick={close}>
+                  <IconSpark size={16} /> Aurrerapena <small>zer ikusi duzun, bolada, lorpenak</small>
                 </Link>
                 {/* The study pages, grouped as in the site bar's «Ikasgela» menu (the structures' atlas under the images). */}
                 <span className="menu-head" aria-hidden>Ikasgela</span>
@@ -1905,6 +2387,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             )}
           </Popover>
         </div>
+        {/* How far through the topic: a hairline in the topic's colour along the bar's foot. */}
+        <span className="tb-progress" aria-hidden>
+          <i style={{ transform: `scaleX(${(pos.i + Math.min(1, Math.max(0, pos.t))) / Math.max(1, week.stages.length)})` }} />
+        </span>
       </header>
 
       <div className={`workspace${classActive ? ' klasea' : notesOpen ? ' notes-mode' : ''}${panelOpen ? ' panel-open' : ''}${outlineShown && !classActive ? '' : ' no-outline'}${classActive || infoOpen || notesOpen ? '' : ' no-info'}${selected ? ' has-sel' : ''}`}>
@@ -1917,7 +2403,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
           onStage={openStage}
         />
 
-        <main className={`stage${formation ? ' has-formation' : ''}${find && print ? ' is-print' : ''}${classOn ? ' klasea-on' : ''}`}>
+        <main
+          className={`stage${guidedModel ? ' ' + motionStyles.motionStage : ''}${formation ? ' has-formation' : ''}${find && print ? ' is-print' : ''}${classOn ? ' klasea-on' : ''}${eskemaOn ? ` ${eskemaStyles.withEskema}${schemeFolded ? ` ${eskemaStyles.withEskemaFolded}` : ''}` : ''}`}
+        >
           <div className="stage-bar">
             <div className="stage-heading">
               {/* Where this stage sits in the notes: topic › heading, numbered as the notes number it. */}
@@ -1929,29 +2417,35 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                   current={pos.i}
                   visited={visited}
                   onStage={openStage}
-                  label={notesAt ? sectionLabel(notesAt.section) : `${week.week}. gaia`}
+                  label={notesAt ? sectionLabel(notesAt.section) : `${topicNo(week.week)}. gaia`}
                   outlineShown={outlineShown}
                   onToggleOutline={toggleOutline}
                 />
                 {/* After a jump to where something formed: the way back, beside "where am I", never over the picture. */}
-                {back && (
-                  <button className="back-chip" onClick={goBack} title={`Itzuli: ${back.title}`}>
-                    <span aria-hidden>←</span> Bueltatu <b>{back.title}</b>
-                  </button>
-                )}
+                {!focusMode && returnChip}
               </div>
               <div className="stage-title">
                 <h2 title={stage.title}>{stage.title}</h2>
-                <button className="day-chip" data-tour="eguna" onClick={() => setNowOpen((v) => !v)} aria-expanded={nowOpen} title={`${weekOfDay(day)}. astea · ${periodOf(day).name} — zer dago orain, zer den berria, zer desagertu den`}>
+                <button className="day-chip" data-tour="eguna" disabled={testing} onClick={() => setNowOpen((v) => !v)} aria-expanded={nowOpen} aria-haspopup="dialog"
+                  title={day === null ? 'Etaparen urratsak eta datak' : `${weekOfDay(day)}. astea · ${periodOf(day).name} — zer dago orain, zer den berria, zer desagertu den`}>
                   <IconCalendar size={13} />
                   <span>{stage.day}</span>
                   <IconChevron size={12} className="day-chip-caret" />
                 </button>
               </div>
-              {nowOpen && (
+              {nowOpen && !testing && (
                 <NowCard
                   day={day}
                   stageDays={stage.day}
+                  landmarks={landmarks}
+                  current={clockBeat}
+                  onSeek={canStudy && !playing ? (k) => {
+                    setNowOpen(false);
+                    setInspectedStep(null);
+                    setManualView(m => ({ ...m, [stage.id]: false }));
+                    setViewByStage(m => ({ ...m, [stage.id]: viewOfBeat(stage, k) ?? stage.views[0].id }));
+                    seek(pos.i, doneAt(stage, k));
+                  } : undefined}
                   onClose={() => setNowOpen(false)}
                   onPick={(id) => {
                     setNowOpen(false);
@@ -1977,7 +2471,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                 stops={cutStops}
                 onStop={gotoCut}
                 viewKey={sceneKey}
-                hold={(drawer && panelOpen) || helpOpen || tourBusy || questionsOpen || glossaryOpen || !!travel || playing || classOn || intro !== null || !!find || nowOpen || kimuOpen || !!formation}
+                hold={testing || !!range || (classActive && klasea.status === 'card') || (drawer && panelOpen) || helpOpen || tourBusy || questionsOpen || glossaryOpen || !!travel || playing || classOn || intro !== null || !!find || nowOpen || kimuOpen || !!formation}
                 onOpen={() => setNowOpen(false)}
               />
               {stage.views.length > 1 && <ViewSwitch views={stage.views} current={view.id} onChoose={chooseView} />}
@@ -1991,14 +2485,15 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
               orientation={travel ? undefined : view.orientation}
               resetKey={`${stage.id}/${view.id}`}
               onBackgroundClick={() => !find && setSelected(null)}
-              marks={travel ? [] : marks}
+              marks={travel || testing ? [] : marks}
               reveal={travel || find || intro !== null || formation ? undefined : classOn ? classFocus : beat?.focus}
               revealKey={focusKey}
               nameOf={nameOf}
               fullscreenRef={appRef}
               onFullscreenChange={setFocusMode}
               makeRoom={intro !== null}
-              hoverNames={showLabels && !find && intro === null && !travel}
+              onLeftEdge={setLeftEdge}
+              hoverNames={showLabels && !testing && !find && intro === null && !travel}
               onTurn={turned3d ? undefined : onTurn}
               overlay={
                 <>
@@ -2031,17 +2526,12 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                       </span>
                     </div>
                   )}
-                  {back && focusMode && (
-                    // Focus mode hides the stage heading, so the way back floats at the top of the picture.
-                    <button className="back-chip is-float" onClick={goBack} title={`Itzuli: ${back.title}`}>
-                      <span aria-hidden>←</span> Bueltatu <b>{back.title}</b>
-                    </button>
-                  )}
+                  {focusMode && returnChip}
                   {focusMode && !tour && !fsOffer && (
                     // Says where we are, then steps out of the way: the bottom-left corner holds names.
                     <p className="focus-title" key={`ft-${stage.id}`}>
                       <span>
-                        {week.week}. gaia{notesAt ? ` › ${sectionLabel(notesAt.section)}` : ''}
+                        {topicNo(week.week)}. gaia{notesAt ? ` › ${sectionLabel(notesAt.section)}` : ''}
                       </span>
                       <b>{stage.title}</b>
                     </p>
@@ -2089,7 +2579,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                       </div>
                       {notesAt && (
                         <p className="pv-prev pv-notes">
-                          <span>Apunteetan</span> {week.week}. gaia › {sectionLabel(notesAt.section)}
+                          <span>Apunteetan</span> {topicNo(week.week)}. gaia › {sectionLabel(notesAt.section)}
                         </p>
                       )}
                       {prevStage && pos.i === 0 && (
@@ -2223,13 +2713,65 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
                   </g>
                   {ghost && GhostScene && (
                     <g key={`ghost-${ghost.key}`} className="scene-ghost" pointerEvents="none" aria-hidden>
-                      <SceneView Scene={GhostScene} t={ghost.t} reduced={reduced} />
+                      {/* A 3D view that hands over to the next by one camera flight leaves nothing to fade here. */}
+                      <GhostContext.Provider value>
+                        <SceneView Scene={GhostScene} t={ghost.t} reduced={reduced} />
+                      </GhostContext.Provider>
                     </g>
                   )}
                 </>
               )}
             </Viewport>
           </SceneContext.Provider>
+          <div className={motionStyles.referenceHost} ref={plateSpace} />
+
+          {eskemaOn && liveScheme && (
+            <EskemaPanel
+              def={liveScheme}
+              week={week.week}
+              beatCount={stage.beats.length}
+              stageDone={pos.t >= 0.999}
+              stageId={stage.id}
+              stageIndex={stageIdx}
+              beat={glideBeat ?? activeBeat}
+              hovered={hovered}
+              selected={selected}
+              onHoverStructure={(id) => setHovered(id && inScene(id) ? id : null)}
+              said={voice && audioState.focus.length ? audioState.focus : (beat?.focus ?? [])}
+              onPickStructure={pick}
+              onWatch={watchForm}
+              folded={schemeFolded}
+              onFold={setSchemeFolded}
+              fromBehind={/ezker/i.test(leftEdge ?? '')}
+              card={eskemaCard && selected ? inspector(selected) : undefined}
+              onCloseCard={() => setSelected(null)}
+              recap={
+                recapHere
+                  ? {
+                      number: recapHere.number,
+                      open: () => {
+                        setPlaying(false);
+                        setRecapOpen(recapHere.id);
+                      },
+                    }
+                  : undefined
+              }
+            />
+          )}
+          {recapShown && liveScheme && (
+            <EskemaRecap
+              key={recapShown.id}
+              def={liveScheme}
+              recap={recapShown}
+              stageIndex={stageIdx}
+              week={week.week}
+              stageTitles={new Map(week.stages.map((s) => [s.id, s.title]))}
+              hovered={hovered}
+              onHoverStructure={(id) => setHovered(id && inScene(id) ? id : null)}
+              onClose={() => setRecapOpen(null)}
+              onContinue={pos.i + 1 < week.stages.length ? continueAfterRecap : undefined}
+            />
+          )}
 
           {formation && (
             <section className="formation-card" aria-label="Kimuren eraketa" data-formation={formation.structure} data-complete={pos.t >= formation.end}>
@@ -2262,7 +2804,8 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
               <ClassDock
                 k={klasea}
                 mode={mode}
-                onMode={setPlayMode}
+                onMode={choosePlayMode}
+                hasScheme={!!liveScheme}
                 holdReason={classHold}
                 onAskKimu={() => {
                   klasea.pause();
@@ -2287,8 +2830,19 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             </>
           ) : (
           <Player
+            plate={plateFor(week.week, stage.id, activeBeat + 1)}
+            plateSpace={studyMotion && !testing && !eskemaOn ? plateSpace : undefined}
+            clauses={clauses && readingPlace ? {
+              index: clauses.index, count: clauses.parts.length,
+              quote: clauses.parts[clauses.index].fragment!,
+              move: delta => {
+                const choice = clauses.parts[clauses.index + delta];
+                if (choice) gotoNote(choice, { ...readingPlace, choice }, true);
+              },
+            } : undefined}
             modelGuide={view.guide && !find ? { key: sceneKey, content: view.guide, onOpen: () => { transport.cancel(); speaking.current = false; setPlaying(false); } } : undefined}
-            stage={withRecall(week.week, stage)}
+            stage={skipBlue ? taughtStage(withRecall(week.week, stage)) : withRecall(week.week, stage)}
+            skipped={skipBlue ? blueSteps(stage) : undefined}
             stageIndex={pos.i}
             stageCount={week.stages.length}
             nextTitle={nextStage?.title}
@@ -2297,8 +2851,41 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             playing={playing}
             speed={speed}
             autoContinue={autoContinue}
-            day={clockLabel(day, stage.day, view.age, stage.beats[glideBeat ?? activeBeat]?.age)}
+            day={timeLabel}
             onSeek={(t) => seek(pos.i, t)}
+            identify={canIdentify ? {
+              start: startPractice, round: testing ? drill : null,
+              close: () => setPractice(null), resume: practice?.resume != null ? exitPractice : undefined,
+            } : undefined}
+            slowReplaying={glideBeat !== null && glideAim?.slow}
+            study={range && (glideBeat === null || glideBeat === activeBeat) ? {
+              ...range, open: studyMotion, prompt: reviewLink?.prompt ?? range.prompt,
+              running: studyingGlide, play: reduced ? undefined : playMotion, pause: stopGlide,
+              retry: retryQuestion,
+              previous: previousMotion && (() => inspectMotion(previousMotion)),
+              next: nextMotion && (() => inspectMotion(nextMotion)),
+              position: `${activeBeat + 1}/${stage.beats.length}`,
+              toggle: () => {
+                if (studyMotion) return closeMotion();
+                setPlaying(false);
+                setWaiting(false);
+                setSelected(null);
+                setInspectedStep(sceneKey + '/' + activeBeat);
+                seek(pos.i, range.from);
+              },
+            } : undefined}
+            onSlowReplay={canStudy && !reduced ? () => {
+              if (glideBeat !== null && glideAim?.slow) return stopGlide();
+              const k = glideBeat ?? activeBeat;
+              setPlaying(false);
+              setWaiting(false);
+              glideTo(k, stage.beats[k].at, doneAt(stage, k), true);
+            } : undefined}
+            onCompare={find || formation || classActive ? undefined : (t) => {
+              setPlaying(false);
+              speaking.current = false;
+              seek(pos.i, t);
+            }}
             onTogglePlay={togglePlay}
             onStage={gotoStage}
             onBeat={stepBeat}
@@ -2308,7 +2895,10 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             onAsks={(v) => setPref('asks', v)}
             guided={guided}
             mode={mode}
-            onMode={setPlayMode}
+            onMode={choosePlayMode}
+            hasScheme={!!liveScheme}
+            marks={eskemaOn && !schemeFolded && liveScheme ? plateChanges(plateOf(liveScheme, stage.id)!) : undefined}
+            quietExam={eskemaOn && !schemeFolded}
             voice={voice}
             audioState={audioState}
             voiceConfigured={voiceConfigured}
@@ -2327,7 +2917,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             stepExtras={stepExtrasOf(week.week, stage, guided)}
             intro={formation || intro === null ? null : intro >= 1 ? 'ready' : 'running'}
             onStart={endIntro}
-            askState={askNow ? (answered === askKey ? 'answered' : 'open') : undefined}
+            askState={askNow ? (attempt?.pick != null ? 'answered' : 'open') : undefined}
             onAskDone={doneAsk}
             onVoice={(v) => { transport.cancel(); setVoiceStarted(true); setPref('voice', v); if (v) { setPlayMode('gidatua'); setPref('panel', false); setPanelOpen(false); setSelected(null); endIntro(); place({ i: pos.i, t: beat.at + .000001 }); setPlaying(true); } }}
             onContinue={continueHold}
@@ -2348,7 +2938,9 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
             }}
             ask={
               askNow && beat.ask ? (
-                <AskCard key={askKey} id={`mikro:${week.week}/${askKey}`} ask={beat.ask} onAnswer={() => setAnswered(askKey)} onSkipAll={() => { setPref('asks', false); doneAsk(); }} />
+                <AskCard key={askKey} ask={beat.ask} picked={attempt?.pick ?? null}
+                  retry={rehearsing} onReview={showReason} onAnswer={answerQuestion}
+                  onSkipAll={() => { setPref('asks', false); doneAsk(); }} />
               ) : undefined
             }
           />
@@ -2357,20 +2949,18 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
 
         <aside className="info" aria-label="Azalpena" data-tour="eskuineko-zutabea">
           {notesOpen && selected && !classActive && <button className="notes-back" onClick={() => setSelected(null)}>← Apunteak</button>}
-          {selected ? (
-            <Inspector id={selected} week={week} currentStageId={stage.id} onClose={() => setSelected(null)} onSelect={pick} onGoto={(w, sid) => gotoWeekStage(w, sid, selected)} onReplay={replay}
-              onPractice={(id) => {
-                setQuestionsConcept(id);
-                setQuestionsOpen(true);
-              }}
-              onFind={findConcept}
-            />
+          {selected && !eskemaCard ? (
+            inspector(selected)
           ) : classActive ? (
             <Board lesson={lesson} cmd={klasea.cmd} running={classOn} weak={klasea.state.weak} onChunk={klasea.chunk} />
           ) : notesOpen ? (
             <NotesPanel key={`${week.week}/${formation?.structure ?? 'notes'}`} week={week.week} stage={stage} activeBeat={notesBeatIndex}
               progress={notesProgress}
               sourceBeat={formation?.beat}
+              reduced={reduced}
+              readingPlace={readingPlace?.origin ? null : readingPlace}
+              onRead={() => { stopGlide(); if (!askNow) setPlaying(false); }}
+              onOmitBlue={omitBlue}
               onGoto={gotoNote} onDismiss={toggleNotes} />
           ) : (
             <StageInfo
@@ -2407,6 +2997,7 @@ export function Simulator({ weekNumber }: { weekNumber: number }) {
       <TourHost tour="sim" ready={!classActive} />
       {questionsOpen && <Questions week={week.week} concept={questionsConcept} review={questionsReview} onClose={() => { setQuestionsOpen(false); setQuestionsReview(false); }} onGoto={(w, sid, c) => gotoWeekStage(w, sid, c)} onFind={findConcept} />}
     </div>
+    </TaughtOnly.Provider>
   );
 }
 

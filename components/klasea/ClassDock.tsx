@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MODES, ModeIcon } from '@/components/shell/Player';
 import { Popover } from '@/components/shell/Popover';
 import { IconChevron, IconNext, IconPause, IconPlay, IconPrev } from '@/components/shell/icons';
@@ -10,6 +10,7 @@ import { canResumeClass } from '@/lib/klasea/resume';
 import type { Lesson, Tone } from '@/lib/klasea/types';
 import { speakSeconds, voiceSupported } from '@/lib/klasea/voice';
 import { ClassCheck } from './ClassCheck';
+import { loadFullPool } from '@/components/shell/usePool';
 import { Board } from './Board';
 import { Sheet } from './Sheet';
 import type { Klasea } from './useKlasea';
@@ -48,16 +49,23 @@ const remainingOf = (lesson: Lesson) => {
 /** Speeds as Basque writes them: 1,25×. */
 export const rateText = (r: number) => `${String(r).replace('.', ',')}×`;
 
-export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
+export function ClassDock({ k, mode, onMode, hasScheme, holdReason, onAskKimu }: {
   k: Klasea;
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
+  hasScheme?: boolean;
   /** Why the class is held (a structure opened, Kimu's chat open), shown while it waits. */
   holdReason: string | null;
   onAskKimu: () => void;
 }) {
   const { lesson, cmd, state } = k;
   const [sheet, setSheet] = useState(false);
+  // The class's pool questions, built in a worker once the page is idle: ready before the first check.
+  useEffect(() => {
+    const go = () => void loadFullPool();
+    const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 4000 }) : window.setTimeout(go, 1500);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+  }, []);
 
   // Topic 10's scene clock re-renders this dock. Its immutable lesson estimate and check count
   // do not change with the heart pose: do not rescan/syllabify every sentence on every frame.
@@ -90,10 +98,10 @@ export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
         <div className={styles.cardBody}>
           <span className={styles.kicker}>Klasea · Kimu irakasle</span>
           <h2>{lesson.title}</h2>
-          <p>Kimuk funtsezkoa azalduko dizu ahoz, eszenari begira, eta arbelean idatziko du. Bidean {checkCount} galdera labur. Ohar guztiak Simulazioan daude.</p>
+          <p>Kimuk funtsezkoa azalduko dizu ahoz, eszenari begira. Bidean {checkCount} galdera labur. Ohar guztiak Simulazioan daude.</p>
           <p className={styles.note}>{k.learnerPaced
-            ? 'Zure erritmoan: ideia nagusien ondoren, begiratu eszenari eta sakatu Jarraitu. Etengabeko klasea ezarpenetan aukera dezakezu.'
-            : 'Etengabeko klasea: azalpenek automatikoki jarraitzen dute. Zure erritmoan ikasteko aukera ezarpenetan dago.'} Denbora estimatuak ez ditu zure pausak barne hartzen.</p>
+            ? 'Zure erritmoan: ideia nagusien ondoren, sakatu Jarraitu. Ezarpenetan alda dezakezu.'
+            : 'Etengabeko klasea: azalpenek automatikoki jarraitzen dute. Ezarpenetan alda dezakezu.'}</p>
           <div className={styles.cardActions}>
             {!resume && linked !== null && linked > 0 && (
               <button className="btn primary" onClick={() => k.start(linked)} autoFocus>
@@ -240,7 +248,7 @@ export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
           up
           align="end"
           trigger={({ open, toggle }) => (
-            <button className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
+            <button data-tour="modua" className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
               <ModeIcon mode={mode} />
               <span>Klasea</span>
               {k.rate !== 1 && <em>{rateText(k.rate)}</em>}
@@ -252,7 +260,7 @@ export function ClassDock({ k, mode, onMode, holdReason, onAskKimu }: {
             <div className="menu tp-menu">
               <p className="menu-h">Erreprodukzio modua</p>
               <div role="radiogroup" aria-label="Erreprodukzio modua" className="tp-modes">
-                {MODES.map((m) => (
+                {MODES.filter((m) => m.id !== 'eskema' || hasScheme).map((m) => (
                   <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? 'is-on' : ''} onClick={() => onMode(m.id)} title={m.title}>
                     <ModeIcon mode={m.id} />
                     <span>

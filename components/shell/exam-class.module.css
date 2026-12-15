@@ -1,0 +1,59 @@
+.tabs,.launch,.metrics,.reader,.tools {display:grid;gap:12px;min-width:0}
+.tabs,.metrics {grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0 24px}
+.tabs button,.launch button,.metrics span {padding:14px 18px;border-radius:12px;background:var(--quiet);text-align:left;font-size:16px;font-weight:600;line-height:1.35}
+.tabs button[aria-pressed=true] {background:var(--text);color:var(--bg)}
+.tabs button small {display:block;margin-top:3px;color:inherit;opacity:.82;font-weight:400}
+.launch {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
+.launch button {color:var(--jade)}
+.hintLink {display:block;margin:14px 0;color:var(--jade);font-size:15px;font-weight:650;text-align:left}
+.hintLink:hover {text-decoration:underline}
+main[class]>h1.hintHeading {font-size:clamp(23px,3vw,36px);margin:0 0 12px}
+.launch button:hover,.tabs button:hover {box-shadow:inset 0 0 0 1px var(--jade)}
+.tools {grid-template-columns:2fr 1fr 1fr;margin:18px 0 14px}
+.tools :is(input,select) {border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);background:var(--bg);font:inherit;font-size:15px;min-width:0}
+.tools~details input {max-width:100%;margin:12px 0}
+.reader {grid-template-columns:minmax(210px,30%) minmax(0,1fr);margin:24px 0;align-items:start;gap:24px}
+.entries {position:sticky;top:calc(var(--navH) + 10px);overflow-y:auto;scrollbar-width:thin;max-height:calc(100dvh - var(--navH) - 48px);overscroll-behavior:contain}
+.entries button {display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.entries button small {display:block;color:var(--brand);font-weight:550;margin-bottom:4px}
+.entries button span {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.entries button:hover,.entries button[aria-current] {background:var(--quiet)}
+.entries button[aria-current] {box-shadow:inset 3px 0 var(--jade);font-weight:600}
+.right {min-width:0;scroll-margin-top:calc(var(--navH) + 12px)}
+.reading {margin:14px 0;overflow-wrap:anywhere}
+.reading figure {margin:12px 0}
+.reading figcaption {color:var(--text-3);font-size:13px;padding:5px 0}
+.art {display:block;width:100%;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:15px;cursor:zoom-in}
+.art svg {display:block;width:100%;max-height:min(350px,43vh)}
+.zoom {position:fixed;inset:0;margin:auto;width:min(1200px,96vw);max-height:95dvh;padding:14px;background:white;border-radius:14px;border:0}
+.zoom::backdrop {background:#121c22c9}
+.zoom button {display:block;margin:0 0 12px auto}
+.zoom svg {width:100%;height:auto;max-height:78dvh;display:block}
+.reading blockquote,.passage blockquote {border-left:3px solid var(--brand);padding-left:16px;margin:16px 0;font:500 19px/1.53 var(--serif);text-wrap:pretty}
+.passage {padding:14px 0;overflow-wrap:anywhere}
+.passage blockquote {font-size:17px}
+.context {border-top:1px solid var(--line);padding:14px 0;font-size:15px;line-height:1.55}
+.context b {display:block;margin:5px 0}
+.context p,.passage p {margin:6px 0;color:var(--text-3)}
+.findings h3 {margin:30px 0 15px}
+.metrics span {font-weight:450;font-size:14px}
+.metrics b {display:block;font:600 32px var(--serif);color:var(--jade)}
+.time {margin:20px 0}
+.time small {font:12px/1.6 var(--font-mono),monospace}
+.chart {display:flex;align-items:flex-end;gap:4px;height:53px;margin:8px 0}
+.chart i {background:var(--line);border-radius:3px;flex:1}
+.chart i[data-hit=true] {background:var(--jade)}
+@media(max-width:760px){
+  .tabs,.metrics,.launch,.tools {gap:6px}
+  .tabs button,.metrics span,.launch button {font-size:13px;padding:12px 6px;border-radius:8px;text-align:center;overflow-wrap:anywhere}
+  .tabs button small {font-size:11px}
+  .tabs {margin-bottom:16px}
+  .tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tools input {grid-column:span 2}
+  .tools :is(input,select) {font-size:16px}
+  .reader {grid-template-columns:100%;gap:16px}
+  .entries {display:flex;position:static;overflow-x:auto;max-height:none;scroll-snap-type:x proximity}
+  .entries button {flex:0 0 205px;scroll-snap-align:start}
+  .reading blockquote {font-size:17px}
+  .chart {gap:2px}
+}

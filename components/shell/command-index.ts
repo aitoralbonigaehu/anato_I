@@ -1,4 +1,5 @@
 import type { WeekDef } from '@/lib/sim/types';
+import { topicNo } from '@/content/topic-no';
 
 /** One row of the command bar: a place to go, or something to do. */
 export interface Command {
@@ -45,6 +46,7 @@ export const PAGES: Command[] = [
   { id: 'p:home', group: 'orriak', title: 'Hasiera', sub: 'Gaiak, mapa eta kronologia', href: '/', also: ['home', 'inicio'] },
   { id: 'p:ikasgela', group: 'orriak', title: 'Ikasgelak', sub: 'Gai bakoitzaren mapa, taulak eta fitxak', href: '/ikasgela', also: ['aula', 'mapa'] },
   { id: 'p:eratorriak', group: 'orriak', title: 'Eratorriak', sub: 'Nondik datoz, zer bihurtzen dira', href: '/eratorriak', also: ['derivados', 'jatorria', 'taulak'] },
+  { id: 'p:azkar', group: 'orriak', title: 'Saio azkarra', sub: 'Irudiak eta Belortzioak nahasian, izenez izen', href: '/irudiak/azkar', also: ['repaso', 'errepasoa', 'azkar', 'rapido'] },
   { id: 'p:belortzioak', group: 'orriak', title: 'Belortzioak', sub: 'Gezia → izena', href: '/belortzioak', also: ['flechas', 'gezia'] },
   { id: 'p:irudiak', group: 'orriak', title: 'Irudiak', sub: 'Etiketarik gabeko irudiak irakurtzen', href: '/irudiak', also: ['imagenes', 'figuras', 'pdf'] },
   { id: 'p:egiturak', group: 'orriak', title: 'Egiturak', sub: 'Egitura guztien atlasa', href: '/egiturak', also: ['atlas', 'estructuras'] },
@@ -72,10 +74,10 @@ export const ACTIONS: (Command & { sim?: boolean })[] = [
 export function buildIndex(weeks: WeekDef[], structureStages: Map<string, { week: number; stage: string }>, structures: Map<string, { name: string; es?: string; aka?: string[]; definition?: string }>): Command[] {
   const out: Command[] = [];
   for (const w of weeks) {
-    out.push({ id: `g:${w.week}`, group: 'gaiak', title: w.title, sub: w.subtitle, href: `/astea/${w.week}`, week: w.week, also: [`${w.week}. gaia`, `gaia ${w.week}`] });
+    out.push({ id: `g:${w.week}`, group: 'gaiak', title: w.title, sub: w.subtitle, href: `/astea/${w.week}`, week: w.week, also: [`${topicNo(w.week)}. gaia`, `gaia ${w.week}`] });
     for (const s of w.stages) {
       if (s.views.every((v) => v.description === 'Prestatzen')) continue;
-      out.push({ id: `e:${w.week}:${s.id}`, group: 'etapak', title: s.title, sub: `${w.week}. gaia · ${s.day}`, href: `/astea/${w.week}?etapa=${s.id}`, week: w.week, also: s.subtitle ? [s.subtitle] : undefined });
+      out.push({ id: `e:${w.week}:${s.id}`, group: 'etapak', title: s.title, sub: `${topicNo(w.week)}. gaia · ${s.day}`, href: `/astea/${w.week}?etapa=${s.id}`, week: w.week, also: s.subtitle ? [s.subtitle] : undefined });
     }
   }
   for (const [id, def] of structures) {
@@ -84,7 +86,7 @@ export function buildIndex(weeks: WeekDef[], structureStages: Map<string, { week
       id: `s:${id}`,
       group: 'egiturak',
       title: def.name,
-      sub: def.es ? `${def.es}${at ? ` · ${at.week}. gaia` : ''}` : at ? `${at.week}. gaia` : 'Egituren atlasa',
+      sub: def.es ? `${def.es}${at ? ` · ${topicNo(at.week)}. gaia` : ''}` : at ? `${topicNo(at.week)}. gaia` : 'Egituren atlasa',
       href: at ? `/astea/${at.week}?etapa=${at.stage}&egitura=${id}` : `/egiturak?egitura=${id}`,
       week: at?.week,
       also: [...(def.aka ?? []), ...(def.es ? [def.es] : [])],

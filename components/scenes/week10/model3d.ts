@@ -242,7 +242,12 @@ export function caudal(pose: HeartPose, line = centreline(pose)): Caudal {
     const h = mix3(hS, hL, k);
     // Fusion brings the medial parts to the midline: the atria into one, the horns into the transverse part.
     const toMid = (p: V3, amount: number): V3 => [p[0] * (1 - amount), p[1], p[2]];
-    return { a: toMid(a, 0.55 * f), s: toMid(s, f), h };
+    // w10/2/p11 and p15. The paired pole ascends to the embryo's left
+    // (+x) as it travels dorsally. Then the two medial ends come together
+    // at the common junction. Preserve the shared fully fused anatomy.
+    const left = .30 * k * (1 - f);
+    const shift = (p:V3):V3 => [p[0] + left,p[1],p[2]];
+    return { a: shift(toMid(a, 0.55 * f)), s: shift(toMid(s, f)), h: shift(h) };
   };
   const r = side(-1);
   const l = side(1);

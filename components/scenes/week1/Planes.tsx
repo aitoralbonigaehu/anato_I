@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Label, Mark, Note, OnTop, Part, clamp, easeOut, lerp, seg, type Pt, type SceneProps } from '@/components/kit';
 import { EmbryoFigure, embryoGeom } from '@/components/scenes/week5/Embryo';
-import { Standing } from '@/components/scenes/week5/Proportions';
+import { AnatomicalFigure } from './AnatomicalFigure';
 import { spineAt } from '@/components/scenes/week5/skin';
 
 /**
@@ -128,7 +128,7 @@ function Body({ clip, dx = 0, dy = 0, shade = 0, id }: { clip?: string; dx?: num
     // The cut moves with its half: translate outside, clip inside.
     <g transform={dx || dy ? `translate(${dx.toFixed(2)} ${dy.toFixed(2)})` : undefined} style={shade ? { filter: `brightness(${(1 - shade).toFixed(3)})` } : undefined}>
       <g clipPath={clip ? `url(#${clip})` : undefined}>
-        <Standing id={id} cx={CX} h={0.25} />
+        <AnatomicalFigure id={id} back={id === 'w1p-back'} />
       </g>
     </g>
   );
@@ -258,7 +258,7 @@ export function PlanesAxes({ t, reduced }: SceneProps) {
           )}
 
           {/* Coronal cut: the back half slides back along the depth axis, behind the pane. */}
-          {split === 'cor' && <Body id="w1p-back" dx={D[0] * 0.55 * gapC} dy={D[1] * 0.55 * gapC} shade={0.35 * gapC} />}
+          {split === 'cor' && <Body id="w1p-back" dx={D[0] * 1.14 * gapC} dy={D[1] * 0.88 * gapC} shade={0.28 * gapC} />}
           {corOn > 0.01 && (
             <Part id="plano-koronala">
               <g opacity={corOn}>
@@ -279,7 +279,7 @@ export function PlanesAxes({ t, reduced }: SceneProps) {
               <Body id="w1p-b" clip="w1pl-bottom" dy={gapT * 0.5} />
             </>
           ) : (
-            <Body id="w1p" />
+            <Body id="w1p" dx={-D[0] * 0.94 * gapC} dy={-D[1] * 0.64 * gapC} />
           )}
 
           {/* Front halves of the panes, over the body (lighter, so the body shows through). */}
@@ -310,8 +310,8 @@ export function PlanesAxes({ t, reduced }: SceneProps) {
           </Part>
 
           {/* The halves each plane separates (the body faces us: its right is on our left). */}
-          <Tag x={CX - 120} y={BOT + 34} color={COL.sag} show={sP.part}>Eskuina</Tag>
-          <Tag x={CX + 120} y={BOT + 34} color={COL.sag} show={sP.part}>Ezkerra</Tag>
+          <Tag x={CX - 110} y={BOT + 5} color={COL.sag} show={sP.part}>Eskuina</Tag>
+          <Tag x={CX + 110} y={BOT + 5} color={COL.sag} show={sP.part}>Ezkerra</Tag>
           <Tag x={CX - HALF - 70} y={470} color={COL.cor} show={cP.part}>Aurrekoa</Tag>
           <Tag x={CX + HALF + 92} y={150} color={COL.cor} show={cP.part}>Atzekoa</Tag>
           <Tag x={CX - HALF - 96} y={WAIST - 54} color={COL.tra} show={tP.part}>Goikoa</Tag>

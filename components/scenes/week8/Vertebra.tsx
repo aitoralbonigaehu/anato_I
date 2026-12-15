@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import { Label, Note, Part, lerp, rand, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, rand, seg, smoothPath, useScene, zoom, type Pt, type SceneProps } from '@/components/kit';
 import { Defs8, MesCell, Q, f1, inPoly, mirror, offset, resample, spline, vis } from './common';
 
 /**
@@ -115,7 +115,8 @@ export function VertebraTop({ t }: SceneProps) {
   const transU = seg(t, OR_T.trans + 0.01, OR_T.trans + 0.08);
   const spineU = seg(t, OR_T.spine + 0.01, OR_T.spine + 0.08);
   const artic = seg(t, OR_T.artic + 0.04, OR_T.artic + 0.08);
-  const push = seg(t, OR_T.artic + 0.01, OR_T.artic + 0.04) * (1 - seg(t, OR_T.hole - 0.025, OR_T.hole));
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const push = seg(cameraTime, OR_T.artic + 0.01, OR_T.artic + 0.04) * (1 - seg(cameraTime, OR_T.hole - 0.025, OR_T.hole));
   const hole = seg(t, OR_T.hole, OR_T.hole + 0.04);
   const z = zoom(lerp(500, 560, push), lerp(318, 262, push), lerp(1.14, 2.1, push));
   const A = (p: Pt) => z.at(p[0], p[1]);

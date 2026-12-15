@@ -307,8 +307,8 @@ export const Umbilical3D = veinStage({
       glide: 0.06,
       dim: UMB,
       names: [{ id: 'ezkerreko-zilbor-zaina', p: 'zilbor-zainakL', text: 'Ezkerreko zilborreko zaina' }, { id: 'hodi-benosoa', from: 0.45 }, 'eskuineko-hodi-hepatokardiakoa'],
-      note: 'Ezkerreko zilborreko zainaren urrutiko atalak lotura zuzena egiten du eskuineko hodi hepatokardiakoarekin: hodi benosoa',
-      flows: [{ path: ['umbDistL', 'dv', 'hcUpR'], sat: 0.85, from: 0.6, n: 14 }],
+      note: 'Hodi benosoa lotzean, odola eskuineko hodi hepatokardiakora doa.',
+      flows: [{ path: ['umbDistL', 'dv', 'hcUpR'], sat: 0.85, from: 'joined', n: 14 }],
     },
     {
       cam: orbit(-10, 6, 12, [0, -1.8, 0.2], SH),

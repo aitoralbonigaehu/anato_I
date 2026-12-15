@@ -216,6 +216,17 @@ function ridgePoint(s: CanalState, a: number, z: number): V3 {
 /** Top of the ridge at depth z. */
 const ridgeTop = (s: CanalState, z: number) => ridgePoint(s, 0, z)[1];
 
+/** One free margin for the tissue, the visible aperture and its blood path. */
+export function septalOpening(s: CanalState, z: number) {
+  const base = ridgeTop(s, z);
+  const roof = roofAt(0, z);
+  const m = clamp01(s.membranous);
+  // A convex leading edge descends from the lower end of the conal septum.
+  const bow = Math.max(0, 1 - ((z - CONUS_Z) / 0.79) ** 2);
+  const margin = lerp(roof, base, m + 0.45 * bow * m * (1 - m));
+  return { base, roof, margin };
+}
+
 export function canalModel(s: CanalState, flow: CanalFlow): CanalModel {
   perfCount('canalModel');
   const S = shellOnce();
@@ -266,35 +277,42 @@ export function canalModel(s: CanalState, flow: CanalFlow): CanalModel {
     pts['bentrikulu-arteko-trenkada'] = pts['trenkada-muskularra'];
     // Behind the full part, over the crest: the gap left between the two ventricles.
     const zGap = lerp(ZC - 0.02, Z_FULL - 0.1, sep);
-    const zMid = lerp(-0.2, (C[2] - RZ * 0.8 + zGap) / 2, sep);
-    pts['bentrikulu-arteko-zulo-primarioa'] = [0, (ridgeTop(s, zMid) + roofAt(0, zMid)) / 2, zMid];
-    // The membranous part: from the roof (the conus septum's lower end) down to the crest, closing the gap.
-    if (s.membranous > 0.01) {
-      const m = clamp01(s.membranous);
+    const zBack = C[2] - RZ * 0.96;
+    const zAtGap = (u: number) => lerp(zBack, zGap, u);
+    const zMid = zAtGap(0.5);
+    const mid = septalOpening(s, zMid);
+    pts['bentrikulu-arteko-zulo-primarioa'] = [0, (mid.base + mid.margin) / 2, zMid];
+
+    // Thicker at the conal origin, rounded at the advancing free edge.
+    const m = clamp01(s.membranous);
+    if (m > 0.001) {
       const mem = cachedMesh('canal membranous', [...dep, q(m)], () => {
-        const g = grid(16, 8, (u, v) => {
-          const z = lerp(C[2] - RZ * 0.86, zGap + 0.02, u);
-          const roof = roofAt(0, z) - 0.01;
-          return [0, lerp(roof, ridgeTop(s, z) - 0.02, v * m), z];
-        }, [9, 0, 0]);
-        return merge([g, { ...g, idx: flipIdx(g.idx), nrm: g.nrm.map((n) => -n) }]);
+        const face = (sign: number) => grid(24, 8, (u, v) => {
+          const z = zAtGap(u);
+          const { roof, margin } = septalOpening(s, z);
+          return [sign * (0.036 - 0.018 * v), lerp(roof, margin, v), z];
+        }, [9 * sign, 0, 0]);
+        const end = grid(24, 6, (u, v) => {
+          const z = zAtGap(u);
+          const { margin } = septalOpening(s, z);
+          return [0.018 * Math.cos(Math.PI * v), margin - 0.016 * m * Math.sin(Math.PI * v), z];
+        }, [0, -9, 0]);
+        return merge([face(-1), face(1), end]);
       });
       items.push({ key: 'membranous', id: 'mintzezko-trenkada', groups: ['bentrikulu-arteko-trenkada'], mesh: mem, color: '#dcfff6', deep: '#3d8f84', tissue: 'membrane' });
-      pts['mintzezko-trenkada'] = [0, lerp(roofAt(0, zMid), ridgeTop(s, zMid), 0.4 * m + 0.1), zMid];
+      pts['mintzezko-trenkada'] = [-0.026, lerp(mid.roof, mid.margin, 0.55), zMid];
     }
-    // The primary interventricular foramen: the way over the ridge, between the two ventricles.
-    pts['bentrikulu-arteko-zulo-primarioa'] = [0, (ridgeTop(s, -0.2) + C[1] + RY * 0.8) / 2, -0.2];
-    // The way over the ridge, as a faint doorway between the two ventricles (seen from either side).
-    if (s.foramen > 0.01 && s.membranous < 0.95) {
-      const door = cachedMesh('canal foramen', dep, () => {
-        const m = grid(14, 10, (u, v) => {
-          const z = lerp(C[2] - RZ * 0.9, zGap, u);
-          const roof = C[1] + RY * 0.96 * Math.sqrt(Math.max(0, 1 - ((z - C[2]) / RZ) ** 2));
-          return [0, lerp(ridgeTop(s, z) + 0.02, roof, v), z];
+
+    if (s.foramen > 0.01 && m < 0.999) {
+      const door = cachedMesh('canal foramen', [...dep, q(m)], () => {
+        const patch = grid(24, 4, (u, v) => {
+          const z = zAtGap(u);
+          const { base, margin } = septalOpening(s, z);
+          return [0, lerp(base, margin, v), z];
         }, [9, 0, 0]);
-        return merge([m, { ...m, idx: flipIdx(m.idx), nrm: m.nrm.map((n) => -n) }]);
+        return merge([patch, { ...patch, idx: flipIdx(patch.idx), nrm: patch.nrm.map(n => -n) }]);
       });
-      items.push({ key: 'foramen', id: 'bentrikulu-arteko-zulo-primarioa', mesh: door, color: '#ffe7a3', deep: '#9a7a2a', tissue: 'membrane', thin: 1, opacity: 0.3 * s.foramen * (1 - clamp01(s.membranous)), outline: false });
+      items.push({ key: 'foramen', id: 'bentrikulu-arteko-zulo-primarioa', mesh: door, color: '#ffe7a3', deep: '#9a7a2a', tissue: 'membrane', thin: 1, opacity: 0.3 * s.foramen, outline: false });
     }
   }
 
@@ -598,7 +616,8 @@ function streams(s: CanalState, f: CanalFlow, conus: Conus, truncus?: Truncus): 
   add('left', [...inAt(xo + 0.33), [0.55, -0.72, -0.25], [0.62, -0.42, -0.05], ...upFrom(1)], f.show);
   // While the septum is incomplete, blood also passes over it from the right ventricle to the left (notes 4 p6 s3).
   const z = -0.42;
-  const over = Math.round((ridgeTop(s, z) + 0.2) * 20) / 20;
-  add('cross', [[-0.6, -0.75, -0.3], [-0.3, over - 0.05, z], [0, over, z], [0.3, over - 0.05, z], [0.6, -0.75, -0.3]], f.show * clamp01(s.septum * 2) * (1 - clamp01(s.membranous * 1.4)));
+  const { margin, base } = septalOpening(s, z);
+  const over = (base + margin) / 2;
+  add('cross', [[-0.6, -0.75, -0.3], [-0.3, over - 0.05, z], [0, over, z], [0.3, over - 0.05, z], [0.6, -0.75, -0.3]], f.show * clamp01(s.septum * 2) * clamp01((margin - base - 0.12) / 0.17));
   return out;
 }

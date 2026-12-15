@@ -3,6 +3,8 @@
  * accents) against the Basque notes: "notocorda" has to find "Notokorda".
  */
 
+import { LAST_TOPIC_NO, topicId } from '@/content/topic-no';
+
 export type Lang = 'eu' | 'es' | 'en';
 
 /** Spelling folded to one sound-alike form, so Spanish and Basque spellings of the same word meet. */
@@ -184,6 +186,9 @@ export const tokens = (text: string): string[] =>
 const ASKING = new Set('egitura egiturak egiturek estructura estructuras structure structures viene vienen proviene procede deriva convierte origina come comes become becomes nondik datoz dator zertan bihurtzen bihurtu eratzen zergatik jaisten gertatzen azaltzen deitzen esaten aurkitzen kokatzen habiratzen agertzen ixten itxi'.split(' ').map(fold));
 const ASKING_KEEP = new Set(['jaisten', 'habiratzen', 'ixten', 'itxi', 'agertzen', 'kokatzen'].map(fold));
 
+/** A word the asking query drops ("egiturak"): a heading that has it is not missing it when it is not asked. */
+export const droppedAsking = (w: string) => ASKING.has(fold(w)) && !ASKING_KEEP.has(fold(w));
+
 /** A word that asks (when, how, appears, forms…), not one that says what about. */
 export const askingWord = (w: string) => ASKING.has(fold(w)) || ASKING_KEEP.has(fold(w)) || /^(noiz|nola|zer|non|zein|cuando|como|when|how|what)$/.test(fold(w));
 
@@ -271,11 +276,17 @@ export function stem(w: string): string {
  */
 const TOPIC = /(?:\b(\d{1,2})\s*\.?\s*(?:gai\w*|tema\w*|topic)\b|\b(?:gai\w*|tema|topic)\s*\.?\s*(\d{1,2})\b)/gi;
 
-/** The topic number (1–11) a question names, or null. */
-export function topicIn(question: string): number | null {
+/** The last topic number of the atlas (tests/kimu.test.ts pins it to the registry, so a new topic cannot be missed). */
+export const LAST_TOPIC = LAST_TOPIC_NO;
+
+/**
+ * The topic a question names, as the topic's id (1–LAST_TOPIC by number; "19. gaian" is the version of the class of
+ * `from`, the topic the student is in: content/topic-no.ts), or null.
+ */
+export function topicIn(question: string, from?: number): number | null {
   for (const m of question.matchAll(TOPIC)) {
     const n = Number(m[1] ?? m[2]);
-    if (n >= 1 && n <= 11) return n;
+    if (n >= 1 && n <= LAST_TOPIC) return topicId(n, from);
   }
   return null;
 }

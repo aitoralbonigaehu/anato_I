@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { appearances, structures, weeks } from '@/content/registry';
 import { atlasConfusions, atlasDerivatives, atlasHref, atlasOrigins, atlasPath, atlasRelations, atlasTopics, structureNamed as optionStructure, type AtlasRelation } from '@/content/structure-atlas';
-import { POOL } from '@/content/pool';
+import { usePool, type BankQuestion } from './usePool';
 import { isDue, isMastered, useAnswers, type Answers } from './answers';
 import { AtlasFigure } from './AtlasFigure';
 import { AtlasCards } from './AtlasCards';
@@ -13,6 +13,7 @@ import { categoryColor } from '@/lib/sim/palette';
 import type { StructureDef } from '@/lib/sim/types';
 import { LandFoot, LandNav } from './LandNav';
 import styles from './structure-atlas.module.css';
+import { topicNo, LAST_TOPIC_NO } from '@/content/topic-no';
 
 const catalogue = [...structures.values()].sort((a, b) => a.name.localeCompare(b.name, 'eu'));
 const relationLabels: Record<AtlasRelation['kind'], string> = {
@@ -29,11 +30,22 @@ const edgeLabel = (edge: AtlasRelation) => edge.note?.startsWith('Egitura bera:'
 const treeLabel = (edge: AtlasRelation) => edge.kind === 'development' && !edge.note?.startsWith('Egitura bera:') ? null : edgeLabel(edge);
 
 /** Question-bank items about each structure (the simulator's "Galderak", filtered to one concept). */
-const QUESTIONS = new Map<string, string[]>();
-for (const q of POOL) if (q.concept) QUESTIONS.set(q.concept, [...(QUESTIONS.get(q.concept) ?? []), q.id]);
+const EMPTY: BankQuestion[] = [];
+/**
+ * The question bank, built in a worker after the page shows (see usePool): it only adds the review counts
+ * and the mix-ups (the atlas itself does not wait for it).
+ */
+function useBank() {
+  const b = usePool();
+  return useMemo(() => {
+    const questions = new Map<string, string[]>();
+    for (const q of b?.POOL ?? []) if (q.concept) questions.set(q.concept, [...(questions.get(q.concept) ?? []), q.id]);
+    return { pool: b?.POOL ?? EMPTY, questions };
+  }, [b]);
+}
 
 /** Structures with questions waiting for review today (wrong last time, or their review date has come), most first. */
-function dueToday(answers: Answers, now: number) {
+function dueToday(answers: Answers, now: number, QUESTIONS: Map<string, string[]>) {
   return [...QUESTIONS].map(([id, qs]) => ({ id, n: qs.filter((q) => isDue(answers[q], now)).length }))
     .filter((d) => d.n > 0 && structures.has(d.id)).sort((a, b) => b.n - a.n);
 }
@@ -46,7 +58,7 @@ const genitive = (name: string) => `${name.toLocaleLowerCase('eu')}${/[aeiou]$/i
  * structure's name where the right answer is another's (options that only mention one don't count). `instead`: they picked the other where this was
  * the answer; `picked`: they picked this where the other was.
  */
-function mixUps(id: string, answers: Answers) {
+function mixUps(id: string, answers: Answers, POOL: BankQuestion[]) {
   const found = new Map<string, { id: string; instead: number; picked: number }>();
   const bump = (other: string, side: 'instead' | 'picked') => {
     const m = found.get(other) ?? { id: other, instead: 0, picked: 0 };
@@ -147,7 +159,7 @@ function TopicScheme({ topic, targets, selectedId, onChoose, searching, onPath }
     </li>;
   }
   return <section className={styles.topicSection} aria-labelledby={`atlas-topic-${topic.week}`}>
-    <header><p className="eyebrow">{topic.week}. gaia · {targets.length} egitura</p><h2 id={`atlas-topic-${topic.week}`}>{topic.title}</h2></header>
+    <header><p className="eyebrow">{topicNo(topic.week)}. gaia · {targets.length} egitura</p><h2 id={`atlas-topic-${topic.week}`}>{topic.title}</h2></header>
     {roots.length > 0 && <ul className={`${styles.tree} ${styles.rootTree}`}>{roots.map((id) => branch(id, new Set()))}</ul>}
     {independent.length > 0 && <details className={styles.independent} open={searching || roots.length === 0}>
       <summary>Beste egiturak <span>{independent.length}</span></summary>
@@ -161,7 +173,7 @@ export function StructureAtlas() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') ?? '';
   const requestedTopic = Number(searchParams.get('gaia'));
-  const topic = requestedTopic >= 1 && requestedTopic <= 9 && Number.isInteger(requestedTopic) ? requestedTopic : 0;
+  const topic = weeks.some((week) => week.week === requestedTopic) ? requestedTopic : 0;
   const results = matches(query, topic);
   // Two ways to browse: cards (each structure with its drawing) or the development schemes.
   const schemesView = searchParams.get('ikusi') === 'eskemak';
@@ -170,7 +182,20 @@ export function StructureAtlas() {
   const returnTarget = useRef<HTMLElement | null>(null);
   const restoreFocus = useRef(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const filtersRef = useRef<HTMLElement>(null);
   const answers = useAnswers();
+  const { pool: POOL, questions: QUESTIONS } = useBank();
+  // A new topic starts at the top of its list, just under the sticky bar, not somewhere down the old one.
+  const shownTopic = useRef(topic);
+  useEffect(() => {
+    if (shownTopic.current === topic) return;
+    shownTopic.current = topic;
+    const list = document.getElementById('atlas-zerrenda');
+    if (!list) return;
+    const barBottom = filtersRef.current?.getBoundingClientRect().bottom ?? 80;
+    const under = list.getBoundingClientRect().top - barBottom - 12;
+    if (under < 0) window.scrollBy({ top: under, behavior: 'instant' });
+  }, [topic]);
   useEffect(() => {
     if (selected) {
       const detail = document.getElementById('egitura-xehetasuna');
@@ -182,7 +207,8 @@ export function StructureAtlas() {
         const nodes = [...document.querySelectorAll<HTMLElement>('#atlas-zerrenda [data-atlas-node]')].filter((node) => node.dataset.atlasNode === selected.id);
         const node = nodes.find((n) => n.dataset.context === undefined) ?? nodes[0];
         const r = node?.getBoundingClientRect();
-        if (node && r && (r.top < 80 || r.bottom > window.innerHeight)) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        const barBottom = filtersRef.current?.getBoundingClientRect().bottom ?? 80;
+        if (node && r && (r.top < barBottom || r.bottom > window.innerHeight)) node.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
     } else if (restoreFocus.current) {
       restoreFocus.current = false;
@@ -285,10 +311,10 @@ export function StructureAtlas() {
     if (seen) seen.more++;
     else pairs.push({ ...c, more: 0 });
   }
-  const mine = selected ? mixUps(selected.id, answers) : [];
+  const mine = selected ? mixUps(selected.id, answers, POOL) : [];
   // eslint-disable-next-line react-hooks/purity -- review dates are compared with "now" on each render, on purpose
   const now = Date.now();
-  const due = dueToday(answers, now);
+  const due = dueToday(answers, now, QUESTIONS);
   const practiceHref = selected && asked.length
     ? scene ? sceneHref(scene, { galderak: selected.id }) : `/astea/${POOL.find((q) => q.concept === selected.id)!.week}?galderak=${selected.id}`
     : null;
@@ -298,26 +324,25 @@ export function StructureAtlas() {
       <LandNav current="egiturak" />
       <main className={styles.main}>
         <header className={styles.hero}>
-          <p className="eyebrow">1.–{weeks.length}. gaiak · Egituren atlasa</p>
+          <p className="eyebrow">1.–{LAST_TOPIC_NO}. gaiak · Egituren atlasa</p>
           <h1>Egituren garapena, eskema batean</h1>
           <p>Gai guztietako egiturak eta haien garapen-loturak, adarrez adar.</p>
           <Link href="/eratorriak" className={styles.related}>Eratorriak orrian ikusi <span aria-hidden="true">↗</span></Link>
         </header>
-          <section className={styles.filters} aria-label="Eskemen iragazkiak">
-            <label className={styles.field}>
-              <span>Bilatu euskaraz edo gaztelaniaz</span>
-              <input ref={searchRef} type="search" aria-label="Bilatu egiturak euskaraz edo gaztelaniaz" value={query} onChange={(event) => filter(event.target.value, topic)} placeholder="Adib. epiblastoa, placenta…"
+          <section ref={filtersRef} className={styles.filters} aria-label="Eskemen iragazkiak">
+            <label className={`${styles.field} ${styles.searchField}`}>
+              <input ref={searchRef} type="search" aria-label="Bilatu egiturak euskaraz edo gaztelaniaz" value={query} onChange={(event) => filter(event.target.value, topic)} placeholder="Bilatu euskaraz edo gaztelaniaz: epiblastoa, placenta…"
                 onKeyDown={(event) => { if (event.key === 'Enter' && results.length) { event.preventDefault(); choose(results[0].id); } }} aria-describedby="atlas-search-hint" />
               <small id="atlas-search-hint" className={styles.hint}>
                 {query && results.length ? <>Enter: <b>{results[0].name}</b> ireki</> : <>Laster-tekla: <kbd>/</kbd></>}
               </small>
             </label>
-            <div className={styles.field}>
+            <div className={`${styles.field} ${styles.topicField}`}>
               <span id="atlas-topic-label">Gaia</span>
               <div className={styles.topics} role="group" aria-labelledby="atlas-topic-label">
                 <button type="button" aria-pressed={topic === 0} onClick={() => filter(query, 0)}>Denak</button>
-                {weeks.map((week) => <button key={week.week} type="button" aria-pressed={topic === week.week} title={`${week.week}. gaia · ${week.title}`}
-                  aria-label={`${week.week}. gaia · ${week.title}`} onClick={() => filter(query, week.week)}>{week.week}</button>)}
+                {weeks.map((week) => <button key={week.week} type="button" aria-pressed={topic === week.week} title={`${topicNo(week.week)}. gaia · ${week.title}`}
+                  aria-label={`${topicNo(week.week)}. gaia · ${week.title}`} onClick={() => filter(query, week.week)}>{week.week}</button>)}
               </div>
             </div>
             <div className={styles.filterFoot}>
@@ -329,7 +354,7 @@ export function StructureAtlas() {
               <p role="status">{results.length} / {catalogue.length} egitura</p>
               {(query || topic > 0) && <button type="button" onClick={() => filter('', 0)}>Garbitu</button>}
             </div>
-            <details className={styles.typeHelp}><summary>Lotura motak</summary><p>Geziaren etiketak lotura mota adierazten du; etiketarik gabeko lotura garapena da. Grisez: aurreko gaietako egiturak. Hautatu egitura bat haren azalpena eta garapena ikusteko.</p><dl>{(Object.keys(relationLabels) as AtlasRelation['kind'][]).map((kind) => <div key={kind}><dt>{relationLabels[kind]}</dt><dd>{relationHelp[kind]}</dd></div>)}</dl></details>
+            {schemesView && <details className={styles.typeHelp}><summary>Lotura motak</summary><div className={styles.typeBody}><p>Geziaren etiketak lotura mota adierazten du; etiketarik gabeko lotura garapena da. Grisez: aurreko gaietako egiturak. Hautatu egitura bat haren azalpena eta garapena ikusteko.</p><dl>{(Object.keys(relationLabels) as AtlasRelation['kind'][]).map((kind) => <div key={kind}><dt>{relationLabels[kind]}</dt><dd>{relationHelp[kind]}</dd></div>)}</dl></div></details>}
             </div>
           </section>
         {due.length > 0 && <section className={styles.review} aria-labelledby="atlas-review-title">
@@ -346,7 +371,10 @@ export function StructureAtlas() {
             : results.length ? weeks.filter((week) => !topic || week.week === topic).map((week) => {
               const targets = results.filter((structure) => atlasTopics(structure.id).includes(week.week));
               return targets.length ? <TopicScheme key={week.week} topic={week} targets={targets} selectedId={selected?.id} onChoose={choose} searching={!!query} onPath={onPath} /> : null;
-            }) : <p className={styles.empty}>Ez da egiturarik aurkitu. Saiatu beste izen batekin edo garbitu iragazkiak.</p>}
+            }) : <div className={styles.noResults}>
+              <p className={styles.empty}>Ez da egiturarik aurkitu. Saiatu beste izen batekin edo garbitu iragazkiak.</p>
+              <button type="button" className="btn btn-light small" onClick={() => filter('', 0)}>Garbitu</button>
+            </div>}
           </div>
           {selected && (
             <article className={styles.detail} id="egitura-xehetasuna" aria-labelledby="atlas-structure-title" tabIndex={-1}>
@@ -423,7 +451,7 @@ export function StructureAtlas() {
                 <h3 id="atlas-appearances-title">Gaietan zehar</h3>
                 <p className={styles.mapIntro}>Egitura hau simulagailuko etapa hauetan agertzen da.</p>
                 {seen.length ? <ul>{seen.map(({ week, stage }) => <li key={`${week.week}-${stage.id}`}>
-                  <Link href={`/astea/${week.week}?etapa=${stage.id}&egitura=${selected.id}`}><span>{week.week}. gaia · {stage.day}</span><b>{stage.title}</b><span aria-hidden="true">↗</span></Link>
+                  <Link href={`/astea/${week.week}?etapa=${stage.id}&egitura=${selected.id}`}><span>{topicNo(week.week)}. gaia · {stage.day}</span><b>{stage.title}</b><span aria-hidden="true">↗</span></Link>
                 </li>)}</ul> : <p className={styles.empty}>Egitura katalogoan jasota dago; ez du oraindik simulagailuko etapa loturik.</p>}
               </section>
             </article>

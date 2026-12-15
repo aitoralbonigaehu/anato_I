@@ -9,8 +9,8 @@ import type { StageDef, WeekDef } from '@/lib/sim/types';
 import { IconCalendar, IconCheck, IconChevron, IconClose, IconList, IconWarn } from './icons';
 import { stageExamDates } from '@/content/examDates';
 import { StageLineage, branchOf } from './StageLineage';
+import { topicNo } from '@/content/topic-no';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Sidebar glyph: a panel with an arrow pointing the way it will move. */
 export function IconRail({ open, side = 'left' }: { open: boolean; side?: 'left' | 'right' }) {
@@ -138,7 +138,7 @@ export function Outline(p: OutlineProps) {
       </button>
       <div className="outline-head">
         <p className="kicker">
-          {week.week}. gaia · {spanOf(week).long}
+          {topicNo(week.week)}. gaia · {spanOf(week).long}
         </p>
         <h1>{week.title}</h1>
         <div className="outline-meter" aria-label={`${seen}/${week.stages.length} etapa ikusita`}>
@@ -170,8 +170,14 @@ export function StageNav({ week, current, visited, onStage, label, outlineShown,
   const seen = week.stages.filter((s) => visited.includes(s.id)).length;
   useEffect(() => {
     if (!open) return;
-    sheet.current?.querySelector<HTMLElement>('.ol-stage[aria-current]')?.focus();
-    sheet.current?.querySelector<HTMLElement>('.ol-stage[aria-current]')?.scrollIntoView({ block: 'nearest' });
+    const here = sheet.current?.querySelector<HTMLElement>('.ol-stage[aria-current]');
+    here?.focus({ preventScroll: true });
+    // The current stage a third of the way down: the stages before it show too, none cut at the edge.
+    const list = sheet.current?.querySelector<HTMLElement>('.snav-list');
+    if (here && list) {
+      const top = here.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+      list.scrollTop = Math.max(0, top - list.clientHeight / 3);
+    }
     const away = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -225,7 +231,7 @@ export function StageNav({ week, current, visited, onStage, label, outlineShown,
         <div className="snav-sheet" ref={sheet} role="dialog" aria-label="Apunteen aurkibidea" onKeyDown={onKey}>
           <div className="snav-head">
             <p className="kicker">
-              {week.week}. gaia · Apunteen aurkibidea
+              {topicNo(week.week)}. gaia · Apunteen aurkibidea
             </p>
             <span className="snav-seen">
               {seen}/{week.stages.length} etapa ikusita
@@ -389,7 +395,7 @@ export function StageInfo({ week, stage, activeBeat, onSeek, onSelect, onHover, 
               <ol className="keypoints">
                 {stage.keyPoints.map((k, i) => (
                   <li key={i}>
-                    <span>{pad(i + 1)}</span>
+                    <span>{i + 1}</span>
                     <p>{k}</p>
                   </li>
                 ))}

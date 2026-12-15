@@ -1,8 +1,11 @@
 'use client';
 
-import { FC, FP0, foreModel, type ForeOpts, type ForePose } from './foregut-model';
+import { FC, FP0, duodenumLine, foreModel, pancreaticDucts, pancreaticGuide, stomachTrails, type ForeOpts, type ForePose } from './foregut-model';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
+import { seg } from '@/lib/sim/anim';
 import { endPose, orbit, poseStage, type StageSpec } from './common';
 import { ForeSection, SECTION_LEFT, sectionShow, type SectionLevel } from './Section14';
+import { LoopRotation, loopRecapAngle } from './LoopRotation';
 
 /**
  * Topic 14, stages 6–16 (notes 3–3.6): the foregut's derivatives in the trunk, one 3D model (foregut-model) posed
@@ -16,7 +19,7 @@ const fore = (spec: StageSpec<ForePose, ForeOpts>) => poseStage(spec, (pose, opt
 
 /** The live transverse section (notes p3, p5) beside the 3D for the listed steps (0-based), from the same pose. */
 const section =
-  (level: SectionLevel, S: readonly number[], steps: readonly number[]): StageSpec<ForePose, ForeOpts>['section'] =>
+  (level: SectionLevel, S: readonly number[], steps: readonly number[]): NonNullable<StageSpec<ForePose, ForeOpts>['section']> =>
   (t, pose, lit) => {
     const show = sectionShow(S, steps, t);
     return show > 0.01 ? { show, node: <ForeSection pose={pose} level={level} lit={lit} show={show} />, left: SECTION_LEFT } : null;
@@ -132,13 +135,25 @@ export const S7 = [0, 0.13, 0.3, 0.46, 0.62, 0.72, 0.86] as const;
 
 const STOM = ['urdaila', 'makurdura-handia', 'makurdura-txikia'];
 const FRONT = orbit(0, 6, 6.6, [0.2, 0.7, -0.3], SH);
+const stomachSection = section('stomach', S7, [1, 6]);
 
 const spec7: StageSpec<ForePose, ForeOpts> = {
   S: S7,
   pose: END6,
   opts: { diaphragm: 0.34 },
   caption: 'Urdaila: bi biraketa (3D eredua, aurretik; enbrioiaren ezkerra zure eskuinean)',
-  section: section('stomach', S7, [1, 6]),
+  section: (t, pose, lit) => {
+    if (t < S7[4] || t >= S7[5]) return stomachSection(t, pose, lit);
+    const show = seg(t, S7[4], 0.626) * (1 - seg(t, 0.709, S7[5]));
+    return { show, node: <LoopRotation deg={loopRecapAngle(t)} opacity={show} />, left: SECTION_LEFT };
+  },
+  over: (t, at, pose) => {
+    const first = t >= S7[1] && t < S7[2];
+    if (!first && (t < S7[3] || t >= S7[4])) return null;
+    const end = first ? S7[2] : S7[4];
+    return stomachTrails(pose, first).map((points, i) =>
+      <MotionPath key={i} at={at} points={points} color={i ? '#fff5db' : '#ffbd64'} opacity={1 - seg(t, end - 0.03, end)} />);
+  },
   key: KEY_F.walls,
   keyTitle: 'Urdailaren paretak',
   steps: [
@@ -157,10 +172,11 @@ const spec7: StageSpec<ForePose, ForeOpts> = {
     },
     {
       to: { rotL: 1, axisL: 1 },
-      run: [0.12, 0.8],
+      run: [0.29, 0.8],
       opts: { topCut: 1 },
       cam: TOP([0.15, 0.7, -0.4], 3.6),
-      glide: 0.07,
+      glide: 0.047,
+      caption: 'Urdaila goitik · bizkarra goian, enbrioiaren eskuina irudiaren ezkerrean',
       dim: [...STOM, 'urdail-ardatza'],
       names: [
         { id: 'urdail-ardatza', text: 'Luzetarako ardatza', sub: '(biraketa: 90º eskuinera)', small: true, from: 0.1 },
@@ -200,6 +216,7 @@ const spec7: StageSpec<ForePose, ForeOpts> = {
     {
       to: { axisAP: 0 },
       run: [0, 0.2],
+      study: [0.626, 0.694],
       cam: orbit(0, 6, 6.8, [0.3, 0.65, -0.25], SH),
       warn: true,
       // Kept lit as the steps either side: no flash of the whole trunk between them.
@@ -569,14 +586,21 @@ const END11 = endPose(spec11);
 export const S12 = [0, 0.18, 0.4, 0.62, 0.82] as const;
 
 const LIVER = ['gibela', 'gibel-hastapena', 'septum-transversum', 'gibel-hodia'];
+// Keep the proximal loop legible while the bud grows. Hiding the entire gut
+// at this angle makes the stalk appear to form in free space.
+const HEPATIC_ORIGIN = [...LIVER, 'duodenoaren-lehen-atala', 'duodenoaren-bigarren-atala'];
 
 const spec12: StageSpec<ForePose, ForeOpts> = {
   S: S12,
   // From the duodenum's end (veil, see-through liver): both clear with the first step.
-  pose: END11.pose,
-  opts: END11.opts,
+  pose: { ...END11.pose, liver: 0 },
+  opts: { ...END11.opts, liverOverview: 1 },
   caption: 'Gibela: hastapena septum transversumean (3D eredua, aurretik; enbrioiaren ezkerra zure eskuinean)',
-  key: KEY_F.ventral,
+  key: [
+    { color: FC.endo, text: 'gibel hastapena' },
+    { color: FC.septum, text: 'septum transversuma' },
+    { color: FC.bile, text: 'gibel hodia' },
+  ],
   keyTitle: 'Kolorea',
   steps: [
     {
@@ -590,12 +614,13 @@ const spec12: StageSpec<ForePose, ForeOpts> = {
       note: 'Aurreko hestea gibel hastapenaren mailaraino; gibela peritoneo barrukoa, abdomenaren goi-eskuin koadrantean (eskumako hipokondrioa)',
     },
     {
-      // Back to the beginning: the bud of the foregut's distal part, growing and branching into the septum.
+      // Dissolve the finished organ in place while the bud grows out of the distal foregut.
       to: { liver: 0.32 },
+      opts: { liverOverview: 0 },
       run: [0.05, 0.75],
       cam: orbit(-30, 4, 5.2, [-0.25, 0.65, 0.1], SH),
       glide: 0.06,
-      dim: LIVER,
+      dim: HEPATIC_ORIGIN,
       names: [
         { id: 'gibel-hastapena', sub: '(aurreko hestearen urrutiko ataletik)', from: 0.45 },
         { id: 'septum-transversum', sub: '(torax eta abdomen artean)', from: 0.6 },
@@ -606,7 +631,7 @@ const spec12: StageSpec<ForePose, ForeOpts> = {
       to: { liver: 0.72 },
       run: [0.05, 0.6],
       cam: orbit(-30, 4, 5.4, [-0.3, 0.75, 0.1], SH),
-      dim: LIVER,
+      dim: [...HEPATIC_ORIGIN, 'koledokoa'],
       names: [
         { id: 'gibel-hodia', sub: '(hastapena ↔ aurreko hestea)', from: 0.35 },
         { id: 'gibela', text: 'Hepatozitoak', sub: '(hastapenaren adarkaduratik)', from: 0.55 },
@@ -766,17 +791,38 @@ const PANC_FRONT = orbit(-8, 2, 5.6, [0.15, 0.1, -0.75], SH);
 
 const spec15: StageSpec<ForePose, ForeOpts> = {
   S: S15,
-  pose: END14.pose,
+  pose: { ...END14.pose, duodRot: 0, fuse: 0, veil: 0 },
   opts: { ...END14.opts, liverGlass: 0.75, clear: 1 },
   caption: 'Area: bi hastapen, biraketa eta fusioa (3D eredua; urdaila eta gibela gardenak)',
   section: section('duodenum', S15, [1, 2]),
+  over: (t, at, pose, pts) => {
+    if (t < S15[3]) return (
+      <MotionPath at={at} points={[pts['ventral-centre']]} track color="#b2ecff"
+        opacity={seg(pose.pancV, 0.35, 0.8) * (1 - seg(t, S15[3] - 0.04, S15[3]))} />
+    );
+    if (t >= S15[4]) return null;
+    // Dots and a reading ring distinguish this guide from the solid ducts in the next scene.
+    const path = pancreaticGuide(pose);
+    const points = path.map(p => {
+      const { x, y } = at(p);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const show = seg(t, S15[3], S15[3] + 0.022) * (1 - seg(t, S15[4] - 0.02, S15[4]));
+    return (
+      <g pointerEvents="none" fill="none" opacity={show}>
+        <g strokeLinecap="round" strokeDasharray="0.1 12">
+          <polyline points={points} stroke="#181522" strokeWidth={7} />
+          <polyline points={points} stroke="#fff9ee" strokeWidth={4} />
+        </g>
+        <MotionPath at={at} points={[path[path.length - 1]]} track color="#fff9ee" />
+      </g>
+    );
+  },
   key: KEY_PANC,
   keyTitle: 'Kolorea = hastapena',
   steps: [
     {
-      // Back to before the duodenum's rotation: the pancreas comes with it.
-      to: { duodRot: 0, fuse: 0, veil: 0 },
-      run: [0.05, 0.6],
+      // Begin before the turn, without showing a backwards rotation.
       cam: orbit(-30, 6, 5.4, [-0.15, 0.1, -0.35], SH),
       glide: 0.07,
       dim: ['duodenoa', 'koledokoa', 'urdaila'],
@@ -787,36 +833,38 @@ const spec15: StageSpec<ForePose, ForeOpts> = {
     {
       to: { pancD: 1, pancV: 1 },
       run: [0.08, 0.7],
-      cam: orbit(-40, 8, 5.0, [-0.25, 0.0, -0.32], SH),
+      cam: orbit(-28, 32, 5.8, [-0.25, 0.0, -0.32], [50, 0]),
       glide: 0.05,
       dim: PANC,
       names: [
-        { id: 'arearen-aurreko-hastapena', sub: '(koledokoaren hasieratik)', from: 0.3 },
-        { id: 'arearen-atzeko-hastapena', sub: '(duodenoaren atzekaldetik)', from: 0.45 },
+        { id: 'arearen-aurreko-hastapena', text: 'Aurreko hastapena', sub: 'koledokoaren hasieran', from: 0.3 },
+        { id: 'arearen-atzeko-hastapena', text: 'Atzeko hastapena', sub: 'duodenoaren atzean', from: 0.45 },
       ],
       note: 'Bi hastapen: aurrekoa gibel hastapenaren hurbileko ataletik (koledokoaren hasieratik); atzekoa aurreko hestearen atzeko paretatik, duodenoaren atzetik',
     },
     {
       to: { duodRot: 1, fuse: 1, pancRot: 1 },
-      run: [0.06, 0.85],
-      cam: orbit(-14, 58, 5.2, [-0.1, 0.1, -0.6], SH),
-      glide: 0.07,
+      run: [0.18, 0.85],
+      // The blue primordium sits lowest just before the turn. Keep it
+      // above the explanatory line and to the right of the cross-section.
+      cam: orbit(-14, 58, 6.35, [-0.1, 0.1, -0.6], [78, -31]),
+      glide: 0.04,
       dim: PANC,
-      names: [{ id: 'arearen-aurreko-hastapena', sub: '→ atzerantz, duodenoarekin' }, { id: 'arearen-atzeko-hastapena', small: true, from: 0.3 }],
+      names: [{ id: 'arearen-aurreko-hastapena', text: 'Aurreko hastapena', sub: 'duodenoarekin atzera' }, { id: 'arearen-atzeko-hastapena', text: 'Atzeko hastapena', small: true, from: 0.3 }],
       note: 'Duodenoa eskuinera biratzean aurreko hastapena atzerantz abiatzen da, eta atzeko hastapenarekin fusionatzen da behe atzekaldean (goitik ikusita)',
     },
     {
       to: { pancParts: 1 },
-      run: [0.05, 0.3],
+      run: [0, 0.79],
       cam: PANC_FRONT,
       glide: 0.07,
       dim: PANC,
       names: [
-        { id: 'area-burua', sub: '(eskuinean)', from: 0.1 },
-        { id: 'area-gorputza', from: 0.25 },
-        { id: 'area-buztana', sub: '(ezkerrean)', from: 0.4 },
+        { id: 'area-burua', sub: 'duodenoaren ondoan', from: 0.12 },
+        { id: 'area-gorputza', from: 0.3 },
+        { id: 'area-buztana', sub: 'enbrioiaren ezkerrean', from: 0.49 },
       ],
-      note: 'Bi hastapenak fusionatuta, areak hiru atal ditu eskuinetik ezkerrera: burua, gorputza eta buztana',
+      note: 'Fusioaren ondoren, jarraitu puntuei enbrioiaren eskuinetik ezkerrera. Burua, gorputza eta buztana.',
     },
     {
       cam: orbit(-26, -10, 4.6, [-0.2, -0.05, -0.75], SH),
@@ -842,11 +890,46 @@ export const S16 = [0, 0.18, 0.38, 0.56, 0.76] as const;
 const DUCTS = ['wirsung-hodia', 'santorini-hodia', 'koledokoa', 'karunkula-handia', 'duodenoaren-bigarren-atala'];
 const DUCT_CAM = orbit(-22, 6, 3.8, [-0.35, 0.02, -0.72], SH);
 
+// A reading guide over the complete ducts. The colour changes at the junction, as in the bud legend.
+const traceDucts: StageSpec<ForePose, ForeOpts>['over'] = (t, at, pose) => {
+  if (t < S16[1] || t >= S16[3] || pose.ducts <= 0.01) return null;
+  const { wir, san, fork } = pancreaticDucts(duodenumLine(pose));
+  const dorsal = travelled(wir.slice(0, fork + 1), pose.ducts / 0.6);
+  const ventral = travelled(wir.slice(fork), (pose.ducts - 0.6) / 0.4);
+  const accessory = travelled(san, pose.accessoryTrace);
+  const line = (path: typeof wir, color: string) => {
+    if (path.length < 2) return null;
+    const points = path.map(p => {
+      const { x, y } = at(p);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    return <>
+      <polyline points={points} stroke="#181522" strokeWidth={7} />
+      <polyline points={points} stroke={color} strokeWidth={4} />
+    </>;
+  };
+  const main = pose.ducts <= 0.6 ? dorsal : ventral;
+  const tip = t < S16[2] ? main : accessory;
+  const marker = t < S16[2] ? 1 - seg(t, S16[2] - 0.015, S16[2]) : seg(t, S16[2], S16[2] + 0.01);
+  const show = seg(pose.ducts, 0.01, 0.08) * (1 - seg(t, S16[3] - 0.025, S16[3]));
+  return (
+    <g pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={show}>
+      <g opacity={1 - 0.75 * seg(t, S16[2] - 0.015, S16[2] + 0.01)}>
+        {line(dorsal, FC.pancD)}
+        {line(ventral, FC.pancV)}
+      </g>
+      {line(accessory, FC.pancD)}
+      <MotionPath at={at} points={[tip[tip.length - 1]]} track color={FC.duct} opacity={marker} />
+    </g>
+  );
+};
+
 const spec16: StageSpec<ForePose, ForeOpts> = {
   S: S16,
   pose: END15.pose,
   opts: END15.opts,
   caption: 'Area: ehunak, iraizpen hodiak eta kokapena (3D eredua)',
+  over: traceDucts,
   key: KEY_PANC,
   keyTitle: 'Kolorea = hastapena',
   steps: [
@@ -859,7 +942,7 @@ const spec16: StageSpec<ForePose, ForeOpts> = {
     },
     {
       to: { ducts: 1 },
-      run: [0.06, 0.5],
+      run: [0.06, 0.75],
       cam: DUCT_CAM,
       glide: 0.06,
       dim: DUCTS,
@@ -871,6 +954,8 @@ const spec16: StageSpec<ForePose, ForeOpts> = {
       note: 'Iraizpen hodi nagusia (Wirsung): atzeko hastapeneko hodiaren urrutiko atala + aurrekoaren hodia. Koledokoarekin batera, karunkula handian bukatzen da',
     },
     {
+      to: { accessoryTrace: 1 },
+      run: [0.06, 0.75],
       cam: DUCT_CAM,
       dim: DUCTS,
       names: [{ id: 'santorini-hodia', sub: 'laguntzailea: laburragoa, ez beti' }, { id: 'wirsung-hodia', small: true }, { id: 'duodenoaren-bigarren-atala', text: 'Duodenoaren 2. zatia', small: true, from: 0.3 }],

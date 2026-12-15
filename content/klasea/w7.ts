@@ -268,7 +268,7 @@ export const LESSON_W7: Lesson = {
           q: 'Septum transversumaren goiko eta beheko atalak: zein da bakoitza?',
           options: ['Goian hasierako perikardio barrunbea; behean peritoneo barrunbea', 'Goian peritoneo barrunbea; behean hasierako perikardio barrunbea', 'Bietan peritoneo barrunbea'],
           answer: 0,
-          why: ['Bai: goiko atalak torax osoa betetzen du; azpikoa peritoneo barrunbea da.', 'Ez: alderantziz da.', 'Ez: goiko atala hasierako perikardio barrunbea da.'],
+          why: ['Bai: goian bihotza dagoen barrunbea; azpian hestea dagoena.', 'Ez: alderantziz da.', 'Ez: goiko atala hasierako perikardio barrunbea da.'],
           notes: n('2/p7/s1', '2/p9/s1'),
         },
       ],
@@ -426,6 +426,7 @@ export const LESSON_W7: Lesson = {
           plain: 'Ondorioz, peritoneo barrunbeak ez du abdomen osoa betetzen: zati bat bakarrik hartzen du.',
         }),
         L(0.792, 'Goiko atalarekin berdin gertatzen da: hasierako perikardio barrunbeak ez du torax barrunbe osoa okupatzen.', n('2/p8/s1'), [], {
+          tone: 'recall',
           plain: 'Goian ere berdin: hasierako perikardio barrunbeak ez du torax osoa betetzen.',
         }),
         L(0.792, 'Organo batzuk peritoneo kanpokoak dira, eta beste batzuk peritoneo atzekoak: duodenoa, goranzko kolona eta beheranzko kolona.', n('2.1/p13/s1'), [
@@ -501,19 +502,19 @@ export const LESSON_W7: Lesson = {
           'hodi-laringotrakeala',
           'birika-hastapenak',
         ], { plain: 'Poltsa hori luzatu egiten da: hasierako zatia hodi laringotrakeala da, eta muturrean bi birika hastapen sortzen dira.' }),
-        L(0.14, 'Hasierako perikardio barrunbeak torax barrunbe osoa okupatzen du. Hortik hiru barrunbe sortuko dira.', n('2.2/p3/s1'), ['hasierako-perikardio-barrunbea'], {
+        L(0.126, 'Hasierako perikardio barrunbeak ez du torax barrunbe osoa okupatzen, baina hortik hiru barrunbe sortuko dira.', n('2.2/p3/s1'), ['hasierako-perikardio-barrunbea'], {
           tone: 'emphasis',
-          plain: 'Hasierako perikardio barrunbeak toraxa osorik betetzen du. Garapenean hiru barrunbe bihurtuko da.',
+          plain: 'Hasierako perikardio barrunbeak ez du toraxa osorik betetzen. Garapenean hiru barrunbe bihurtuko da.',
         }),
-        L(0.24, 'Birika hastapenak behera, eskuinera eta aurrera hazten dira.', n('2.2/p7/s1'), ['birika-hastapenak'], {
+        L(0.216, 'Birika hastapenak behera, eskuinera eta aurrera hazten dira.', n('2.2/p7/s1'), ['birika-hastapenak'], {
           plain: 'Birika hastapenak hazi egiten dira: behera, eskuinera eta aurrera.',
         }),
-        L(0.24, 'Hazkuntza horregatik, atzeko aldetik errai orria bultzatzen dute, eta poliki-poliki barrunbean sartzen dira.', n('2.2/p7/s2'), ['birika-hastapenak', 'errai-orria'], {
+        L(0.216, 'Hazkuntza horregatik, atzeko aldetik errai orria bultzatzen dute, eta poliki-poliki barrunbean sartzen dira.', n('2.2/p7/s2'), ['birika-hastapenak', 'errai-orria'], {
           tone: 'emphasis',
           writes: 'b-pleura-hasi',
           plain: 'Hazten diren heinean, zelomaren errai orria bultzatzen dute, eta barrunbe barrura sartzen dira, orri horrekin estalita.',
         }),
-        L(0.24, 'Hasierako perikardio barrunbearen atze alboko aldeak okupatzen hasten dira.', n('2.2/p7/s2'), ['hasierako-perikardio-barrunbea'], {
+        L(0.216, 'Hasierako perikardio barrunbearen atze alboko aldeak okupatzen hasten dira.', n('2.2/p7/s2'), ['hasierako-perikardio-barrunbea'], {
           plain: 'Barrunbe horren atzeko eta alboetako zatiak betetzen hasten dira.',
         }),
       ],
@@ -552,52 +553,55 @@ export const LESSON_W7: Lesson = {
       title: 'Pleurak eta perikardioa',
       stage: 'pleura-perikardioa',
       lines: [
-        L(0.36, 'Gorputzaren alboko aldeetatik bi mintz agertzen dira: mintz pleuroperikardikoak.', n('2.2/p8/s1'), ['mintz-pleuroperikardikoak'], {
+        L(0.324, '4. asterako, gorputzaren alboko aldeetatik bi mintz agertzen dira: mintz pleuroperikardikoak.', n('2.2/p8/s1'), ['mintz-pleuroperikardikoak'], {
           plain: 'Gorputzaren bi alboetatik horma mehe bana hazten da: mintz pleuroperikardikoak.',
         }),
-        L(0.36, 'Mintz bakoitzak hiru geruza ditu: erdian gorputz paretako mesenkima, eta inguruan paretako orritik sortutako bi geruza.', n('2.2/p8/s2'), ['mintz-pleuroperikardikoak'], {
+        L(0.324, 'Mintz bakoitzak hiru geruza ditu: erdian gorputz paretako mesenkima, eta inguruan paretako orritik sortutako bi geruza.', n('2.2/p8/s2'), ['mintz-pleuroperikardikoak'], {
           writes: 'b-geruzak',
           plain: 'Mintz bakoitza hiru geruzaz egina dago: erdian paretako mesenkima, eta bi aldeetan zelomaren paretako orria.',
         }),
-        L(0.48, '5. astean, bi mintzak erdialderuntz abiatzen dira, eta haien erpinak fusionatzen dira.', n('2.2/p9/s1'), ['mintz-pleuroperikardikoak'], {
+        L(0.432, '5. astean, bi mintzak erdialderuntz abiatzen dira, eta haien erpinak fusionatzen dira.', n('2.2/p9/s1'), ['mintz-pleuroperikardikoak'], {
           tone: 'emphasis',
           plain: '5. astean bi mintzak erdirantz hazten dira, eta muturrak elkartzean bat egiten dute.',
         }),
-        L(0.48, 'Era berean, hestegorri inguruko mesenkimarekin fusionatzen dira.', n('2.2/p9/s1'), ['hestegorri-inguruko-mesenkima'], {
+        L(0.432, 'Era berean, hestegorri inguruko mesenkimarekin fusionatzen dira.', n('2.2/p9/s1'), ['hestegorri-inguruko-mesenkima'], {
           writes: 'b-pleuroperikardikoak',
           plain: 'Hestegorri inguruko mesenkimarekin ere bat egiten dute.',
         }),
-        L(0.48, 'Horrela, hasierako perikardio barrunbetik bi pleura barrunbe sortzen dira, toraxaren alboetan.', n('2.2/p3/s1', '2.2/p4/s1'), [
+        L(0.432, 'Horrela, hasierako perikardio barrunbetik bi pleura barrunbe sortzen dira, toraxaren alboetan.', n('2.2/p3/s1', '2.2/p4/s1'), [
           'hasierako-perikardio-barrunbea',
           'pleura-barrunbea',
         ], { plain: 'Horrela, hasierako barrunbe bakarretik bi pleura barrunbe sortzen dira, bat alde bakoitzean.' }),
-        L(0.48, 'Eta erdian, aurrean, behin betiko perikardio barrunbea: bihotza kokatuko den tokia.', n('2.2/p5/s1'), ['perikardio-barrunbea', 'bihotza'], {
+        L(0.432, 'Eta erdian, aurrean, behin betiko perikardio barrunbea: bihotza kokatuko den tokia.', n('2.2/p5/s1'), ['perikardio-barrunbea', 'bihotza'], {
           tone: 'emphasis',
           writes: 'b-hiru',
           plain: 'Erdian eta aurrean, bihotzaren inguruan, perikardio barrunbea geratzen da.',
         }),
-        L(0.72, 'Barrunbe bakoitzean bi orri bereizten dira: pleuran, paretako pleura eta errai pleura.', n('2.2/p12/s1'), [
+        L(0.648, 'Barrunbe bakoitzean bi orri bereizten dira: pleuran, paretako pleura eta errai pleura.', n('2.2/p12/s1'), [
           'pleura-barrunbea',
           'paretako-pleura',
           'errai-pleura',
         ], { plain: 'Barrunbe bakoitzak bi orri ditu: bata hormari itsatsita, paretako pleura, eta bestea organoari, errai pleura.' }),
-        L(0.72, 'Errai pleura birikarekin kontaktuan dago, erreflejatu egiten da, eta paretako pleurarekin jarraitzen du.', n('2.2/p13/s2'), ['errai-pleura', 'birikak', 'paretako-pleura'], {
+        L(0.648, 'Errai pleura birikarekin kontaktuan dago, erreflejatu egiten da, eta paretako pleurarekin jarraitzen du.', n('2.2/p13/s2'), ['errai-pleura', 'birikak', 'paretako-pleura'], {
           writes: 'b-pleura-orriak',
           plain: 'Errai pleurak birika estaltzen du; gero bueltatu egiten da, eta paretako pleura bihurtzen da. Orri bera da.',
         }),
-        L(0.72, 'Pleura barrunbeak atze alboko aldeetan kokatzen dira; perikardio barrunbea erdikaldean.', n('2.2/p13/s1', '2.2/p16/s1'), ['pleura-barrunbea', 'perikardio-barrunbea'], {
+        L(0.648, 'Pleura barrunbeak atze alboko aldeetan kokatzen dira; perikardio barrunbea erdikaldean.', n('2.2/p13/s1', '2.2/p16/s1'), ['pleura-barrunbea', 'perikardio-barrunbea'], {
           plain: 'Pleura barrunbeak atzean eta alboetan daude; perikardio barrunbea erdian geratzen da.',
         }),
-        L(0.86, 'Errai perikardioa bihotzarekin kontaktuan dago, eta erreflejatu eta paretako perikardioarekin jarraitzen du.', n('2.2/p16/s2'), ['errai-perikardioa', 'paretako-perikardioa', 'bihotza'], {
+        L(0.774, 'Errai perikardioa bihotzarekin kontaktuan dago, eta erreflejatu eta paretako perikardioarekin jarraitzen du.', n('2.2/p16/s2'), ['errai-perikardioa', 'paretako-perikardioa', 'bihotza'], {
           plain: 'Bihotzaren gaineko orria errai perikardioa da; tolestu egiten da, eta barrunbearen pareta estaltzen du: paretako perikardioa.',
         }),
-        L(0.93, 'Bi barrunbe hauek espazio birtualak dira: orriak bata bestearen ondoan daude, tarterik gabe.', n('2.2/p17/s1'), ['pleura-barrunbea', 'perikardio-barrunbea'], {
+        L(0.837, 'Bi barrunbe hauek espazio birtualak dira: orriak bata bestearen ondoan daude, tarterik gabe.', n('2.2/p17/s1'), ['pleura-barrunbea', 'perikardio-barrunbea'], {
           plain: 'Barrunbe hauek ia ez dute barrualderik: bi orriak elkar ukitzen dute.',
         }),
-        L(0.93, 'Egoera patologikoetan bakarrik bihurtzen dira espazio erreal: adibidez, pleura barrunbean airea edo odola sartzen denean.', n('2.2/p17/s2'), ['pleura-barrunbea'], {
+        L(0.837, 'Egoera patologikoetan bakarrik bihurtzen dira espazio erreal: adibidez, pleura barrunbean airea edo odola sartzen denean.', n('2.2/p17/s2'), ['pleura-barrunbea'], {
           tone: 'caution',
           writes: 'b-birtualak',
           plain: 'Gaixotasunetan bakarrik irekitzen da benetako hutsune bat, adibidez airea edo odola sartzen bada.',
+        }),
+        L(0.9, 'Bi pleura barrunbeen artean mediastinoa dago, hiru ataletan: aurrekoa, oso estua; bitartekoa, perikardio barrunbearekin; eta atzekoa.', n('2.2/p13/s2', '2.2/p14/s1'), ['mediastinoa', 'pleura-barrunbea', 'perikardio-barrunbea'], {
+          plain: 'Bi pleura barrunbeen arteko tarteari mediastinoa esaten zaio. Hiru atal ditu: aurrekoa, oso estua; bitartekoa, perikardio barrunbea daukana; eta atzekoa.',
         }),
       ],
       board: [
@@ -737,11 +741,11 @@ export const LESSON_W7: Lesson = {
         L(0.6364, '5. astean, gorputzaren atze alboko paretetatik mintz pleuroperitonealak agertzen dira.', n('3/p7/s1'), ['mintz-pleuroperitonealak'], {
           plain: '5. astean, gorputzaren hormatik, atzean eta alboetan, beste bi mintz hazten dira: mintz pleuroperitonealak.',
         }),
-        L(0.6364, 'Hazi ahala, hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira.', n('3/p7/s2'), [
+        L(0.6364, '7. astean, hestegorri inguruko mesenkimarekin eta septumaren atzeko ertzarekin fusionatzen dira.', n('3/p7/s2'), [
           'mintz-pleuroperitonealak',
           'hestegorri-inguruko-mesenkima',
           'septum-transversum',
-        ], { plain: 'Mintz horiek hazi eta atzeko mesenkimarekin eta septumarekin bat egiten dute.' }),
+        ], { plain: '7. astean, mintz horiek atzeko mesenkimarekin eta septumarekin bat egiten dute.' }),
         L(0.6364, 'Horrela, erreten perikardioperitonealak itxita geratzen dira, eta bi barrunbeen arteko komunikazioa galtzen da.', n('3/p7/s2'), ['erreten-perikardioperitonealak'], {
           tone: 'emphasis',
           writes: 'b-pleuroperitonealak',

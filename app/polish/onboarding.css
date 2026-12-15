@@ -1,0 +1,295 @@
+/* Onboarding (the welcome), the account card and the progress key in the site bar. */
+
+/* ---- the progress key ---- */
+
+.progress-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: rgb(var(--fg-rgb) / 0.035);
+  box-shadow: var(--well);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-decoration: none;
+  transition: box-shadow var(--dur-2) var(--ease-out), color var(--dur-1);
+}
+
+:root[data-theme='light'] .progress-key {
+  background: #fff;
+}
+
+.progress-key:hover,
+.progress-key[aria-current='page'] {
+  color: var(--text);
+  box-shadow: var(--well), 0 0 0 1px var(--line-2);
+}
+
+.progress-key-flame {
+  display: inline-grid;
+  color: var(--text-4);
+}
+
+.progress-key.is-lit .progress-key-flame {
+  color: #ff7a2f;
+  filter: drop-shadow(0 0 5px rgba(255, 122, 47, 0.55));
+}
+
+.progress-key-who {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--signal) 35%, var(--surface-2)), color-mix(in srgb, var(--ink-violet) 35%, var(--surface-2)));
+  color: var(--text);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.foot-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.foot-link-btn:hover {
+  color: var(--text);
+}
+
+/* ---- dialogs (welcome, account) ---- */
+
+.acc-dialog {
+  border: 1px solid var(--line-2);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg), 0 30px 80px rgba(0, 0, 0, 0.35);
+  padding: 0;
+}
+
+.acc-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.acc-dialog[open] {
+  animation: dlg-in 360ms var(--ease-out) both;
+}
+
+@keyframes dlg-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+/* ---- the account card ---- */
+
+.acc-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+}
+
+.acc-dialog h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.acc-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.acc-lead {
+  margin: 0 0 18px;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.acc-form {
+  /* Each mode has its own colour, title and words: creating an account (green) never looks like signing in (orange). */
+  --acc-tone: var(--signal);
+  display: grid;
+  gap: 12px;
+}
+
+.acc-form[data-mode='sortu'] {
+  --acc-tone: var(--ok);
+}
+
+.acc-head {
+  padding: 2px 34px 2px 14px;
+  border-left: 3px solid var(--acc-tone);
+}
+
+.acc-kicker {
+  margin: 0 0 4px;
+  color: var(--acc-tone);
+  font: 600 11px/1.2 var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.acc-head .acc-lead {
+  margin: 0;
+}
+
+.acc-tabs .is-on {
+  box-shadow: inset 0 -2px 0 var(--acc-tone);
+}
+
+.acc-form .acc-submit {
+  background: var(--acc-tone);
+  border-color: var(--acc-tone);
+}
+
+.acc-form .acc-fields input:focus {
+  border-color: var(--acc-tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-tone) 22%, transparent);
+}
+
+.acc-switch {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.acc-switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.acc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.acc-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.acc-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.acc-fields input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.acc-fields input:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+.acc-fields .acc-pin {
+  width: 140px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 0.5em;
+}
+
+.acc-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--bad);
+  font-size: 13px;
+}
+
+.acc-submit {
+  height: 42px;
+}
+
+.acc-note {
+  margin: 0;
+  color: var(--text-4);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* A cold first visit enters the dark field while the interactive journey hydrates. */
+html[data-journey-loading] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 54% 48%, #ffe0ab 0 1px, #b5774b 2px, transparent 5px),
+    radial-gradient(ellipse at 54% 48%, #32201b, #141113 22%, #100f10 64%);
+  animation: journey-boot 8s both;
+}
+@keyframes journey-boot {
+  0%, 88% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+/* Under the veil the page is not painted at all: painting the whole home page there kept the GPU busy, and
+   the film's first frame waited ~0.7 s for it. Shown again with the veil's end if the journey never opens
+   (once it opens, journey.module.css takes over). */
+html[data-journey-loading] body > :not(dialog):not(script):not(style) {
+  animation: journey-under 8s step-end both;
+}
+@keyframes journey-under {
+  0% { visibility: hidden; }
+  100% { visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-dialog[open] { animation: none; }
+}
+
+/* Tablet: the bar keeps the key, just the streak (the avatar shows on the progress page). */
+@media (max-width: 1100px) {
+  .progress-key {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .progress-key-who {
+    display: none;
+  }
+}
+
+/* The app inside the onboarding's frame (lib/demo): the real interface, without the first-visit cards
+   that belong to the student's own first visit. */
+html[data-demo] .gida-offer,
+html[data-demo] .kimu-cheer,
+html[data-demo] .kimu-nudge,
+html[data-demo] .kimu-peek,
+html[data-demo] .fs-offer,
+html[data-demo] .loc-card,
+html[data-demo] nextjs-portal {
+  display: none !important;
+}
+
+/* The onboarding's Kimu demo: the "take me there" it is about to press glows (the app's own button, no pointer drawn). */
+html[data-demo] .demo-glow { outline: 2px solid #f1ad76 !important; outline-offset: 2px; box-shadow: 0 0 0 6px rgb(241 173 118 / 22%), 0 0 26px rgb(241 173 118 / 55%) !important; transition: box-shadow .3s, outline-color .3s; }

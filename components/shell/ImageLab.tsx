@@ -1,12 +1,12 @@
 'use client';
 
-import { firstSentence } from '@/content/generate';
+import { firstSentence } from '@/content/sentence';
 import Link from 'next/link';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Defs } from '@/components/kit/Defs';
 import { SceneContext, type QuizFlash, type SceneContextValue } from '@/components/kit/context';
 import { isSpace, partsOf, nameOf, structures, weeks } from '@/content/registry';
-import { imageId } from '@/content/pool';
+import { imageId } from '@/content/pool-keys';
 import type { Orientation, PlaneKind } from '@/lib/sim/types';
 import { recordAnswer } from './answers';
 import { LandFoot, LandNav, isWip } from './LandNav';
@@ -14,6 +14,8 @@ import { PLANE_TEXT } from './Locator';
 import { PrivateImages, PrivateTab } from './PrivateImages';
 import { SceneView } from '@/components/kit';
 import { CourseFigures } from './CourseFigures';
+import { CourseFigureDeck } from './CourseFigureDeck';
+import { topicNo } from '@/content/topic-no';
 
 /**
  * Image lab: our own scenes shown as plain figures (black and white, no labels, sometimes turned or
@@ -213,7 +215,15 @@ export function ImageLab() {
   const [color, setColor] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [score, setScore] = useState({ ok: 0, n: 0 });
-  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak'>('geureak');
+  const [tab, setTab] = useState<'geureak' | 'pribatuak' | 'orriak' | 'nagusiak'>('orriak');
+  // Preserve explicit links to the main figures and individual atlas images.
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      if (window.location.hash === '#nagusiak') setTab('nagusiak');
+      else if (decode(new URLSearchParams(window.location.search).get('irudia'))) setTab('geureak');
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const retries = useRef(0);
@@ -536,23 +546,47 @@ export function ImageLab() {
   return (
     <div className="landing">
       <LandNav current="irudiak" />
-      <section className="ln-hero lab-hero">
+      <section className="ln-hero lab-hero image-lab-head">
         <p className="eyebrow">Irudi-laborategia</p>
         <h1>Irudiak irakurtzen</h1>
-        <p className="hero-lead">Irudi bat etiketarik gabe, zuri-beltzean eta biratuta ere irakurtzen jakin behar da. Hemen gure eszenak horrela ikusten dituzu: seinalatu egitura, esan zer den gezia, aurkitu orientazioa eta ebaki-planoa.</p>
+        <p className="hero-lead">Landu PDFetako irudiak eta atlaseko eszenak. Identifikatu egiturak, orientazioa eta ebaki-planoa.</p>
       </section>
 
-      <section className="lab">
-        <div className="lab-tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'geureak'} className={tab === 'geureak' ? 'is-on' : ''} onClick={() => setTab('geureak')}>
-            Atlaseko irudiak
-          </button>
-          <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
-          <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
+      <section className="lab image-lab">
+        <div className="lab-nav">
+          <div className="lab-tabs" role="tablist" aria-label="Irudi motak">
+            <button role="tab" aria-selected={tab === 'orriak'} className={tab === 'orriak' ? 'is-on' : ''} onClick={() => setTab('orriak')}>PDFetako irudiak</button>
+            <button role="tab" aria-selected={tab === 'geureak'} className={tab === 'geureak' ? 'is-on' : ''} onClick={() => setTab('geureak')}>
+              Atlaseko irudiak
+            </button>
+            <button role="tab" aria-selected={tab === 'nagusiak'} className={tab === 'nagusiak' ? 'is-on' : ''} onClick={() => setTab('nagusiak')} title="PDFetako irudi garrantzitsuenak eta errepikatuak, izenak estalita, errepasorako">
+              Irudi nagusiak
+            </button>
+            <PrivateTab active={tab === 'pribatuak'} onOpen={() => setTab('pribatuak')} />
+          </div>
+          <nav className="lab-tab-links" aria-label="Irudiak lantzeko aukerak">
+            <Link href="/irudiak/azterketa" className="lab-tab-link" title="1–22. gaiak, irudien eta atalen lehentasunaren arabera">
+              Azterketarako lehentasunak →
+            </Link>
+            <Link href="/irudiak/azkar?mota=pdf" className="lab-tab-link" title="Saio labur bat: irudiak banan-banan, izenez izen, teklatuarekin">
+              Saio azkarra →
+            </Link>
+            <Link href="/irudiak/lehentasunak" className="lab-tab-link" title="15. gaitik aurrerako irudi guztiak (PDFetakoak eta Belortzioak), lehentasun handienetik hasita">
+              Lehentasunez →
+            </Link>
+            <Link href="/irudiak/aurrerapena" className="lab-tab-link" title="Zer dakizun irudiz irudi eta gaika; ahulenak eta gerorako utzitakoak">
+              Nire irudiak →
+            </Link>
+            <Link href="/irudiak/gaia/15" className="lab-tab-link" title="Apunteen atal bakoitza, PDFetako irudiekin eta Belortzioekin batera (15. gaitik aurrera)">
+              Irudi-eskema (gaika)&nbsp;→
+            </Link>
+          </nav>
         </div>
 
         {tab === 'orriak' ? (
           <CourseFigures />
+        ) : tab === 'nagusiak' ? (
+          <CourseFigureDeck />
         ) : tab === 'pribatuak' ? (
           <PrivateImages />
         ) : (
@@ -562,6 +596,7 @@ export function ImageLab() {
                 {KINDS.map((k) => (
                   <button
                     key={k.id}
+                    aria-pressed={mode === k.id}
                     className={mode === k.id ? 'is-on' : ''}
                     title={k.hint}
                     onClick={() => {
@@ -576,6 +611,7 @@ export function ImageLab() {
               <label className="filter-select">
                 <span className="sr-only">Gaia</span>
                 <select
+                  className="study-select"
                   value={week ?? ''}
                   onChange={(e) => {
                     const n = e.target.value ? Number(e.target.value) : null;
@@ -588,7 +624,7 @@ export function ImageLab() {
                     .filter((w) => !isWip(w))
                     .map((w) => (
                       <option key={w.week} value={w.week}>
-                        {w.week}. gaia · {w.title}
+                        {topicNo(w.week)}. gaia · {w.title}
                       </option>
                     ))}
                 </select>
@@ -599,7 +635,7 @@ export function ImageLab() {
             </div>
 
             <div className="lab-main">
-              <div className={`lab-fig${color ? '' : ' is-print'}${labels ? ' is-labelled' : ''}${item?.kind === 'seinalatu' && !answered ? ' is-pointing' : ''}`} ref={box} style={{ ['--lab-r' as string]: `${-(item?.rot ?? 0)}deg`, ['--lab-m' as string]: item?.mirror ? -1 : 1 }}>
+              <div className={`lab-fig theme-stage${color ? '' : ' is-print'}${labels ? ' is-labelled' : ''}${item?.kind === 'seinalatu' && !answered ? ' is-pointing' : ''}`} ref={box} style={{ ['--lab-r' as string]: `${-(item?.rot ?? 0)}deg`, ['--lab-m' as string]: item?.mirror ? -1 : 1 }}>
                 {hydrated && item && Scene && (
                   <svg ref={svg} viewBox={vb} preserveAspectRatio="xMidYMid meet" className={`lab-svg${fit?.key === figKey ? '' : ' is-fitting'}`} style={{ ['--lab-ar' as string]: aspectOf(vb) }} role="img" aria-label="Etiketarik gabeko irudia">
                     <Defs />
@@ -668,7 +704,7 @@ export function ImageLab() {
                       </>
                     )}
                     <p className="lab-where">
-                      {wk?.week}. gaia · {stage?.title} · {view?.label}
+                      {topicNo(wk?.week)}. gaia · {stage?.title} · {view?.label}
                       {transformNote && item.kind !== 'orientazioa' ? ` · ${transformNote}` : ''}
                     </p>
                   </div>
@@ -705,7 +741,7 @@ export function ImageLab() {
         )}
       </section>
       <LandFoot>
-        <p>«Atlaseko irudiak» gure eszenak dira; «PDFetako irudiak» hautatutako zazpi dokumentuetako orriak dira. Gainerako irudi pribatuak zure ordenagailuan bakarrik kargatzen dira, «Ikasgaiko irudiak» fitxan.</p>
+        <p>«Atlaseko irudiak» gure eszenak dira. «PDFetako irudiak» fitxan, hautatutako dokumentuetako irudiak banan-banan ikus daitezke, jatorrizko izenekin eta geziekin. Irudi pribatuak zure ordenagailuan bakarrik kargatzen dira, «Ikasgaiko irudiak» fitxan.</p>
       </LandFoot>
     </div>
   );

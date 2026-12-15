@@ -157,7 +157,14 @@ const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const darker = (c: string) => mixHex(c, '#000000', 0.55);
 const L = (kps: readonly V3[], n = 20) => curve3(kps as V3[], n);
-const grown = (line: V3[], g: number) => (g >= 0.999 ? line : line.slice(0, Math.max(2, Math.round(line.length * clamp01(g)))));
+// Interpolate the leading point even on a short branch. No jumping one
+// vertebral level at a time, and no coincident final pair at an exact sample.
+const grown = (line: V3[], g: number) => {
+  if (g >= 1) return line;
+  const end = Math.max(0.001, g) * (line.length - 1);
+  const i = Math.ceil(end);
+  return [...line.slice(0, i), mix3(line[i - 1], line[i], end - i + 1)];
+};
 const goingRadius = (r: number, g: number) => (g <= 0.001 ? () => r : (u: number) => r * Math.max(0.12, 1 - g * (1.25 - 0.55 * Math.abs(2 * u - 1))));
 const X = (s: number, p: V3): V3 => [s * p[0], p[1], p[2]];
 
@@ -167,6 +174,16 @@ const SACRAL: V3[] = L([[0, -8.9, -0.92], [0, -9.7, -0.98], [0, -10.6, -1.08]], 
 const aortaAt = (y: number): V3 => {
   for (let i = 1; i < AORTA.length; i++) if (AORTA[i][1] <= y) return mix3(AORTA[i - 1], AORTA[i], (AORTA[i - 1][1] - y) / (AORTA[i - 1][1] - AORTA[i][1]));
   return AORTA[AORTA.length - 1];
+};
+
+// The arrows follow the same centrelines as the established vessels. For
+// the foregut, continue through the gastric branch to the stomach.
+const celiac = L([add(aortaAt(-6.55), [0, 0, 0.1]), [0.02, -6.58, -0.55], [0.04, -6.62, -0.3]], 10);
+const gastric = L([celiac[celiac.length - 1], [0.25, -6.45, -0.2], [0.45, -6.5, 0]], 8);
+export const GUT_ROUTES = {
+  celiac: [...celiac, ...gastric.slice(1)],
+  sma: L([add(aortaAt(-7.15), [0, 0, 0.1]), [0, -7.3, -0.45], [-0.05, -7.6, 0.0], [-0.1, -8.0, 0.45], [-0.12, -8.35, 0.75]], 14),
+  ima: L([add(aortaAt(-8.45), [0.03, 0, 0.1]), [0.25, -8.65, -0.62], [0.5, -9.0, -0.52], [0.7, -9.4, -0.48]], 12),
 };
 
 /** Vertebral levels (y): cervical C1–C7, thoracic T1–T12, lumbar L1–L5, then the sacrum. */
@@ -245,8 +262,8 @@ export function trunkModel(pose: TrunkPose, o: TrunkOpts = {}): TrunkModel {
   if (org > 0.01)
     for (const s of [-1, 1]) {
       const n = s < 0 ? 'R' : 'L';
-      items.push({ key: `adrenal${n}`, id: 'giltzurrun-gaineko-guruinak', ...blobParts({ center: X(s, [0.78, -6.75, -0.9]), radii: [0.24, 0.3, 0.16], rings: 10, sides: 12 }), color: TC.adrenal, deep: TC.adrenalDeep, tissue: 'epithelium', opacity: 0.7 * org });
-      items.push({ key: `kidney${n}`, id: 'giltzurruna', ...blobParts({ center: X(s, [1.05, -7.55, -1.0]), radii: [0.3, 0.55, 0.24], rings: 12, sides: 14 }), color: TC.kidney, deep: TC.kidneyDeep, tissue: 'epithelium', opacity: 0.72 * org });
+      items.push({ key: `adrenal${n}`, id: 'giltzurrun-gaineko-guruinak', ...blobParts({ center: X(s, [0.78, -6.75, -0.9]), radii: [0.28, 0.28, 0.17], rings: 12, sides: 16, shape: ([x, y]) => 1 - 0.24 * y - 0.14 * s * x * y }, 'adrenal12' + n), color: TC.adrenal, deep: TC.adrenalDeep, tissue: 'epithelium', opacity: 0.7 * org });
+      items.push({ key: `kidney${n}`, id: 'giltzurruna', ...blobParts({ center: X(s, [1.05, -7.55, -1.0]), radii: [0.32, 0.55, 0.24], rings: 18, sides: 24, shape: ([x, y]) => 1 - 0.39 * Math.max(0, -s * x) ** 3 * Math.exp(-12 * y * y) + 0.06 * y }, 'kidney12' + n), color: TC.kidney, deep: TC.kidneyDeep, tissue: 'epithelium', opacity: 0.72 * org });
       items.push({ key: `gonad${n}`, id: 'gonadak', ...blobParts({ center: X(s, [0.92, -9.35, -0.55]), radii: [0.17, 0.3, 0.15], rings: 10, sides: 12 }), color: TC.gonadOrg, deep: TC.gonadDeep, tissue: 'epithelium', opacity: 0.75 * org });
       if (s > 0) {
         pts['giltzurrun-gaineko-guruinak'] = X(s, [0.85, -6.6, -0.8]);
@@ -271,26 +288,22 @@ export function trunkModel(pose: TrunkPose, o: TrunkOpts = {}): TrunkModel {
       }
     });
   if (pose.celiac > 0.01) {
-    const a = aortaAt(-6.55);
-    const trunk = L([add(a, [0, 0, 0.1]), [0.02, -6.58, -0.55], [0.04, -6.62, -0.3]], 10);
-    vessel('celiac', 'enbor-zeliakoa', grown(trunk, pose.celiac * 2), TC.celiac, 0.06);
+    vessel('celiac', 'enbor-zeliakoa', grown(celiac, pose.celiac * 2), TC.celiac, 0.06);
     if (pose.celiac > 0.5) {
       const k = (pose.celiac - 0.5) * 2;
       vessel('celiac-spl', 'enbor-zeliakoa', grown(L([[0.04, -6.62, -0.3], [0.5, -6.55, -0.3], [1.0, -6.6, -0.35]], 10), k), TC.celiac, 0.04);
       vessel('celiac-hep', 'enbor-zeliakoa', grown(L([[0.04, -6.62, -0.3], [-0.4, -6.55, -0.15], [-0.85, -6.4, 0.05]], 10), k), TC.celiac, 0.04);
-      vessel('celiac-gas', 'enbor-zeliakoa', grown(L([[0.04, -6.62, -0.3], [0.25, -6.45, -0.2], [0.45, -6.5, -0.0]], 8), k), TC.celiac, 0.035);
+      vessel('celiac-gas', 'enbor-zeliakoa', grown(gastric, k), TC.celiac, 0.035);
     }
     pts['enbor-zeliakoa'] = [0.03, -6.6, -0.42];
   }
   if (pose.sma > 0.01) {
-    const a = aortaAt(-7.15);
-    const line = L([add(a, [0, 0, 0.1]), [0, -7.3, -0.45], [-0.05, -7.6, 0.0], [-0.1, -8.0, 0.45], [-0.12, -8.35, 0.75]], 14);
+    const line = GUT_ROUTES.sma;
     vessel('sma', 'goiko-arteria-mesenterikoa', grown(line, pose.sma), TC.sma, 0.06);
     pts['goiko-arteria-mesenterikoa'] = line[6];
   }
   if (pose.ima > 0.01) {
-    const a = aortaAt(-8.45);
-    const line = L([add(a, [0.03, 0, 0.1]), [0.25, -8.65, -0.62], [0.5, -9.0, -0.52], [0.7, -9.4, -0.48]], 12);
+    const line = GUT_ROUTES.ima;
     vessel('ima', 'beheko-arteria-mesenterikoa', grown(line, pose.ima), TC.ima, 0.05);
     pts['beheko-arteria-mesenterikoa'] = line[5];
   }
@@ -322,25 +335,34 @@ export function trunkModel(pose: TrunkPose, o: TrunkOpts = {}): TrunkModel {
     if (pose.cerv > 0.01) {
       const lv = between(LEVELS.cerv);
       const chain: V3[] = [];
+      // The temporary cervical roots share one dorsal aortic line on each
+      // side. It recedes with them, leaving only the subclavian connection.
+      const roots = lv.map(y => X(s, [0.6, y + 0.05, -0.2]));
+      vessel(`cerv-axis${n}`, 'aorta-dortsalak', roots, TC.aorta, 0.069, pose.cerv * (1 - pose.cervLoss), { quiet: true });
       lv.forEach((y, i) => {
-        const root = X(s, [0.6, y + 0.05, -0.2]);
+        const root = roots[i];
         const end = X(s, [0.55, y, -1.3]);
         chain.push(end);
         const line = L([root, X(s, [0.62, y + 0.02, -0.75]), end], 8);
-        vessel(`cerv${i}${n}`, 'segmentu-arteko-arteriak', grown(line, pose.cerv), TC.interseg, goingRadius(0.035, pose.cervLoss), 1 - clamp01((pose.cervLoss - 0.75) * 4), { groups: ['lepoko-segmentu-arteko-arteriak'] });
+        // Once joined, the aortic ends narrow and withdraw towards the chain.
+        const loss = clamp01(pose.cervLoss);
+        const branch = loss > 0 ? grown([...line].reverse(), 1 - loss).reverse() : grown(line, pose.cerv);
+        vessel(`cerv${i}${n}`, 'segmentu-arteko-arteriak', branch, TC.interseg, u => 0.038 * (1 - loss * (0.95 - 0.55 * u)), 1 - clamp01((loss - 0.75) * 4), { groups: ['lepoko-segmentu-arteko-arteriak'] });
         ghostOf(`cerv${i}${n}`, line, 0.035, pose.cervLoss);
       });
       if (pose.anast > 0.01) {
         // The chain (ascending from the subclavian): the vertebral artery.
-        const from = s < 0 ? ([-1.5, 0.36, 0.0] as V3) : ([1.2, 0.05, -0.12] as V3);
-        const line = L([from, X(s, [0.8, 0.55, -0.9]), ...[...chain].reverse(), X(s, [0.4, 3.75, -1.3]), X(s, [0.1, 4.2, -1.15])], 30);
-        vessel(`vert${n}`, 'orno-arteria', grown(line, pose.anast), TC.vertebral, 0.045, 1, { groups: ['luzetarako-anastomosiak'] });
+        const from = s < 0 ? ([-1.5, 0.36, 0.0] as V3) : ([1.25, 0.08, -0.12] as V3);
+        const line = L([from, X(s, [0.8, 0.55, -0.9]), ...[...chain].reverse(), X(s, [0.4, 3.75, -1.3]), X(s, [0.1, 4.2, -1.15])], 37);
+        // Four samples per span place every junction exactly on its branch.
+        const joined = grown(line, pose.anast);
+        vessel(`vert${n}`, 'orno-arteria', joined, TC.vertebral, u => 0.047 + 0.012 * Math.exp(-14 * u), 1, { groups: ['luzetarako-anastomosiak'] });
         if (s > 0) {
-          pts['orno-arteria'] = line[14];
-          pts['luzetarako-anastomosiak'] = line[18];
+          pts['orno-arteria'] = joined[Math.min(14, joined.length - 1)];
+          pts['luzetarako-anastomosiak'] = joined[Math.min(18, joined.length - 1)];
         }
       }
-      if (s > 0) pts['lepoko-segmentu-arteko-arteriak'] = X(s, [0.62, between(LEVELS.cerv)[3], -0.75]);
+      if (s > 0) pts['lepoko-segmentu-arteko-arteriak'] = mix3(X(s, [0.62, lv[3], -0.75]), chain[3], pose.cervLoss);
     }
     if (pose.thor > 0.01)
       between(LEVELS.thor).forEach((y, i) => {

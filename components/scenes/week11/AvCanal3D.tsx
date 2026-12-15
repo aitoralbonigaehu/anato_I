@@ -1,6 +1,6 @@
 'use client';
 
-import { Note, seg, type SceneProps } from '@/components/kit';
+import { Note, seg, useScene, type SceneProps } from '@/components/kit';
 import type { Camera3, V3 } from '@/lib/three-d/math';
 import type { Item3 } from '@/lib/three-d/scene';
 import { DIRS, DirArrows, ModelView, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
@@ -95,7 +95,7 @@ export function Canal3D({ t }: SceneProps) {
     for (const it of h.items) if (!it.stream) items.push({ ...it, key: `h-${it.key}`, matrix: HEART_M, show: (it.show ?? 1) * heartShow });
     for (const [id, p] of Object.entries(h.pts)) pts[`h:${id}`] = up(p);
   }
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(-62, 16, 10, [0, 0.05, -0.75])],
     [0.02, CAM.overview],
     [P6[1], CAM.floor],
@@ -232,7 +232,7 @@ export function Valves3D({ t }: SceneProps) {
   const s: CanalState = { ...CN0, flatten: 1, shift: 1, cushions: 1, fuse: 1, ...valveStage(t) };
   // Fewer cells while the chordae are compared.
   const model = canalModel(s, { phase: t, show: 1 - 0.75 * vis(t, P7[5] + 0.01) });
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, CAM.rim],
     [0.02, CAM.valves],
     [P7[1] + 0.06, orbit(-14, 4, 5, [0, -0.45, -0.6])],

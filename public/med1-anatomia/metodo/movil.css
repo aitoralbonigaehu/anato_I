@@ -1,0 +1,105 @@
+/* (30/11/2026) La app en el móvil (iPhone, 375–430 px). Todo va dentro de @media (max-width: 640px):
+   en el ordenador no cambia nada. Se carga después de estudio.css en todas las asignaturas.
+   - Cabecera en dos filas (antes cuatro, ~190 px): logo + asignaturas (se deslizan) + Vista global arriba; herramientas abajo.
+     Antes la barra de asignaturas de 4.º se salía de la pantalla y toda la página quedaba más ancha que el móvil.
+   - Temas en una tira que se desliza (antes 4–6 filas de botones antes de llegar al tema); movil.js centra el tema abierto.
+   - Bloque del tema con el anillo pequeño al lado del título; aviso del búho y portada más compactos. */
+
+@media (max-width: 640px) {
+  /* ---------- Cabecera ---------- */
+  .top { flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 8px; padding: 10px 12px; }
+  .top > .brand { order: 0; flex: none; }
+  .top > .brand > span:not(.brand-dot) { display: none; }
+  .top .brand-dot { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+  .top .subjects {
+    order: 1; flex: 1 1 0; min-width: 0; margin: 0; gap: 2px; padding: 3px;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  .top .subjects::-webkit-scrollbar { display: none; }
+  .top .subjects a { flex: none; padding: 7px 10px; font-size: 13.5px; scroll-snap-align: center; }
+  .top .subjects .pato { flex: none; }
+  .top .subjects .pato a { padding: 5px 9px; }
+  /* Sombra en el borde que tiene más asignaturas escondidas (movil.js pone las clases) */
+  .top .subjects.mas-dcha { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .top .subjects.mas-izda { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px); mask-image: linear-gradient(90deg, transparent, #000 30px); }
+  .top .subjects.mas-izda.mas-dcha { -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
+  .top > .gv-btn { order: 2; flex: none; width: 40px; height: 40px; padding: 0; justify-content: center; margin: 0; }
+  .top > .gv-btn .gv-btn-txt { display: none; }
+  /* Segunda fila: todas las herramientas a lo ancho, sin que se esconda la cuenta */
+  .top .top-right { order: 3; flex: 1 0 100%; min-width: 0; margin: 0; justify-content: space-between; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+  .top .top-right > * { flex-shrink: 0; }
+  .top .top-right > .tool { min-height: 38px; }
+  .top .top-right > .tool.dk-btn.dk-btn { padding: 6px 11px; }
+  .top .top-right > .nv-hdr, .top .top-right > .sug-btn { padding: 6px 9px; }
+  .top .top-right > .casa-hdr { padding: 5px 9px 5px 8px; gap: 5px; }
+  .top .hdr-today { gap: 0; padding: 3px; }
+  .top .hdr-today .hdr-pill { padding: 5px 8px; gap: 4px; }
+  .top .hdr-today .hdr-lbl { display: none; }
+
+  /* ---------- Barra de temas: una tira que se desliza ---------- */
+  .tema-bar.tp3 {
+    flex-wrap: nowrap; align-items: stretch; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain;
+    margin-left: -16px; margin-right: -16px; padding: 10px 16px 8px; scroll-padding: 0 16px;
+    scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  .tema-bar.tp3::-webkit-scrollbar { display: none; }
+  .tema-bar.tp3 > * { flex: none; }
+  .tp3-cell { min-width: 44px; min-height: 46px; scroll-snap-align: center; }
+  .tp3-cell b span { max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  .tp3-cell.tp2-all b span { display: none; }
+  .tp3-cell.tp2-all { padding: 8px 13px; }
+  .tema-bar.tp3 .tp3-pz-h { white-space: nowrap; flex-wrap: nowrap; }
+  .tema-bar.tp3 .tp3-pz-h > span { display: none; }
+  .tema-bar.tp3 .tp3-ex { align-self: stretch; }
+  /* Prácticas y bloques (parcial, etc.) siguen en la misma tira */
+  .tp3-practicas { flex: none; flex-wrap: nowrap; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--line); }
+  .tp3-pz { flex: none; flex-wrap: nowrap; min-width: 0; align-items: stretch; }
+  .tema-bar.tp3.mas-dcha { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .tema-bar.tp3.mas-izda { -webkit-mask-image: linear-gradient(90deg, transparent 4px, #000 36px); mask-image: linear-gradient(90deg, transparent 4px, #000 36px); }
+  .tema-bar.tp3.mas-izda.mas-dcha { -webkit-mask-image: linear-gradient(90deg, transparent 4px, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent 4px, #000 36px, #000 calc(100% - 36px), transparent); }
+
+  /* ---------- Bloque grande del tema: anillo pequeño al lado del título ---------- */
+  .hero.hero-tema { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 12px; padding: 20px 18px 18px; border-radius: 22px; }
+  .hero-tema .ht-main { grid-column: 1; grid-row: 1; }
+  .hero-tema .ht-ring { grid-column: 2; grid-row: 1; align-self: start; width: 80px; height: 80px; }
+  .hero-tema .ht-ring::before { inset: 7px; }
+  .hero-tema .ht-ring b { font-size: 21px; }
+  .hero-tema .ht-ring small { display: block; max-width: 62px; margin-top: 2px; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; }
+  .hero-tema .ht-stats { grid-column: 1 / -1; gap: 8px; }
+  .hero-tema .hs small { display: block; margin-top: 4px; line-height: 1.25; }
+  .hero-tema h1 { font-size: clamp(23px, 6.6vw, 28px); line-height: 1.1; margin: 6px 0 8px; overflow-wrap: anywhere; hyphens: auto; }
+  .hero-tema p { font-size: 15px; line-height: 1.45; margin: 0; }
+
+  /* ---------- Diapositivas: más ancho para el texto y las fotos ---------- */
+  body.present main { padding-left: 8px; padding-right: 8px; }
+  body.present .slide { padding: 20px 15px; border-radius: 20px; }
+  body.present .nav-row { margin-left: -8px; margin-right: -8px; }
+
+  /* ---------- Simulacro: la barra de arriba no se queda vacía (solo con la ×) al elegir dificultad ---------- */
+  .sim-top > .sim-kick:last-child { display: inline; white-space: normal; }
+
+  /* ---------- «¿Qué estudiamos hoy?»: título a la medida del móvil ---------- */
+  .subjects-hero { gap: 8px 12px; }
+  .subjects-hero h1 { font-size: clamp(30px, 9vw, 36px); line-height: 1.05; margin: 6px 0 8px; }
+  .subjects-hero p { font-size: 15px; line-height: 1.5; }
+
+  /* ---------- Aviso del búho («¡Chocolate con churros listo!»): más bajo ---------- */
+  .nav-hola { gap: 12px; padding: 8px 14px 8px 8px; margin-bottom: 12px; border-radius: 16px; }
+  .nav-hola img { width: 58px; }
+  .nav-hola b { font-size: 16px; line-height: 1.25; }
+  .nav-hola div { line-height: 1.35; }
+  .nav-hola span { display: block; margin-top: 2px; font-size: 13.5px; }
+}
+
+/* iPhone SE / mini (375 px): un poco más juntas las herramientas, para que la cuenta no quede cortada */
+@media (max-width: 389px) {
+  .top .top-right > .tool.dk-btn.dk-btn { padding: 6px 9px; }
+  .top .top-right > .nv-hdr, .top .top-right > .sug-btn { padding: 6px 7px; }
+  .top .top-right > .casa-hdr { padding: 5px 7px 5px 6px; gap: 4px; }
+  .top .hdr-today .hdr-pill { padding: 5px 6px; gap: 3px; }
+}
+
+/* Pistas de teclado: en el móvil no hay teclado físico */
+@media (max-width: 640px) and (hover: none) and (pointer: coarse) {
+  p.hint.mv-no { display: none; }
+}

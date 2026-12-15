@@ -163,7 +163,7 @@ export const structures9: StructureDef[] = [
     aka: ['Atzeko pareta', 'Pareta dortsala'],
     category: 'mesodermoa',
     color: '#f0857a',
-    definition: 'Somita epitelialaren pareta dortsala (azaleko ektodermoaren azpian). Erdiko zelulek dermatoma osatzen dute; ertzetako zelulak zelula muskularren aintzindariak dira.',
+    definition: 'Somita epitelialaren pareta dortsala (azaleko ektodermoaren azpian). Alde dortsalean dermomiotoma eratzen da. Hortik dermatoma eta ertzetako muskulu-zelulen aitzindariak bereizten dira.',
     fate: 'Dermatoma (erdikoak) eta miotoma (ertzetakoak).',
     related: ['dermatoma', 'muskulu-zelula-atze-erdialdekoak', 'aurre-alboko-muskulu-zelulak', 'miotoma'],
   },

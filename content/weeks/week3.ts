@@ -5,7 +5,9 @@ import { GastrulationCells } from '@/components/scenes/week3/GastrulationCells';
 import { MesodermBothSagittal, MesodermBothTransverse, MesodermDorsal, MesodermSagittal, MesodermTransverse } from '@/components/scenes/week3/MesodermSpread';
 import { NotochordSagittal, NotochordTransverse } from '@/components/scenes/week3/Notochord';
 import { NB, NotochordCells } from '@/components/scenes/week3/NotochordCells';
+import { Notochord3D } from '@/components/scenes/week3/Notochord3D';
 import { Stage1Disc, Stage1Sagittal } from '@/components/scenes/week3/Stage1';
+import { Gastrulation3D } from '@/components/scenes/week3/Disc3D';
 import { quizB, stagesB, structuresB } from './week3b';
 
 const FILE = '3. Enbriologia_Garapenaren hirugarren astea .pdf';
@@ -316,6 +318,14 @@ const stagesA: StageDef[] = [
     source: { file: FILE, section: '1. Hiru orriko ernetze diskoaren eraketa (15-16 egunak)' },
     views: [
       {
+        id: '3d',
+        label: '3D eredua',
+        plane: 'xehetasuna',
+        description: 'Ernetze diskoa 3Dn, amniosa ertzean moztuta eta lerro primitiboaren mailan zeharka moztuta (apunteetako irudia bezala): goitik lerroa, ildoa eta nodoa; mozketan zelulak banan-banan sartzen, endodermoa eta mesodermoa sortuz. Arrastatu biratzeko.',
+        scene: Gastrulation3D,
+        travel: false,
+      },
+      {
         id: 'biak',
         label: 'Goitik + zeharka',
         plane: 'xehetasuna',
@@ -353,7 +363,6 @@ const stagesA: StageDef[] = [
     beats: [
       {
         at: 0, notes: ['w3/1/p3/s2'],
-        view: 'zeharkakoa',
         recall: ['epiblastoa', 'hipoblastoa'],
         idea: 'Abiapuntua: bi orriko diskoa, epiblastoa eta hipoblastoa.',
         text: 'Goian epiblastoa (urdina, zelula luzeak); behean hipoblastoa (zelula kubiko txikiak). Epiblastoaren gainean amnios barrunbea dago, hipoblastoaren azpian bitelo zakua.',
@@ -362,7 +371,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.08, notes: ['w3/1/p5/s2'],
-        view: 'biak',
         idea: 'Erdiko lerroan epiblastoa loditzen da: lerro primitiboa.',
         text: 'Goitik begiratuta, epiblastoko zelulak erdiko lerroan metatzen dira, diskoaren alde kaudalean. Loditze luzanga hori lerro primitiboa da. Kraneala goian dago; kaudala, behean.',
         key: 'Lerro primitiboa: epiblastoaren loditzea, alde kaudalean.',
@@ -371,7 +379,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.16, notes: ['w3/1/p5/s2', 'w3/1/p6/s1'],
-        view: 'biak',
         idea: 'Lerroaren erdia sakondu egiten da: ildo primitiboa.',
         key: 'Lerroa = loditzea; ildoa = sarrera izango den sakonunea.',
         recall: ['lerro-primitiboa'],
@@ -380,7 +387,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.23, notes: ['w3/1/p5/s4-s5'],
-        view: 'biak',
         idea: 'Lerroaren mutur kranealean: nodo primitiboa eta, haren erdian, hobitxo primitiboa.',
         text: 'Hurbilduta, lerroaren mutur kranealeko goragunea ikusten da: nodo primitiboa (Hensen-en nodoa). Haren erdiko sakonunea hobitxo primitiboa da. Biak goitik ikusten dituzu hemen.',
         key: 'Nodoa lerroaren mutur kranealean; hobitxoa nodoaren erdian.',
@@ -389,16 +395,14 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.31, notes: ['w3/1/p5/s6'],
-        view: 'biak',
         idea: 'Epiblastoko zelulak ildorantz hurbiltzen dira.',
-        text: 'Epiblastoa ugaltzen da eta zelulak alboetatik erdiko lerrorantz lerratzen dira. Ildora iristen direnek botila-itxura hartzen dute: goiko muturra estutu eta gorputza behera doa. Zuriz inguratutako zelulen arrastoak jatorria eta helmuga lotzen ditu.',
+        text: 'Epiblastoa ugaltzen da eta zelulak alboetatik erdiko lerrorantz lerratzen dira. Ildora iristen direnek botila-itxura hartzen dute: goiko muturra estutu eta gorputza behera doa. Jarraitu puntu zuridun zelulei jatorritik helmugaraino.',
         key: 'Jatorria: epiblastoa. Sarrera: ildo primitiboa.',
         recall: ['ildo-primitiboa'],
         focus: ['epiblastoa', 'ildo-primitiboa'],
       },
       {
         at: 0.41, notes: ['w3/1/p6/s1'],
-        view: 'biak',
         idea: 'Zelula hauek ildoaren hondotik beherantz sartzen dira: inbaginazioa.',
         text: 'Ildoaren hondoan, zelula bakoitza epiblastotik askatzen da (lotura hausten da) eta azpira jaisten da, bi geruzen arteko espaziora. Hau da inbaginazioa: zelula ez da desagertzen, lekuz aldatzen da.',
         key: 'Sartzen den zelula oro epiblastokoa da.',
@@ -407,7 +411,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.5, notes: ['w3/1/p8/s1'],
-        view: 'biak',
         idea: 'Lehen zelulek hipoblastoa ordezkatzen dute: endodermo definitiboa.',
         text: 'Lehen taldea (horia) hipoblastoaren mailaraino jaisten da eta erdian txertatzen da. Zelula berri bakoitzak hipoblastoko zelulak alboetara bultzatzen ditu, eta endodermoa erditik kanpora hazten da.',
         key: 'Lehenengo sartzen direnak → hipoblastoa ordezkatu → endodermo definitiboa.',
@@ -428,7 +431,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.64, notes: ['w3/1/p9/s1', 'w3/1/p14/s1'],
-        view: 'biak',
         idea: 'Hurrengo zelulak bi geruzen artean geratzen dira: mesodermo intraenbrionarioa.',
         text: 'Bigarren taldea (gorria) ere ildotik sartzen da, baina ez da behera iristen: epiblastoaren eta endodermoaren artean geratzen da eta alboetara zabaltzen da, zelula izartsu (mesenkima) gisa.',
         key: 'Hurrengoak → bi geruzen artean → mesodermo intraenbrionarioa.',
@@ -449,9 +451,8 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.78, notes: ['w3/1/p10/s1'],
-        view: 'biak',
         idea: 'Azalean geratzen diren epiblastoko zelulek ektodermoa eratuko dute.',
-        text: 'Inbaginatzen ez diren zelulak goiko aldean geratzen dira. Haiek ere erdirantz mugitu dira (ikus arrastoa), baina ez dira sartu: geruza horri orain ektodermoa deritzo.',
+        text: 'Erdialdera hurbildu arren, zelula hauek ez dira inbaginatu. Begiratu ildoaren bi alboetako goiko ilara urdinari. Azalean geratu den geruza hori ektodermoa da.',
         more: 'Ektodermotik nerbio-sistema (plaka neurala → hodi neurala, gandor neurala) eta azaleko ektodermoa (epidermisa) sortuko dira 4. astean.',
         key: 'Inbaginatu gabe epiblastoan geratzen direnak → ektodermoa.',
         recall: ['epiblastoa'],
@@ -459,7 +460,6 @@ const stagesA: StageDef[] = [
       },
       {
         at: 0.88, notes: ['w3/1/p12/s1-s2'],
-        view: 'zeharkakoa',
         idea: 'Hiru geruza, jatorri bakarra: epiblastoa.',
         text: 'Goitik behera: ektodermoa (urdina), mesodermo intraenbrionarioa (gorria) eta endodermoa (horia). Hipoblastoa alboetara baztertu da. Diskoaren alde kaudalean gastrulazioak 4. astearen bukaerara arte jarraitzen du.',
         key: 'Epiblastoa → lehenak endodermo, hurrengoak mesodermo, geratzen direnak ektodermo.',
@@ -596,6 +596,14 @@ const stagesA: StageDef[] = [
     source: { file: FILE, section: '2. Notokordaren eraketa' },
     views: [
       {
+        id: '3d',
+        label: '3D eredua',
+        plane: 'sagitala',
+        description: 'Jarraitu nukleo horiari ebaki sagitaletik (A) zeharkakora (B). Biratu irudia plaka nola askatzen den ikusteko.',
+        scene: Notochord3D,
+        travel: false,
+      },
+      {
         id: 'zelulak',
         label: 'Zelulen bidaia',
         plane: 'sagitala',
@@ -640,7 +648,7 @@ const stagesA: StageDef[] = [
         at: NB.reach, notes: ['w3/2/p5/s3', 'w3/2/p7/s1-s2'],
         idea: 'Zutabea plaka prekordaleraino luzatzen da.',
         text: 'Zelula prenotokordalak plaka prekordalera iristean gelditzen dira (mintz bukofaringeoaren atzean). B mozketan, zutabearen muturra marra etena igarotzean agertu dira zelulak erdian.',
-        more: 'Liburu batzuek (Moore) zelula-zutabe honi «notokorda-prozesua» deitzen diote. Apunteek zuzenean zelula prenotokordalez hitz egiten dute; gauza bera da.',
+        more: 'Jarraitu zelula prenotokordalei erdiko marran zehar. Ektodermoaren eta endodermoaren artetik lamina prekordaleraino iristen dira.',
         focus: ['zelula-prenotokordalak', 'plaka-prekordala'],
       },
       {
@@ -668,9 +676,9 @@ const stagesA: StageDef[] = [
       },
       {
         at: NB.rod, notes: ['w3/2/p8/s2'],
-        idea: 'Plakako zelulak ugaldu, tolestu eta endodermotik askatzen dira: notokorda definitiboa.',
-        text: 'Zelula berriak agertzen dira eta plaka bera kiribiltzen da, zilindro trinko bat osatu arte. Zilindro hori endodermotik bereizi eta mesodermoaren mailara igotzen da.',
-        more: 'Apunteek «ugaldu eta askatu» diote. Plaka «tolesten» dela Moore-ren deskribapena da; irudian bi ideiak batera ikusten dira.',
+        idea: 'Plakako zelulak ugaldu eta endodermotik askatzean notokorda eratzen da.',
+        text: 'Zelula prenotokordalak endodermoko zelulen artean tartekatuta zeuden. Orain ugaldu eta geruza horretatik askatzen dira. Begiratu non geratzen den notokorda ektodermoarekiko eta endodermoarekiko.',
+        more: 'Jarraitu zelula berari zeharkako ebakian. Hasieran endodermoko zelulak ditu bi alboetan. Askatu ondoren notokordaren parte da.',
         focus: ['notokorda'],
         ask: {
           q: 'Zer ordena da zuzena?',

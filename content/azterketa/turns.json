@@ -1,0 +1,178 @@
+[
+  {
+    "topic": 1,
+    "pattern": "6. egunean zein mintz falta den galdetu izan dute. Aldaera honek 3. egunean bere horretan dirauen ezaugarria bilatzen du.",
+    "question": "Zigotoa 16 blastomero inguruko morula bihurtzean, zer gertatzen zaio multzoaren tamainari?",
+    "answer": "Ia berdin mantentzen da.",
+    "why": "Zatiketa mitotiko bakoitzean blastomero gehiago sortzen dira, baina bakoitza txikiagoa da. Morulak mintz peluzidoaren barruan jarraitzen du.",
+    "anchors": ["w1/4.3/p3","w1/4.4/p3"]
+  },
+  {
+    "topic": 2,
+    "pattern": "Bigarren astean falta den egitura galdetu izan dute. Hemen aste horretan bertan sortzen diren bi barrunbe bereizi behar dira.",
+    "question": "Zer barrunbe sortzen da enbrioiz kanpoko mesodermoaren hutsuneak elkartzean?",
+    "answer": "Korion-barrunbea edo enbrioiz kanpoko zeloma.",
+    "why": "Amnios-barrunbea epiblastoko zelulen artean agertzen da lehenago. Korion-barrunbeak, berriz, amniosa eta bitelo-zakua inguratzen ditu finkapen-pedikulua dagoen tokian izan ezik.",
+    "anchors": ["w2/1/p14","w2/3/p7"]
+  },
+  {
+    "topic": 3,
+    "pattern": "Mesodermoaren jatorria galdetu izan dute. Hemen geruza hori falta den bi tokiak dira gakoa.",
+    "question": "Zein bi mintzetan daude ektodermoa eta endodermoa zuzenean elkarren kontra?",
+    "answer": "Mintz bukofaringeoan eta kloaka-mintzean.",
+    "why": "Zelula mesodermikoak bi geruzen artean hedatzen dira, baina ez dira sartzen alde zefalikoko mintz bukofaringeoan eta alde kaudaleko kloaka-mintzean.",
+    "anchors": ["w3/1/p9","w3/1/p16"]
+  },
+  {
+    "topic": 4,
+    "pattern": "Tolespenaren kausa galdetu izan dute. Hemen somiten hazkundetik bihotzeko ondoriora doa galdera.",
+    "question": "Zein tolespenek ahalbidetzen du eskuineko eta ezkerreko endokardio-hodiak hodi bakar bihurtzea?",
+    "answer": "Zeharkako tolespenak.",
+    "why": "Somitak haztean alboko ertzak erdiko lerrorantz hurbiltzen dira eta bi hodiak fusionatzen dira. Tolespen zefalokaudalak, berriz, eremu kardiogenikoa toraxerantz eramaten du.",
+    "anchors": ["w4/1/p4","w10/1/p9","w10/1/p10"]
+  },
+  {
+    "topic": 5,
+    "pattern": "Adarren hasikinak noiz agertzen diren galdetu izan dute. Aldaera honek hurrengo bi aldaketen ordena aztertzen du.",
+    "question": "Zer agertzen da lehenago, esku-plaka ala besoa eta besaurrea bereizten dituen bigarren ertzadura?",
+    "answer": "Esku-plaka agertzen da lehenago.",
+    "why": "Lehen ertzadurak bi zati mugatzen ditu eta zati distala lautu egiten da. Bigarren ertzadurarekin, 48. egun inguruan, hiru segmentuak bereizten dira.",
+    "anchors": ["w5/1/p15","w5/1/p18"]
+  },
+  {
+    "topic": 6,
+    "pattern": "5. hilabetean karena-mugak dituen geruzak galdetu izan dituzte. Hemen argaltze hori zein biloxkatan gertatzen den aztertzen da.",
+    "question": "Aingurazko biloxken pareta ere bi geruzara murrizten al da biloxka askeena bezala?",
+    "answer": "Ez. Argaltze hori biloxka askeetan gertatzen da.",
+    "why": "Truke-eremuan zitotrofoblastoa eta tarteko ehun konektiboa mehetu eta desagertzen dira. Kapilar-endotelioak eta sinzitiotrofoblastoak osatzen dute muga mehea.",
+    "anchors": ["w6/1.4/p4","w6/1.4/p5"]
+  },
+  {
+    "topic": 7,
+    "pattern": "Zelomaren kokapenari buruzko galdera bakarra dago jasota. Lotutako aldaera honek diafragmaren bi muskulu-zatiren jatorria bereizten du.",
+    "question": "Zein somitatik dator diafragmaren kanpoko muskulu-eraztuna?",
+    "answer": "Beheko sei somita torazikoetatik.",
+    "why": "Gorputz-paretako mesodermo paraxialak ekarpen periferikoa egiten du. Gerrialdeko muskulu-zatia aurreko hestearen inguruko mesenkimatik dator.",
+    "anchors": ["w7/3.1/p5","w7/3.1/p6"]
+  },
+  {
+    "topic": 8,
+    "pattern": "Esfenoidearen hegoen eta tenporalaren jatorriak errepikatu dira. Hemen alboko kartilagoetatik erdiko plakara igarotzen da galdera.",
+    "question": "Zein hezurren gorputza sortzen da hipofisi-kartilagoen aurreko trenkadatxoetatik?",
+    "answer": "Etmoidearen gorputza.",
+    "why": "Atzetik aurrera, kartilago parakordalak okzipitalaren oinaldeari dagozkio, hipofisi-kartilagoak esfenoidearen gorputzari eta azken trenkadatxoak etmoideari.",
+    "anchors": ["w8/3.1.2/p5","w8/3.1.2/p6"]
+  },
+  {
+    "topic": 9,
+    "pattern": "Sei finaletan ez dugu galdera zuzenik aurkitu. 25–26ko bigarren kontrolean muskuluen jatorria galdetu zuten. Hemen inerbazioa aldatzen da.",
+    "question": "Bizkarreko muskulu sakonak eta besoko muskuluak nerbio espinalen adar berberek inerbatzen al dituzte?",
+    "answer": "Ez. Bizkarreko sakonak atzeko adarrek inerbatzen dituzte eta besokoak aurrekoek.",
+    "why": "Bizkarreko muskulu sakona epaxiala da eta besokoa hipaxiala. Bi adarrek zuntz motorrak eramaten dituzte.",
+    "anchors": ["w9/2.2.2/p23","w9/2.2.2/p24"]
+  },
+  {
+    "topic": 10,
+    "pattern": "Zain-sinuaren eratorriak galdetu izan dituzte. Hemen bi zainetatik abiatuta jatorri komuna aurkitu behar da.",
+    "question": "Zein egituratatik datoz sinu koronarioa eta ezkerreko aurikularen zain laprana?",
+    "answer": "Zain-sinuaren ezkerreko adarretik.",
+    "why": "Zain laprana sinu koronarioan irekitzen da. Zain-sinuaren eskuineko adarra, berriz, eskuineko aurikularen atzeko pareta leunean txertatzen da.",
+    "anchors": ["w10/3.4/p7","w10/3.4/p13"]
+  },
+  {
+    "topic": 11,
+    "pattern": "Jaiotzako itxiera galdetu dute. Hemen enbrioian aurikulen arteko pasabidea nola mantentzen den da gakoa.",
+    "question": "Zein irekidura agertzen da ostium primuma guztiz itxi aurretik, eta non?",
+    "answer": "Ostium secunduma, septum primumaren goiko aldean.",
+    "why": "Endokardio-kuxinek azpiko pasabidea ixten duten bitartean, goikoak odola eskuineko aurikulatik ezkerrera igarotzea ahalbidetzen du. Zulo obala beste trenkadan dago.",
+    "anchors": ["w11/2.1/p4","w11/2.2/p4"]
+  },
+  {
+    "topic": 12,
+    "pattern": "Nerbio laringeo atzekari bakoitzak zein arteria inguratzen duen galdetu izan dute. Hemen bi subklabioen jatorria alderatzen da.",
+    "question": "Ezkerreko subklabioaren hasiera ere IV. arteria-arkutik dator?",
+    "answer": "Ez. Ezkerreko zazpigarren segmentuarteko arteriatik dator.",
+    "why": "Eskuineko IV. arkuak eskuineko subklabioaren hasiera ematen du. Ezkerreko IV. arkuak aortaren makoan parte hartzen du, ezkerreko karotida komunaren eta subklabioaren artean.",
+    "anchors": ["w12/2.3.2/p9","w12/2.3.2/p10","w12/2.4/p13"]
+  },
+  {
+    "topic": 13,
+    "pattern": "Eskuineko kardinal azpiko zainaren eratorria galdetu izan dute. Hemen beste zain pare baten arteko lotura aztertzen da.",
+    "question": "Zer sortzen da eskuineko eta ezkerreko zain sakrokardinalen arteko anastomositik?",
+    "answer": "Ezkerreko zain iliako primitiboa.",
+    "why": "Eskuineko zain sakrokardinalaren zati distalak eskuineko zain iliako primitiboa ematen du. Hurbileko zatia beheko kabaren segmentu sakrokardinalean sartzen da.",
+    "anchors": ["w13/3.1/p9","w13/3.1/p10","w13/3.1/p11"]
+  },
+  {
+    "topic": 14,
+    "pattern": "Aurreko eta atzeko mesogastrioen eratorriak galdetu izan dituzte. Hemen aurreko eta atzeko hasikinak arearenak dira.",
+    "question": "Arearen gakoa eta buztana hasikin beretik datoz?",
+    "answer": "Ez. Gakoa aurreko hasikinetik dator eta buztana atzekotik.",
+    "why": "Duodenoa eskuinerantz biratzean bi hasikinak elkartzen dira. Aurrekoak buruaren behealdea eta gakoa ematen ditu, eta atzekoak buruaren goialdea, gorputza eta buztana.",
+    "anchors": ["w14/3.6/p7","w14/3.6/p8","w14/3.6/p9","w14/3.6/p10"]
+  },
+  {
+    "topic": 15,
+    "pattern": "Metanefrosaren jatorria galdetu izan dute. Aldaera honek urrats bat lehenago kokatzen du gernu-sistemaren aitzindaria.",
+    "question": "Gandor urogenitala bitan banatzean, zein aldean dago mesonefrosa emango duen gandorra?",
+    "answer": "Alboko aldean, gernu-gandorrean.",
+    "why": "Hasierako gandor bakarretik alboko gernu-gandorra eta barnealdeko gonada-gandorra bereizten dira. Mesonefrosa gernu-gandorrean garatzen da.",
+    "anchors": ["w15/1.2/p7","w15/1.2/p8","w15/1.2/p9"]
+  },
+  {
+    "topic": 16,
+    "pattern": "Wolffen eta Müllerren hodien eratorriak galdetu izan dituzte. Hemen umetokiko geruzek jatorri bera duten aztertzen da.",
+    "question": "Umetokiaren zein geruza dator Müllerren hodietatik, endometrioa ala miometrioa?",
+    "answer": "Endometrioa.",
+    "why": "Bi hodi paramesonefrikoak fusionatzean umetokiaren barruko estaldura eratzen da. Miometrioa eta perimetrioa hodien inguruko mesenkimatik datoz.",
+    "anchors": ["w16/3.4/p5","w16/3.4/p6"]
+  },
+  {
+    "topic": 17,
+    "pattern": "II. arkuaren nerbioa errepikatu da. Hemen hioidearen bi zatitatik abiatuta II. eta III. arkuak bereizten dira.",
+    "question": "Hioidearen zein adar sortzen dira estribuaren faringe-arku beretik, txikiak ala handiak?",
+    "answer": "Adar txikiak, II. arkutik.",
+    "why": "Hioidearen adar txikiak eta gorputzaren goiko erdia II. arkutik sortzen dira. Adar handiak eta gorputzaren beheko erdia III. arkutik datoz.",
+    "anchors": ["w17/2.3.1/p3","w17/2.4.1/p3"]
+  },
+  {
+    "topic": 18,
+    "pattern": "Mihi-gorputzaren ukimena eta dastamena bereiztea eskatu izan dute. Hemen bi funtzioak nerbio berak daramatzan eremua bilatzen da.",
+    "question": "Mihiaren atzeko herenean, epiglotisaren aurretik, zein nerbiok daramatza sentsibilitate orokorra eta dastamena?",
+    "answer": "IX. nerbio glosofaringeoak.",
+    "why": "Aurreko bi herenetan V3 adarrak eta VII. nerbioak banatzen dituzte bi funtzioak. Epiglotisaren inguruan biak nerbio bagoaren goiko laringe-adarrari dagozkio.",
+    "anchors": ["w18/2.2/p5","w18/2.2/p7","w18/2.2/p9","w18/2.2/p10","w18/2.2/p11","w18/2.2/p12"]
+  },
+  {
+    "topic": 19,
+    "pattern": "Bagoaren osagai parasinpatikoa galdetu izan dute. Hemen nerbio horren inerbazioa hesteko zein puntutan amaitzen den galdetzen da.",
+    "question": "Zeharkako kolonaren azken herenak nondik jasotzen du inerbazio parasinpatikoa?",
+    "answer": "S2–S4 segmentuetatik.",
+    "why": "Nerbio bagoa bitarteko hestearen eratorrietaraino iristen da, zeharkako kolonaren lehen bi herenak barne. Azken herena atzeko hestearen eratorria da.",
+    "anchors": ["w20/3.2/p4","w14/4.4/p9"]
+  },
+  {
+    "topic": 20,
+    "pattern": "Garuntxoaren xixkua galdetu izan dute. Hemen xixku bereko bi egiturak IV. bentrikuluarekiko kokapenaren arabera bereizten dira.",
+    "question": "Metentzefaloaren mailan, zer dago IV. bentrikuluaren zoruaren aldean eta zer sabaiaren aldean?",
+    "answer": "Zoruan zubia eta sabaiaren aldean garuntxoa.",
+    "why": "Biak metentzefaloaren eratorriak dira. Zubiaren mailan sabai-plaka zabaldu ahala, eremu sentsitiboak alboetara mugitzen dira eta motorrak erdialdean geratzen dira.",
+    "anchors": ["w19/7/p6","w20/2.1.2/p3"]
+  },
+  {
+    "topic": 21,
+    "pattern": "Koklea-hodiaren jatorria galdetu izan dute. Hemen hodiaren bi mintzetatik zeinek eusten dion Cortiren organoari bereizi behar da.",
+    "question": "Zein arrapala dago Cortiren organoari eusten dion mintzaren beste aldean?",
+    "answer": "Tinpano-arrapala.",
+    "why": "Cortiren organoa oinaldeko mintzaren gainean dago. Mintz horrek koklea-hodia eta tinpano-arrapala bereizten ditu, eta bestibulu-mintzak koklea-hodia eta bestibulu-arrapala.",
+    "anchors": ["w23/2.1.1/p6","w23/2.1.1/p7"]
+  },
+  {
+    "topic": 22,
+    "pattern": "Kristalinoaren jatorria galdetu izan dute. Hemen ikusmen-nerbioa osatzen duten zuntzen jatorria bilatzen da.",
+    "question": "Zein zelularen axoiak elkartzen dira ikusmen-koparen txortenean II. bikote kraniala eratzeko?",
+    "answer": "Erretinako gongoil-zelulen axoiak.",
+    "why": "Erretinako informazioa gongoil-zeluletara iristen da eta haien axoiek garunerantz eramaten dute. Txorteneko ildo koroidetik arteria hialoidea ere igarotzen da garapenean.",
+    "anchors": ["w24/3.1/p3","w24/6/p3","w24/2/p3"]
+  }
+]

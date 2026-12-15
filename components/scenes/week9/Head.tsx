@@ -329,15 +329,12 @@ export function OrbitScene({ t }: SceneProps) {
       />
 
       {/* The three cranial nerves, each on its twig, and their family name as the key to their numbers. */}
-      <Label id="nerbio-begi-eragilea" x={900} y={280} ax={707} ay={361} align="middle" show={nerves} small />
-      <Label id="nerbio-troklearra" x={920} y={150} ax={809} ay={91} align="end" show={nerves} small />
-      <Label id="nerbio-aldentzailea" x={120} y={250} ax={257} ay={305} align="middle" show={nerves} small />
       <Label id="nerbio-kranialak" x={30} y={606} align="start" text="Nerbio kranialak: III, IV, VI" show={nerves} small />
-      <Label id="begi-goiko-zuzena" x={420} y={62} ax={G[0] - 8} ay={150} align="middle" />
+      <Label id="begi-goiko-zuzena" x={300} y={58} ax={G[0] - 8} ay={150} align="middle" />
       <Label id="begi-beheko-zuzena" x={500} y={596} ax={G[0]} ay={520} align="middle" />
       <Label id="begi-alboko-zuzena" x={210} y={392} ax={260} ay={G[1] + 14} align="middle" />
       <Label id="begi-erdiko-zuzena" x={790} y={392} ax={740} ay={G[1] + 14} align="middle" />
-      <Label id="begi-goiko-laprana" x={680} y={108} ax={760} ay={118} align="end" />
+      <Label id="begi-goiko-laprana" x={770} y={88} ax={762} ay={118} align="end" />
       <Label id="troklea" x={890} y={240} ax={TROCH[0] + 14} ay={TROCH[1] + 6} align="end" small />
       <Label id="begi-beheko-laprana" x={760} y={560} ax={650} ay={512} align="start" />
       <Label id="begia" x={360} y={470} ax={430} ay={410} align="middle" small />

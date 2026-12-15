@@ -1,9 +1,10 @@
 'use client';
 
-import { Arrow, C, Label, Note, Part, clamp, lerp, seg, type Pt, type SceneProps } from '@/components/kit';
+import { useId } from 'react';
+import { Arrow, C, Label, Note, Part, clamp, lerp, seg, useScene, type Pt, type SceneProps } from '@/components/kit';
 import { f1 } from './common';
-import { CellCluster, DiscDrawing, MembraneMark, NotochordPlate, NotochordRod, makeDisc } from './DiscSection';
-import { NB } from './NotochordCells';
+import { CellCluster, DiscDrawing, MembraneMark, NotochordBand, cordDepth, makeDisc } from './DiscSection';
+import { NB, notochordRoll } from './notochord-roll';
 
 /**
  * Prenotochordal cells invaginate at Hensen's node and stream cranially in the midline to the
@@ -30,8 +31,7 @@ function sagGeometry(t: number) {
     migrate: seg(t, NB.migrate, NB.canal - 0.04),
     canal: seg(t, NB.canal, NB.canal + 0.05) * (1 - seg(t, NB.close, NB.close + 0.06)),
     plate: seg(t, NB.plate, NB.plate + 0.08),
-    rod: seg(t, NB.rod, NB.rod + 0.08),
-    close: seg(t, NB.close, NB.close + 0.07),
+    ...notochordRoll(t),
   };
 }
 
@@ -71,7 +71,8 @@ export function NotochordSagittal({ t }: SceneProps) {
     const cx = X_NODE - 8 - i * 10;
     return s.map(cx, (s.base(cx) + s.dEnd(cx)) / 2 + (i % 2 ? 3 : -3));
   };
-  const notoSlot = g.plate >= 0.5 ? 'notokorda-plaka' : 'zelula-prenotokordalak';
+  const notoSlot = g.rod >= 0.5 ? 'notokorda' : g.plate >= 0.5 ? 'notokorda-plaka' : 'zelula-prenotokordalak';
+  const endoX = lerp(-150, X_HEAD - 16, clamp(g.plate * 2) * (1 - g.close));
   const L = (id: string, x: number, y: number, p: Pt, show = 1) => <Label key={id} id={id} x={x} y={y} ax={p[0]} ay={p[1]} show={show} />;
   return (
     <g>
@@ -98,14 +99,9 @@ export function NotochordSagittal({ t }: SceneProps) {
         </Part>
       )}
       <Arrow from={mid(X_NODE - 14)} to={mid(lerp(X_NODE - 30, X_HEAD + 10, g.migrate))} bend={0} color="#fde68a" width={1.6} head={7} show={g.migrate * (1 - g.plate)} />
-      {g.plate > 0.01 && g.rod < 0.99 && (
-        <Part id="notokorda-plaka" show={g.plate * (1 - g.rod)}>
-          <NotochordPlate s={s} x0={X_HEAD} x1={X_NODE - 4} />
-        </Part>
-      )}
-      {g.rod > 0.01 && (
-        <Part id="notokorda" show={g.rod}>
-          <NotochordRod s={s} x0={X_HEAD} x1={X_NODE - 6} />
+      {g.plate > 0.01 && (
+        <Part id={g.rod >= 0.5 ? 'notokorda' : 'notokorda-plaka'} show={g.plate}>
+          <NotochordBand s={s} x0={X_HEAD} x1={X_NODE - 4 - 2 * g.rod} rise={g.rise} />
         </Part>
       )}
 
@@ -137,9 +133,8 @@ export function NotochordSagittal({ t }: SceneProps) {
       {L('ektodermoa', 190, 110, s.map(-120, 8))}
       {L('mintz-bukofaringeoa', 190, 160, s.map(X_BUCCO, s.top(X_BUCCO) + 6))}
       {L('plaka-prekordala', 190, 205, mid(X_PRE))}
-      {L(notoSlot, 190, 250, g.plate >= 0.5 ? s.map(-80, s.dEnd(-80) + 3) : preCell((front + X_NODE) / 2), notoSlot === 'notokorda-plaka' ? 1 - g.rod : seg(t, NB.migrate, NB.migrate + 0.05))}
-      {L('notokorda', 190, 430, mid(-80), g.rod)}
-      {L('endodermoa', 190, 470, s.map(-150, s.dEnd(-150) + 6.5))}
+      {L(notoSlot, 190, g.rod >= 0.5 ? 430 : 250, g.plate >= 0.5 ? s.map(-80, cordDepth(s, -80, g.rise)) : preCell((front + X_NODE) / 2), seg(t, NB.migrate, NB.migrate + 0.05))}
+      {L('endodermoa', 190, 470, s.map(endoX, s.dEnd(endoX) + 6.5))}
       {L('nodo-primitiboa', 810, 150, [nodeTop[0] + 14 * s.k, nodeTop[1] + 6 * s.k])}
       {L('hobitxo-primitiboa', 810, 235, [nodeTop[0], nodeTop[1] + 6])}
       {L('hodi-neuroenterikoa', 810, 415, mid(X_NODE), g.canal)}
@@ -159,8 +154,7 @@ function notoGeometry(t: number) {
   return {
     pre: seg(t, NB.migrate + 0.08, NB.reach),
     plate: seg(t, NB.plate, NB.plate + 0.08),
-    rod: seg(t, NB.rod, NB.rod + 0.08),
-    close: seg(t, NB.close, NB.close + 0.07),
+    ...notochordRoll(t),
   };
 }
 
@@ -238,9 +232,42 @@ function Locator({ t }: { t: number }) {
   );
 }
 
+/** Reuse the live cranial section at 3×, without a second set of parts, labels or hit targets. */
+function CranialDetail({ t, source }: { t: number; source: string }) {
+  const { quiz, numberOf } = useScene();
+  const show = seg(t, NB.plate + 0.08, NB.rod) * (1 - seg(t, NB.extent, NB.extent + 0.03));
+  if (quiz || numberOf || show <= 0.01) return null;
+  const clip = `${source}-detail`;
+  const blue = '#93c5fd';
+  return (
+    <g pointerEvents="none" aria-hidden="true" opacity={show}>
+      {/* Keep the right side open where the label points to the cells. */}
+      <path d="M529 196 V190 Q529 184 523 184 H477 Q471 184 471 190 V242 Q471 248 477 248 H523 Q529 248 529 242"
+        fill="none" stroke={blue} strokeWidth={1.6} strokeLinecap="round" />
+      <path d="M473 246 L185 329" fill="none" stroke={blue} strokeWidth={1.5} strokeDasharray="4 4" strokeLinecap="round" />
+      <defs>
+        <clipPath id={clip}>
+          <rect x={11} y={313} width={174} height={224} rx={13} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clip})`}>
+        <rect x={11} y={313} width={174} height={224} fill="#101b2c" />
+        <svg x={11} y={345} width={174} height={192} viewBox="471 184 58 64" overflow="hidden">
+          <use href={`#${source}`} />
+        </svg>
+      </g>
+      <rect x={11} y={313} width={174} height={224} rx={13} stroke={blue} strokeOpacity={0.75} strokeWidth={1.4} fill="none" />
+      <circle cx={29} cy={329} r={9} fill={blue} />
+      <text x={29} y={329} dy="0.35em" textAnchor="middle" fontSize={11} fontWeight={800} fill="#0f0f11">1</text>
+      <text x={108} y={329} dy="0.35em" textAnchor="middle" fontSize={13.5} fontWeight={700} fill="#bfdbfe">Kraneala · handituta</text>
+    </g>
+  );
+}
+
 export function NotochordTransverse({ t }: SceneProps) {
+  const cranialId = useId();
   const g = notoGeometry(t);
-  const cranial = makeDisc({ ...PANEL, y: 172, endo: 1, meso: 1, ecto: 1, pre: g.pre, plate: g.plate, rod: g.rod, close: g.close });
+  const cranial = makeDisc({ ...PANEL, y: 172, endo: 1, meso: 1, ecto: 1, pre: g.pre, plate: g.plate, rod: g.rod, lift: g.lift, close: g.close });
   const caudal = makeDisc({ ...PANEL, y: 446, endo: 1, meso: 1, ecto: 1, streak: 1, groove: 1, invag: 1, phase: t * 14 });
   const L = (id: string, x: number, y: number, p: Pt, show = 1) => <Label key={id} id={id} x={x} y={y} ax={p[0]} ay={p[1]} show={show} />;
   const notoSlot = g.rod >= 0.5 ? 'notokorda' : g.plate >= 0.5 ? 'notokorda-plaka' : 'zelula-prenotokordalak';
@@ -248,11 +275,14 @@ export function NotochordTransverse({ t }: SceneProps) {
   return (
     <g>
       <rect x={0} y={0} width={1000} height={640} fill="#0f0f11" />
-      <DiscDrawing s={cranial} ids={{ epiblast: 'ektodermoa' }} />
+      <g id={cranialId}>
+        <DiscDrawing s={cranial} ids={{ epiblast: 'ektodermoa' }} />
+      </g>
       <DiscDrawing s={caudal} ids={{ epiblast: 'ektodermoa' }} />
       <Heading y={86} color="#93c5fd" n={1} text="Nodotik gora (kraneala): notokorda eratzen" />
       <Heading y={360} color="#fcd34d" n={2} text="Nodotik behera (kaudala): ildo primitiboa, notokordarik EZ" />
       <Locator t={t} />
+      <CranialDetail t={t} source={cranialId} />
 
       <Note x={500} y={606} show={seg(t, NB.extent, NB.extent + 0.04)} tone="accent" size={11}>
         Notokorda: hobitxo primitibotik alde zefalikora, plaka prekordaleraino; hobitxotik behera ez dago notokordarik

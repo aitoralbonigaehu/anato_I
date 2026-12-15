@@ -1,9 +1,12 @@
 import type { WeekDef } from '@/lib/sim/types';
+import { Barrier3D, VillusThinning3D } from '@/components/scenes/week3-villi/Villus3D';
 import { VilliLongSection, VillusCross, VillusThinning } from '@/components/scenes/week6/Villus';
 import { ChorionicSac, SacCirculation } from '@/components/scenes/week6/Sac';
 import { BloodDirection } from '@/components/scenes/week6/BloodDirection';
 import { UterusSagittal } from '@/components/scenes/week6/Uterus';
 import { Cotyledons, PlacentaCirculation, PlacentaFaces, PlacentaFunctions } from '@/components/scenes/week6/Placenta';
+import { Placenta3D } from '@/components/scenes/week6/Placenta3D';
+import { Sac3D, Womb3D } from '@/components/scenes/week6/Womb3D';
 import { CordFormation, CordSections } from '@/components/scenes/week6/Cord';
 import { AmnioticFluid, PrenatalTests } from '@/components/scenes/week6/Amniotic';
 import { structures6 } from './week6-structures';
@@ -39,6 +42,14 @@ export const week6: WeekDef = {
           scene: VilliLongSection,
         },
         {
+          id: '3d',
+          label: 'Lau geruzak 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Biloxka tertziarioa zeharka ebakita. Jarraitu kapilarretik kanporantz doan marrari eta bereizi lau geruzak.',
+          scene: Barrier3D,
+          travel: false,
+        },
+        {
           id: 'zeharkakoa',
           label: 'Zeharkako mozketa',
           plane: 'zeharkakoa',
@@ -48,11 +59,27 @@ export const week6: WeekDef = {
       ],
       beats: [
         { at: 0, notes: ['w6/1/p3/s1-s2'], text: '2. hilabetearen hasieran trofoblastoan biloxka sekundario eta tertziarioak daude, korion plakan ainguratuta; endometrioarekin zitotrofoblasto zorroaren bidez lotzen dira.', focus: ['biloxka-tertziarioa', 'korion-plaka', 'kanpoko-zorro-zitotrofoblastikoa'] },
-        { at: 0.16, notes: ['w6/1/p3/s3-s4', 'w6/1.2/p4/s2'], text: 'Biloxken artean biloxka arteko espazioa dago: bertara amaren odola iristen da.', focus: ['biloxka-arteko-espazioa', 'amaren-odol-hodiak'] },
+        {
+          at: 0.16,
+          notes: ['w6/1/p3/s3-s4', 'w6/1.2/p4/s2'],
+          text: 'Biloxken artean biloxka arteko espazioa dago: bertara amaren odola iristen da.',
+          focus: ['biloxka-arteko-espazioa', 'amaren-odol-hodiak'],
+          ask: {
+            q: 'Arteria kiribiletatik irten ondoren, non zabaltzen da amaren odola?',
+            options: ['Biloxken barruko kapilarretan', 'Korion plakako hodietan', 'Biloxken arteko espazioan', 'Zilbor-hodietan'],
+            answer: 2,
+            why: [
+              'Kapilarrak biloxkaren barruan daude eta fetuaren odola daramate. Amaren odola kanpoan geratzen da.',
+              'Korion plakako hodiek zilbor-hodiak eta biloxken kapilarrak lotzen dituzte fetuaren aldean.',
+              'Amaren odola biloxken artean zabaltzen da eta kanpotik inguratzen ditu biloxkak.',
+              'Zilbor-hodiek fetua eta karena lotzen dituzte. Amaren odola umetokiaren aldetik sartzen da.',
+            ],
+          },
+        },
         { at: 0.32, notes: ['w6/1/p5/s1', 'w6/1/p3/s5-s6'], text: 'Fetuaren odola: enbrioi barruko odol-hodiak → finkapen pedikuluko zilbor-hodiak → korion plakako odol-hodiak → biloxka tertziarioetako odol-hodiak.', focus: ['zilbor-hodiak', 'korion-plaka', 'biloxka-kapilarrak'] },
         { at: 0.5, notes: ['w6/1/p6/s3-s4', 'w6/1/p7/s1', 'w6/1/p8/s1'], text: 'Karena amaren eta fetuaren arteko elkartrukatze-prozesuak gauzatzen dituen egitura da: fetu-osagaia (trofoblastoa + enbrioi kanpoko mesodermoa) eta ama-osagaia (endometrioa).', focus: ['karena', 'karenaren-fetu-atala', 'karenaren-ama-atala'] },
-        { at: 0.66, notes: ['w6/1.2/p3/s1-s4', 'w6/1.2/p4/s1'], text: 'Biloxka tertziarioaren erdigunean enbrioi kanpoko mesodermoa (ehun konektiboa) dago, odol-hodiekin; inguruan zitotrofoblastoa eta, dena inguratuz, sinzitiotrofoblastoa.', focus: ['ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
-        { at: 0.82, view: 'zeharkakoa', notes: ['w6/1.1/p3/s1-s2', 'w6/1.1/p4/s1', 'w6/1.1/p5/s1', 'w6/1.1/p6/s1', 'w6/1.1/p7/s1', 'w6/1.1/p8/s1', 'w6/1.1/p9/s1'], text: 'Karena muga (barrutik kanpora): endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa. Lehen 3 hilabeteetan osagaiek lau geruza hauek zeharkatu behar dituzte.', focus: ['karena-muga', 'endotelioa', 'ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
+        { at: 0.66, view: '3d', notes: ['w6/1.2/p3/s1-s4', 'w6/1.2/p4/s1'], text: '1.2 atalaren arabera, biloxka tertziarioaren erdigunean «enbrioi barruko mesodermoa» eta odol-hodiak daude. Inguruan zitotrofoblastoa dago, eta kanpoan sinzitiotrofoblastoa.', focus: ['ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
+        { at: 0.82, view: '3d', notes: ['w6/1.1/p3/s1-s2', 'w6/1.1/p4/s1', 'w6/1.1/p5/s1', 'w6/1.1/p6/s1', 'w6/1.1/p7/s1', 'w6/1.1/p8/s1', 'w6/1.1/p9/s1'], text: 'Karena muga (barrutik kanpora): endotelioa, ehun konektiboa, zitotrofoblastoa eta sinzitiotrofoblastoa. Lehen 3 hilabeteetan osagaiek lau geruza hauek zeharkatu behar dituzte.', focus: ['karena-muga', 'endotelioa', 'ehun-konektiboa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
       ],
       structures: [
         'karena',
@@ -83,7 +110,7 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Amaren eta enbrioiaren odola ez dira inoiz nahasten: bien artean karena muga dago.',
-        'Apunteen 1.2 puntuan "biloxka tertziarioen erdigunean enbrioi barruko mesodermoa" idatzita dago: transkripzio-akatsa da. Enbrioi KANPOKO mesodermoa da (apunteek beraiek 1.1 puntuan hala diote: "enbrioi kanpoko mesodermotik sortutako ehun konektiboa").',
+        '1.1 atalak ehun konektiboa enbrioi kanpoko mesodermotik datorrela dio. 1.2 atalak «enbrioi barruko mesodermoa» dio biloxkaren erdiguneaz. Bereizi bi pasarteak irakurtzean.',
       ],
     },
     {
@@ -96,6 +123,14 @@ export const week6: WeekDef = {
       source: src('1.3 · 1.4 · 1.5'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Korion-zakua 3Dn umetokiaren paretan: hasieran osorik, biloxkak alde guztietara; gero erditik irekita, enborrak, biloxka askeak, biloxka arteko gunea eta enbrioia barruan. Arrastatu biratzeko.',
+          scene: Sac3D,
+          travel: false,
+        },
+        {
           id: 'korion-zakua',
           label: 'Korion-zakua',
           plane: 'eskema',
@@ -104,6 +139,14 @@ export const week6: WeekDef = {
         },
         {
           id: 'karena-muga',
+          label: 'Meheketa 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Ikusi gertutik nola desagertzen diren bi geruza biloxka askean. Alderatu 3. eta 4. hilabeteetako ebakiak.',
+          scene: VillusThinning3D,
+          travel: false,
+        },
+        {
+          id: 'muga-eskema',
           label: 'Karena muga: 4 → 2',
           plane: 'zeharkakoa',
           description: 'Biloxka askearen zeharkako mozketa 3. hilabetean (C, lau geruza) eta 4. hilabetetik aurrera (D, bi geruza).',
@@ -129,9 +172,27 @@ export const week6: WeekDef = {
       beats: [
         { at: 0, notes: ['w6/1.3/p3/s1'], text: 'Hurrengo 2.–3. hilabeteetan biloxka tertziarioen enborrak adarkatzen hasten dira; adarkadurak geroz eta txikiagoak dira.', focus: ['biloxka-enborra', 'biloxka-tertziarioa'] },
         { at: 0.16, notes: ['w6/1.3/p3/s2-s3', 'w6/1.3/p4/s1'], text: 'Adarkadura guzti hauek biloxka askeak dira: poliki-poliki biloxka arteko espazioa okupatzen dute.', focus: ['biloxka-askea', 'biloxka-arteko-espazioa'] },
-        { at: 0.34, notes: ['w6/1.4/p4/s1-s2'], text: '4. hilabetetik aurrera biloxka askeen paretetan desagerpen prozesua: lehenik adarkadura txikiko biloxketan, gero handiagoetan.', focus: ['karena-mugaren-meheketa', 'biloxka-askea'] },
-        { at: 0.5, notes: ['w6/1.4/p5/s1-s3'], view: 'karena-muga', text: 'Zitotrofoblastoa eta ehun konektiboko zelulak desagertzen dira: karena muga bi geruzakoa da (endotelioa + sinzitiotrofoblastoa), askoz meheagoa eta eraginkorragoa.', focus: ['karena-muga', 'endotelioa', 'sinzitiotrofoblastoa'] },
-        { at: 0.7, notes: ['w6/1.4/p4/s3-s4'], view: 'korion-zakua', text: 'Desagerpena ez da inoiz enborrezko/aingurazko biloxketara heltzen: hauek ez dute elkartrukeetan parte hartzen, biloxka askeek bakarrik.', focus: ['biloxka-enborra', 'biloxka-askea'] },
+        { at: 0.34, age: '4. hilabetetik aurrera', notes: ['w6/1.4/p4/s1-s2'], text: '4. hilabetetik aurrera biloxka askeen paretetan desagerpen prozesua: lehenik adarkadura txikiko biloxketan, gero handiagoetan.', focus: ['karena-mugaren-meheketa', 'biloxka-askea'] },
+        {
+          at: 0.5,
+          age: '3. hilabetetik 4.era',
+          notes: ['w6/1.4/p5/s1-s3'],
+          view: 'karena-muga',
+          text: 'Adar bera handituta. 4. hilabetetik aurrera zitotrofoblastoa eta ehun konektiboko zelulak desagertzen dira. Karena muga meheagoa eta eraginkorragoa da, endotelioa eta sinzitiotrofoblastoa bakarrik geratzen baitira.',
+          focus: ['karena-muga', 'endotelioa', 'sinzitiotrofoblastoa'],
+          ask: {
+            q: 'Biloxka askearen pareta mehetu denean, zein bi geruza geratu dira elkarren ondoan?',
+            options: ['Endotelioa eta sinzitiotrofoblastoa', 'Endotelioa eta zitotrofoblastoa', 'Zitotrofoblastoa eta sinzitiotrofoblastoa', 'Ehun konektiboa eta endotelioa'],
+            answer: 0,
+            why: [
+              'Kapilarraren endotelioa kanpoko sinzitiotrofoblastora hurbildu da, tarteko zelulak desagertu ahala.',
+              'Endotelioak kapilarra mugatzen jarraitzen du. Zitotrofoblastoa, ordea, desagertu egin da ebaki honetan.',
+              'Hasieran bi geruza horiek daude biloxkaren kanpoaldean. Mehetzean sinzitiotrofoblastoa bakarrik geratzen da bietatik.',
+              'Hasieran ehun konektiboak kapilarra inguratzen du. Haren zelulak desagertzean, endotelioa sinzitiotrofoblastora hurbiltzen da.',
+            ],
+          },
+        },
+        { at: 0.7, age: '4. hilabetetik aurrera', notes: ['w6/1.4/p4/s3-s4'], view: '3d', text: 'Desagerpena ez da inoiz enborrezko/aingurazko biloxketara heltzen: hauek ez dute elkartrukeetan parte hartzen, biloxka askeek bakarrik.', focus: ['biloxka-enborra', 'biloxka-askea'] },
         {
           at: 0.8,
           notes: ['w6/1.5/p3/s1', 'w6/1.5/p4/s1-s4'],
@@ -194,6 +255,14 @@ export const week6: WeekDef = {
       source: src('2. Trofoblastoan ematen diren aldaketak'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'sagitala',
+          description: 'Umetokia 3Dn, erditik moztuta (apunteetako A → B irudia): korion hostotsua eta leuna, hiru deziduak eta barrunbeak; zakua hazi ahala umetokiaren barrunbea ixten da. Arrastatu biratzeko.',
+          scene: Womb3D,
+          travel: false,
+        },
+        {
           id: 'sagitala',
           label: 'Umetokia, mozketa sagitala',
           plane: 'sagitala',
@@ -204,7 +273,23 @@ export const week6: WeekDef = {
       beats: [
         { at: 0, notes: ['w6/2/p3/s1'], text: 'Hasierako asteetan biloxka primario eta sekundarioak blastozistoaren osotasunean garatzen dira.', focus: ['biloxka-sekundarioa'] },
         { at: 0.12, notes: ['w6/2/p3/s2-s5', 'w6/2/p7/s2'], text: 'Geroago biloxkak batez ere mutur enbrionarioan garatzen dira: trofoblasto horri korion hostotsua deritzo (dentsitateagatik).', focus: ['korion-hostotsua', 'mutur-enbrionarioa'] },
-        { at: 0.26, notes: ['w6/2/p3/s6-s8', 'w6/2/p7/s3'], text: 'Mutur anenbrionarioan biloxkak pixkanaka endekatzen dira, 3. hilabetean desagertu arte: korion leuna (burusoila).', focus: ['korion-leuna', 'mutur-anenbrionarioa'] },
+        {
+          at: 0.26,
+          notes: ['w6/2/p3/s6-s8', 'w6/2/p7/s3'],
+          text: 'Mutur anenbrionarioan biloxkak pixkanaka endekatzen dira, 3. hilabetean desagertu arte: korion leuna (burusoila).',
+          focus: ['korion-leuna', 'mutur-anenbrionarioa'],
+          ask: {
+            q: 'Zer gertatu zaie mutur anenbrionarioko biloxkei 3. hilabeterako?',
+            options: ['Luzatu egin dira', 'Adar gehiago sortu dituzte', 'Luzera berean mantendu dira', 'Endekatu eta desagertu egin dira'],
+            answer: 3,
+            why: [
+              'Biloxkak luzatuz gero, irtenguneak nabarmenagoak lirateke. Mutur honetan gero eta txikiagoak dira.',
+              'Adarkadura ugariak kontrako muturrean ikusten dira, korion hostotsuan.',
+              'Jarraitu hasierako irtenguneei. Gero eta laburragoak dira, gainazala leun geratu arte.',
+              'Biloxkak galdu ahala, mutur anenbrionarioaren gainazala leundu da. Horrela eratzen da korion leuna.',
+            ],
+          },
+        },
         { at: 0.4, notes: ['w6/2/p9/s1', 'w6/2/p10/s1-s3', 'w6/2/p11/s1', 'w6/2/p12/s1'], text: 'Dezidua: endometrioaren geruza funtzionala. Dezidua basala korion hostotsuarekin kontaktuan (oso trinkoa, zelulak lipido eta glukogenoz aberatsak); dezidua kapsularra korion leunarekin; paretako dezidua gainerako umetoki paretan.', focus: ['dezidua-basala', 'dezidua-kapsularra', 'paretako-dezidua'] },
         { at: 0.56, notes: ['w6/2/p4/s1', 'w6/2/p5/s1', 'w6/2/p6/s1-s2'], text: 'Korion hostotsua + dezidua basala = karena. Soilik korion hostotsuak hartzen du parte elkartrukeetan.', focus: ['korion-hostotsua', 'dezidua-basala', 'karena'] },
         { at: 0.7, notes: ['w6/2/p13/s1-s4'], text: 'Korion barrunbea handitzean dezidua kapsularra endekatzen da; korion leuna paretako deziduarekin fusionatzen da eta umetoki gorputzaren barrunbea itxita geratzen da.', focus: ['dezidua-kapsularra', 'korion-leuna', 'paretako-dezidua', 'umetoki-barrunbea'] },
@@ -263,7 +348,23 @@ export const week6: WeekDef = {
         { at: 0.18, notes: ['w6/2/p15/s3'], text: 'Kanpotik, zitotrofoblastoaren kanpoko zorroa mantentzen da, eta biloxka tertziarioek dezidua basalaren geruza zentral eta funtzionalarekin kontaktatzen dute: deziduaren orria (lamina, plaka).', focus: ['kanpoko-zorro-zitotrofoblastikoa', 'deziduaren-orria'] },
         { at: 0.38, notes: ['w6/2/p17/s1-s2'], text: '4.–5. hilabeteetan deziduaren orritik trenkadak sortzen dira, biloxka arteko guneetan sartzen direnak.', focus: ['deziduaren-trenkadak'] },
         { at: 0.56, notes: ['w6/2/p17/s3-s4'], text: 'Trenkadek karena konpartimendutan banatzen dute: kotiledoiak, 16–20 artean.', focus: ['kotiledoiak'] },
-        { at: 0.72, notes: ['w6/2/p17/s5-s6'], text: 'Trenkadak ez dira inoiz korion plakara heltzen: kotiledoi desberdinetako biloxka arteko espazioen odola batetik bestera erraz pasatzen da (sare tridimentsionala).', focus: ['deziduaren-trenkadak', 'biloxka-arteko-espazioa'] },
+        {
+          at: 0.72,
+          notes: ['w6/2/p17/s5-s6'],
+          text: 'Trenkadak ez dira inoiz korion plakara heltzen: kotiledoi desberdinetako biloxka arteko espazioen odola batetik bestera erraz pasatzen da (sare tridimentsionala).',
+          focus: ['deziduaren-trenkadak', 'biloxka-arteko-espazioa'],
+          ask: {
+            q: 'Nondik igarotzen da amaren odola ondoko kotiledoira?',
+            options: ['Trenkadaren barrutik', 'Trenkadaren muturraren eta korion plakaren artetik', 'Biloxkaren kapilarretik', 'Trenkadaren oinarriaren eta deziduaren artetik'],
+            answer: 1,
+            why: [
+              'Odolaren ibilbideak trenkadaren muturra inguratzen du. Trenkadaren barruan ez da hodirik ireki.',
+              'Trenkada korion plakara iritsi aurretik amaitzen da. Tarte horrek bi kotiledoietako espazioak lotzen ditu.',
+              'Biloxkaren kapilarrean fetuaren odola doa. Amaren odolak biloxken kanpoaldetik jarraitzen du.',
+              'Trenkada deziduaren orritik sortzen da eta hari lotuta dago oinarrian. Pasabidea beste muturrean dago.',
+            ],
+          },
+        },
         { at: 0.86, notes: ['w6/2/p18/s1'], text: 'GOGORATU: biloxken arteko espazioetara iristen den odola amaren endometriotik datorrena da (arteria kiribilak).', focus: ['arteria-espiralak', 'endometrio-zainak'] },
       ],
       structures: [
@@ -300,6 +401,14 @@ export const week6: WeekDef = {
       source: src('3. Bukaerako karena · 3.1 · 3.2'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Karena osoa 3Dn: umetokiaren paretatik askatu, fetuaren aurpegitik amaren aurpegira biratu eta berriz paretan, arteria espiralekin eta endometrio-zainekin. Arrastatu biratzeko.',
+          scene: Placenta3D,
+          travel: false,
+        },
+        {
           id: 'aurpegiak',
           label: 'Fetuaren eta amaren aurpegiak',
           plane: 'kanpokoa',
@@ -329,8 +438,25 @@ export const week6: WeekDef = {
         { at: 0.3, notes: ['w6/3/p5/s1'], text: 'Amaren aurpegia: kotiledoiak, dezidua basalez inguratuta.', focus: ['amaren-aurpegia', 'kotiledoiak', 'dezidua-basala'] },
         { at: 0.4, notes: ['w6/3.1/p3/s1-s4'], view: 'zirkulazioa', text: 'Amaren odola biloxka arteko espazioetara 80–100 arteria espiralen (kiribilen) bidez iristen da; lumena oso estua denez, presio handiz iristen da biloxka aske guztietara.', focus: ['arteria-espiralak', 'karenaren-zirkulazioa'] },
         { at: 0.5, notes: ['w6/3.1/p4/s1-s2'], text: 'Elkartrukearen ondoren, presioa jaistean, odola endometrio-zainetatik itzultzen da. 150–200 ml odol trukatzen dira; 3–4 aldiz berritzen da minutuko.', focus: ['endometrio-zainak', 'karenaren-zirkulazioa'] },
-        { at: 0.6, notes: ['w6/3.1/p5/s1-s3'], view: 'aurpegiak', text: 'Karenak umetokiaren azaleraren %20–30 hartzen du, eta gero eta lodiagoa da (biloxka tertziarioen adarkadurak areagotzen dira).', focus: ['karena'] },
-        { at: 0.68, notes: ['w6/3.2/p3/s1-s2', 'w6/3.2/p4/s1'], view: 'funtzioak', text: 'Funtzioak: 1) gasen elkartrukea difusioz (O2 fetura; CO eta CO2 amarengana); 2) elikagai eta elektrolitoak (aminoazidoak, karbohidratoak, gantz-azido askeak, bitaminak).', focus: ['gasen-elkartrukea', 'elikagaien-elkartrukea'] },
+        { at: 0.6, notes: ['w6/3.1/p5/s1-s3'], view: '3d', text: 'Karenak umetokiaren azaleraren %20–30 hartzen du, eta gero eta lodiagoa da (biloxka tertziarioen adarkadurak areagotzen dira).', focus: ['karena'] },
+        {
+          at: 0.68,
+          notes: ['w6/3.2/p3/s1-s2', 'w6/3.2/p4/s1'],
+          view: 'funtzioak',
+          text: 'Funtzioak: 1) gasen elkartrukea difusioz (O2 fetura; CO eta CO2 amarengana); 2) elikagai eta elektrolitoak (aminoazidoak, karbohidratoak, gantz-azido askeak, bitaminak).',
+          focus: ['gasen-elkartrukea', 'elikagaien-elkartrukea'],
+          ask: {
+            q: 'Jarraitu O₂ eta CO₂ geziei. Zein noranzkotan zeharkatzen du gas bakoitzak karena muga?',
+            options: ['Biak feturantz', 'Biak amarengana', 'O₂ amarengana eta CO₂ feturantz', 'O₂ feturantz eta CO₂ amarengana'],
+            answer: 3,
+            why: [
+              'O₂ fetuaren aldera iristen da. CO₂ gezia fetuaren aldean hasten da eta kontrako noranzkoan doa.',
+              'Amaren aldean CO₂ jasotzen da. O₂, berriz, alde horretatik irteten da.',
+              'Geziak kontrako noranzkoetan doaz, baina O₂ amaren aldetik abiatzen da eta CO₂ fetuaren aldetik.',
+              'Fetuak amaren odoletik oxigenoa jasotzen du eta karbono dioxidoa amaren odolera askatzen du.',
+            ],
+          },
+        },
         { at: 0.78, notes: ['w6/3.2/p5/s1', 'w6/3.2/p6/s1', 'w6/3.2/p7/s1', 'w6/3.2/p8/s1', 'w6/3.2/p9/s1', 'w6/3.2/p10/s1', 'w6/3.2/p11/s1-s2'], text: '3) Hormonen sintesia: estrogenoa, progesterona, gonadotropina, hazkuntza hormonaren antzekoa eta somatomamotropina. 4) IgG antigorputzak amarengandik fetura.', focus: ['karenaren-hormonak', 'igg-antigorputzak'] },
         { at: 0.88, notes: ['w6/3.2/p12/s1-s6', 'w6/3.2/p13/s1-s2'], text: 'Ez dira beti onuragarriak: eritroblastosi fetala (Rh), birusak (biruela, barizela, poliomielitisa, errubeola), drogak eta alkohola.', focus: ['eritroblastosi-fetala', 'karena-zeharkatzen-duten-kalteak'] },
       ],
@@ -396,9 +522,25 @@ export const week6: WeekDef = {
       beats: [
         { at: 0, notes: ['w6/4/p3/s1-s2'], text: 'Hasieran, enbrioi ektodermoaren eta enbrioi inguruko amnios paretaren artean, hasierako zilbor-hestearen eraztun borobila dago.', focus: ['hasierako-zilbor-eraztuna', 'amniosa'] },
         { at: 0.12, notes: ['w6/4/p4/s1'], text: 'Finkapen pedikulua: enbrioi kanpoko mesodermoa, zilbor-hestearen odol-hodiak (bi arteria eta zain bat) eta alantoidearen urrutiko atala.', focus: ['finkapen-pedikulua', 'zilbor-hodiak', 'alantoidea'] },
-        { at: 0.24, notes: ['w6/4/p5/s1-s2'], text: 'Hodi onfalomesenterikoa (bitelinoa): bitarteko hestearen eta kanpoan geratu den bitelo-zakuaren arteko komunikazioa, odol-hodi onfalomesenterikoekin.', focus: ['hodi-onfalomesenterikoa', 'bitelo-zaku-sekundarioa'] },
+        { at: 0.24, notes: ['w6/4/p5/s1-s2'], text: 'Bilatu bitelo-zakua eta jarraitu hodi onfalomesenterikoari edo bitelinoari. Barruan odol-hodi bitelinoak ditu. 6. gaiak «bitarteko mesodermoa» aipatzen du hodiaren beste muturrean.', focus: ['hodi-onfalomesenterikoa', 'bitelo-zaku-sekundarioa'] },
         { at: 0.36, notes: ['w6/4/p6/s1-s2'], text: 'Bien artean, enbrioi barruko zeloma korion barrunbearekin (enbrioi kanpoko zelomarekin) komunikatzen duen hodia dago.', focus: ['enbrioi-barruko-zeloma', 'korion-barrunbea'] },
-        { at: 0.48, notes: ['w6/4/p7/s1-s3'], text: 'Korion barrunbea eta gero amnios barrunbea handitzen dira: amnios paretak eraztuneko egiturak inguratzen ditu → hasierako zilbor-hestea.', focus: ['amnios-barrunbea', 'hasierako-zilbor-hestea'] },
+        {
+          at: 0.48,
+          notes: ['w6/4/p7/s1-s3'],
+          text: 'Korion barrunbea eta gero amnios barrunbea handitzen dira: amnios paretak eraztuneko egiturak inguratzen ditu → hasierako zilbor-hestea.',
+          focus: ['amnios-barrunbea', 'hasierako-zilbor-hestea'],
+          ask: {
+            q: 'Zein egiturak bildu ditu finkapen pedikulua eta hodi onfalomesenterikoa zorro berean?',
+            options: ['Korion plakak', 'Bitelo-zakuak', 'Amnios paretak', 'Alantoideak'],
+            answer: 2,
+            why: [
+              'Korion plaka finkapen pedikuluaren beste muturrean dago. Zorroa enbrioiaren aldetik zabaltzen da.',
+              'Bitelo-zakua hodi onfalomesenterikoaren muturrean dago. Zorroak hodia bera inguratzen du.',
+              'Amnios barrunbea handitzean, haren paretak bi egiturak inguratzen ditu eta hasierako zilbor-hestea eratzen da.',
+              'Alantoidea finkapen pedikuluaren barruan doa. Zorro berriak pedikulu osoa inguratzen du.',
+            ],
+          },
+        },
         { at: 0.6, notes: ['w6/4/p8/s1', 'w6/4/p9/s1', 'w6/4/p10/s1'], text: 'Atal distala: hodi onfalomesenterikoa, bitelo-zakua eta finkapen pedikulua zilbor-hodiekin. Atal proximala: heste lakioak, alantoidea eta zilbor-hodiak; zelomen arteko komunikazioa oraindik irekita.', focus: ['hasierako-zilbor-hestea', 'heste-lakioak', 'alantoidea'] },
         { at: 0.74, notes: ['w6/4/p11/s1-s3'], text: '3. hilabetetik aurrera amnios pareta korion plakarekin fusionatzen da eta korion barrunbea desagertzen da: behin-betiko zilbor-hestea.', focus: ['behin-betiko-zilbor-hestea', 'korion-plaka'] },
         { at: 0.86, notes: ['w6/4/p12/s1', 'w6/4/p13/s1', 'w6/4/p14/s1', 'w6/4/p15/s1', 'w6/4/p16/s1', 'w6/4/p17/s1-s2'], text: 'Bitelo-zakua eta hodi onfalomesenterikoa desagertzen dira; 12. astetik heste lakioak abdomenera itzultzen dira; alantoidea eta zelomen komunikazioa ixten dira. Bi arteria eta zain bat geratzen dira, Wharton-en gelatinaz inguratuta.', focus: ['zilbor-hodiak', 'wharton-gelatina'] },
@@ -424,7 +566,7 @@ export const week6: WeekDef = {
       keyPoints: [
         'Hasierako zilbor eraztuna: enbrioi ektodermoaren eta amnios paretaren artean.',
         'Finkapen pedikulua: enbrioi kanpoko mesodermoa, zilbor-hodiak (2 arteria + zain 1) eta alantoidearen urrutiko atala.',
-        'Hodi onfalomesenterikoa (bitelinoa): bitarteko hestea ↔ bitelo-zakua.',
+        'Hodi onfalomesenterikoak edo bitelinoak kanpoan geratu den bitelo-zakuarekiko komunikazioari eusten dio. Barruan odol-hodi bitelinoak ditu.',
         'Hasierako zilbor-hestea: atal distala (hodi onfalomesenterikoa, bitelo-zakua, finkapen pedikulua) eta proximala (heste lakioak, alantoidea, zilbor-hodiak).',
         'Behin-betiko zilbor-hestea (3. hilabetetik): bitelo-zakua eta hodi onfalomesenterikoa desagertu, heste lakioak abdomenera itzuli (12. astetik), alantoidea eta zelomen komunikazioa itxi.',
         'Bi arteria eta zain bat soilik, Wharton-en gelatinaz inguratuta (finkapen pedikuluaren enbrioi kanpoko mesodermotik).',
@@ -432,7 +574,7 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Zilbor-hestean BI arteria eta zain BAT daude.',
-        'Apunteetan hodi onfalomesenterikoa "bitarteko mesodermoaren eta bitelo-zakuaren arteko komunikazioa" dela dio: akatsa da, bitarteko (erdiko) HESTEA da, 4. gaian ikusi bezala.',
+        'Pasarteak alderatzeko, 6. gaiko 4. atalean «bitarteko mesodermoa» irakurriko duzu. 4. gaiko 4. atalean «erdiko hestea» ageri da bitelo-zakuarekiko komunikazioa azaltzean.',
         'Apunteetan "behin-behineko zilbor-hestean … soilik mantenduko dira" dio: behin-BETIKO zilbor-hestea da.',
       ],
     },
@@ -461,7 +603,23 @@ export const week6: WeekDef = {
         },
       ],
       beats: [
-        { at: 0, notes: ['w6/5/p3/s1-s3', 'w6/5/p4/s1'], text: 'Likido amniotikoa amnios barrunbeko likidoa da; hasieran gardena eta urtsua. Hasieran amnios paretako zelulek jariatzen dute.', focus: ['likido-amniotikoa', 'amniosa'] },
+        {
+          at: 0,
+          notes: ['w6/5/p3/s1-s3', 'w6/5/p4/s1'],
+          text: 'Likido amniotikoa amnios barrunbeko likidoa da; hasieran gardena eta urtsua. Hasieran amnios paretako zelulek jariatzen dute.',
+          focus: ['likido-amniotikoa', 'amniosa'],
+          ask: {
+            q: 'Amnios barrunbea betetzen hasi denean, nondik askatu dira lehen tantak?',
+            options: ['Amnios paretatik', 'Fetuaren gernu-aparatutik', 'Korion plakako hodietatik', 'Fetuaren arnasbideetatik'],
+            answer: 0,
+            why: [
+              'Lehen tantak barrunbea mugatzen duen paretatik askatzen dira. Hasieran hango zelulek jariatzen dute likidoa.',
+              'Fetuaren gernua geroago gehitzen zaio likidoari. Lehen tantak fetuaren inguruko paretan ageri dira.',
+              'Korion plaka amnios paretatik kanpo dago. Tantak barrunbeari begira dagoen gainazalean sortzen dira.',
+              'Arnas aparatuak geroago egiten du ekarpena. Lehen tantak fetuarengandik urrun ageri dira, paretan.',
+            ],
+          },
+        },
         { at: 0.14, notes: ['w6/5/p5/s1', 'w6/5/p6/s1', 'w6/5/p7/s1', 'w6/5/p8/s1', 'w6/5/p9/s1', 'w6/5/p11/s1'], text: 'Gero beste jatorri batzuk: fetuaren gernua, deziduatik amnios pareta zeharkatzen duen likidoa, biloxka arteko odoletik korion plaka zeharkatzen duena, eta fetuaren arnas eta digestio aparatuak.', focus: ['likido-amniotikoa'] },
         { at: 0.3, notes: ['w6/5/p10/s1-s2'], text: 'Bolumena: 10. astean 30 ml; 30.ean 200–500 ml; 37.–38.ean 800–1000 ml (1 L inguru).', focus: ['likido-amniotikoa'] },
         { at: 0.46, notes: ['w6/5/p12/s1'], text: 'Funtzioak: fetuaren hazkuntza baimendu, mugimenduak erraztu, astinketak baretu eta fetua amnios paretara itsastea galarazi.', focus: ['likido-amniotikoa'] },
@@ -492,8 +650,8 @@ export const week6: WeekDef = {
       ],
       cautions: [
         'Amniozentesia ezin da lehen 14 asteetan egin (likido amniotiko gutxi).',
-        'α-fetoproteina: apunteetan "5. asterarte igotzen da eta gero jaisten" dio, baina datu hori ez dator bat liburuekin: fetuaren serumean ~13. astean du gailurra, eta amaren serumean 14. astetik igotzen da (gailurra 28.–32. asteetan).',
-        'Likido-bolumena: Langman-en arabera 20. astean ~450 ml (apunteetan: 30. astean 200–500 ml). Bi datuak ezagutzea komeni da.',
+        '6. gaiko 5. atalean, amaren seruma azaltzean, proteina horren maila 5. astera arte igo eta gero jaitsi egiten dela dio testuak.',
+        'Bereizi likido amniotikoaren bolumena eta fetuak irensten duen kantitatea. 30. asteko 200–500 ml-ak barrunbeko bolumenari dagozkio.',
       ],
     },
   ],

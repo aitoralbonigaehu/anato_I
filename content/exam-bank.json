@@ -1,0 +1,4144 @@
+[
+  {
+    "id": 1,
+    "topic": 1,
+    "name": "Noiz bukatzen da obozito sekundarioaren II. zatiketa meiotikoa?",
+    "w": [
+      "31"
+    ],
+    "group": "Ernalketa eta meiosia",
+    "variants": [
+      {
+        "source": "Wuolah · 31. galdera · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Pubertaroan, folikuluak heltzen direnean",
+          "b) Ernalkuntza unean",
+          "c) Obulazioan",
+          "d) Jaiotzan",
+          "e) Jaio aurretik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "topic": 1,
+    "name": "Garapenaren seigarren egunean blastozistoak ez dauka:",
+    "w": [
+      "36"
+    ],
+    "group": "Lehen asteko sekuentzia",
+    "variants": [
+      {
+        "source": "Wuolah · 36. galdera · Ohikoa 23 · Ohikoa 21",
+        "options": [
+          "a) Enbrioblastorik.",
+          "b) Trofoblastorik.",
+          "c) Mintz peluzidorik.",
+          "d) Blastozelerik.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "topic": 1,
+    "name": "Zein ez da gertatzen garapenaren lehenengo astean?",
+    "w": [
+      "39"
+    ],
+    "group": "Lehen asteko sekuentzia",
+    "variants": [
+      {
+        "source": "Wuolah · 39. galdera · 1. partziala 26–27 · 1. partziala · aurreko deialdien bilduma",
+        "options": [
+          "a) blastozistoaren eraketa",
+          "b) Blastozistoaren segmentazioa",
+          "c) Blastozistoaren eraketa",
+          "d) Geruza hipoblastikoaren eraketa",
+          "e) Ernalkuntza"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "topic": 1,
+    "name": "Non gertatzen da ernalkuntza?",
+    "w": [
+      "41"
+    ],
+    "group": "Ernalketa eta meiosia",
+    "variants": [
+      {
+        "source": "Wuolah · 41. galdera · 1. partziala 22–23 · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Tronpen anpuluan",
+          "b) Umetokian",
+          "c) Tronpen ismoan"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "topic": 2,
+    "name": "Zein egitura ez da agertzen garapenaren 2. astean?",
+    "w": [
+      "1",
+      "27"
+    ],
+    "group": "Bigarren asteko mugak",
+    "variants": [
+      {
+        "source": "Wuolah · 1. galdera",
+        "options": [
+          "a) Hipoblasto-geruza",
+          "b) Hasierako bitelo zakua",
+          "c) Barrunbe korionikoa",
+          "d) Barrunbe amniotikoa",
+          "e) Lerro primitiboa"
+        ]
+      },
+      {
+        "source": "Wuolah · 27. galdera · 1. partziala · datarik gabe · 1. partziala 26–27 · 1. partziala · aurreko deialdien bilduma ×3 · 1. partziala 22–23",
+        "options": [
+          "a) Hipoblasto-geruza",
+          "b) Hasierako bitelo zakua",
+          "c) Barrunbe korionikoa",
+          "d) Barrunbe amniotikoa",
+          "e) Notokorda"
+        ]
+      },
+      {
+        "source": "Ohikoa 21 · Ohikoa 23–24",
+        "options": [
+          "a) Barrunbe korionikoa.",
+          "b) Notokorda.",
+          "c) Hasierako bitelo-zakua.",
+          "d) Hipoblasto-geruza.",
+          "e) Barrunbe amniotikoa."
+        ]
+      },
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) Hasierako bitelo zakua",
+          "b) Biloxka sekundarioak",
+          "c) Enbrioi kanpoko mesodermoa",
+          "d) Hipoblastoko zelulak",
+          "e) Korion barrunbea"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "topic": 4,
+    "name": "Zenbat somita bikote agertzen dira?",
+    "w": [
+      "4"
+    ],
+    "group": "Somitak eta tolespenak",
+    "variants": [
+      {
+        "source": "Wuolah · 4. galdera · Ohikoa 21 · 1. partziala · aurreko deialdien bilduma · Ohikoa 23–24",
+        "options": [
+          "a) 3 okzipitak, 12 leposomita, 8 bizkarsomita, 5 gerrisomita, 8 errainsomita eta 5 kokzigeo.",
+          "b) 4 okzipital, 8 leposomita, 12 bizkarsomita, 5 gerrisomita, 5 errainsomita eta 8-10 kokzigeo.",
+          "c) 4 okzipital, 7 leposomita, 12 bizkarsomita, 8 gerrisomita, 5 errainsomita eta 8-10 kokzigeo.",
+          "d) 3 okzipital, 8 leposomita, 8 bizkarsomita, 5 gerrisomita, 5 errainsomita eta 6 kokzigeo.",
+          "e) 5 okzipital, 12 leposomita, 8 bizkarsomita, 5 gerrisomita, 5 errainsomita eta 8-10 kokzigeo."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "topic": 3,
+    "name": "Notokordarik gabe, hauetariko bat EZ da sortuko:",
+    "w": [
+      "25"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Wuolah · 25. galdera",
+        "options": [
+          "a) Odol-hodiak",
+          "b) Enbrioi barruko mesodermoa",
+          "c) Lerro primitiboa",
+          "d) Hodi neurala",
+          "e) Liseri-hodia"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "topic": 3,
+    "name": "Zerekin elkartzen dira enbrioi barruko mesodermoa ernetze-diskoaren ertzeetan?",
+    "w": [
+      "32"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Wuolah · 32. galdera · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4 · 1. partziala 22–23",
+        "options": [
+          "a) Bitelo-zakuarekin",
+          "b) Amnios-barrunbearekin",
+          "c) Notokordarekin",
+          "d) Enbrioi kanpoko mesodermoarekin",
+          "e) Korion-orriarekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "topic": 3,
+    "name": "Ektodermo ernetze-geruza(k):",
+    "w": [
+      "35"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Ez-ohikoa 21",
+        "options": [
+          "a) Mintz bukofaringeotik kloaka mintzeraino hesatzen da.",
+          "b) Garapenaren 2.astean agertzen da.",
+          "c) Gernu-sistema sortzen du.",
+          "d) Epiblastoaren eratorria da.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      },
+      {
+        "source": "Wuolah · 35. galdera",
+        "options": [
+          "a) Mintz bukofaringeotik kloaka mintzeraino hedatzen da.",
+          "b) Garapenaren 2.astean agertzen da.",
+          "c) Gernu-sistema sortzen du.",
+          "d) Epiblastoaren eratorria da."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "topic": 3,
+    "name": "Ektodermoari dagokionez:",
+    "w": [
+      "42"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Wuolah · 42. galdera · 1. partziala 22–23",
+        "options": [
+          "a) Epiblastotik eratorria da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "topic": 3,
+    "name": "Mesodermo ernetze zelula:",
+    "w": [
+      "103"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Wuolah · 103. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Epiblastotik eratorria da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "topic": 3,
+    "name": "Zein dator mesodermotik?",
+    "w": [
+      "104"
+    ],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Wuolah · 104. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Giltzurruna",
+          "b) Larruazaleko epidermisa",
+          "c) Tiroide guruina",
+          "d) Errobentzefaloa",
+          "e) Urdaila"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "topic": 4,
+    "name": "Zergatik gertatzen da zeharkako tolestura hiru-orriko ernetze diskoan?",
+    "w": [
+      "3"
+    ],
+    "group": "Somitak eta tolespenak",
+    "variants": [
+      {
+        "source": "Wuolah · 3. galdera · Ohikoa 23 · Ohikoa 23–24",
+        "options": [
+          "a) Somiten hazkuntzagatik.",
+          "b) Buruezurraren hazkuntzagatik.",
+          "c) Erdiko nerbio sistemaren luzetarako hazkuntzagatik.",
+          "d) Hestearen eraketagatik.",
+          "e) Pronefrosaren eta mesonefrosaren agerpenengatik."
+        ]
+      },
+      {
+        "source": "1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Burezurraren hazkuntzagatik",
+          "b) Somiten hazkuntzagatik",
+          "c) Hestearen eraketagatik",
+          "d) Bitarteko mesodermoaren hazkuntzagatik",
+          "e) Erdiko nerbio sistemaren luzetarako hazkuntzagatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "topic": 4,
+    "name": "Hurrengo egituretatik zein EZ da aurkitzen garapenaren lehenengo hilabetearen bukaeran?",
+    "w": [
+      "30"
+    ],
+    "group": "Lehen hilabeteko mugarriak",
+    "variants": [
+      {
+        "source": "Wuolah · 30. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4 · 1. partziala 22–23",
+        "options": [
+          "a) Odol-hodiak",
+          "b) Hestea",
+          "c) Somitak",
+          "d) Gorputz-adarrak",
+          "e) Hodi neurala"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "topic": 4,
+    "name": "Zergatik gertatzen da tolestura zefalokaudala hiru-orriko ernetze diskoan?",
+    "w": [
+      "37"
+    ],
+    "group": "Somitak eta tolespenak",
+    "variants": [
+      {
+        "source": "Wuolah · 37. galdera",
+        "options": [
+          "a) Somiten hazkuntzagatik.",
+          "b) Buruezurraren hazkuntzagatik.",
+          "c) Erdiko nerbio sistemaren luzetarako hazkuntzaga- tik.",
+          "d) Hestearen eraketagatik.",
+          "e) Pronefrosaren eta mesonefrosaren agerpenengatik."
+        ]
+      },
+      {
+        "source": "Ohikoa 21 · 1. partziala · aurreko deialdien bilduma",
+        "options": [
+          "a) Somiten hazkuntzagatik.",
+          "b) Buruezurraren hazkuntzagatik.",
+          "c) Erdiko nerbio sistemaren luzetarako hazkuntzagatik.",
+          "d) Hestearen eraketagatik.",
+          "e) Pronefrosaren eta mesonefrosaren agerpenengatik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "topic": 5,
+    "name": "Noiz bukatzen da enbrioi-aroa?",
+    "w": [
+      "26"
+    ],
+    "group": "Enbrioi-aroaren mugak",
+    "variants": [
+      {
+        "source": "Wuolah · 26. galdera",
+        "options": [
+          "a) 3. hilabetean30",
+          "b) Hiru orritako ernetze-diskoa eratzen denean",
+          "c) 2. astean",
+          "d) Erditzeko unean",
+          "e) 8. astean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "topic": 5,
+    "name": "Noiz ematen da enbrioi aroa?",
+    "w": [
+      "33"
+    ],
+    "group": "Enbrioi-aroaren mugak",
+    "variants": [
+      {
+        "source": "Wuolah · 33. galdera",
+        "options": [
+          "a) Hasieratik, hiru orritako ernetze-diskoa eratzen den arte",
+          "b) 2. hilabetetik 8. hilabetera",
+          "c) 3. astetik 8. artera",
+          "d) 8. astetik 3. hilabetera",
+          "e) 3. Hilabetetik aurrera"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "topic": 5,
+    "name": "Enbrioi-aroa, noiz hasten da?",
+    "w": [
+      "43"
+    ],
+    "group": "Enbrioi-aroaren mugak",
+    "variants": [
+      {
+        "source": "Wuolah · 43. galdera · Ohikoa 21 · 1. partziala · aurreko deialdien bilduma",
+        "options": [
+          "a) 2.hilean.",
+          "b) 8 astean.",
+          "c) Erditzeko unean.",
+          "d) Bi orriko ernetze diskoa eratzean.",
+          "e) 3. Astean."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "topic": 5,
+    "name": "Noiz agertzen dira gorputz adarretako hastapenak?",
+    "w": [],
+    "group": "Gorputz-adarren hasikinak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Umeki garaiaren hasieran",
+          "b) Garapenaren 5. astearen hasieran",
+          "c) Gastrulazioa gertatzen denean",
+          "d) Somiten agerpena baino lehenago",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "topic": 6,
+    "name": "Zein motatako korionak parte hartzen du mintz amniokorionikoaren eraketan?",
+    "w": [
+      "2"
+    ],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "Wuolah · 2. galdera · Ohikoa 23 · 1. partziala · aurreko deialdien bilduma · Ez-ohikoa 21",
+        "options": [
+          "a) Korion leuna.",
+          "b) Korion kapsularra.",
+          "c) Korion hostotsua.",
+          "d) Korion basala.",
+          "e) Korion parietala."
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Korion leunak",
+          "b) Korion basalak",
+          "c) Paretako korionak",
+          "d) Korion hostotsuak",
+          "e) Korion kapsularrak"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Korion leunak",
+          "b) Korion dezidualak",
+          "c) Korion kapsularrak",
+          "d) Korion hostotsuak",
+          "e) Korion paretakoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "topic": 6,
+    "name": "Garapenaren 5. hilabetean, zeintzuk dira karena-mugaren zelula-geruzak?",
+    "w": [
+      "5"
+    ],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "Wuolah · 5. galdera · Ohikoa 21 · 1. partziala · aurreko deialdien bilduma",
+        "options": [
+          "a) Sinzitiotrofoblastoa eta zitotrofoblastoa.",
+          "b) Zitotrofoblastoa eta enbrio-kanpoko mesodermoa.",
+          "c) Odol hodietako endotelioa eta sinzitiotrofoblastoa.",
+          "d) Odol hodietako endotelioa eta zitotrofoblastoa.",
+          "e) Enbrioi kanpoko mesodermoa eta zitotrofoblastoa."
+        ]
+      },
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) Enbrio barruko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa.",
+          "b) Enbrio kanpoko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa.",
+          "c) Odol hodietako endotelioa eta sinzitotrofoblasto",
+          "d) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "topic": 6,
+    "name": "Normalean zenbat egun irauten du haurdunaldiak?",
+    "w": [
+      "28"
+    ],
+    "group": "Iraupena eta zilbor-eraztuna",
+    "variants": [
+      {
+        "source": "Wuolah · 28. galdera · 1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×3 · 1. partziala 22–23 · 1. kontrola 25–26",
+        "options": [
+          "a) 280 egun azken hileko hasieratik",
+          "b) 300 egun blastozistoaren habiratzeko unetik",
+          "c) 266 egun blastozisto eraketatik",
+          "d) 280 egun ernalkuntzatik",
+          "e) Erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) 280 egun azkenengo hilekoaren hasieratik",
+          "b) 300 egun blastozistoaren habiratzeko unetik",
+          "c) 266 egun blastozisto eraketatik",
+          "d) 280 egun ernalkuntzatik",
+          "e) Erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "Ez-ohikoa 21",
+        "options": [
+          "a) 280 egun azken hileko hasieratik.",
+          "b) 280 egun ernalkuntzatik.",
+          "c) 266 egun blastozistoaren eraketatik.",
+          "d) 300 egun blastozistoaren habiratzeko unetik.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "topic": 6,
+    "name": "Hurrengo egituretatik zein EZ da aurkitzen hasierako zilborrestearen eraztunean?",
+    "w": [
+      "29"
+    ],
+    "group": "Iraupena eta zilbor-eraztuna",
+    "variants": [
+      {
+        "source": "Wuolah · 29. galdera · 1. partziala 22–23",
+        "options": [
+          "a) Enbrioi barruko eta enbrio kanpoko zelomen arteko komunikazioa",
+          "b) Hestearen lakioak",
+          "c) Hodi onfalomesenterikoa",
+          "d) Zilborresteko odol-hodiak",
+          "e) Bitelo zakuaren odol-hodiak34"
+        ]
+      },
+      {
+        "source": "1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×4",
+        "options": [
+          "a) Enbrioi barruko eta enbrio kanpoko zelomen arteko komunikazioa",
+          "b) Hestearen lakioak",
+          "c) Hodi onfalomesenterikoa",
+          "d) Zilborresteko odol-hodiak",
+          "e) Bitelo zakuaren odol-hodiak"
+        ]
+      },
+      {
+        "source": "Ez-ohikoa 21",
+        "options": [
+          "a) Heste lakioak.",
+          "b) Enbrioibarruko eta enbrioikanpoko zelomen arteko komunikazioa. c. Hodi onfalomesententerikoa.",
+          "c) Zilborrestearen odol-hodiak.",
+          "d) Finkapen pedikulua."
+        ]
+      },
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) Heste lakioak",
+          "b) Alantoidearen zati distala (zalantza)",
+          "c) Enbroi barruko mesodermoaren eta enbrioi kanpoko mesodermoaren arteko komunikazioa",
+          "d) [Aukera irakurgaitza]",
+          "e) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "topic": 6,
+    "name": "Aukeratu karenari buruz egokia:",
+    "w": [
+      "38"
+    ],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "Wuolah · 38. galdera",
+        "options": [
+          "a) amaren eta fetuaren odola nahstu egiten dira",
+          "b) fetuaren odola biloxka arteko guneetara sartzen da",
+          "c) fetuak CO2 hartu eta oxigenoa botatzen du",
+          "d) Denak okerrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "topic": 6,
+    "name": "Zein da zuzena?",
+    "w": [
+      "98"
+    ],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "Wuolah · 98. galdera",
+        "options": [
+          "a) Embrioiak hartzen du CO2 karenatik",
+          "b) Umearen odola jariatzen du karenak",
+          "c) Odolak nahasten dira karenan",
+          "d) Karenara bakarrik heltzen da amaren odola",
+          "e) Denak gezurrak dira"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Embrioiak hartzen du CO2 karenatik",
+          "b) Umearen odola jariatzen du karenak",
+          "c) Odolak nahasten",
+          "d) Karenara bakarrik heltzen da amaren odola",
+          "e) Denal gezurrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "topic": 6,
+    "name": "Garapenaren 2. hilabetetik aurrera, zeintzuk dira karena-mugaren zelula-geruzak?",
+    "w": [
+      "176"
+    ],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "Wuolah · 176. galdera · 1. kontrola 25–26",
+        "options": [
+          "a) Enbrio barruko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa.",
+          "b) Enbrio kanpoko mesodermoa, sinzitiotrofoblastoa, zitiotrofoblastoa eta odol-hodietako endotelioa."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "topic": 6,
+    "name": "Garapenaren 4. hilabetetik aurrera, zeintzuk dira karena-mugaren zelula-geruzak?",
+    "w": [],
+    "group": "Koriona, karena eta trukea",
+    "variants": [
+      {
+        "source": "1. partziala 26–27 · 1. partziala · datarik gabe · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Odol-hodien paretako endotelio-zelula eta sinzitiotrofoblastoa",
+          "b) Enbrio kanpoko mesodermotiki sortutako ehun konektiboa eta zitotrofoblastoa",
+          "c) Odol-hodien paretako endotelio-zelulak eta zitotrofoblastoa",
+          "d) Sincitiotrofoblastos eta zitotrofoblastoa",
+          "e) Zitotrofoblastoa eta enbrio-kanpoko mesodermoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "topic": 7,
+    "name": "Septum transversumak ze bi egitura banatzen ditu",
+    "w": [
+      "15"
+    ],
+    "group": "Zeloma eta banaketa",
+    "variants": [
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Pleura barrunbeak eta peritoneo barrunbea",
+          "b) Eskuin eta ezkerreko erreten perikardioperitonealak",
+          "c) Pleura barrunbeak eta hasierako perikardio barrunbea",
+          "d) Hasierako perikardio barrunbea eta peritoneo barrunbea",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "Wuolah · 15. galdera · 2. partziala 24–25",
+        "options": [
+          "a) Hasierako perikardio barrunbea eta peritoneo barrunbearen artean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "topic": 7,
+    "name": "Erreten perikardioperitoneala:",
+    "w": [
+      "44"
+    ],
+    "group": "Zeloma eta banaketa",
+    "variants": [
+      {
+        "source": "Wuolah · 44. galdera",
+        "options": [
+          "a) Enbrioi barruko zelomaren goiko eta beheko atalen artean dago.",
+          "b) Septum transversumaren aurreko aldean.",
+          "c) Behin-betiko erretenak dira",
+          "d) Enbrioi barruko eta enbrioi kanpoko zelomak komunikatzen ditu",
+          "e) Aurreko hestea dauka"
+        ]
+      },
+      {
+        "source": "2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Enbrioi barruko zelomaren goiko eta beheko atalen artean dago.",
+          "b) Septum transversumaren aurreko aldean kokatzen da",
+          "c) Behin-betiko erretenak dira",
+          "d) Enbrioi barruko eta enbrioi kanpoko zelomak komunikatzen ditu",
+          "e) Aurreko hestea dauka"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe",
+        "options": [
+          "a) Enbrioi barruko zelomaren goiko eta beheko atalen artean dago.",
+          "b) Septum transversumaren aurreko aldean kokatzen da c. Behin-betiko erretenak dira",
+          "c) Enbrioi barruko eta enbrioi kanpoko zelomak komunikatzen ditu",
+          "d) Aurreko hestea dauka"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "topic": 7,
+    "name": "Enbrioi-barruko zeloma(k):",
+    "w": [],
+    "group": "Zeloma eta banaketa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Haurdunaldian zehar enbrioi-kanpoko zelomarekin komunikatuta mantentzen da",
+          "b) Amnios barrunbea eta bitelo-zakua komunikatzen ditu",
+          "c) Enbrioi-barruko alboko mesodermoaren paretako orriaren eta errai orriaren artean kokatzen da",
+          "d) Septum transversumaren beheko aldean agertzen da bakarrik",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Haurdunaldi osoan zehar enbrioi kanpoko zelomarekin jarraia da.",
+          "b) Amnios barrunbea eta bitelo zakua komunikatzen ditu.",
+          "c) Alboko mesodermoaren errai orria eta pareta orriaren artean dago.",
+          "d) [Aukera irakurgaitza]",
+          "e) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "topic": 8,
+    "name": "Nondik sortzen da esfenoides hezurraren gorputza?",
+    "w": [
+      "6"
+    ],
+    "group": "Esfenoidearen hiru atalak",
+    "variants": [
+      {
+        "source": "Wuolah · 6. galdera · 2. partziala 22–23 · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Bigarren arku brankialaren kartilagotik",
+          "b) Lepo somiten esklerotometatik",
+          "c) Kartilago parakordaletik eta somita okzipitalen esklerotometatik",
+          "d) Hipofisi-kartilagoetatik",
+          "e) Kartilago periotikoetatik"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia · 2. partziala 22–23",
+        "options": [
+          "a) Bigarren arku brankialaren kartilagotik",
+          "b) Leposomiten esklerotometatik",
+          "c) Kartilago parakordaletik eta somita okzipitalen esklerotometatik",
+          "d) Hipofisi-kartilagoetatik",
+          "e) Kartilago periotikoetatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "topic": 8,
+    "name": "Kartilago parakordala",
+    "w": [
+      "18"
+    ],
+    "group": "Tenporala eta okzipitala",
+    "variants": [
+      {
+        "source": "Wuolah · 18. galdera · 2. partziala 24–25",
+        "options": [
+          "a) Okzipitalaren orri basilarrarekin erlazionatuta dago"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "topic": 8,
+    "name": "Esfenoidesaren hego txikia eratzen da:",
+    "w": [
+      "51"
+    ],
+    "group": "Esfenoidearen hiru atalak",
+    "variants": [
+      {
+        "source": "Wuolah · 51. galdera · Ohikoa 23",
+        "options": [
+          "a) Begitzulo kartilagotik",
+          "b) Hego tenporaletik",
+          "c) Kapsula periotikotik",
+          "d) Hipofisi kartilagotik",
+          "e) Trenkadatxo kranealetatik"
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Begitzulo hegoetako kartilagoetatik",
+          "b) Kapsula periotiko kartilagoetatik Leposomiten esklerotometatik",
+          "c) Leposomiten esklerotometatik",
+          "d) Lehenengo faringe (eztarri) arkuaren atal dortsaleko mesenkimatik",
+          "e) Kartilago prekordaletatik eta hiru somita okzipitalen esklerotometatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "topic": 8,
+    "name": "Esfenoidesaren hego handiak:",
+    "w": [
+      "81",
+      "164"
+    ],
+    "group": "Esfenoidearen hiru atalak",
+    "variants": [
+      {
+        "source": "Wuolah · 81. galdera · Wuolah · 164. galdera · Ez-ohikoa 21",
+        "options": [
+          "a) Errai-kranioaren hezur atalak dira.",
+          "b) Begitzulo-hegoetatik hezurtzen dira.",
+          "c) Hezurtzapen endokondralaren bidez eratzen dira.",
+          "d) 1.faringe arkuaren mesenkimatik sortzen dira.",
+          "e) Aurreko erantzuk guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "topic": 8,
+    "name": "Nondik eratzen da mastoide apofisia eta hezur tenporalaren zati petrosoa",
+    "w": [
+      "96"
+    ],
+    "group": "Tenporala eta okzipitala",
+    "variants": [
+      {
+        "source": "Wuolah · 96. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Kapsula periotikoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 36,
+    "topic": 8,
+    "name": "Nondik sortzen dira hezur tenporalaren zati petrosoa eta mastoideoa?",
+    "w": [
+      "106"
+    ],
+    "group": "Tenporala eta okzipitala",
+    "variants": [
+      {
+        "source": "Wuolah · 106. galdera · Ohikoa 21",
+        "options": [
+          "a) Leposomiten esklerotomoetatik.",
+          "b) Bigarren arku brankialaren kartilagotik.",
+          "c) Hipofisi-kartilagoetatik.",
+          "d) Kartilago parakordaletatik eta hiru somita okzipitalen esklerotomoetatik.",
+          "e) Kapsula periotikoetatik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 37,
+    "topic": 8,
+    "name": "Esfenoidesaren hego handia eratzen da:",
+    "w": [
+      "177"
+    ],
+    "group": "Esfenoidearen hiru atalak",
+    "variants": [
+      {
+        "source": "Wuolah · 177. galdera · 2. kontrola 25–26",
+        "options": [
+          "a) Hego tenporalaren kartilagotik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 38,
+    "topic": 8,
+    "name": "Nondik sortzen da hezur okzipitalaren ezkata eratzeko mesenkima?",
+    "w": [],
+    "group": "Tenporala eta okzipitala",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Mesodermo paraxialetik",
+          "b) Alboko mesodermoaren paretako orritik",
+          "c) 1. faringe arkuko atal dortsaleko mesodermotik",
+          "d) Gandor neuraleko zeluletatik",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Mesodermo paraxiala",
+          "b) 1.faringe arkuaren mesenkimatik",
+          "c) Gandor neurala",
+          "d) Alboko pareteko mesodermoa",
+          "e) Guztiak gezurrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 39,
+    "topic": 9,
+    "name": "Ondorengo muskuluetatik zeintzuk ez daukate jatorri mesodermikoa",
+    "w": [
+      "178"
+    ],
+    "group": "Muskuluen jatorria",
+    "variants": [
+      {
+        "source": "Wuolah · 178. galdera · 2. kontrola 25–26",
+        "options": [
+          "a) Begi-niniko muskuluak",
+          "b) Abdomeneko aurreko paretako muskuluak",
+          "c) Guztiak zuzenak dira",
+          "d) 1. Arku-faringeoko muskulu-mutzikatzaileak",
+          "e) Behe gorputz adarretako muskuloak ."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 40,
+    "topic": 10,
+    "name": "Bihotz-lakioaren arteria-konotik dator/datozte:",
+    "w": [
+      "8",
+      "56",
+      "162",
+      "79b"
+    ],
+    "group": "Bihotz-lakioaren eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 8. galdera · Wuolah · 162. galdera · Ez-ohikoa 21 · Wuolah · 79b. galdera",
+        "options": [
+          "a) Eskuineko aurikularen zati trabekulatua.",
+          "b) Birika enborraren hasierako zatia.",
+          "c) Bi bentrikuluetako atal leunak (infundibuluak).",
+          "d) Aorta-arkuak.",
+          "e) Beheranzko aorta."
+        ]
+      },
+      {
+        "source": "Wuolah · 56. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Hasierako eskuineko bentrikularen zati trabekulatua",
+          "b) Ezkerreko aurikularen zati lisoa",
+          "c) Birika enborraren hasierako zatia",
+          "d) Arteria brakiozefalikoa",
+          "e) Eskuin eta ezker bentrikuluetako infundibuluak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 41,
+    "topic": 10,
+    "name": "Zain sinuak eratzen du:",
+    "w": [
+      "52"
+    ],
+    "group": "Bihotz-lakioaren eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 52. galdera · Ohikoa 23",
+        "options": [
+          "a) Bentrikuluen infundibulua",
+          "b) Ezkerreko bentrikuluaren atal lisoa",
+          "c) Eskuineko aurikularen atal leuna",
+          "d) Ezkerreko aurikularen atal lisoa",
+          "e) Aurikulen atal trabekulatuak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "topic": 10,
+    "name": "Atal bulbarraren erdiko atalatik zer dator?",
+    "w": [
+      "105"
+    ],
+    "group": "Bihotz-lakioaren eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 105. galdera",
+        "options": [
+          "a) Bentrikuluen Infundibuluak",
+          "b) Ezkerreko bentrikuluaren atal trabekulatua",
+          "c) Eskuineko bentrikuluaren atal lisoa"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Bentrikuluen Infundibuluak",
+          "b) Ezkerreko bentrikuluaren atal trabekulatua",
+          "c) Eskuineko bentrikuluaren atal lisoa 20)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 43,
+    "topic": 11,
+    "name": "Aurikularteko trenkadaren eraketan, ezkerreko balbula benosoa fusionatzen da…",
+    "w": [
+      "120"
+    ],
+    "group": "Septumak eta zulo obala",
+    "variants": [
+      {
+        "source": "Wuolah · 120. galdera",
+        "options": [
+          "a) Septum spuriumarekin",
+          "b) Ez du aurikularteko trenkadaren eraketan parte artu",
+          "c) Septum secundumarekin",
+          "d) Beheko kaba benaren balbularekin",
+          "e) Septum primumarekin"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Septum spuriumarekin",
+          "b) Ez du aurikularteko trenkadaren eraketan parte hartzen",
+          "c) Septum secundumarekin",
+          "d) Beheko kaba benaren balbularekin",
+          "e) Septum primumarekin"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe",
+        "options": [
+          "a) Septum spuriumarekin",
+          "b) Ez du aurikularteko trenkadaren eraketan parte hartzen c. Septum secundumarekin",
+          "c) Beheko kaba benaren balbularekin",
+          "d) Septum primumarekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 44,
+    "topic": 12,
+    "name": "Zuzena aukeratu",
+    "w": [
+      "152"
+    ],
+    "group": "Aorta-arkuak",
+    "variants": [
+      {
+        "source": "Wuolah · 152. galdera · 2. partziala 19",
+        "options": [
+          "a) Sistema aortikoa bikoiztua mantentzen da bakarrik",
+          "b) zaku aortikoa ezker bentrikularekin erlazionatuko d",
+          "c) trenkada tronkokonalak komunikatu hodi aortikoa eta birika"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 45,
+    "topic": 11,
+    "name": "Foramen obala",
+    "w": [
+      "158"
+    ],
+    "group": "Septumak eta zulo obala",
+    "variants": [
+      {
+        "source": "Wuolah · 158. galdera · 2. partziala 19",
+        "options": [
+          "a) septum sekundumean sortu",
+          "b) komunikazio aurikulubentrikularra",
+          "c) septum primunean dago",
+          "d) Jaiotzean septum primunarekin batera desagertu"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 46,
+    "topic": 10,
+    "name": "Bihotz-lakioaren atal bulbobentrikularraren arteria-enborretik sortzen da (dira):",
+    "w": [],
+    "group": "Bihotz-lakioaren eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Eskuin eta ezkerreko bentrikuluen zati trabekulatuak",
+          "b) Aortaren hasierako atala (goranzko aorta) eta birika enborra",
+          "c) Eskuineko eta ezkerreko aorta dortsalak",
+          "d) Eskuineko aorta subklabioaren hasierako atala",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 47,
+    "topic": 10,
+    "name": "Bihotz-lakioaren enbor arteriosotik sortzen da…",
+    "w": [],
+    "group": "Bihotz-lakioaren eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) [Aukera irakurgaitza]",
+          "b) [Aukera irakurgaitza]",
+          "c) Betrikuluen atal trabekulaak",
+          "d) Aorta arteriaren hasierako atala eta birika arteria",
+          "e) Guztiak okerrak"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) [Aukera irakurgaitza]",
+          "b) Betrikuluen atal trabekulaak",
+          "c) Aorta arteriaren hasierako atala eta birika arteria e) Guztiak okerrak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 48,
+    "topic": 12,
+    "name": "Barneko arteria iliakoa",
+    "w": [
+      "19"
+    ],
+    "group": "Iliakoa eta zilbor-arteria",
+    "variants": [
+      {
+        "source": "Wuolah · 19. galdera · 2. partziala 24–25",
+        "options": [
+          "a) Konektatuta dago zilborreko arteriekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 49,
+    "topic": 12,
+    "name": "Ezkerreko nerbio laringeo atzekariak inguratzen du:",
+    "w": [
+      "47"
+    ],
+    "group": "Atzekariaren ibilbidea",
+    "variants": [
+      {
+        "source": "Wuolah · 47. galdera · Ohikoa 23 · 2. partziala 22–23",
+        "options": [
+          "a) Eskuineko lepauztaipeko (subklabioa) arteria",
+          "b) Aortaren makoa",
+          "c) Eskuineko birika arteria",
+          "d) Hodi arteriosoa",
+          "e) Arteria brakiozefalikoa"
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Ezkerreko arteria karotida komuna",
+          "b) Birika enborra",
+          "c) Hodi arteriosoa",
+          "d) Aortaren makoa",
+          "e) Ezkerreko lepauztaipeko arteria (subklabioa)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 50,
+    "topic": 12,
+    "name": "Eskuineko nerbio laringeo atzekariak inguratzen du:",
+    "w": [
+      "57"
+    ],
+    "group": "Atzekariaren ibilbidea",
+    "variants": [
+      {
+        "source": "Wuolah · 57. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia · 2. partziala 24–25",
+        "options": [
+          "a) Eskuineko lepauztaipeko (subklabioa) arteria",
+          "b) Aortaren makoa",
+          "c) Eskuineko birika arteria",
+          "d) Eskuineko aorta dortsala",
+          "e) Arteria brakiozefalikoa"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Eskuineko lepauztaipeko (subklabioa) arteria",
+          "b) Aortaren makoa",
+          "c) Eskuineko birika arteria",
+          "d) Hodi arteriosoa",
+          "e) Arteria brakiozefalikoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "topic": 17,
+    "name": "Nerbio laringeo atzekariak inerbatzen du/ditu:",
+    "w": [
+      "87",
+      "169"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 87. galdera · Wuolah · 169. galdera · Ez-ohikoa 21 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Faringearen muskulo hertsatzaileak.",
+          "b) Muskulu murtxikatzaileak.",
+          "c) Aurpegiaren muskulu mimikoak. .",
+          "d) Laringearen muskulu intritsekoak.",
+          "e) Muskulu estilofaringeoak."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 52,
+    "topic": 12,
+    "name": "Arteria iliakoa:",
+    "w": [
+      "102"
+    ],
+    "group": "Iliakoa eta zilbor-arteria",
+    "variants": [
+      {
+        "source": "Wuolah · 102. galdera · Ohikoa 23–24",
+        "options": [
+          "a) 6. arku aortikotik eratzen da",
+          "b) Aorta dortsaletatik",
+          "c) Barneko arteria iliako konektatuta dago zilborreko arteriekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 53,
+    "topic": 17,
+    "name": "Arku aortikoak. Zein ez da poltseko egitura",
+    "w": [
+      "153"
+    ],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 153. galdera · 2. partziala 19",
+        "options": [
+          "a) timoa",
+          "b) goiko paratiroides",
+          "c) gorputz ultimobrankiala",
+          "d) tiroides guruina",
+          "e) amigdala palatinoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 54,
+    "topic": 12,
+    "name": "Zuzena",
+    "w": [
+      "156"
+    ],
+    "group": "Aorta-arkuak",
+    "variants": [
+      {
+        "source": "Wuolah · 156. galdera · 2. partziala 19",
+        "options": [
+          "a) IV. arkutik aorta makoa sortuko da",
+          "b) II. Arkutik karotida",
+          "c) VI. Arkutik hodi arterialak",
+          "d) V. Arkutik birika arteriak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 55,
+    "topic": 13,
+    "name": "Beheko kaba zainaren gibel segmentuaren eratorria:",
+    "w": [
+      "9"
+    ],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Wuolah · 9. galdera",
+        "options": [
+          "a) Ezkerreko bitelo-zainetatik",
+          "b) Eskuineko aurreko eta atzeko zainen arteko anastomositik",
+          "c) Eskuineko kardinal azpiko zainetik",
+          "d) Eskuineko hodi hepatokardiakotik",
+          "e) Kardinak gaineko zainen arteko anastomositik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 56,
+    "topic": 13,
+    "name": "Hodi benosoa hedatzen da:",
+    "w": [
+      "45",
+      "149"
+    ],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Wuolah · 45. galdera · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala 24–25",
+        "options": [
+          "a) Eskuineko eta ezkerreko aurreko zain kardinalen artean",
+          "b) Porta zainaren eta beheko zainaren artean",
+          "c) Ezkerreko zilborreko zainaren eta eskuineko hodi hepatokardiakoaren artean",
+          "d) Ezkerreko eta eskuineko zain bitelinoen artean",
+          "e) Azigos eta hemiazigos zainen artean"
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Porta zainaren eta beheko kaba zainaren artean",
+          "b) Azigos eta hemiazigos zainen artean",
+          "c) Ezkerreko eta eskuineko bitelo zainen artean",
+          "d) Eskuineko eta ezkerreko aurreko kardinal zainen artean",
+          "e) Ezkerreko zilborreko zainaren eta eskuineko hodi hepatokardikoaren artean"
+        ]
+      },
+      {
+        "source": "2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Eskuineko eta ezkerreko aurreko zain kardinalen artean",
+          "b) Porta zain aren eta beheko zainaren artean",
+          "c) Ezkerreko zilborreko zainaren eta eskuineko hodi hepatokardiakoaren artean",
+          "d) Ezkerreko eta eskuineko zain bitelinoen artean",
+          "e) Azigos eta hemiazigos zainen artean"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe · 2. partziala 22–23",
+        "options": [
+          "a) Eskuineko eta ezkerreko aurreko zain kardinalen artean b. Porta zainaren eta beheko zainaren artean",
+          "b) Ezkerreko zilborreko zainaren eta eskuineko hodi hepatokardiakoaren artean",
+          "c) Ezkerreko eta eskuineko zain bitelinoen artean",
+          "d) Azigos eta hemiazigos zainen artean"
+        ]
+      },
+      {
+        "source": "Ohikoa 23",
+        "options": [
+          "a) Eskuineko hodi hepatokardiakotik portazainera hedatzen da",
+          "b) Denak okerrak dira"
+        ]
+      },
+      {
+        "source": "Wuolah · 149. galdera",
+        "options": [
+          "a) Eskuineko hodi hepatokardiakotik portazainera jun"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 57,
+    "topic": 13,
+    "name": "Hurrengoetatik zein ez da gertatzen jaiotzeko unean:",
+    "w": [
+      "48",
+      "79a",
+      "161"
+    ],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Wuolah · 48. galdera · 2. partziala 22–23",
+        "options": [
+          "a) Birika arnasketa hasi.",
+          "b) Lotailu arterioso eratu",
+          "c) Hodi benosoa itxi",
+          "d) Zilbor hesteko zaina itxi77",
+          "e) Eskuineko aurikula presio igo"
+        ]
+      },
+      {
+        "source": "2. partziala 22–23",
+        "options": [
+          "a) Birika arnasketa hasi.",
+          "b) Lotailu arterioso eratu",
+          "c) Hodi benosoa itxi",
+          "d) Zilbor hesteko zaina itxi",
+          "e) Eskuineko aurikula presio igo"
+        ]
+      },
+      {
+        "source": "Wuolah · 79a. galdera",
+        "options": [
+          "a) Hodi benosoaren itxiera.",
+          "b) Eskuineko aurikularen presio igoera.",
+          "c) Birika-arnasketaren hasiera.",
+          "d) Lotailu arteriosoaren eraketa.",
+          "e) Zilborreko benaren itxiera."
+        ]
+      },
+      {
+        "source": "Wuolah · 161. galdera · Ez-ohikoa 21",
+        "options": [
+          "a) Hodi benosoaren itziera.",
+          "b) Eskuineko aurikularen presio igoera.",
+          "c) Birika-arnasketaren hasiera.",
+          "d) Lotailu arteriosoaren eraaketa.",
+          "e) Zilborreko benaren itxiera."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 58,
+    "topic": 13,
+    "name": "Azigos zaina irekitzen da:",
+    "w": [
+      "80",
+      "163"
+    ],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Wuolah · 80. galdera · Wuolah · 163. galdera",
+        "options": [
+          "a) Goiko kaba zainean.",
+          "b) Ezkerreko zain brakiozefalikoan",
+          "c) Hemiazigos zainean.",
+          "d) Beheko kaba zainean.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      },
+      {
+        "source": "Ez-ohikoa 21",
+        "options": [
+          "a) Goiko kaba zainean.",
+          "b) Eskerreko zain brakiozefalikoan",
+          "c) Hemiazigos zainean.",
+          "d) Beheko kaba zainean.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 59,
+    "topic": 13,
+    "name": "Ezkerreko zain brakiozefalikoa nondik eratzen da?",
+    "w": [
+      "101"
+    ],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Wuolah · 101. galdera",
+        "options": [
+          "a) Aurreko zain kardinalen arteko anastomosietatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 60,
+    "topic": 13,
+    "name": "Beheko kaba zainaren giltzurrun atala sortzen da….",
+    "w": [
+      "116"
+    ],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Wuolah · 116. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Ezkerreko bitelo-zainetatik",
+          "b) Eskuineko aurreko eta atzeko zainen arteko anastomositik",
+          "c) Eskuineko kardinal azpiko zainetik",
+          "d) Eskuineko hodi hepatokardiakotik",
+          "e) Kardinak gaineko zainen arteko anastomositik"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe",
+        "options": [
+          "a) Ezkerreko bitelo-zainetatik",
+          "b) Eskuineko aurreko eta atzeko zainen arteko anastomositik",
+          "c) Eskuineko kardinal azpiko zainetik",
+          "d) Eskuineko hodi hepatokardiakotik",
+          "e) Kardinal gaineko zainen arteko anastomositik"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe",
+        "options": [
+          "a) Ezkerreko bitelo-zainetatik",
+          "b) Eskuineko aurreko eta atzeko zainen arteko anastomositik c. Eskuineko kardinal azpiko zainetik",
+          "c) Eskuineko hodi hepatokardiakotik",
+          "d) Kardinak gaineko zainen arteko anastomositik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 61,
+    "topic": 13,
+    "name": "Hodi benosoa eratzen da:",
+    "w": [
+      "119"
+    ],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Wuolah · 119. galdera",
+        "options": [
+          "a) Eskuineko eta ezkerreko aurreko zain kardinal arten",
+          "b) Porta zainaren eta beheko zainaren artean",
+          "c) Ezkerreko zilborreko zainaren eta eskuineko hodi hepatokardiakoaren artean",
+          "d) Ezkerreko eta eskuineko zain bitelinoen artean",
+          "e) Azigos eta hemiazigos zainen artean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 62,
+    "topic": 13,
+    "name": "Eskuineko kardinal azpiko zainetik, eratzen da:",
+    "w": [
+      "143"
+    ],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Wuolah · 143. galdera · Ohikoa 23",
+        "options": [
+          "a) Azigos zaina",
+          "b) Hemiazigos zaina",
+          "c) Beheko kaba zaina",
+          "d) Denak zuzenak dira",
+          "e) Denak okerrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 63,
+    "topic": 13,
+    "name": "Zeinen funtzioa desagertzen da azkenik garapenean",
+    "w": [
+      "160"
+    ],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Wuolah · 160. galdera · 2. partziala 19",
+        "options": [
+          "a) Ezkerreko bena umbilikala",
+          "b) ezkerreko hepatokardiakoa",
+          "c) Cuvier",
+          "d) beheko kardinalak",
+          "e) bena bitelinoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 64,
+    "topic": 13,
+    "name": "Zein egitura sortzen du eskuineko kardinal azpiko zainak?",
+    "w": [],
+    "group": "Kaba, azigosa eta brakiozefalikoa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Goiko kaba zaina",
+          "b) Sinu koronarioa",
+          "c) Azigo zaina",
+          "d) Eskuineko zain brakiozefalikoa",
+          "e) Beheko kaba zainaren giltzurrun-atala"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) [Aukera irakurgaitza]",
+          "b) Goiko kaba zaina",
+          "c) Bena kabaren giltzurrun segmentua"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Goiko kaba zaina",
+          "b) Bena kabaren giltzurrun segmentua"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 65,
+    "topic": 13,
+    "name": "Fetuaren zirkulazioan:",
+    "w": [],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Zilborreko arterien bitartez oxigeno saturazioa altua duen odola iristen da karenara",
+          "b) Goiko kaba zainaren bitartez oxigeno saturazioa altua duen odola eskuineko aurikulara iristen da",
+          "c) Beheko kaba zainaren giltzurrun atalean odol oxigenatua odol gutxiko odolarekin nahasten da",
+          "d) Karenatik oxigeno saturazio altua duen odola, zilborreko zain et ahodi benosoaren bitartez beheko kaba zainera iristen da",
+          "e) Porta zainaren oxigeno gutxiko odola beheko kaba zainaren giltzurrun atalera iristen da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 66,
+    "topic": 14,
+    "name": "Zein ez dago peritoneo barrunbean:",
+    "w": [
+      "10"
+    ],
+    "group": "Peritoneo barruan ala kanpoan",
+    "variants": [
+      {
+        "source": "Wuolah · 10. galdera",
+        "options": [
+          "a) Goranzko kolona",
+          "b) Ondestea",
+          "c) Kolon itsua",
+          "d) Area",
+          "e) Guztiak dira peritoneo kanpokoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 67,
+    "topic": 14,
+    "name": "Mesogatrio dortsaletik.... garatzen da",
+    "w": [
+      "16",
+      "46"
+    ],
+    "group": "Mesogastrioak eta lotailuak",
+    "variants": [
+      {
+        "source": "Wuolah · 16. galdera · 2. partziala 24–25",
+        "options": [
+          "a) Iguai itxurako lotailua (Lotailu faltziformea)",
+          "b) Lotailu borobila",
+          "c) Septum transversuma",
+          "d) Lotailu gastrolienala",
+          "e) Epiploi handia ."
+        ]
+      },
+      {
+        "source": "Wuolah · 46. galdera · 2. partziala 22–23 · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Lotailu faltziformea",
+          "b) Mesenterioa",
+          "c) Septum transversuma",
+          "d) Lotailu gastrolienala",
+          "e) Epiploi txikia"
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Gibelaren lotailu biribila",
+          "b) Epiploi handia (nagusia)",
+          "c) Lotailu benosoa (zain lotailua)",
+          "d) Lotailu duodenohepatikoa",
+          "e) Igitai-formako lotailua (lotailu faltziformea)"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Epiploi handia",
+          "b) Epiploi txikia",
+          "c) Lotailu faltziformea",
+          "d) Lotailu gastrodienala",
+          "e) Lotailu gastroesplenikoa"
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) -Epiploi handia",
+          "b) Kapsula periotikoa",
+          "c) Porta zaina",
+          "d) Lotailu gastroesplenikoa/ gastrolienala"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 68,
+    "topic": 14,
+    "name": "Hurrengoetatik zein da peritoneo kanpoko egiturak?",
+    "w": [
+      "17",
+      "55",
+      "49",
+      "61",
+      "125",
+      "145",
+      "82",
+      "165",
+      "117",
+      "121"
+    ],
+    "group": "Peritoneo barruan ala kanpoan",
+    "variants": [
+      {
+        "source": "Wuolah · 17. galdera · 2. partziala 24–25",
+        "options": [
+          "a) Zeharkako kolona",
+          "b) Goranzko kolona",
+          "c) Duodenoaren 1.zatia",
+          "d) Kolon sigmoideoa",
+          "e) Urdaila"
+        ]
+      },
+      {
+        "source": "Wuolah · 55. galdera · 2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia · Wuolah · 117. galdera · Wuolah · 121. galdera",
+        "options": [
+          "a) Zeharkako kolona",
+          "b) Urdaila",
+          "c) Area",
+          "d) Barea",
+          "e) Gibela"
+        ]
+      },
+      {
+        "source": "Wuolah · 49. galdera · 2. partziala 22–23",
+        "options": [
+          "a) Duodenoan 4.atala",
+          "b) Iliona",
+          "c) Kolon sigmoideo",
+          "d) Kolon itsua",
+          "e) Urdaila"
+        ]
+      },
+      {
+        "source": "Wuolah · 61. galdera · Wuolah · 125. galdera · Wuolah · 145. galdera · Ohikoa 23",
+        "options": [
+          "a) Zeharkako kolona.",
+          "b) Barea.",
+          "c) Urdaila.",
+          "d) Kolon sigmoideoa.",
+          "e) Duodenoaren 3. zatia."
+        ]
+      },
+      {
+        "source": "Wuolah · 82. galdera · Wuolah · 165. galdera · Ez-ohikoa 21",
+        "options": [
+          "a) Zeharkako kolona.",
+          "b) Barea.",
+          "c) Urdaila.",
+          "d) Kolon sigmoideoa.",
+          "e) Ondestea."
+        ]
+      },
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Barea",
+          "b) Zeharkako kolona",
+          "c) Jejunoa",
+          "d) Duodenoaren lehenengo atala",
+          "e) Area"
+        ]
+      },
+      {
+        "source": "3. partziala 23–24",
+        "options": [
+          "a) Barea",
+          "b) Jejunoa",
+          "c) Zeharkako kolona",
+          "d) Goranzko kolona"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 69,
+    "topic": 14,
+    "name": "Aukeratu ezazu erlazio okerra",
+    "w": [
+      "50"
+    ],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 50. galdera · Ohikoa 23",
+        "options": [
+          "a) Aurreko hestea- Hestegorria",
+          "b) Atzeko hestea- Kolon zeharraren azken 1/3",
+          "c) Bitarteko hestea- Arearen atzeko hastapena",
+          "d) Aurreko hestea- Gibel hastapena",
+          "e) Bitarteko hestea - Ileona"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 70,
+    "topic": 14,
+    "name": "Hurrengo erlazioetatik zein EZ DA ZUZENA:",
+    "w": [
+      "54"
+    ],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 54. galdera",
+        "options": [
+          "a) Bitarteko hestea, Zeharkako kolonaren aurreko 2/3a",
+          "b) Hestegorria - Aurreko hestea",
+          "c) Atzeko hestea - Uzki hodiaren urrutiko atala",
+          "d) Aurreko hestea - Gibelaren hastapena",
+          "e) Duodenoaren urrutiko atala - Bitarteko hestea"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe · 2. partziala · datarik gabeko kopia",
+        "options": [
+          "a) Bitarteko hestea- Zeharkako kolonaren aurreko 2/3ak",
+          "b) Hestegorria - Aurreko hestea",
+          "c) Atzeko hestea - Uzki hodiaren urrutiko atala",
+          "d) Aurreko hestea - Gibelaren hastapena",
+          "e) Duodenoaren urrutiko atala - Bitarteko hestea"
+        ]
+      },
+      {
+        "source": "2. kontrola · datarik gabe",
+        "options": [
+          "a) Bitarteko hestea- Zeharkako kolonaren aurreko 2/3ak b. Hestegorria - Aurreko hestea",
+          "b) Atzeko hestea - Uzki hodiaren urrutiko atala",
+          "c) Aurreko hestea - Gibelaren hastapena",
+          "d) Duodenoaren urrutiko atala - Bitarteko hestea"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 71,
+    "topic": 14,
+    "name": "Aurreko mesogastriotik sortzen dira:",
+    "w": [
+      "60",
+      "124",
+      "146",
+      "108"
+    ],
+    "group": "Mesogastrioak eta lotailuak",
+    "variants": [
+      {
+        "source": "Wuolah · 60. galdera · Wuolah · 124. galdera · Wuolah · 146. galdera · Ohikoa 23",
+        "options": [
+          "a) Epiploi handia",
+          "b) Epiploi txikia",
+          "c) Lotailu faltziformea",
+          "d) A eta C zuzenak dira",
+          "e) B eta C zuzenak dira"
+        ]
+      },
+      {
+        "source": "Wuolah · 108. galdera · Ohikoa 21",
+        "options": [
+          "a) Epiploi nagusia.",
+          "b) Epiploi txikia.",
+          "c) Lotailu faltziformea.",
+          "d) a eta b zuzenak dira.",
+          "e) b eta c zuzenak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 72,
+    "topic": 14,
+    "name": "Zein egituraren inguruan biratzen du hasierako heste lakioak?",
+    "w": [
+      "83",
+      "166"
+    ],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 83. galdera · Wuolah · 166. galdera · Ez-ohikoa 21",
+        "options": [
+          "a) Enbor zeliakoaren inguruan.",
+          "b) Alantoidearen inguruan.",
+          "c) Abdomeneko aortaren inguruan.",
+          "d) Urdailaren inguruan.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 73,
+    "topic": 14,
+    "name": "Hurrengo egituretatik zein da peritoneo-barrukoa?",
+    "w": [
+      "94",
+      "107"
+    ],
+    "group": "Peritoneo barruan ala kanpoan",
+    "variants": [
+      {
+        "source": "Wuolah · 94. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Zeharkako kolona.",
+          "b) Barea.",
+          "c) Urdaila.",
+          "d) Kolon sigmoideoa.",
+          "e) Duodenoaren 3. zatia."
+        ]
+      },
+      {
+        "source": "Wuolah · 107. galdera · Ohikoa 21",
+        "options": [
+          "a) Giltzurruna.",
+          "b) Area.",
+          "c) Beheko kaba zaina.",
+          "d) Ileona.",
+          "e) Aurreko erantzun guztiak gezurrak dira."
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Duodenoaren 3. atala",
+          "b) Goranzko kolona",
+          "c) Abdomeneko aorta",
+          "d) Giltzurruna",
+          "e) Kolon sigmoideoa"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Giltzurruna",
+          "b) Area",
+          "c) Aorta",
+          "d) Duodenoaren 3.atala",
+          "e) Kolonaren atal sigmoideoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 74,
+    "topic": 14,
+    "name": "Hestea aukeratu OKERRA",
+    "w": [
+      "154"
+    ],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 154. galdera · 2. partziala 19",
+        "options": [
+          "a) aurreko hestea eta heste faringeoa arnas bidearen hastapenean mugatuko da",
+          "b) Esofagoa, heste faringeotik sortzen da",
+          "c) Erretrakzioa 3. Hilabete intruaterinoan bukatzen da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "topic": 14,
+    "name": "Erlazioak",
+    "w": [
+      "157"
+    ],
+    "group": "Mesogastrioak eta lotailuak",
+    "variants": [
+      {
+        "source": "Wuolah · 157. galdera · 2. partziala 19",
+        "options": [
+          "a) Epiploi nagusia - lotailu borobila",
+          "b) Ezker unbilikala - lotailu benoso",
+          "c) Lotailu gastrohepático - epiploi txikia",
+          "d) Denak okerrak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 76,
+    "topic": 14,
+    "name": "Hestearen garapena. Aukeratu zuzena",
+    "w": [
+      "159"
+    ],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 159. galdera · 2. partziala 19",
+        "options": [
+          "a) Duodenoa aurreko eta erdiko hesteek sortzen da",
+          "b) Asa kaudaletik sortuko dira heste meharreko egitura gehienak",
+          "c) Sortzen den azken zatia beheranzko kolona da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 77,
+    "topic": 14,
+    "name": "Hasierako heste-lakioaren adar kaudaletik eratzen da:",
+    "w": [],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Apendize bermiformea",
+          "b) Duodenoaren 4. atala",
+          "c) Kolonaren urrutiko herena",
+          "d) Arearen atzeko hastapena",
+          "e) Uzki hodiaren urrutiko atala"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "topic": 14,
+    "name": "Epiploi handiaren atzeko aldea zein egiturarekin fusionatzen da?",
+    "w": [],
+    "group": "Mesogastrioak eta lotailuak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Jejunoaren mesenterioarekin",
+          "b) Zeharkako kolonaren mesoarekin",
+          "c) Peritoneo barrunbearen paretako orriarekin",
+          "d) Epiploi txikiarekin",
+          "e) Aurreko erantzun guztiak okerrak dira"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Jejunoaren mesoarekin",
+          "b) Zeharkako kolonaren mesoarekin",
+          "c) Enbrioi barruko mesodermoaren pareta orriarekin",
+          "d) Epiplo txikiarekin",
+          "e) Guztiak gezurrak dira."
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Jejunoaren mesoarekin",
+          "b) Zeharkako kolonaren mesoarekin",
+          "c) Enbrioi barruko mesodermoaren pareta orriarekin d) Epiplo txikiarekin",
+          "d) Guztiak gezurrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "topic": 14,
+    "name": "Heste lakio kaudalaren urrutiko atala zertan bihurtzen da?",
+    "w": [],
+    "group": "Heste-lakioa eta eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Apendize bermiformea",
+          "b) Zeharkako kolonaren urrutiko I zatia.",
+          "c) Beheranzko kolona",
+          "d) Supernobaren urrutiko atala",
+          "e) Jejunoa eta ileona."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 80,
+    "topic": 15,
+    "name": "Blastema metanefrikotik dator:",
+    "w": [
+      "7"
+    ],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "Wuolah · 7. galdera",
+        "options": [
+          "a) Ureter kimua",
+          "b) Hodi biltzaileak",
+          "c) Kaliza txikiak",
+          "d) Nefrona",
+          "e) Ureterra"
+        ]
+      },
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Nefronak",
+          "b) Giltzurrun pelbia",
+          "c) Kalize txikiak",
+          "d) Hodi biltzaileak",
+          "e) Giltzurrun gaineko guruinak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "topic": 15,
+    "name": "Sistema iraizlea zein da zuzena",
+    "w": [
+      "20"
+    ],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "Wuolah · 20. galdera",
+        "options": [
+          "a) Blastema metanefrikoa (metanefros blastema) tik dator",
+          "b) Ureter kimuatik dator",
+          "c) Hodi biltzaileak eta kalizak ditu",
+          "d) Denak okerrak 23. Erlazio ZUZENA aukeratu:"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 82,
+    "topic": 15,
+    "name": "Sistema iraizleari buruz:",
+    "w": [
+      "58",
+      "122",
+      "148"
+    ],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "Wuolah · 58. galdera · Wuolah · 122. galdera · Wuolah · 148. galdera · Ohikoa 23",
+        "options": [
+          "a) Ureter kimutik dator",
+          "b) Blastema metanefrikotik dator",
+          "c) Nefronak daude",
+          "d) Denak okerrak dira",
+          "e) B eta C zuzenak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 83,
+    "topic": 15,
+    "name": "Adierazpen OKERRA aukeratu:",
+    "w": [
+      "71",
+      "135"
+    ],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "Wuolah · 71. galdera · Wuolah · 135. galdera",
+        "options": [
+          "a) Giltzurrunetatik ureterrak ateratzen dira gernu maskurian irekiz.",
+          "b) Nefronen urruneko hodi bihurgunetsua hoditxo biltzaileekin jarraia da.",
+          "c) Glitzurrunetan gernua kaliz txikietatik, kaliz nagisietara eta pelbisera doa. .",
+          "d) Glomeruluak eta giltzurrunen korpuskuluak Bowmanen kapsula eratzen dute.",
+          "e) Nefronen iraizpen-hodiak metanefrosetik garatu."
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Giltzurrunetatik ureterrak ateratzen dira gernu maskurian irekiz",
+          "b) Nefronen urruneko hodi bihurgunetsua hoditxo biltzaileekin jarraia da.",
+          "c) Giltzurrunetan gernua kaliz txikietatik, kaliz nagusietara eta pelbisera doa.",
+          "d) Glomeruluak eta giltzurrun korpuskuluak Bowman-en kapsula eratzen dute.",
+          "e) Nefronen iraizpen-hodiak metanefrosetik garatzen dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "topic": 15,
+    "name": "Gernu maskuria:",
+    "w": [
+      "113"
+    ],
+    "group": "Gernu-maskuria",
+    "variants": [
+      {
+        "source": "Wuolah · 113. galdera · Ohikoa 21 · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Gandor urogenitaletik garatzen da.",
+          "b) Sinu urogenitaletik garatzen da.",
+          "c) Hodi mesonefrikoen fusioz eratzen da.",
+          "d) Ureterrera irekitzen da.",
+          "e) Jatorri mesodermikoa du."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 85,
+    "topic": 15,
+    "name": "Gernu sistemari buruz ZUZENA DA:",
+    "w": [],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Pronefrosak jatorri endodermikoa dauka",
+          "b) Gandor urogenitalean metanefrosa eta gonada daude",
+          "c) Nefronak blastema metanefrikotik garatzen da",
+          "d) Giltzurrunaren sistema biltzailea hodi paramesonefrikoen eratorria da",
+          "e) Gernu maskuriak jatorri ektodermikoa dauka"
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×4",
+        "options": [
+          "a) Pronefrosak jatorri endodermikoa dauka",
+          "b) Gandor urogenitalean metanefrosa eta gonada daude",
+          "c) Nefronak blastema metanefrikotik garatzen da",
+          "d) Metanefrosaren iraizle sistema blastema metanefrikotik garatzen da",
+          "e) Giltzurrunaren sistema biltzailea hodi paramesonefrikoen eratorria da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "topic": 20,
+    "name": "Adierazpen OKERRA aukeratu:",
+    "w": [
+      "91",
+      "173"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Ez-ohikoa 21 · 3. partziala · datarik gabeko bilduma ×2 · Wuolah · 173. galdera",
+        "options": [
+          "a) Dientzefaloan III.bentrikulua dago.",
+          "b) Telentzefaloaren lobulu parietala lobulu okzipitala eta tenporalaren artean kokatzen da.",
+          "c) Guruin pituitarioaren adenohipofisia estomodeotik garatzen da.",
+          "d) Garuntxoaren kanpoko geruza gai grisa da.",
+          "e) Nerbio-sistema periferikoan mielina zorroa Schwann zelulek eratzen dute."
+        ]
+      },
+      {
+        "source": "Wuolah · 91. galdera",
+        "options": [
+          "a) Dientzefaloan III.bentrikulua dago.",
+          "b) Telentzefaloaren lobulu parietala lobulu okzipitala eta tenporalaren artean kokatzen da.",
+          "c) Guruin pituitarioaren adenohipofisia estomodeotik.",
+          "d) Garuntxoaren kanpoko geruza gai grisa da.",
+          "e) Nerbio-sistema periferikoan mielina zorroa Schwann zelulek eratzen dute."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 87,
+    "topic": 16,
+    "name": "Baginaren I hurbileko herenaren jatorria",
+    "w": [
+      "21"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 21. galdera",
+        "options": [
+          "a) Hodi paramesonefriko",
+          "b) Hodi mesonefriko",
+          "c) Sinu urogenitala",
+          "d) Alantoidea"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 88,
+    "topic": 16,
+    "name": "Hodi mesonefrikotik zer sortzen da",
+    "w": [
+      "24"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 24. galdera",
+        "options": [
+          "a) Hodi deferenteak",
+          "b) Barrabilak",
+          "c) Prostata utrikulua",
+          "d) Denak okerrak, arretan endekatzen da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 89,
+    "topic": 16,
+    "name": "Hodi mesonefriko edo Wolff-en hoditik:",
+    "w": [
+      "62",
+      "88",
+      "93",
+      "126",
+      "144",
+      "170"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 62. galdera · Wuolah · 88. galdera · Wuolah · 93. galdera · Wuolah · 126. galdera · Wuolah · 144. galdera · Wuolah · 170. galdera · Ohikoa 23 · Ez-ohikoa 21 · Ohikoa 23–24 · 3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Uretra garatzen da.",
+          "b) Hodi deferentea garatzen da.",
+          "c) Umetokia eta tronpak garatzen dira.",
+          "d) Hoditxo eferenteak garatzen dira.",
+          "e) Rete testis garatzen da."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 90,
+    "topic": 16,
+    "name": "Hodi paramesonefrikoaren eratorriak:",
+    "w": [
+      "68"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 68. galdera · 3. partziala · datarik gabeko bilduma · 3. partziala 22–23",
+        "options": [
+          "a) uteroa eta tronpak",
+          "b) obulua",
+          "c) ezer, ez baita ezer sortzen hortik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 91,
+    "topic": 16,
+    "name": "Adierazpen ZUZENA aukeratu:",
+    "w": [
+      "75",
+      "139"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 75. galdera",
+        "options": [
+          "a) Hodi paramesonefrikoetatik hodi deferenteak.",
+          "b) Hodi mesonefrikoetatik umetoki tronpak.",
+          "c) Hodi paramesonefrikoetatik umetoki tronpak.",
+          "d) Hodi mesonefrikoetatik hodi eferenteak.",
+          "e) Hodi paramesonefrikoetatik baginaren atal kaudala."
+        ]
+      },
+      {
+        "source": "Wuolah · 139. galdera",
+        "options": [
+          "a) Arretan hodi paramesonefrikoetatik hodi deferenteak garatzen dira.",
+          "b) Emeetan hodi mesonefrikoetatik umetoki tronpak garatzen dira.",
+          "c) Emeetan hodi paramesonefrikoetatik umetoki tronpak garatzen dira.",
+          "d) Arretan hodi mesonefrikoetatik hodi eferenteak garatzen dira.",
+          "e) Emeetan hodi paramesonefrikoetatik baginaren atal kaudala eratzen da."
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Arretan hodi paramesonefrikoetatik hodi deferenteak garatzen dira.",
+          "b) Emeetan hodi mesonefrikoetatik umetoki tronpak garatzen dira.",
+          "c) Emeetan hodi paramesonefrikoetatik umetoki tronpak garatzen dira.",
+          "d) Areetan hodi mesnefrikoetatik hodi efereneak garatzen dira.",
+          "e) Emeetan hodi paramesonefrikoetatik baginaren atal kaudala eratzen da."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 92,
+    "topic": 16,
+    "name": "Adierazpen ZUZENA aukeratu:",
+    "w": [
+      "89",
+      "171"
+    ],
+    "group": "Genitalak eta sexu-bereizketa",
+    "variants": [
+      {
+        "source": "Wuolah · 89. galdera · Wuolah · 171. galdera · 3. partziala · datarik gabeko bilduma ×2 · Ez-ohikoa 21",
+        "options": [
+          "a) Umetokiaren beheko 1/3 sinu urogenitaletik garatzen da.",
+          "b) Tolespen genitaletatik ezpain nagusiak eta eskrotoa garatzen dira.",
+          "c) Zakil uretraren kanpoko zuloak jatorri endodermikoa dauka.",
+          "d) Emeetan hasierako sexu kordoiak endekatzen dira.",
+          "e) Arretan hasierako sexu kordoiak hoditxo eferenteak garatzen dituzte."
+        ]
+      },
+      {
+        "source": "Ez-ohikoa 21",
+        "options": [
+          "a) Umetokiaren beheko 1/3 sinu urogenitaletik garatzen da.",
+          "b) Tolespen genitaletatik ezpain nagusiak eta eskrotoa garatzen dira. c. Zakil uretraren kanpoko zuloak jatorri endodermikoa dauka.",
+          "c) Emeetan hasierako sexu kordoiak endekatzen dira.",
+          "d) Arretan hasierako sexu kordoiak hoditxo eferenteak garatzen dituzte."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 93,
+    "topic": 16,
+    "name": "Goragune genitaletatik:",
+    "w": [
+      "112"
+    ],
+    "group": "Genitalak eta sexu-bereizketa",
+    "variants": [
+      {
+        "source": "Wuolah · 112. galdera · Ohikoa 21 · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Eskrotoa eta ezpain txikiak garatzen dira.",
+          "b) Tuberkulu genitala garatzen da.",
+          "c) Bestibulua garatzen da.",
+          "d) Ezpain handiak eta eskrotoa garatzen da.",
+          "e) Glandea garatzen da."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 94,
+    "topic": 16,
+    "name": "Hodi paramesonefrikoaren eratorriak:",
+    "w": [
+      "132"
+    ],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "Wuolah · 132. galdera",
+        "options": [
+          "a) uteroa eta tronpak",
+          "b) obulua"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 95,
+    "topic": 16,
+    "name": "Sistema genitalari buruz ZUZENA DA:",
+    "w": [],
+    "group": "Genitalak eta sexu-bereizketa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Gubernakuluma urako bihurtzen da",
+          "b) Barrabil kordoiak pubertaroan kanalizatzen dira hodizka seminiferoak eratzeko",
+          "c) Emakumetan hodi paramesonefrikoa endekatu egiten da",
+          "d) Baginaren goiko I sinu urogenitaletik garatzen da",
+          "e) Ezpain nagusiak tolespen urogenitaletatik garatzen dira"
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Gubernakuluma urako bihurtzen da",
+          "b) Barrabil kordoiak(kordoi seminiferoak) pubertaroan kanalizatzen (zulatzen) dira hodixka seminiferoak eratzeko",
+          "c) Emakumetan hodi paramesonefrikoa endekatu egiten da",
+          "d) Baginaren goiko I sinu urogenitaletik garatzen da",
+          "e) Ezpain nagusiak tolespen urogenitaletatik garatzen dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 96,
+    "topic": 16,
+    "name": "Sistema genitalari buruz…",
+    "w": [],
+    "group": "Genitalak eta sexu-bereizketa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Emeetan hodi paramesonefrikoak endekatzen dira.",
+          "b) Kordoi seminiferoak pubertaroan zulatzen eta hodixka seminiferoak bihurtzen dira",
+          "c) Sinu urogenitala baginaren goiko aldea osatzen du.",
+          "d) Gobernakuluma urakoan bilakatuko da",
+          "e) [Aukera irakurgaitza]"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Emeetan hodi paramesonefrikoak endekatzen dira.",
+          "b) Kordoi seminiferoak pubertaroan zulatzen eta hodixka seminiferoak bihurtzen dira",
+          "c) Sinu urogenitala baginaren goiko aldea osatzen du. d) Gobernakuluma urakoan bilakatuko da",
+          "d) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 97,
+    "topic": 3,
+    "name": "Endodermoari buruz:",
+    "w": [],
+    "group": "Notokorda eta geruza germinatiboak",
+    "variants": [
+      {
+        "source": "Ez-ohikoa 25–26",
+        "options": [
+          "a) Aurreko guztiak gerruzak dira",
+          "b) Epiblastotik dator.",
+          "c) Garapenaren 2.astean agertzen da.",
+          "d) Bi geruzako diskoarekin batera agertzen da."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 98,
+    "topic": 16,
+    "name": "Hodi paramesonefrikoak(ek) … :",
+    "w": [],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Jatorri ektodermikoak daukate",
+          "b) Hodi deferenteak ematen dituzte",
+          "c) Barrabil-kordoiak ematen dituzte",
+          "d) Utero-hodia eratzen dute",
+          "e) Emakumetan endekatu egiten da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 99,
+    "topic": 16,
+    "name": "Erantzun zuzena aukeratu",
+    "w": [],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
+        "options": [
+          "a) Hodi paramesonefrikoa- uteroa eta utero tronpak",
+          "b) Hodi mesonefrikoa- barrabil kordoiak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "topic": 20,
+    "name": "Adierazpen ZUZENA aukeratu:",
+    "w": [
+      "78",
+      "142"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Orno-muineko bitarteko adarra - Neurona sinpatikoak",
+          "b) Mesentzefaloa - Kolikuluak",
+          "c) Dientzefaloa - Hipofisia",
+          "d) Erronbentzefaloa - Hipofisia",
+          "e) Erantzun guztiak zuzenak dira."
+        ]
+      },
+      {
+        "source": "Wuolah · 78. galdera",
+        "options": [
+          "a) Orno-muineko bitarteko adarra, Neurona sinpatikoa",
+          "b) Mesentzefaloa, Kolikuluak",
+          "c) Dientzefaloa, Hipofisia",
+          "d) Erronbentzefaloa, Hipofisia",
+          "e) Erantzun guztiak zuzenak dira."
+        ]
+      },
+      {
+        "source": "Wuolah · 142. galdera",
+        "options": [
+          "a) Orno-muineko bitarteko adarra - Neurona sinpatiko",
+          "b) Mesentzefaloa - Kolikuluak",
+          "c) Dientzefaloa - Hipofisia ??",
+          "d) Erronbentzefaloa - Hipofisia",
+          "e) Erantzun guztiak zuzenak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "topic": 19,
+    "name": "Adierazpen ZUZENA aukeratu:",
+    "w": [
+      "92",
+      "174"
+    ],
+    "group": "Sistema autonomoa eta bagoa",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×2 · Wuolah · 92. galdera · Wuolah · 174. galdera · Ez-ohikoa 21",
+        "options": [
+          "a) Atal parasinpatikoaren 1. neuronak orno-muinaren T1-L2 eremuetan kokatzen dira.",
+          "b) Atal sinpatikoa bikote kranialekin erlazionatzen da.",
+          "c) Aorta aurreko gongoilen zelulak gandor neuraletatik garatzen da.",
+          "d) Aurreko erantzun guztiak zuzenak dira.",
+          "e) Erantzun guztiak okerrak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "topic": 16,
+    "name": "Uteroaren jatorria?",
+    "w": [],
+    "group": "Wolff eta Müller",
+    "variants": [
+      {
+        "source": "3. partziala 23–24",
+        "options": [
+          "a) Hodi paramesonefrikoa",
+          "b) Sinu urogenitala"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "topic": 17,
+    "name": "Adierazi zein den erlazio okerra:",
+    "w": [
+      "53"
+    ],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 53. galdera · Ohikoa 23",
+        "options": [
+          "a) 2. faringe poltsa- aho sabaiko amigdala",
+          "b) 3. faringe poltsa- timoa",
+          "c) 1. faringe poltsa- ingudea eta mailu hezurrak",
+          "d) 1. faringe arkua- muskulu murtxikatzaileak",
+          "e) Denak okerrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "topic": 17,
+    "name": "Erlazio zuzena aukeratu",
+    "w": [
+      "64",
+      "128"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 64. galdera · Wuolah · 128. galdera · 3. partziala 22–23",
+        "options": [
+          "a) Muskulu murtxikatzaileak - I. arku faringeoa",
+          "b) Timoa - 5º arku faringeoa",
+          "c) Muskulu Mimikoak - 4º faringe poltsa",
+          "d) Hipofisia - 2. arku faringeoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "topic": 17,
+    "name": "Erlazio ZUZENA aukeratu:",
+    "w": [
+      "72",
+      "136",
+      "109"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 72. galdera · Wuolah · 136. galdera",
+        "options": [
+          "a) Aurpegiaren muskulo mimikoak - 4. faringe arkua",
+          "b) Laringeko kartilagoak - 3. faringe arkua",
+          "c) Hioide hezurra - 2. faringe poltsa",
+          "d) Timoa . 5. faringe poltsa",
+          "e) M. murtxikatzaileak - 1. faringe arkua"
+        ]
+      },
+      {
+        "source": "Wuolah · 109. galdera · Ohikoa 21",
+        "options": [
+          "a) Hioide hezurra-2.faringe-poltsa.",
+          "b) Muskulu mimikoak-4. Faringe-arkua",
+          "c) Laringeko kartilagoak- 3.faringe-arkua.",
+          "d) Muskulu murtxikatzaileak-1.faringe-arkua.",
+          "e) Timoa- 5.faringe poltsa."
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×6",
+        "options": [
+          "a) Aurpegiaren muskulu mimikoak - 4. faringe arkua",
+          "b) Laringeko kartilagoak - 3. faringe arkua",
+          "c) Hioide hezurra - 2. faringe poltsa",
+          "d) Hipofisia – 2. Arku faringeoa",
+          "e) Timoa . 5. faringe poltsa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "topic": 17,
+    "name": "Zein da 3. faringe-arkuaren nerbioa?",
+    "w": [
+      "74",
+      "138"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 74. galdera · Wuolah · 138. galdera · 3. partziala · datarik gabe · 3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) N. faziala (VII. bikotea)",
+          "b) N. trigeminoa (V. bikotea)",
+          "c) N. glosofaringeoa (IX. bikotea)",
+          "d) N. hipoglosoa (XII. bikotea)",
+          "e) N. bagoa (X. bikotea)"
+        ]
+      },
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Nerbio bagoa",
+          "b) Nerbio trigeminoa",
+          "c) Aurpegi nerbioa",
+          "d) Nerbio glosofaringeoa",
+          "e) Nerbio hipoglosoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "topic": 17,
+    "name": "1.faringe-poltsaren urrutiko ataletik zer sortzen da?",
+    "w": [
+      "85",
+      "167"
+    ],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "Wuolah · 85. galdera · Wuolah · 167. galdera · Ez-ohikoa 21 · Ohikoa / Ez-ohikoa 21 · bilduma",
+        "options": [
+          "a) Kanpoko entzumen bidea.",
+          "b) Hasierako tinpano kutxa.",
+          "c) Hodi tiroglosoa.",
+          "d) Ahosabaiaren amigdala.",
+          "e) Tronpa faringotinpanikoa edo Eustakiorena."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "topic": 17,
+    "name": "Pare kranealak",
+    "w": [
+      "155"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 155. galdera · 2. partziala 19",
+        "options": [
+          "a) VII. Pare kraneala - 2.arku faringeoa",
+          "b) III. Pare lraneala - 1.arku faringeoa",
+          "c) Dastamena - 6.arku faringeoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "topic": 17,
+    "name": "Zein da hauetatik okerra?",
+    "w": [
+      "175"
+    ],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Wuolah · 175. galdera · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) 1. Arkua-meckel-trigeminoa",
+          "b) 2.arkua – Reichert kartilagoa –glosofaringeoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "topic": 17,
+    "name": "Zein nerbiok inerbatzen du 2. faringe-arkua?",
+    "w": [],
+    "group": "Arkuak eta nerbioak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26 · 3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Nerbio oftalmikoa",
+          "b) Nerbio maxilarra",
+          "c) Barail-nerbioa",
+          "d) Aurpegi-nerbioa (VII. bikote kraniala)",
+          "e) Nerbio glosofaringeoa"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Trigeminoa (V)",
+          "b) Aurpegi-nerbioa (VII. bikote kraniala)",
+          "c) Nerbio Glosofaringeoa (IX)",
+          "d) Nerbio Bagoa (X)",
+          "e) Guztiak gezurrak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "topic": 17,
+    "name": "Erlazio OKERRA aukeratu:",
+    "w": [],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) 1. faringe poltsa - Tinpano kutxa",
+          "b) 3. faringe poltsa - Timoa",
+          "c) Goiko ezpainaren erdiko ataltxoa - Luzapen maxilarra",
+          "d) Mihia - Hodi tiroglosoa",
+          "e) Mihia - Nerbio hipoglosoa"
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×4",
+        "options": [
+          "a) 1. faringe poltsa - Tinpano kutxa",
+          "b) 3. faringe poltsa – Timoa",
+          "c) 3. faringe arkua – Timoa",
+          "d) Goiko ezpainaren erdiko ataltxoa - Luzapen maxilarra",
+          "e) Mihia - Hodi tiroglosoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "topic": 18,
+    "name": "Egituren arteko erlazioetatik zein da okerra",
+    "w": [],
+    "group": "Aurpegia, ezpaina eta ahosabaia",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Goiko ezpainaren erdiko atala - luzapen maxilarra",
+          "b) 3. Arku faringeoa- timoa",
+          "c) Hodi tiroglosoa– mihia",
+          "d) Nerbio hipoglosoa– mihia",
+          "e) 1.arkua– muskulu murtxikatzaileak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "topic": 18,
+    "name": "Egituren arteko erlazioetatik zein da okerra",
+    "w": [],
+    "group": "Aurpegia, ezpaina eta ahosabaia",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Goiko ezpainaren erdiko atala - luzapen maxilarra b) 3. Arku faringeoa- timoa",
+          "b) Hodi tiroglosoa– mihia",
+          "c) Nerbio hipoglosoa– mihia",
+          "d) 1.arkua– muskulu murtxikatzaileak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "topic": 18,
+    "name": "Nondik eratzen da hasierako ahosabaia?",
+    "w": [],
+    "group": "Aurpegia, ezpaina eta ahosabaia",
+    "variants": [
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Sudur trenkadatik",
+          "b) Sudur-plakodaren erdiko ertzetatik",
+          "c) Sudur-plakodaren alboko ertzetatik",
+          "d) Luzakin maxilarretik",
+          "e) Gandor maxilarretatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "topic": 18,
+    "name": "Goiko maxilarraren eraketan parte hartzen duen mesenkima nondik sortzen da?",
+    "w": [
+      "84"
+    ],
+    "group": "Aurpegia, ezpaina eta ahosabaia",
+    "variants": [
+      {
+        "source": "Ez-ohikoa 21 · Wuolah · 84. galdera · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Bitarteko mesodermotik.",
+          "b) Gandor neuraletatik.",
+          "c) Mesodermo paraxialetik.",
+          "d) Endodermotik.",
+          "e) Ektodermotik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "topic": 17,
+    "name": "Bigarren poltsa-faringeotik zer sortzen da:",
+    "w": [],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
+        "options": [
+          "a) Aho sabaiko amigdala",
+          "b) Timoa",
+          "c) Beheko guruin paratiroideoak",
+          "d) Tronpa faringotimpanikoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "topic": 18,
+    "name": "Goiko ezpainaren erdiko/tarteko zatia nondik sortzen/eratzen da:",
+    "w": [
+      "12",
+      "73",
+      "137",
+      "66",
+      "130"
+    ],
+    "group": "Aurpegia, ezpaina eta ahosabaia",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×5",
+        "options": [
+          "a) Prozesu maxilarretik",
+          "b) Barail prozesutik",
+          "c) Prozesu nasal medialak",
+          "d) Barruko (erdialdeko) sudur- prozesuetatik (goraguneetatik)",
+          "e) Prozesu nasal laterak"
+        ]
+      },
+      {
+        "source": "Wuolah · 12. galdera",
+        "options": [
+          "a) Barruko (erdialdeko) sudur-prozesuetatik (goraguneetatik)",
+          "b) Barail-prozesuetatik",
+          "c) Kanpoko sudur.prozesuetatik",
+          "d) Hirugarren arku brakialetik",
+          "e) Maxilar-prozesuetatik"
+        ]
+      },
+      {
+        "source": "Wuolah · 73. galdera",
+        "options": [
+          "a) Barruko (erdialdeko) sudur-prozesuetatik (goragu- neetatik)",
+          "b) Barail-prozesuetatik",
+          "c) Kanpoko sudur.prozesuetatik",
+          "d) Hirugarren arku brankialetik",
+          "e) Maxilar-prozesuetatik"
+        ]
+      },
+      {
+        "source": "Wuolah · 137. galdera",
+        "options": [
+          "a) Barruko (erdialdeko) sudur-prozesuetatik (goraguneetatik)",
+          "b) Barail-prozesuetatik",
+          "c) Kanpoko sudur.prozesuetatik",
+          "d) Hirugarren arku brankialetik",
+          "e) Maxilar-prozesuetatik"
+        ]
+      },
+      {
+        "source": "Wuolah · 66. galdera · Wuolah · 130. galdera · 3. partziala 22–23",
+        "options": [
+          "a) Barail prozesuetatik",
+          "b) alboetako sudur prozesuetatik",
+          "c) erdiko sudur prozesuetatik",
+          "d) Maxilar prozesuetatik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "topic": 17,
+    "name": "Adierazi zein den erlazio okerra:",
+    "w": [],
+    "group": "Poltsak eta haien eratorriak",
+    "variants": [
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) 2. faringe poltsa- aho sabaiko amigdala",
+          "b) 3. faringe poltsa- timoa",
+          "c) 1. faringe poltsa- ingudea eta mailu hezurrak",
+          "d) 2. arku faringeoa - aurpegi nerbioa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "topic": 18,
+    "name": "Nondik ateratzen da mihiaren sustraiaren jatorria",
+    "w": [
+      "22",
+      "65",
+      "129"
+    ],
+    "group": "Mihia eta zentzumenak",
+    "variants": [
+      {
+        "source": "Wuolah · 22. galdera · Wuolah · 65. galdera · 3. partziala · datarik gabeko bilduma · Wuolah · 129. galdera · 3. partziala 22–23 · 3. partziala 23–24",
+        "options": [
+          "a) Alboko mihi goraguneak",
+          "b) Tuberkulu bakoitia",
+          "c) Kupula",
+          "d) Zulo itsutik",
+          "e) Epiglotisa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "topic": 18,
+    "name": "Aukeratu mihi-gorputzaren dastamenaren inerbazioa burutzen duen nerbioa:",
+    "w": [
+      "86",
+      "168"
+    ],
+    "group": "Mihia eta zentzumenak",
+    "variants": [
+      {
+        "source": "Wuolah · 86. galdera · Wuolah · 168. galdera · Ez-ohikoa 21 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Nerbio trigeminoa (V. bikote kraniala).",
+          "b) Nerbio hipoglosoa (XII. Bikote kraniala).",
+          "c) Nerbio glosofaringeoa (IX. bikote kraniala).",
+          "d) Nerbio faziala (VII. Bikote kraniala).",
+          "e) Nerbio bagoa (X. bikote kraniala)."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 121,
+    "topic": 18,
+    "name": "Zein nerbiok hartzen du mihi-gorputzaren sentsibilitate orokorra?",
+    "w": [
+      "110"
+    ],
+    "group": "Mihia eta zentzumenak",
+    "variants": [
+      {
+        "source": "Wuolah · 110. galdera · Ohikoa 21 · Ohikoa / Ez-ohikoa 21 · bilduma · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) N.faziala (VII bikote kraniala)",
+          "b) N.glosofaringeo (IX. bikote kraniala)",
+          "c) N.trigeminoa (V.bikote kraniala)",
+          "d) N.bagoa (X.bikote kraniala)",
+          "e) N.hipoglosoa (XII. Bikote kraniala)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 122,
+    "topic": 19,
+    "name": "Orno-muinean neurona motorrak garatzen dira:",
+    "w": [
+      "13",
+      "67",
+      "131",
+      "99"
+    ],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Wuolah · 13. galdera",
+        "options": [
+          "a) Ildo mugatzailean",
+          "b) Hegal plakan",
+          "c) Sabai plakan",
+          "d) Oinalde plakan",
+          "e) Zoru plakan"
+        ]
+      },
+      {
+        "source": "Wuolah · 99. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Zabaia plaka",
+          "b) Zoru plaka",
+          "c) Hegal plaka",
+          "d) Oinalde plaka",
+          "e) Ornomuina"
+        ]
+      },
+      {
+        "source": "Wuolah · 67. galdera · Wuolah · 131. galdera · 3. partziala · datarik gabeko bilduma · 3. partziala 22–23",
+        "options": [
+          "a) sabai plaka",
+          "b) hegal plaka",
+          "c) oinalde plaka",
+          "d) zoru plaka"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 123,
+    "topic": 19,
+    "name": "Hurrengo egituretatik, zein sortzen da gandor neuraletatik?",
+    "w": [
+      "34",
+      "118"
+    ],
+    "group": "Gandor neurala eta neurulazioa",
+    "variants": [
+      {
+        "source": "Wuolah · 34. galdera · Ohikoa 23 · Ez-ohikoa 21 · Ohikoa / Ez-ohikoa 21 · bilduma · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Larruazalaren epidermisa.",
+          "b) Gongoil errakideoak (espinalak).",
+          "c) Bizkarmuina.",
+          "d) Entzumen-plaka (plakoda).",
+          "e) Betsarea."
+        ]
+      },
+      {
+        "source": "1. partziala 20",
+        "options": [
+          "a) Ornomuina",
+          "b) Larruazalaren epidermisa",
+          "c) Gongoil errakideoak edo espinalak",
+          "d) Entzumen-plaka",
+          "e) Entzefalo-xixkuak"
+        ]
+      },
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Orno-muineko neurona motorrak",
+          "b) Orno-muineko aurreko adarretako neuronak",
+          "c) Atzeko sustraietako gongoiletako neuronak",
+          "d) Sare koroideak",
+          "e) Likido zefalorrakideoa"
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Larruazalaren epidermisa.",
+          "b) Gongoil errakideoak (espinalak).",
+          "c) Bizkarmuina.",
+          "d) Entzumen-plaka (plakoda).",
+          "e) Betsarea. 21. 1.faringe-poltsaren urrutiko ataletik zer sortzen da? X2"
+        ]
+      },
+      {
+        "source": "Wuolah · 118. galdera · 1. partziala · aurreko deialdien bilduma ×2",
+        "options": [
+          "a) Bizkar muina",
+          "b) Giltzurrun gaineko guruinak",
+          "c) Entzefalo zizkuak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 124,
+    "topic": 19,
+    "name": "Hurrengo esaldietatik zein da faltsua?",
+    "w": [
+      "40"
+    ],
+    "group": "Gandor neurala eta neurulazioa",
+    "variants": [
+      {
+        "source": "Wuolah · 40. galdera · 1. partziala 20",
+        "options": [
+          "a) Hodi neuralaren atzeko neuroporoa aurrekoa baino arinago ixten da.",
+          "b) Somitek muskuluak sortzen dituzte",
+          "c) Enbrioiaren tolestura zefalo-kaudala hodi neurala- ren hazkuntzagatik gertatzen da",
+          "d) Hodi neurala lepo mailatik hasten da ixten",
+          "e) Gandor neuralen zelulek meningeak sortzen ditutzte"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 125,
+    "topic": 19,
+    "name": "Zein da zutabe ERRAI-EFERENTE BEREZIKO bikote kranialetako nukleoen funztioa?",
+    "w": [
+      "76",
+      "140"
+    ],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Wuolah · 76. galdera · Wuolah · 140. galdera · 3. partziala · datarik gabe · 3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Gorputzeko infromazio sentsitiboa jaso",
+          "b) Gorputzeko muskulo ildaskatuak inerbatu.",
+          "c) Dastamenaren informazioa jaso.",
+          "d) Gorputzeko muskulo leunak inerbatu.",
+          "e) Faringe-arkuetatik garatutako muskulo ildaskatuak inerbatu"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 126,
+    "topic": 19,
+    "name": "Orno-muinean neurona sentsitiboak garatzen dira:",
+    "w": [
+      "77",
+      "141"
+    ],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Wuolah · 77. galdera · Wuolah · 141. galdera",
+        "options": [
+          "a) Ildo mugatzailean",
+          "b) Plaka basalean",
+          "c) Zoru plakan",
+          "d) Sabai plakan",
+          "e) Hegal plaka"
+        ]
+      },
+      {
+        "source": "3. partziala · datarik gabeko bilduma ×3",
+        "options": [
+          "a) Ildo mugatzailean",
+          "b) Plaka basalean",
+          "c) Zoru plakan",
+          "d) Sabai plakan",
+          "e) Plaka alarrean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 127,
+    "topic": 19,
+    "name": "Zein da zutabe EFERENTE SOMATIKOAREN bikote kranialetako nukleoen funtzioa?",
+    "w": [
+      "90",
+      "172"
+    ],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Wuolah · 90. galdera · Wuolah · 172. galdera · Ohikoa / Ez-ohikoa 21 · bilduma · Ez-ohikoa 21 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Gorputzeko muskulu ildaskatuak inerbatzea.",
+          "b) Gorputzeko muskulu leunak inerbatzea.",
+          "c) Faringe-arkuetatik garatutako muskulu ildaskatuak inerbatzea.",
+          "d) Gorputzeko informazio sentsitiboa jasotzea.",
+          "e) Dastamenaren informazioa jasotzea."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 128,
+    "topic": 19,
+    "name": "Zer inerbatzen dute errai eferente orokorra?",
+    "w": [
+      "95"
+    ],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Wuolah · 95. galdera",
+        "options": [
+          "a) Parasinpatikoa",
+          "b) Sentsibilitate orokorra",
+          "c) Dastamena",
+          "d) Muskulu trabekulatuak",
+          "e) Erantzun guztiak okerrak"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Parasinpatikoa",
+          "b) Sentsibilitate orokorra",
+          "c) Dastamena",
+          "d) Muskulu trabekulatuak",
+          "e) Erantzun guztiak okerrak 6)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 129,
+    "topic": 19,
+    "name": "Aukeratu ezazu nerbio sistemari buruz zuzena:",
+    "w": [
+      "151"
+    ],
+    "group": "Sistema autonomoa eta bagoa",
+    "variants": [
+      {
+        "source": "Wuolah · 151. galdera",
+        "options": [
+          "a) nerbio bagoak atal parasinpatikoa du"
+        ]
+      },
+      {
+        "source": "Ohikoa 23",
+        "options": [
+          "a) nerbio bagoak (X. bikote kranealak) atal parasinpatikoa du"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 130,
+    "topic": 19,
+    "name": "Hurrengo egituretatik, zeintzuk EZ DIRA gandor neuraletako zelulen eratorriak?",
+    "w": [],
+    "group": "Gandor neurala eta neurulazioa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Melanozitoak",
+          "b) Baraila",
+          "c) Gongoil sinpatikoetako neuronak",
+          "d) Giltzurrun gaineko guruinetako zati kortikaleko zelulak",
+          "e) Gongoil errakideo edo espinaletako neuronak"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Melanozitoak",
+          "b) Baraila",
+          "c) Giltzurrun gaineko guruinen atal kortikala",
+          "d) Gongoil errakideoak edo espinalak",
+          "e) Neurona parasinpatikoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 131,
+    "topic": 19,
+    "name": "Erantzun ZUZENA aukeratu:",
+    "w": [],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Manto-geruzan neuroblastoak daude",
+          "b) Geruza marginala axoiez osatuta dago",
+          "c) Orno-muinaren aurreko adarrak motorrak dira",
+          "d) Orno-muinaren atzeko sustraiak sentsitiboak dira",
+          "e) Erantzun guztiak zuzenak dira"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Manto-geruzan neuroblastoak daude.",
+          "b) Geruza marginalean axoiak kokatzen dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 132,
+    "topic": 20,
+    "name": "Adierazpen ZUZENA aukeratu:",
+    "w": [
+      "114"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Ohikoa 21 · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Hipofisiak eratorri ektodermiko eta endodermikoa du.",
+          "b) Dientzefaloan bi plaka alar eta plaka basal.",
+          "c) Orno muinean plaka alarrean neurona motor",
+          "d) Telentzefaloan ez dago plexu koroideorik.",
+          "e) ……. Gongoil aurreko….."
+        ]
+      },
+      {
+        "source": "Wuolah · 114. galdera",
+        "options": [
+          "a) Hipofisiak eratorri ektodermiko eta endodermikoa.",
+          "b) Dientzefaloan bi plaka alar eta plaka basal.",
+          "c) Orno muinean plaka alarrean neurona motor",
+          "d) Telentzefaloan ez dago plexu koroideorik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 133,
+    "topic": 19,
+    "name": "Zeintzuk dira gandor neuralaren eratorriak?",
+    "w": [],
+    "group": "Gandor neurala eta neurulazioa",
+    "variants": [
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) Muskulu ildaskatuko zelulak",
+          "b) Ornoak",
+          "c) Garun gongoilak",
+          "d) Larruazaleko epidermisa",
+          "e) Melanozitoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 134,
+    "topic": 19,
+    "name": "Bizkar-muineko marginaletik eratuko da/dira:",
+    "w": [],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Gai grisa",
+          "b) Gai zuria",
+          "c) Ependimo hodia",
+          "d) Atzeko sustraietako gongoilak",
+          "e) Neuroblastoak"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 135,
+    "topic": 20,
+    "name": "Erlazio zuzena",
+    "w": [
+      "23"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Wuolah · 23. galdera",
+        "options": [
+          "a) proentzefalo-telentzefalo",
+          "b) mesentzefalo-garuntxoa",
+          "c) proentzefalo- erraboila",
+          "d) mieloentzefaloa - zubia"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 136,
+    "topic": 20,
+    "name": "Garuntxoa eratzen da:",
+    "w": [
+      "59",
+      "123",
+      "147"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Wuolah · 59. galdera · Wuolah · 123. galdera · Wuolah · 147. galdera · Ohikoa 23 · 3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Mielentzefalotik",
+          "b) Telentzefalotik",
+          "c) Dientzefalotik",
+          "d) Metentzefalotik",
+          "e) Mesentzefalotik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 137,
+    "topic": 20,
+    "name": "Zein da okerra?",
+    "w": [
+      "97"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Wuolah · 97. galdera · Ohikoa 23–24",
+        "options": [
+          "a) Talamoa - Mesentzefalo",
+          "b) Garuntxoa - Mielentzefaloa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 138,
+    "topic": 20,
+    "name": "Erlazio ZUZENA aukeratu:",
+    "w": [
+      "115"
+    ],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Wuolah · 115. galdera · Ohikoa 21",
+        "options": [
+          "a) Erronbentzefalo - IV. bentrikulua"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 139,
+    "topic": 20,
+    "name": "Nerbio-sistemari buruz ZUZENA DA:",
+    "w": [],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Erraboila mielentzefalotik garatzen da",
+          "b) Prosentzefalotik telentzefaloa eta mesentzefaloa garatzen dira",
+          "c) Neurohipofisia hipofisi-poltsatik (Rathke) garatzen da",
+          "d) Oinaldeko gongoilak zubian daude",
+          "e) Talamoa metentzefalotik garatzen da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 140,
+    "topic": 20,
+    "name": "Erlazio zuzena aukeratu:",
+    "w": [],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "3. partziala 26–27",
+        "options": [
+          "a) Dientzefaloa - Infundibulua",
+          "b) Telentzefaloa - III. bentrikulua 1",
+          "c) Mesentzefaloa - Garuntxoa",
+          "d) Metentzefaloa - Akueduktua",
+          "e) Mielentzefaloa - Zubia"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 141,
+    "topic": 20,
+    "name": "Telentzefaloaren zein baieztapen da zuzena",
+    "w": [],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Kortexa oso garatua dago 44. ?",
+          "b) Korpuskulua Bowman kapsulak eta glomeruluak osatzen dute.",
+          "c) Denak zuzenak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 142,
+    "topic": 21,
+    "name": "Aukeratu erlazio zuzena:",
+    "w": [
+      "11"
+    ],
+    "group": "Koklea, mintza eta belarriaren garapena",
+    "variants": [
+      {
+        "source": "Wuolah · 11. galdera",
+        "options": [
+          "a) Sakulua - utrikulua",
+          "b) Sakulua - hodi erdizirkularrak",
+          "c) 1. faringe arraildura - Eustakioren tronpa",
+          "d) Utrikulua - koklea",
+          "e) Ez dago erantzun zuzenik"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 143,
+    "topic": 21,
+    "name": "Koklea-hodia(k):",
+    "w": [
+      "69",
+      "133",
+      "150"
+    ],
+    "group": "Koklea, mintza eta belarriaren garapena",
+    "variants": [
+      {
+        "source": "Wuolah · 69. galdera · Wuolah · 133. galdera",
+        "options": [
+          "a) Oinaldean bestibulu mintza du.",
+          "b) Corti-organoa dauka.",
+          "c) Utrikulutik garatzen da.",
+          "d) Bitarteko belarrian kokatzen da.",
+          "e) Jatorri endodermikoa du."
+        ]
+      },
+      {
+        "source": "Wuolah · 150. galdera · Ohikoa 23",
+        "options": [
+          "a) Oinaldean bestibulu.mintza du.",
+          "b) Corti-erraia dauka.",
+          "c) Utrikulutik garatzen da.",
+          "d) Bitarteko belarrian kokatzen da.",
+          "e) Jatorri endodermikoa du."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 144,
+    "topic": 21,
+    "name": "Aukeratu erantzun zuzena?",
+    "w": [
+      "100"
+    ],
+    "group": "Koklea, mintza eta belarriaren garapena",
+    "variants": [
+      {
+        "source": "Wuolah · 100. galdera",
+        "options": [
+          "a) Corti errai koklea hodian dago",
+          "b) Fotohartzailearen axoiak ikusmen nerbio osatu",
+          "c) Helduetan arteria hialoidea mantentzen da"
+        ]
+      },
+      {
+        "source": "Ohikoa 23–24",
+        "options": [
+          "a) Corti errai koklea hodian dago",
+          "b) Fotohartzailearen axoiak ikusmen nerbio osatzen dute",
+          "c) Helduetan arteria hialoidea mantentzen da"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 145,
+    "topic": 21,
+    "name": "Zein da tinpano mintzaren jatorria?",
+    "w": [
+      "111"
+    ],
+    "group": "Koklea, mintza eta belarriaren garapena",
+    "variants": [
+      {
+        "source": "Wuolah · 111. galdera · Ohikoa 21 · 3. partziala · datarik gabeko bilduma · Ohikoa / Ez-ohikoa 21 · bilduma",
+        "options": [
+          "a) Endodermikoa.",
+          "b) Ektodermikoa.",
+          "c) Mesodermikoa.",
+          "d) Ektodermiko eta endodermikoa.",
+          "e) Ektodermikoa, endodermikoa eta mesodermikoa."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 146,
+    "topic": 21,
+    "name": "Zein da koklearen jatorria:",
+    "w": [],
+    "group": "Koklea, mintza eta belarriaren garapena",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Utrikulua",
+          "b) Sakulua",
+          "c) Hodi erdizirkularrak",
+          "d) Gongoil estatoakustikoak",
+          "e) 1. poltsa faringeoa"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Sakulua",
+          "b) Utrikulua",
+          "c) Hodi erdizirkularretatik",
+          "d) [Aukera irakurgaitza]",
+          "e) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 147,
+    "topic": 22,
+    "name": "Begiaren kanpoko ektodermotik sortuko da:",
+    "w": [
+      "14"
+    ],
+    "group": "Ektodermoa, erretina eta hodiak",
+    "variants": [
+      {
+        "source": "Wuolah · 14. galdera",
+        "options": [
+          "a) Erretina",
+          "b) Kristalinoa",
+          "c) Esklerotika",
+          "d) Koroidea",
+          "e) Ikusmen nerbioa"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Ektodermikoa",
+          "b) Mesodermikoa",
+          "c) Endodermikoa",
+          "d) Prosentzefaloa",
+          "e) Ikusmen-xixkua"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Neuroektodermoa (prosentzefaloa)",
+          "b) Mesodermoa",
+          "c) Endodermoa",
+          "d) Gandor neurala",
+          "e) Azaleko ektodermoa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 148,
+    "topic": 22,
+    "name": "Markatu OKERRA",
+    "w": [
+      "63",
+      "127"
+    ],
+    "group": "Ektodermoa, erretina eta hodiak",
+    "variants": [
+      {
+        "source": "Wuolah · 63. galdera · Wuolah · 127. galdera · 3. partziala 22–23",
+        "options": [
+          "a) arteria hialoidea ildo koroidean kokatzen da.",
+          "b) erretina ikusmen koparen barneko geruzatik sortu.",
+          "c) iriseko muskuluak borondatezkoak dira"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 149,
+    "topic": 22,
+    "name": "Begiari buruzko hurrengoetatik ZEIN EZ DA EGIA:",
+    "w": [
+      "70",
+      "134"
+    ],
+    "group": "Ektodermoa, erretina eta hodiak",
+    "variants": [
+      {
+        "source": "Wuolah · 70. galdera",
+        "options": [
+          "a) Kornearen aurreko zelula-geruza azaleko ektodermotik sortzen da.",
+          "b) Ikusmen-kupula prosentzefalotik sortutako ebaginazioaren urrutiko ataletik sortzen da.",
+          "c) Betsarearen erdiko arteria ikusmen-nerbio barruan kokatzen da",
+          "d) Begi-niniaren muskulo estutzailea (esfinterra)",
+          "e) Begiaren aurreko eta atzeko ganbarak begi ninitik komunikatzen dira,"
+        ]
+      },
+      {
+        "source": "Wuolah · 134. galdera",
+        "options": [
+          "a) Kornearen aurreko zelula-geruza azaleko ektodermotik sortzen da.",
+          "b) Ikusmen-kupula prosentzefalotik sortutako ebaginazioaren urrutiko ataletik sortzen da.",
+          "c) Betsarearen erdiko arteria ikusmen-nerbio barruan",
+          "d) Begi-niniaren muskulo estutzailea (esfinterra) borondatezkoa da",
+          "e) Begiaren aurreko eta atzeko ganbarak begi ninitik komunikatu"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 150,
+    "topic": 22,
+    "name": "Zein nerbiok(ek) ez du(te) parte hartzen begi inguruko muskulu ildaskatuen inerbazioan:",
+    "w": [],
+    "group": "Begiaren inerbazioa",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26 · 3. partziala · datarik gabeko bilduma ×2",
+        "options": [
+          "a) Nerbio aldentzaileak",
+          "b) Nerbio oftalmikoak",
+          "c) Nerbio begi-eragileak",
+          "d) Troklea nerbioak",
+          "e) Nerbio aldentzaile eta troklea nerbioak"
+        ]
+      },
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Begi eragilea",
+          "b) Oftalmikoa",
+          "c) Troklearra",
+          "d) Aldentzailea",
+          "e) Troklearra eta aldentzailea"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 151,
+    "topic": 22,
+    "name": "Hurrengo gara nerbioetatik zeinek ez du parte hartzen begiaren kanpotar gihar ildaskatuen inerbazioan?",
+    "w": [],
+    "group": "Begiaren inerbazioa",
+    "variants": [
+      {
+        "source": "2. partziala 26–27",
+        "options": [
+          "a) Nerbio aldentzaileak (6. gara nerbioak)",
+          "b) Ikusmen nerbioak (1. gara nerbioak)",
+          "c) Nerbio begi eragileak (3. gara nerbioak)",
+          "d) Troklea nerbioak (4. gara nerbioak",
+          "e) Aurreko erantzun guztiak zuzenak dira Gai-esleipen zalantzagarriak Transkripzio laburrak eta gai bat baino gehiago ukitzen duten galderak."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 152,
+    "topic": 5,
+    "name": "Gorputz adarraren hasikinak agertzen dira",
+    "w": [],
+    "group": "Gorputz-adarren hasikinak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Garapenaren 3. astean",
+          "b) Garapenaren 5.astearen hasieran",
+          "c) 3. hilabetean",
+          "d) Fetu garaian",
+          "e) Somitak baino lehen"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 153,
+    "topic": 13,
+    "name": "zirkulazioa",
+    "w": [],
+    "group": "Hodi benosoa, fetua eta jaiotza",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Zilborreko arteriak oxigenatutako odola karenara eraman",
+          "b) Zilborreko arteria hodi benosoan batzen da?",
+          "c) [Aukera irakurgaitza]",
+          "d) Enbrioiaren odola eta amarena karenan nahasten dira?",
+          "e) [Aukera irakurgaitza]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 154,
+    "topic": 19,
+    "name": "Aukeratu zuzena:",
+    "w": [],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "Ohikoa 25–26",
+        "options": [
+          "a) Manto-geruzan neuroblastoak daude.",
+          "b) Geruza marginalean axoiak kokatzen dira.",
+          "c) Orno-muinaren aurreko adarrak motoreak dira.",
+          "d) Orno-muinaren atzeko sustraiak sentsitiboak dira.",
+          "e) Danak zuzenak dira."
+        ]
+      }
+    ]
+  },
+  {
+    "id": 155,
+    "topic": 1,
+    "name": "Zein egitura EZ DA agertzen garapenaren lehenego astean?",
+    "w": [],
+    "group": "Lehen asteko sekuentzia",
+    "variants": [
+      {
+        "source": "1. partziala 26–27",
+        "options": [
+          "a) Hipoblasto geruzaren eraketa",
+          "b) Blastozistoaren habiaratzea",
+          "c) Gorputz adarren eraketa",
+          "d) Morularen eraketa",
+          "e) Zigotoaren segmentazioa"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 156,
+    "topic": 20,
+    "name": "Adierazi erlazio okerra",
+    "w": [],
+    "group": "Xixkuak, bentrikuluak eta hipofisia",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma · Ez-ohikoa 25–26",
+        "options": [
+          "a) Hiposi-poltsa(Rathke)-adenohipofisa",
+          "b) Telentzefaloa-garun-kortexa",
+          "c) Mesentzefaloa-??"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 157,
+    "topic": 19,
+    "name": "Zerekin dago erlazionatua ertz mugatzailea?",
+    "w": [],
+    "group": "Muina, geruzak eta zutabeak",
+    "variants": [
+      {
+        "source": "3. partziala · datarik gabeko bilduma",
+        "options": [
+          "a) Sistema begetatiboarekin",
+          "b) Telentzefaloaren banaketarekin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": 158,
+    "topic": 15,
+    "name": "Iraitz sistemaren jatorria?",
+    "w": [],
+    "group": "Nefronak eta sistema biltzailea",
+    "variants": [
+      {
+        "source": "3. partziala 23–24",
+        "options": [
+          "a) Blastema metanefrikoa"
+        ]
+      }
+    ]
+  }
+]

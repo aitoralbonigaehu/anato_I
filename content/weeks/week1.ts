@@ -1,8 +1,11 @@
 import type { StructureDef, WeekDef } from '@/lib/sim/types';
-import { BlastocystFormation, Segmentation } from '@/components/scenes/week1/Cleavage';
+import { BlastocystFormation } from '@/components/scenes/week1/Cleavage';
 import { Fertilization } from '@/components/scenes/week1/Fertilization';
 import { Implantation } from '@/components/scenes/week1/Implantation';
+import { Blastocyst3D, Fertilization3D, Implantation3D, Segmentation, Segmentation3D } from '@/components/scenes/week1/Conceptus3D';
+import { Tract3D } from '@/components/scenes/week1/Tract3D';
 import { PlanesAxes } from '@/components/scenes/week1/Planes';
+import { Planes3D } from '@/components/scenes/week1/Planes3D';
 import { EctopicSites, TractJourney } from '@/components/scenes/week1/Tract';
 import { UterusParts } from '@/components/scenes/week1/Uterus';
 
@@ -145,20 +148,20 @@ const structures: StructureDef[] = [
   { id: 'espermatozoidea', name: 'Espermatozoidea', es: 'Espermatozoide', category: 'gametoa', color: '#dbe7ff', definition: 'Gameto arra, haploidea (batzuk 22+X, beste batzuk 22+Y). Buruan akrosoma eta nukleoa.', fate: 'Baginan 200–300 milioi; %1 (500–600 anpulura) igarotzen da lepora. 4–5 egun inguru bizirik emakumearen ugal aparatuan, istmoan obulazioaren zain.', related: ['akrosoma', 'kapazitazioa', 'ernalkuntza'] },
   { id: 'akrosoma', name: 'Akrosoma', es: 'Acrosoma', category: 'gametoa', color: '#7dd3fc', definition: 'Nukleoaren azaleraren ia erdia estaltzen duen egitura, entzima litikoz betea (tripsina, akrosina…).', fate: 'Mintz peluzidoan apurtu egiten da (akrosoma erreakzioa).', related: ['espermatozoidea', 'akrosoma-erreakzioa'] },
   { id: 'koroa-erradiatua', name: 'Koroa erradiatua', es: 'Corona radiada', category: 'gametoa', color: '#b9a6f5', definition: 'Obozitoa eta mintz peluzidoa inguratzen dituzten kumulu ooforoko zelulak.', fate: 'Ernalkuntzaren 1. fasean espermatozoideak zelula hauen artetik zeharkatzen du.', related: ['mintz-peluzidoa', 'obozito-sekundarioa', 'kapazitazioa'] },
-  { id: 'mintz-peluzidoa', name: 'Mintz peluzidoa', es: 'Zona pelúcida', aka: ['Alde peluzidoa', 'Gune peluzidoa'], category: 'gametoa', color: '#f29bb0', definition: 'Obozitoaren eta zelula pikordunen artean jariatutako glikoproteinazko geruza.', fate: 'Ernalkuntzan iragazgaitza bihurtzen da (erreakzio kortikala). Segmentazioan inguratzen du; umetoki-gorputzaren barrunbean galtzen da (4.–5. egunak).', related: ['koroa-erradiatua', 'erreakzio-kortikala', 'morula', 'blastozistoa'] },
+  { id: 'mintz-peluzidoa', name: 'Mintz peluzidoa', es: 'Zona pelúcida', aka: ['Alde peluzidoa', 'Gune peluzidoa'], category: 'gametoa', color: '#f29bb0', definition: 'Obozitoaren eta zelula pikordunen artean jariatutako glikoproteinazko geruza.', fate: 'Ernalkuntzan iragazgaitza bihurtzen da (gune erreakzioa). Segmentazioan inguratzen du; umetoki-gorputzaren barrunbean galtzen da (4.–5. egunak).', related: ['koroa-erradiatua', 'erreakzio-kortikala', 'morula', 'blastozistoa'] },
   { id: 'gorpuskulu-polarrak', name: 'Gorpuskulu polarrak', es: 'Cuerpos polares', category: 'gametoa', definition: 'Zatiketa meiotikoetan sortzen diren zelula txikiak: lehenengoa obulazio egunean (I. zatiketa), bigarrena ernalkuntzan (II. zatiketa amaitzean).', related: ['obozito-sekundarioa', 'obulua'] },
   { id: 'kapazitazioa', name: 'Gaitzea (kapazitazioa)', es: 'Capacitación', category: 'prozesua', definition: 'Espermatozoideak akrosomaren inguruko mintz plasmatikoko glukoproteina batzuk galtzen ditu; horren ondoren koroa erradiatuko zelulen artetik zeharkatzen du.', related: ['koroa-erradiatua', 'akrosoma-erreakzioa'] },
   { id: 'akrosoma-erreakzioa', name: 'Akrosoma erreakzioa', es: 'Reacción acrosómica', category: 'prozesua', definition: 'Mintz peluzidoa zeharkatzeko akrosoma apurtu eta entzima litiko desberdinak askatzen dira.', related: ['akrosoma', 'mintz-peluzidoa'] },
-  { id: 'erreakzio-kortikala', name: 'Erreakzio kortikala', es: 'Reacción cortical', aka: ['Gune erreakzioa'], category: 'prozesua', definition: 'Obozito sekundarioaren inguruko pikor batzuk askatzen dira eta mintz peluzidoa iragazgaitza bihurtzen da gainontzeko espermatozoideentzat.', caution: 'Horregatik espermatozoide BAKAR batek zeharkatzen du mintz peluzidoa.', related: ['mintz-peluzidoa', 'ernalkuntza'] },
+  { id: 'erreakzio-kortikala', name: 'Gune erreakzioa', es: 'Reacción de zona', aka: ['Erreakzio kortikala'], category: 'prozesua', definition: 'Obozito sekundarioaren inguruko pikor batzuk askatzen dira eta mintz peluzidoa iragazgaitza bihurtzen da gainontzeko espermatozoideentzat.', caution: 'Horregatik espermatozoide BAKAR batek zeharkatzen du mintz peluzidoa.', related: ['mintz-peluzidoa', 'ernalkuntza'] },
   { id: 'pronukleoak', name: 'Pronukleoak', es: 'Pronúcleos', category: 'gametoa', definition: 'Obuluaren eta espermatozoidearen nukleoak zitoplasman aurkitzen dira: emakumezkoaren eta gizonezkoaren pronukleoak. Kromosomek DNA bikoizten dute zatiketa mitotiko normal baterako.', fate: 'Zigotoa.', related: ['obulua', 'espermatozoidea', 'zigotoa'] },
   { id: 'obulazioa', name: 'Obulazioa', es: 'Ovulación', category: 'prozesua', definition: 'Ziklo obarikoaren 14. egunean anpulua finbriekin obulutegira hurbiltzen da; folikulu heldua apurtu eta obozito sekundarioa (mintz peluzidoarekin eta kumulu ooforoko zelulekin) anpulura askatzen da, infundibuluaren zuloa zeharkatuz.', related: ['folikulu-heldua', 'finbriak', 'obozito-sekundarioa'] },
   { id: 'ernalkuntza', name: 'Ernalkuntza', es: 'Fecundación', category: 'prozesua', color: '#fbbf24', definition: 'Gameto ar eta emearen (biak haploideak) fusioa, normalean tronparen anpuluan. Garapenaren 0. eguna: lehenengo astea ernalkuntzarekin hasten da. Hortik haurdunaldiak 38 aste edo 266 egun irauten ditu.', location: 'Tronparen anpulua.', fate: 'Zigotoa.', caution: 'Zaila da jakitea noiz eman zen: obulazioa aldakorra da eta espermatozoideak egun batzuk mantentzen dira bizirik (1. gaia: 4–5 egun; 5. gaia: 6 egun).', related: ['kapazitazioa', 'akrosoma-erreakzioa', 'erreakzio-kortikala', 'zigotoa', 'azken-hilekoa', 'erditze-data'] },
   // ---- Segmentazioa (4.3) ----
   { id: 'zigotoa', name: 'Zigotoa', es: 'Cigoto', category: 'gametoa', color: '#f4b7ab', definition: 'Ernalkuntzaren ondorioz agertzen den egitura, gune peluzidoz inguratua; gameto haploide biren fusioz, diploidea (46 kromosoma).', fate: 'Tronpatik umetokirantz mugitu bitartean zatiketa mitotikoz zatitzen da (segmentazioa).', related: ['pronukleoak', 'blastomeroak'] },
   { id: 'blastomeroak', name: 'Blastomeroak', es: 'Blastómeros', category: 'gametoa', color: '#f4b7ab', definition: 'Zigotoaren segmentazioan sortzen diren zelulak; gero eta txikiagoak, egitura beraren tamaina ez baita aldatzen.', related: ['zigotoa', 'morula'] },
-  { id: 'morula', name: 'Morula', es: 'Mórula', category: 'gametoa', color: '#f4b7ab', definition: '3. eguneko "zelula pelotoia": 12–16 blastomero, masusta itxurakoa, mintz peluzidoz inguratua.', location: '3. egunean tronparen istmotik mugitzen da; 4. egunean (~32 zelula) umetoki-gorputzaren barrunbera sartzen da.', fate: 'Bi zelula mota: kanpoko masa zelularra (→ trofoblastoa) eta barruko masa zelularra (→ enbrioblastoa). Mintz peluzidoa galdu eta blastozistoa eratzen da.', related: ['blastomeroak', 'trofoblastoa', 'enbrioblastoa', 'blastozistoa'] },
+  { id: 'morula', name: 'Morula', es: 'Mórula', category: 'gametoa', color: '#f4b7ab', definition: '3. eguneko "zelula pelotoia": 16 blastomero inguru, masusta itxurakoa, mintz peluzidoz inguratua.', location: '3. egunean tronparen istmotik mugitzen da; 4. egunean (~32 zelula) umetoki-gorputzaren barrunbera sartzen da.', fate: 'Bi zelula mota: kanpoko masa zelularra (→ trofoblastoa) eta barruko masa zelularra (→ enbrioblastoa). Mintz peluzidoa galdu eta blastozistoa eratzen da.', related: ['blastomeroak', 'trofoblastoa', 'enbrioblastoa', 'blastozistoa'] },
   // ---- Habiratzea (4.5–4.6) ----
-  { id: 'habiratzea', name: 'Habiratzea', es: 'Implantación', aka: ['Habiraketa'], category: 'prozesua', definition: 'Blastozistoa endometrioko mukosara abiatzen da eta enbrioblastoaren ondoko zelula trofoblastikoak amaren endometrioaren zelula epitelialen artean inplantatzen dira.', location: 'Normalean umetokiaren atzeko (edo aurreko) paretan.', fate: 'Lehenengo astearen bukaeran (6. eguna) hasten da; 2. astean jarraitzen du.', related: ['blastozistoa', 'endometrio-epitelioa', 'mutur-enbrionarioa', 'ezohiko-habiratzea'] },
+  { id: 'habiratzea', name: 'Habiratzea', es: 'Implantación', aka: ['Habiraketa'], category: 'prozesua', definition: 'Blastozistoa endometrioko mukosara abiatzen da eta enbrioblastoaren ondoko zelula trofoblastikoak amaren endometrioaren zelula epitelialen artean inplantatzen dira.', location: 'Normalean umetokiaren atzeko paretan.', fate: 'Lehenengo astearen bukaeran (6. eguna) hasten da; 2. astean jarraitzen du.', related: ['blastozistoa', 'endometrio-epitelioa', 'mutur-enbrionarioa', 'ezohiko-habiratzea'] },
   { id: 'ezohiko-habiratzea', name: 'Ezohiko habiratzea', es: 'Implantación ectópica', aka: ['Haurdunaldi ezohikoa', 'Lekuz kanpoko haurdunaldia'], category: 'prozesua', definition: 'Blastozistoa umetokitik kanpo ezartzea: umetoki-tronpan, obulutegian edo peritoneo-barrunbean.', caution: 'Adibidez, zigotoa peritoneo-barrunbetik Douglas-en zokogunera eror daiteke.', related: ['habiratzea', 'umetoki-tronpa', 'obulutegia', 'douglas-zokogunea'] },
   { id: 'douglas-zokogunea', name: 'Douglas-en zokogunea', es: 'Fondo de saco de Douglas', category: 'amarena', definition: 'Peritoneo-barrunbeko zokogunea. Apunteetan lekuz kanpoko haurdunaldiaren adibidea: zigotoa peritoneo-barrunbetik Douglas-en zokogunera eror daiteke.', related: ['ezohiko-habiratzea'] },
   // ---- Anatomiako terminoak (1) ----
@@ -193,6 +196,14 @@ export const week1: WeekDef = {
       source: src('1. Anatomiako terminoak'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'eskema',
+          description: 'Biratu gorputza ebakidura bakoitzaren bi aldeak ikusteko. Gero, jarraitu enbrioiaren buruari eta isatsari biran zehar.',
+          scene: Planes3D,
+          travel: false,
+        },
+        {
           id: 'planoak',
           label: 'Planoak eta ardatzak',
           plane: 'eskema',
@@ -203,10 +214,40 @@ export const week1: WeekDef = {
       beats: [
         { at: 0, notes: ['w1/1.1/p5/s1-s2', 'w1/1.1/p3/s1'], text: 'Plano sagitala (bertikala): egitura ezkerreko eta eskuineko zatitan banatzen du. Paraleloei plano parasagital deritze.', focus: ['plano-sagitala'] },
         { at: 0.16, notes: ['w1/1.1/p6/s1'], text: 'Plano koronala edo frontala (bertikala): egitura aurreko eta atzeko zatitan banatzen du.', focus: ['plano-koronala'] },
-        { at: 0.32, notes: ['w1/1.1/p7/s1'], text: 'Zeharkako planoa (horizontala): egitura goiko eta beheko zatitan banatzen du.', focus: ['zeharkako-planoa'] },
+        {
+          at: 0.32, notes: ['w1/1.1/p7/s1'],
+          text: 'Zeharkako planoa (horizontala): egitura goiko eta beheko zatitan banatzen du.',
+          focus: ['zeharkako-planoa'],
+          ask: {
+            q: 'Ebakiaren alde batean burua dago, eta bestean bi oinak. Zein plano erabili da?',
+            options: ['Plano sagitala', 'Plano koronala', 'Zeharkako planoa', 'Plano parasagitala'],
+            answer: 2,
+            why: [
+              'Plano sagitalak ezkerreko eta eskuineko zatiak bereizten ditu.',
+              'Plano koronalak aurrealdea eta atzealdea bereizten ditu.',
+              'Zeharkako ebakiak goiko zatia eta behekoa bereizten ditu. Horregatik geratu dira burua eta oinak bananduta.',
+              'Plano parasagitala erdiko plano sagitalarekiko paraleloa da. Ebakia bertikala da.',
+            ],
+          },
+        },
         { at: 0.48, notes: ['w1/1.1/p9/s1', 'w1/1.1/p10/s1', 'w1/1.1/p11/s1'], text: 'Hiru ardatz: luzetarakoa edo longitudinala (goitik behera), zeharkakoa (alde batetik bestera) eta dortsobentrala (aurretik atzera).', focus: ['ardatz-longitudinala', 'zeharkako-ardatza', 'ardatz-dortsobentrala'] },
         { at: 0.66, notes: ['w1/1.2/p4/s1', 'w1/1.2/p5/s1', 'w1/1.2/p6/s1', 'w1/1.2/p7/s1'], text: 'Kokapen terminoak: kraneala edo zefalikoa (burezurretik gertu), kaudala (isatsean), bentrala (aurrealdea) eta dortsala (bizkarraldea).', focus: ['kraneala', 'kaudala', 'bentrala', 'dortsala'] },
-        { at: 0.82, notes: ['w1/1.2/p3/s2'], text: 'KONTUZ buruz behera dagoenean: enbrioia edozein posiziotan egon daiteke, baina terminoak gorputzari lotuta daude.', focus: ['kraneala', 'kaudala'] },
+        {
+          at: 0.82, notes: ['w1/1.2/p3/s2'],
+          text: 'KONTUZ buruz behera dagoenean: enbrioia edozein posiziotan egon daiteke, baina terminoak gorputzari lotuta daude.',
+          focus: ['kraneala', 'kaudala'],
+          ask: {
+            q: 'Biratu aurretik isatsa markatu duzu. Enbrioia buruz behera dagoenean, zer adierazten du markak?',
+            options: ['Mutur kaudala', 'Mutur kraneala', 'Alde bentrala', 'Alde dortsala'],
+            answer: 0,
+            why: [
+              'Markak isatsari jarraitu dio. Mutur kaudala orain pantailaren goialdean dago.',
+              'Mutur kraneala buruaren aldean dago, orain pantailaren behealdean.',
+              'Alde bentrala sabelaren aldea da. Markak isatsari jarraitu dio.',
+              'Alde dortsala bizkarraren aldea da. Bilatu bizkarraren kurba bi muturren artean.',
+            ],
+          },
+        },
       ],
       structures: ['plano-sagitala', 'plano-koronala', 'zeharkako-planoa', 'ardatz-longitudinala', 'zeharkako-ardatza', 'ardatz-dortsobentrala', 'kraneala', 'kaudala', 'bentrala', 'dortsala'],
       keyPoints: [
@@ -227,6 +268,15 @@ export const week1: WeekDef = {
       source: src('4.1 Emakumearen ugal aparatua'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'koronala',
+          description: 'Umetokia eta tronpa erditik moztuta (plano koronala), aurretik ikusita, obulutegia osorik: ernetze-zelula bera tronpan barrena bidaiatzen du, egunez egun, endometrioan habiratu arte. Arrastatu biratzeko.',
+          orientation: { top: 'Kraneala', bottom: 'Kaudala' },
+          scene: Tract3D,
+          travel: false,
+        },
+        {
           id: 'aparatua',
           label: 'Ugal aparatua',
           plane: 'koronala',
@@ -245,21 +295,51 @@ export const week1: WeekDef = {
         },
       ],
       beats: [
-        { at: 0, notes: ['w1/4.1/p3/s1-s12', 'w1/4.1/p4/s1', 'w1/4.1/p5/s1'], text: 'Emakumearen ugal aparatua, mozketa koronalean: umetokiaren pareta (endometrioa, miometrioa, perimetrioa), tronpa (atal interstiziala, istmoa, anpulua, infundibulua, finbriak) eta obulutegia.', focus: ['umetoki-tronpa', 'obulutegia', 'endometrioa'], tour: ['umetoki-tronpa', 'atal-interstiziala', 'istmoa', 'anpulua', 'infundibulua', 'finbriak', 'obulutegia', 'folikulu-heldua', 'umetokiaren-fundusa', 'umetoki-barrunbea', 'endometrioa', 'miometrioa', 'perimetrioa'], tourAt: 0.05 },
+        { at: 0, notes: ['w1/4.1/p3/s1-s12', 'w1/4.1/p4/s1', 'w1/4.1/p5/s1'], text: 'Ebaki koronalean, baginaren jarraian umetokiaren lepoa dago. Lepoak umetokiaren gorputzarekin jarraitzen du. Goiko atala fundusa da. Bereizi paretako hiru geruzak eta jarraitu tronpari obulutegiraino.', focus: ['umetoki-tronpa', 'obulutegia', 'endometrioa'], tour: ['umetoki-tronpa', 'atal-interstiziala', 'istmoa', 'anpulua', 'infundibulua', 'finbriak', 'obulutegia', 'folikulu-heldua', 'umetokiaren-fundusa', 'umetoki-barrunbea', 'endometrioa', 'miometrioa', 'perimetrioa'], tourAt: 0.05 },
         { at: 0.12, notes: ['w1/4.2/p3/s5-s6', 'w1/4.2/p4/s1'], text: 'Obulazioa (ziklo obarikoaren 14. eguna): anpulua finbriekin obulutegira hurbiltzen da; folikulu heldua apurtu eta obozito sekundarioa, mintz peluzidoarekin eta koroa erradiatuarekin, anpulura askatzen da.', focus: ['obulazioa', 'finbriak', 'folikulu-heldua'] },
-        { at: 0.24, notes: ['w1/4.2/p3/s1', 'w1/4.2/p3/s7', 'w1/4.2/p5/s5-s7'], text: 'Istmoan zain zeuden espermatozoideak anpulura hurbiltzen dira, koroa erradiatuak kanporatutako substantzien eraginez. Ernalkuntza normalean tronparen anpuluan gertatzen da (12–24 ordu). Obozitoa egun bakarra mantentzen da bizirik.', focus: ['ernalkuntza', 'anpulua'] },
-        { at: 0.36, notes: ['w1/4.3/p3/s2'], text: 'Zigotoa tronpatik umetokirantz mugitzen da eta bidean zatitzen da: 2 zelula 30 ordutara.', focus: ['zigotoa', 'blastomeroak'] },
-        { at: 0.5, notes: ['w1/4.3/p3/s4-s6'], text: '3. eguna: morula (12–16 zelula) tronparen istmotik mugitzen da.', focus: ['morula', 'istmoa'] },
-        { at: 0.62, notes: ['w1/4.3/p3/s8', 'w1/4.4/p3/s1-s2'], text: '4. eguna: ~32 zelula; umetoki-gorputzaren barrunbera sartzen da eta mintz peluzidoa galtzen du.', focus: ['morula', 'umetoki-barrunbea'] },
-        { at: 0.74, notes: ['w1/4.4/p3/s4-s5'], text: '4,5–5. egunak: blastozistoa umetokiaren barrunbean.', focus: ['blastozistoa'] },
-        { at: 0.86, notes: ['w1/4.5/p3/s1-s3', 'w1/4.5/p5/s1'], text: '5,5–6. egunak: habiratzea endometrioan, normalean umetokiaren atzeko (edo aurreko) paretan.', focus: ['habiratzea', 'endometrioa'] },
+        {
+          at: 0.24, notes: ['w1/4.2/p3/s1', 'w1/4.2/p3/s7', 'w1/4.2/p5/s5-s7'],
+          text: 'Istmoan zain zeuden espermatozoideak anpulura hurbiltzen dira, koroa erradiatuak kanporatutako substantzien eraginez. Ernalkuntza normalean tronparen anpuluan gertatzen da (12–24 ordu). Obozitoa egun bakarra mantentzen da bizirik.',
+          focus: ['ernalkuntza', 'anpulua'],
+          ask: {
+            q: 'Obulazioaren ondoren, zerk erakartzen ditu espermatozoideak istmotik anpulura?',
+            options: ['Finbrien mugimenduak', 'Folikuluaren hausturak', 'Umetokiaren uzkurketek', 'Koroa erradiatuak askatutako substantziek'],
+            answer: 3,
+            why: [
+              'Finbriak obulutegira hurbiltzen dira obozitoa jasotzeko.',
+              'Folikulua haustean obozito sekundarioa askatzen da.',
+              'Uzkurketek espermatozoideak umetokitik tronparantz garraiatzen laguntzen dute. Orain istmoan daude jada.',
+              'Koroa erradiatuak obozitoa inguratzen du. Haren substantziek espermatozoideak obozitorantz erakartzen dituzte.',
+            ],
+          },
+        },
+        { at: 0.36, notes: ['w1/4.2/p11/s3-s5', 'w1/4.3/p3/s2'], text: 'Ibilbideko 3. eta 4. puntuetan, bi pronukleoak hurbildu eta ADNa bikoizten da. Zigotoa umetokirantz doa. 5. puntuan, 30 ordura, bi blastomero bereizten dira.', focus: ['zigotoa', 'blastomeroak'] },
+        { at: 0.5, notes: ['w1/4.3/p3/s4-s6'], text: '3. eguna: morula (16 zelula inguru) tronparen istmotik mugitzen da.', focus: ['morula', 'istmoa'] },
+        { at: 0.62, notes: ['w1/4.3/p3/s8', 'w1/4.4/p3/s1-s2'], text: '4. egun inguruan morulak 32 zelula inguru ditu. Jarraitu istmotik umetokiaren barrunberaino. 4. eta 5. egunen artean barrunbean sartzen denean, mintz peluzidoa galtzen du.', focus: ['morula', 'umetoki-barrunbea'] },
+        { at: 0.74, notes: ['w1/4.4/p3/s3-s5'], text: '4,5–5. egunak. Zelulen arteko barrunbe txikiak elkartu eta blastozelea eratzen da. Orain blastozistoa dago umetokiaren barrunbean.', focus: ['blastozistoa'] },
+        {
+          at: 0.86, notes: ['w1/4.5/p3/s1-s3', 'w1/4.5/p4/s4-s6', 'w1/4.5/p5/s1'],
+          text: 'Gelako irudiaren 9. puntuan blastozistoa endometrioari lotzen hasten da. Apunteen arabera, 6. egunean gertatzen da normalean, umetokiaren atzeko paretan.',
+          focus: ['habiratzea', 'endometrioa'],
+          ask: {
+            q: 'Blastozistoa umetokiaren barrunbean dago jada. Zein aldaketak adierazten du habiratzen hasi dela?',
+            options: ['Tronparen istmoa zeharkatu du.', 'Endometrioari itsatsi zaio.', 'Mintz peluzidoa galdu du.', 'Barruan hutsune bat agertu da.'],
+            answer: 1,
+            why: [
+              'Morulak istmoa zeharkatzen du umetokira iritsi aurretik.',
+              'Jarraitu blastozistoari. Hasieran aske dago barrunbean, eta gero umetokiaren barruko geruzari lotzen zaio.',
+              'Mintz peluzidoa galtzean egitura oraindik aske dago umetokiaren barrunbean.',
+              'Barrunbea blastozistoa eratzean agertzen da, endometrioari itsatsi aurretik.',
+            ],
+          },
+        },
       ],
       structures: ['obulutegia', 'folikulu-heldua', 'gorputz-luteoa', 'umetoki-tronpa', 'atal-interstiziala', 'istmoa', 'anpulua', 'infundibulua', 'finbriak', 'umetokiaren-fundusa', 'umetokiaren-gorputza', 'umetokiaren-lepoa', 'endometrioa', 'miometrioa', 'perimetrioa', 'umetoki-barrunbea', 'obulazioa', 'ernalkuntza', 'zigotoa', 'morula', 'blastozistoa', 'habiratzea'],
       keyPoints: [
         'Tronparen atalak, umetokitik obulutegira: atal interstiziala → istmoa (estuena) → anpulua (zabalena, kanpoko bi herenak) → infundibulua → finbriak.',
         'Umetokiaren pareta: endometrioa (barrukoa) → miometrioa (muskularra) → perimetrioa (kanpokoa).',
         'Obulazioa ziklo obarikoaren 14. egunean; ernalkuntza normalean tronparen anpuluan.',
-        'Ibilbidea: 2 zelula 30 ordutara · morula 3. egunean istmoan · 4. egunean umetokian (~32 zelula) · blastozistoa 4,5–5 · habiratzea 5,5–6.',
+        'Ibilbidea: 2 zelula 30 ordutara · morula 3. egunean istmoan · 4. egun inguruan 32 zelula, istmotik umetokira · blastozistoa 4,5–5 · habiratzea 5,5–6.',
         'Espermatozoideak: baginan 200–300 milioi; %1 igarotzen da lepora (500–600 anpulura); 4–5 egun bizirik, istmoan obulazioaren zain. Obulazioan anpulura hurbiltzen dira, koroa erradiatuak kanporatutako substantzien eraginez.',
         'Garapenaren aldiak: lehenengo bi asteak · enbrioi aroa (3.–8. astea) · fetu aroa (9. astetik jaiotzara). Garapenak 25 urte baino gehiago irauten du, baina prozesu garrantzitsuenak lehenengo 6–8 asteetan.',
       ],
@@ -275,6 +355,14 @@ export const week1: WeekDef = {
       source: src('4.2 Ernalkuntza'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Obozito sekundarioa 3Dn, erditik moztuta: koroa erradiatua, mintz peluzidoa eta zitoplasma. Espermatozoide batek hiru faseak zeharkatzen ditu; gune erreakzioa, II. meiosiaren amaiera eta pronukleoak, zigotoa izan arte. Arrastatu biratzeko.',
+          scene: Fertilization3D,
+          travel: false,
+        },
+        {
           id: 'obozitoa',
           label: 'Obozitoa',
           plane: 'xehetasuna',
@@ -285,10 +373,40 @@ export const week1: WeekDef = {
       beats: [
         { at: 0, notes: ['w1/4.2/p3/s4', 'w1/4.2/p3/s6'], text: 'Obulazioan askatzen dena ez da obulua: II. zatiketa meiotikoaren metafasean etenda dagoen obozito sekundarioa da (haploidea), mintz peluzidoz eta koroa erradiatuz inguratua.', focus: ['obozito-sekundarioa', 'mintz-peluzidoa', 'koroa-erradiatua'] },
         { at: 0.14, notes: ['w1/4.2/p7/s1'], text: '1. fasea — koroa erradiatua zeharkatzea: gaitze (kapazitazio) prozesuan espermatozoideak akrosomaren inguruko mintzeko glukoproteina batzuk galtzen ditu eta koroaren zelulen artetik igarotzen da.', focus: ['kapazitazioa', 'koroa-erradiatua'] },
-        { at: 0.3, notes: ['w1/4.2/p8/s1'], text: '2. fasea — mintz peluzidoa zeharkatzea: akrosoma apurtu eta entzima litikoak askatzen dira (akrosoma erreakzioa).', focus: ['akrosoma-erreakzioa', 'akrosoma', 'mintz-peluzidoa'] },
-        { at: 0.46, notes: ['w1/4.2/p8/s2', 'w1/4.2/p9/s3-s4'], text: 'Espermatozoide bakar batek zeharkatzen du: pikor batzuk askatzen dira (erreakzio kortikala) eta mintz peluzidoa iragazgaitza bihurtzen da gainontzekoentzat.', focus: ['erreakzio-kortikala', 'mintz-peluzidoa'] },
-        { at: 0.58, notes: ['w1/4.2/p9/s1-s2', 'w1/4.2/p10/s1'], text: '3. fasea — mintz plasmatikoen fusioa: espermatozoidearen edukia obozitoaren zitoplasmara sartzen da.', focus: ['espermatozoidea', 'obozito-sekundarioa'] },
-        { at: 0.7, notes: ['w1/4.2/p11/s1-s2'], text: 'Orduan amaitzen du obozito sekundarioak II. zatiketa meiotikoa: obulua (23 kromosoma, egitura bakunekin) eta bigarren gorpuskulu polarra.', focus: ['obulua', 'gorpuskulu-polarrak'] },
+        { at: 0.3, notes: ['w1/4.2/p8/s1-s2'], text: '2. fasea — mintz peluzidoa zeharkatzea: akrosoma apurtu eta entzima litikoak askatzen dira (akrosoma erreakzioa). Espermatozoide bakar batek zeharkatzen du mintz peluzidoa.', focus: ['akrosoma-erreakzioa', 'akrosoma', 'mintz-peluzidoa'] },
+        { at: 0.46, notes: ['w1/4.2/p9/s1-s2'], text: '3. fasea — mintz plasmatikoen fusioa: espermatozoidearen edukia obozitoaren zitoplasmara sartzen da.', focus: ['espermatozoidea', 'obozito-sekundarioa', 'ernalkuntza'] },
+        {
+          at: 0.58, notes: ['w1/4.2/p9/s3-s4', 'w1/4.2/p10/s1'],
+          text: 'Zergatik igarotzen da espermatozoide bakarra? Obozito sekundarioaren inguruko pikor batzuk askatzen dira eta mintz peluzidoa iragazgaitza bihurtzen da gainerako espermatozoideentzat. Horri gune erreakzioa deitzen zaio.',
+          focus: ['erreakzio-kortikala', 'mintz-peluzidoa'],
+          ask: {
+            q: 'Bigarren espermatozoide batek koroa zeharkatu du. Non geldituko da gune erreakzioaren ondoren?',
+            options: ['Koroa erradiatuaren kanpoaldean', 'Obozitoaren mintz plasmatikoan', 'Mintz peluzidoan', 'Obozitoaren zitoplasman'],
+            answer: 2,
+            why: [
+              'Koroa kanpoko zelula multzoa da. Bigarren espermatozoideak zeharkatu du jada.',
+              'Mintz plasmatikora iristeko, mintz peluzidoa zeharkatu beharko luke lehenik.',
+              'Pikorrak askatzean mintz peluzidoa iragazgaitza bihurtu da gainerako espermatozoideentzat.',
+              'Zitoplasmara sartzeko, bi gametoen mintz plasmatikoek fusionatu behar dute. Bigarrena lehenago gelditu da.',
+            ],
+          },
+        },
+        {
+          at: 0.7, notes: ['w1/4.2/p11/s1-s2'],
+          text: 'Orduan amaitzen du obozito sekundarioak II. zatiketa meiotikoa: obulua (23 kromosoma, egitura bakunekin) eta bigarren gorpuskulu polarra.',
+          focus: ['obulua', 'gorpuskulu-polarrak'],
+          ask: {
+            q: 'Bigarren gorpuskulu polarra agertu da ertzean. Zer amaitu berri da?',
+            options: ['Obozitoaren II. zatiketa meiotikoa', 'Obozitoaren I. zatiketa meiotikoa', 'Zigotoaren lehen mitosia', 'Akrosoma erreakzioa'],
+            answer: 0,
+            why: [
+              'Espermatozoidearen edukia sartzean, obozitoak II. meiosia amaitu du. Obulua eta bigarren gorpuskulu polarra sortu dira.',
+              'I. zatiketa meiotikoan lehen gorpuskulu polarra sortu da. Hori lehendik zegoen ertzean.',
+              'Lehen mitosiak bi blastomero emango ditu. Orain zelula txiki bat bereizi da ertzean.',
+              'Akrosoma lehenago apurtu da, espermatozoideak mintz peluzidoa zeharkatzeko.',
+            ],
+          },
+        },
         { at: 0.82, notes: ['w1/4.2/p11/s3-s5'], text: 'Emakumezkoaren eta gizonezkoaren pronukleoak aurkitzen dira; kromosomek DNA bikoizten dute zatiketa mitotikorako.', focus: ['pronukleoak'] },
         { at: 0.92, notes: ['w1/4.2/p11/s6-s7', 'w1/4.2/p12/s1'], text: 'Zigotoa: gune peluzidoz inguratua. Garapenaren lehenengo astea hemen hasten da.', focus: ['zigotoa'] },
       ],
@@ -296,7 +414,7 @@ export const week1: WeekDef = {
       keyPoints: [
         'Ernalkuntza = bi gameto haploideren (n, 23 kromosoma) fusioa → zigoto diploidea (46 kromosoma: 44 autosoma + XX emea edo XY arra). Normalean tronparen anpuluan.',
         'Hiru fase: (1) koroa erradiatua zeharkatu (kapazitazioa), (2) mintz peluzidoa zeharkatu (akrosoma erreakzioa), (3) mintz plasmatikoen fusioa.',
-        'Erreakzio kortikala (gune erreakzioa): mintz peluzidoa iragazgaitza → espermatozoide bakarra sartzen da.',
+        'Gune erreakzioa: mintz peluzidoa iragazgaitza → espermatozoide bakarra sartzen da.',
         'Obozito sekundarioak II. zatiketa meiotikoa ernalkuntzan bakarrik amaitzen du → obulua.',
       ],
       cautions: ['Obulazioan ateratzen dena obozito SEKUNDARIOA da (II. zatiketa meiotikoaren metafasean etenda), ez obulua.', 'Espermatozoideak ere haploideak dira: batzuk 22+X, beste batzuk 22+Y.'],
@@ -311,6 +429,14 @@ export const week1: WeekDef = {
       source: src('4.3 Zigotoaren segmentazioa'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Zigotoa 3Dn, mintz peluzidoaren barruan: zelula bakoitza bitan zatitzen da (1 → 32), morula trinkotzen da eta, azkenean, erditik moztuta, kanpoko eta barruko masak. Mapa txikiak tronpan non dagoen erakusten du. Arrastatu biratzeko.',
+          scene: Segmentation3D,
+          travel: false,
+        },
+        {
           id: 'zelulak',
           label: 'Zatiketak',
           plane: 'xehetasuna',
@@ -320,15 +446,45 @@ export const week1: WeekDef = {
       ],
       beats: [
         { at: 0, notes: ['w1/4.3/p3/s2'], text: 'Zigotoa tronpatik umetokiaren barrunberantz mugitzen hasten da.', focus: ['zigotoa'] },
-        { at: 0.1, notes: ['w1/4.3/p3/s2'], text: 'Bidean zatiketa mitotikoz zatitzen da; sortzen diren zelulei blastomero deritze. 2 zelula 30 ordutara.', focus: ['blastomeroak'] },
+        {
+          at: 0.1, notes: ['w1/4.3/p3/s2'],
+          text: 'Bidean zatiketa mitotikoz zatitzen da; sortzen diren zelulei blastomero deritze. 2 zelula 30 ordutara.',
+          focus: ['blastomeroak'],
+          ask: {
+            q: 'Lehen zatiketa amaitutakoan, zein marrazkik irudikatuko luke ikusi duzuna?',
+            options: ['Bi zigoto, bakoitza bere mintz peluzidoarekin', 'Bi blastomero mintz peluzido beraren barruan', 'Zigoto bakarra bi pronukleorekin', 'Bi blastomero mintz peluzidorik gabe'],
+            answer: 1,
+            why: [
+              'Zigoto bakarra zatitu da. Bi zelula berriei blastomero deritze.',
+              'Zatiketa ildoa barrurantz itxi da. Kanpoko mintz peluzidoak bi blastomeroak batera inguratzen ditu.',
+              'Bi pronukleoak lehen zatiketa baino lehen ikus daitezke, zelula bakarraren barruan.',
+              'Begiratu bi zelulen inguruko ertzari. Mintz peluzidoak hor jarraitzen du.',
+            ],
+          },
+        },
         { at: 0.3, notes: ['w1/4.3/p3/s3'], text: 'Zelulak gero eta txikiagoak dira: egitura beraren tamaina ez da aldatzen.', focus: ['blastomeroak', 'mintz-peluzidoa'] },
-        { at: 0.66, notes: ['w1/4.3/p3/s4-s6', 'w1/4.3/p4/s1'], text: '3. eguna: 12–16 zelula, masusta itxurako "zelula pelotoia", mintz peluzidoz inguratua: morula.', focus: ['morula'] },
-        { at: 0.86, notes: ['w1/4.3/p3/s7-s8'], text: 'Morulan bi zelula mota: kanpoko masa zelularra eta barruko masa zelularra (erdian). 4. egunean ~32 zelula.', focus: ['trofoblastoa', 'enbrioblastoa'] },
+        { at: 0.66, notes: ['w1/4.3/p3/s4-s6', 'w1/4.3/p4/s1'], text: '3. eguna: 16 zelula inguru, masusta itxurako "zelula pelotoia", mintz peluzidoz inguratua: morula.', focus: ['morula'] },
+        {
+          at: 0.86, notes: ['w1/4.3/p3/s7-s8'],
+          text: 'Morulan bi zelula mota: kanpoko masa zelularra eta barruko masa zelularra (erdian). 4. egunean ~32 zelula.',
+          focus: ['trofoblastoa', 'enbrioblastoa'],
+          ask: {
+            q: 'Morula ebaki aurretik haren gainazaleko zelulak markatu dituzu. Non ikusiko dituzu markak ebakian?',
+            options: ['Barruko masa zelularrean soilik', 'Bi masetan berdin banatuta', 'Mintz peluzidoan soilik', 'Kanpoko masa zelularrean soilik'],
+            answer: 3,
+            why: [
+              'Barruko zelulak erdian daude, beste zelulek inguratuta.',
+              'Ebakia egitean bi masak agerian geratu dira, baina hasieran kanpoko zelulak bakarrik markatu dituzu.',
+              'Mintz peluzidoak multzoa inguratzen du. Markak zelulei jarri dizkiezu.',
+              'Jarraitu morularen jatorrizko ertzari. Kanpoko masa zelularrak barrukoa inguratzen du.',
+            ],
+          },
+        },
       ],
       structures: ['zigotoa', 'blastomeroak', 'mintz-peluzidoa', 'gorpuskulu-polarrak', 'morula', 'trofoblastoa', 'enbrioblastoa'],
       keyPoints: [
         'Segmentazioa: zatiketa mitotikoak tronpan zehar; blastomeroak gero eta txikiagoak, egituraren tamaina berdina.',
-        '3. eguna: morula (12–16 zelula, masusta itxura), mintz peluzidoz inguratua.',
+        '3. eguna: morula (16 zelula inguru, masusta itxura), mintz peluzidoz inguratua.',
         'Morulan kanpoko masa zelularra eta barruko masa zelularra bereizten dira.',
         '4. eguna: ~32 zelula; umetokiaren barrunbera sartzen da.',
       ],
@@ -343,6 +499,14 @@ export const week1: WeekDef = {
       source: src('4.4 Blastozistoaren eraketa'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'xehetasuna',
+          description: 'Morula eta blastozistoa 3Dn, erditik moztuta: mintz peluzidoa galdu, likidoa zelulen artean, blastozelea; trofoblastoa berdea, enbrioblastoa urdina (mutur enbrionarioa goian). Arrastatu biratzeko.',
+          scene: Blastocyst3D,
+          travel: false,
+        },
+        {
           id: 'mozketa',
           label: 'Mozketa',
           plane: 'xehetasuna',
@@ -354,7 +518,22 @@ export const week1: WeekDef = {
         { at: 0, notes: ['w1/4.4/p3/s1'], text: '4. eta 5. egunen artean morula umetoki-gorputzaren barrunbean sartzen da.', focus: ['morula', 'umetoki-barrunbea'] },
         { at: 0.08, notes: ['w1/4.4/p3/s2'], text: 'Mintz peluzidoa galtzen du, eta blastozistoaren eraketa hasten da.', focus: ['mintz-peluzidoa'] },
         { at: 0.3, notes: ['w1/4.4/p3/s3'], text: 'Likidoa morularen zelulen artean sartzen da; hasieran barrunbe txikiak eratzen dira eta poliki-poliki fusionatzen dira.', focus: ['blastozelea'] },
-        { at: 0.6, notes: ['w1/4.4/p3/s4', 'w1/4.4/p4/s1'], text: 'Barrunbe handiago bat agertzen da: blastozelea. Egiturari blastozistoa deritzo.', focus: ['blastozelea', 'blastozistoa'] },
+        {
+          at: 0.6, notes: ['w1/4.4/p3/s4', 'w1/4.4/p4/s1'],
+          text: 'Barrunbe handiago bat agertzen da: blastozelea. Egiturari blastozistoa deritzo.',
+          focus: ['blastozelea', 'blastozistoa'],
+          ask: {
+            q: 'Barrunbe txikiak elkartuko ez balira, zer faltako litzateke azken irudian?',
+            options: ['Blastozele bakarra', 'Kanpoko masa zelularra', 'Barruko masa zelularra', 'Zelulen arteko likidoa'],
+            answer: 0,
+            why: [
+              'Barrunbe txikiek bat egitean sortzen da blastozelea, blastozistoaren barrunbe handia.',
+              'Kanpoko zelulak morularen gainazalean zeuden jada, barrunbeak sortu aurretik.',
+              'Barruko masa morularen erdian ikus zitekeen, likidoa pilatu aurretik.',
+              'Likidoa barrunbe txikietan dago jada. Bananduta geratuko lirateke.',
+            ],
+          },
+        },
         { at: 0.72, notes: ['w1/4.4/p3/s5'], text: 'Kanpoko masa zelularrak trofoblastoa osatzen du (berdea); barruko masa zelularrak, mutur batean bakarrik, enbrioblastoa (urdina).', focus: ['trofoblastoa', 'enbrioblastoa'] },
         { at: 0.84, notes: ['w1/4.4/p3/s6-s7'], text: 'Mutur enbrionarioa (enbrioblastoa dagoen aldea) eta mutur anenbrionarioa bereizten dira. Trofoblastotik karena garatuko da; enbrioblastotik enbrioiaren ehun guztiak.', focus: ['mutur-enbrionarioa', 'mutur-anenbrionarioa'] },
       ],
@@ -375,6 +554,15 @@ export const week1: WeekDef = {
       source: src('4.5 Blastozistoaren habiratze-prozesua'),
       views: [
         {
+          id: '3d',
+          label: '3D eredua',
+          plane: 'zeharkakoa',
+          description: 'Umetokiaren paretaren blokea eta blastozistoa 3Dn, plano berean moztuta: pareta goian (endometrioa, miometrioa, perimetrioa), barrunbea behean; blastozistoa mutur enbrionarioa aurretik igotzen da. Arrastatu biratzeko.',
+          orientation: { top: 'Perimetrioa (kanpoa)', bottom: 'Umetokiaren barrunbea' },
+          scene: Implantation3D,
+          travel: false,
+        },
+        {
           id: 'endometrioa',
           label: 'Umetokiaren pareta',
           plane: 'zeharkakoa',
@@ -393,15 +581,30 @@ export const week1: WeekDef = {
       ],
       beats: [
         { at: 0, notes: ['w1/4.5/p4/s1-s3'], text: 'Umetokiaren paretak hiru geruza ditu: endometrioa (barrukoa), miometrioa (tarteko geruza muskularra) eta perimetrioa (kanpokoa).', focus: ['endometrioa', 'miometrioa', 'perimetrioa'] },
-        { at: 0.2, notes: ['w1/4.5/p3/s2-s3'], text: 'Blastozistoa umetokiaren paretara hurbiltzen da: normalean atzeko (edo aurreko) paretara, ez albokoetara.', focus: ['blastozistoa', 'endometrioa'] },
+        { at: 0.2, notes: ['w1/4.5/p3/s2-s3'], text: 'Blastozistoa umetokiaren paretara hurbiltzen da: normalean atzeko paretara, ez albokoetara.', focus: ['blastozistoa', 'endometrioa'] },
         { at: 0.45, notes: ['w1/4.5/p4/s4-s5'], text: 'Endometrioko mukosara (zelula epitelialak) abiatzen da enbrioblastoaren ondoko zelula trofoblastikoen bidez: mutur enbrionarioa aurretik.', focus: ['mutur-enbrionarioa', 'trofoblastoa'] },
-        { at: 0.66, notes: ['w1/4.5/p3/s1', 'w1/4.5/p4/s5-s6'], text: 'Zelula trofoblastikoak amaren endometrioaren zelula epitelialen artean inplantatzen dira: habiratze-prozesua hasten da (6. eguna).', focus: ['habiratzea', 'trofoblastoa', 'endometrio-epitelioa'] },
+        {
+          at: 0.66, notes: ['w1/4.5/p3/s1', 'w1/4.5/p4/s5-s6'],
+          text: 'Zelula trofoblastikoak amaren endometrioaren zelula epitelialen artean inplantatzen dira: habiratze-prozesua hasten da (6. eguna).',
+          focus: ['habiratzea', 'trofoblastoa', 'endometrio-epitelioa'],
+          ask: {
+            q: 'Endometriotik blastozistoaren barrurantz begiratuta, zer dago epitelioaren eta enbrioblastoaren artean?',
+            options: ['Miometrioa', 'Blastozelea', 'Mutur enbrionarioko trofoblastoa', 'Mintz peluzidoa'],
+            answer: 2,
+            why: [
+              'Miometrioa endometrioaren azpian dago, umetokiaren paretan sakonago.',
+              'Blastozelea blastozistoaren barrunbea da. Enbrioblastoaren beste aldean ikusiko duzu.',
+              'Enbrioblastoaren ondoko zelula trofoblastikoak amaren zelula epitelialen artean sartzen ari dira.',
+              'Mintz peluzidoa lehenago galdu da. Orain trofoblastoak zuzenean ukitzen du epitelioa.',
+            ],
+          },
+        },
         { at: 0.84, notes: [], view: 'ezohikoa', text: 'Batzuetan blastozistoa umetokitik kanpo ezartzen da (ezohiko habiratzea): umetoki-tronpan, obulutegian edo peritoneo-barrunbean.', focus: ['ezohiko-habiratzea'] },
       ],
       structures: ['endometrioa', 'miometrioa', 'perimetrioa', 'endometrio-estroma', 'endometrio-epitelioa', 'umetoki-guruina', 'amaren-odol-hodiak', 'umetoki-barrunbea', 'blastozistoa', 'trofoblastoa', 'enbrioblastoa', 'blastozelea', 'mutur-enbrionarioa', 'mutur-anenbrionarioa', 'habiratzea', 'ezohiko-habiratzea', 'douglas-zokogunea'],
       keyPoints: [
         'Habiratzea lehenengo astearen bukaeran (6. eguna), endometrioan.',
-        'Normalean umetokiaren atzeko (edo aurreko) paretan; irudietan alboko paretan marrazten da prozesua hobeto ikusteko.',
+        'Normalean umetokiaren atzeko paretan; irudietan alboko paretan marrazten da prozesua hobeto ikusteko.',
         'Enbrioblastoaren ondoko zelula trofoblastikoak endometrioaren zelula epitelialen artean inplantatzen dira.',
         'Ezohiko habiratzea: umetoki-tronpan, obulutegian edo peritoneo-barrunbean (adib. Douglas-en zokogunea).',
       ],
@@ -412,13 +615,13 @@ export const week1: WeekDef = {
     { id: 'w1-q-obulazioa', question: 'Zer askatzen da obulutegitik obulazioan?', options: ['Obulua (23 kromosoma, egitura bakunekin)', 'Obozito sekundarioa, II. zatiketa meiotikoaren metafasean etenda', 'Obozito primarioa, profasean etenda', 'Zigotoa'], answer: 1, explanation: 'Obulazioan ateratzen dena obozito sekundarioa da; II. zatiketa meiotikoa ernalkuntzan bakarrik amaitzen du, eta orduan bihurtzen da obulua.', stageId: 'ernalkuntza' },
     { id: 'w1-q-non', question: 'Obulazioa gertatu arte, non itxaroten dute espermatozoideek, eta zenbat denbora bizi daitezke?', options: ['Baginan, ordu batzuk', 'Tronparen istmoan, 4–5 egun inguru', 'Umetokiaren lepoan, 24 ordu', 'Obulutegiaren gainazalean, 2 aste'], answer: 1, explanation: 'Espermatozoideak 4–5 egun inguru bizi dira emakumearen ugal aparatuan, tronparen istmoan obulazioaren zain; gero koroa erradiatuak askatutako substantziek erakarrita anpulura hurbiltzen dira.', stageId: 'ibilbidea' },
     { id: 'w1-q-faseak', question: 'Zein da ernalkuntza-faseen ordena zuzena?', options: ['Mintz peluzidoa → koroa erradiatua → mintzen fusioa', 'Koroa erradiatua → mintz peluzidoa → mintz plasmatikoen fusioa', 'Mintzen fusioa → akrosoma erreakzioa → koroa erradiatua', 'Akrosoma erreakzioa → koroa erradiatua → mintzen fusioa'], answer: 1, explanation: '1) koroa erradiatua (kapazitazioaren ondoren), 2) mintz peluzidoa (akrosoma erreakzioa), 3) mintz plasmatikoen fusioa.', stageId: 'ernalkuntza' },
-    { id: 'w1-q-kortikala', question: 'Zergatik zeharkatzen du espermatozoide BAKAR batek mintz peluzidoa?', options: ['Akrosoma erreakzioagatik', 'Kapazitazioagatik', 'Erreakzio kortikalagatik: pikor batzuk askatu eta mintz peluzidoa iragazgaitza bihurtzen da', 'Koroa erradiatuak gainerakoak blokeatzen dituelako'], answer: 2, explanation: 'Erreakzio kortikala (gune erreakzioa): pikorren askaketak mintz peluzidoa iragazgaitza bihurtzen du gainontzeko espermatozoideentzat.', stageId: 'ernalkuntza' },
+    { id: 'w1-q-kortikala', question: 'Zergatik zeharkatzen du espermatozoide BAKAR batek mintz peluzidoa?', options: ['Akrosoma erreakzioagatik', 'Kapazitazioagatik', 'Gune erreakzioagatik: pikor batzuk askatu eta mintz peluzidoa iragazgaitza bihurtzen da', 'Koroa erradiatuak gainerakoak blokeatzen dituelako'], answer: 2, explanation: 'Gune erreakzioa: pikorren askaketak mintz peluzidoa iragazgaitza bihurtzen du gainontzeko espermatozoideentzat.', stageId: 'ernalkuntza' },
     { id: 'w1-q-akrosoma', question: 'Zer gertatzen da akrosoma erreakzioan?', options: ['Espermatozoideak mintzeko glukoproteinak galtzen ditu', 'Akrosoma apurtu eta entzima litikoak askatzen dira mintz peluzidoa zeharkatzeko', 'Pronukleoak aurkitzen dira', 'Obozitoak pikorrak askatzen ditu'], answer: 1, explanation: 'Mintz peluzidoa zeharkatzeko akrosoma apurtzen da eta entzima litikoak (tripsina, akrosina…) askatzen dira. Glukoproteinen galera kapazitazioa da.', stageId: 'ernalkuntza' },
-    { id: 'w1-q-morula', question: 'Noiz eta non dago morula (12–16 zelula)?', options: ['1. egunean, 2 zelulako aldian', '3. egunean, tronparen istmotik mugitzen', '5. egunean, blastozisto gisa', '6. egunean, endometrioan habiratzen'], answer: 1, explanation: 'Ernalkuntzatik hiru egunera, 12–16 zelula, masusta itxura, tronparen istmotik mugitzen.', stageId: 'segmentazioa' },
+    { id: 'w1-q-morula', question: 'Noiz eta non dago morula (16 zelula inguru)?', options: ['1. egunean, 2 zelulako aldian', '3. egunean, tronparen istmotik mugitzen', '5. egunean, blastozisto gisa', '6. egunean, endometrioan habiratzen'], answer: 1, explanation: 'Ernalkuntzatik hiru egunera, 16 zelula inguru, masusta itxura, tronparen istmotik mugitzen.', stageId: 'segmentazioa' },
     { id: 'w1-q-tamaina', question: 'Segmentazioan zer gertatzen da egituraren tamainarekin?', options: ['Bikoiztu egiten da zatiketa bakoitzean', 'Ez da aldatzen: blastomeroak gero eta txikiagoak dira', 'Erdira txikitzen da', 'Mintz peluzidoa hazi egiten da'], answer: 1, explanation: 'Egitura beraren tamaina ez da aldatzen; zelulak gero eta txikiagoak dira.', stageId: 'segmentazioa' },
     { id: 'w1-q-trofoblastoa', question: 'Zer garatuko da trofoblastotik?', options: ['Enbrioiaren ehun guztiak', 'Karena', 'Blastozelea', 'Endometrioa'], answer: 1, explanation: 'Trofoblastotik karena; enbrioblastotik enbrioiaren ehun guztiak.', stageId: 'blastozistoa' },
     { id: 'w1-q-mutur', question: 'Zer da mutur enbrionarioa?', options: ['Blastozelea dagoen muturra', 'Enbrioblastoa kokatzen den blastozistoaren muturra', 'Trofoblastorik gabeko muturra', 'Tronparen obulutegi aldeko muturra'], answer: 1, explanation: 'Mutur enbrionarioa: enbrioblastoa dagoen muturra; kontrakoa mutur anenbrionarioa da.', stageId: 'blastozistoa' },
-    { id: 'w1-q-habiratzea', question: 'Noiz eta non hasten da normalean habiratzea?', options: ['4. egunean tronpan', '6. egunean, umetokiaren atzeko (edo aurreko) paretako endometrioan', '8. egunean miometrioan', '14. egunean perimetrioan'], answer: 1, explanation: 'Lehenengo astearen bukaeran (6. eguna), endometrioan; normalean atzeko (edo aurreko) paretan, ez albokoetan.', stageId: 'habiratzea' },
+    { id: 'w1-q-habiratzea', question: 'Noiz eta non hasten da normalean habiratzea?', options: ['4. egunean tronpan', '6. egunean, umetokiaren atzeko paretako endometrioan', '8. egunean miometrioan', '14. egunean perimetrioan'], answer: 1, explanation: 'Lehenengo astearen bukaeran (6. eguna), endometrioan; normalean atzeko paretan, ez albokoetan.', stageId: 'habiratzea' },
     { id: 'w1-q-ezohikoa', question: 'Hauetako zein EZ da ezohiko habiratze-leku bat?', options: ['Umetoki-tronpa', 'Obulutegia', 'Peritoneo-barrunbea', 'Umetokiaren atzeko pareta'], answer: 3, explanation: 'Atzeko pareta da ohiko lekua. Ezohikoak: umetoki-tronpa, obulutegia eta peritoneo-barrunbea.', stageId: 'habiratzea' },
     { id: 'w1-q-geruzak', question: 'Umetokiaren paretaren geruzak, barrutik kanpora:', options: ['Perimetrioa, miometrioa, endometrioa', 'Endometrioa, miometrioa, perimetrioa', 'Miometrioa, endometrioa, perimetrioa', 'Endometrioa, perimetrioa, miometrioa'], answer: 1, explanation: 'Barrukoa endometrioa, tartekoa miometrioa (muskularra), kanpokoa perimetrioa.', stageId: 'habiratzea' },
     { id: 'w1-q-koronala', question: 'Zein planok banatzen du egitura aurreko eta atzeko zatitan?', options: ['Sagitalak', 'Koronalak (frontalak)', 'Zeharkakoak', 'Parasagitalak'], answer: 1, explanation: 'Plano koronala edo frontala: aurreko eta atzeko zatiak. Sagitalak ezker/eskuin, zeharkakoak goi/behe.', stageId: 'terminoak' },

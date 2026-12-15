@@ -1,7 +1,7 @@
 'use client';
 
 import { TrapCard } from '@/components/kit/TrapCard';
-import { Arrow, C, Flow, Label, Note, Part, clamp, easeInOut, lerp, mix, rand, seg, zoom, type SceneProps } from '@/components/kit';
+import { Arrow, C, Flow, Label, Note, Part, clamp, easeInOut, lerp, lin, mix, rand, seg, zoom, type SceneProps } from '@/components/kit';
 import {
   BASE,
   CellPaths,
@@ -891,25 +891,39 @@ const BARRIER = (() => {
 
 const wrap = (y: number) => ((((y + 40) % 720) + 720) % 720) - 40;
 
-/** Molecules crossing the barrier: O2 (pairs) and nutrients (hexagons) → fetus, CO2 (triplets) → mother. */
-function molecules(k: number, dir: 1 | -1, n: number, yTop: number, seed: number, squeeze = 1) {
-  // squeeze < 1 pulls the start and end points toward the barrier, so they stay in frame when pushed in.
-  const sq = (x: number) => 485 + (x - 485) * squeeze;
-  return Array.from({ length: n }, (_, i) => {
-    const p = clamp((k - (i / n) * 0.42) / 0.5);
-    const e = easeInOut(p);
-    const xa = sq(dir > 0 ? 270 + rand(seed + i) * 60 : 676 + rand(seed + i) * 70);
-    const xb = sq(dir > 0 ? 652 + rand(seed + i * 3) * 100 : 262 + rand(seed + i * 3) * 80);
-    const y0 = yTop + i * (150 / n) + rand(seed + i * 5) * 12;
-    return { x: lerp(xa, xb, e), y: y0 + 8 * Math.sin(e * Math.PI * 3 + i), show: clamp(k * 6 - (i / n) * 2.5), i };
-  });
+/** In frame coordinates after the push-in. Only solutes travel on the arrows.
+ * The complete route stays visible at both stops and the slider moves the symbols linearly. */
+function Transfer({ t, gas, show }: { t: number; gas: 'o2' | 'co2'; show: number }) {
+  const outward = gas === 'co2';
+  const [start, end] = W[gas];
+  if (!show) return null;
+  const y = outward ? 522 : 106;
+  const x = lerp(outward ? 726 : 274, outward ? 274 : 726, lin(t, start, end));
+  return (
+    <g pointerEvents="none">
+      <Arrow from={[outward ? 770 : 230, y]} to={[outward ? 202 : 798, y]} bend={0} color={outward ? '#60a5fa' : '#fbbf24'} width={4} head={20} show={show} />
+      <g data-transfer={gas} transform={`translate(${x} ${y})`} opacity={show} stroke={outward ? '#102e56' : '#5a3906'} strokeWidth={2}>
+        {[-30, 30].map(offset => (
+          <g key={offset} transform={`translate(${offset} 0)`} fill={outward ? '#b9ddff' : '#fbbf24'}>
+            <circle cx={outward ? -8 : -5} r={outward ? 5.5 : 7} />
+            <circle cx={outward ? 8 : 5} r={outward ? 5.5 : 7} />
+            {outward && <circle r={6.5} fill="#4895ff" />}
+          </g>
+        ))}
+        {outward
+          ? <path d="M0 -11 L11 0 0 11 -11 0Z" fill="#dbeafe" />
+          : <path d="M-11 0 L-5.5 -9.5 5.5 -9.5 11 0 5.5 9.5 -5.5 9.5Z" fill="#fef3c7" />}
+      </g>
+      <Note x={500} y={outward ? 558 : 68} tone="accent" size={15} show={show}>
+        {outward ? 'CO₂ eta metabolitoak · fetuaren odoletik amarenera' : 'O₂ eta elikagaiak · amaren odoletik fetuarenera'}
+      </Note>
+    </g>
+  );
 }
 
 export function BarrierClose({ t, reduced }: SceneProps) {
   const pv = s(t, W.platevillus);
   const hb = s(t, W.heartbeat);
-  const o2 = s(t, W.o2);
-  const co2 = s(t, W.co2);
   const drift = Math.max(0, t - W.heartbeat[0]) * 900;
   const maternalDrift = t * 300;
   const fetalLumen = mix('#5a1f36', '#6e2640', pv);
@@ -940,13 +954,15 @@ export function BarrierClose({ t, reduced }: SceneProps) {
   const aIvs = z.at(lerp(300, 340, push), rowY(lerp(172, 150, push)));
   const aCap = z.at(lerp(712, bx(4, rowY(400)) + 34, push), rowY(400));
   const aKar = z.at(bx(0, rowY(462)), rowY(462));
-  const squeeze = lerp(1, 0.7, push);
+  // Show the source and the whole route at the reading stop just before the O₂ study interval.
+  const exchange = seg(t, W.o2[0] - 0.014, W.o2[0] - 0.002);
 
   return (
     <g>
       <W3bDefs />
       <BarrierDefs />
       <rect x={0} y={0} width={1000} height={640} fill="#101828" />
+      <g clipPath="url(#w3c-frame)">
       <g transform={z.transform}>
 
       {/* Maternal blood in the intervillous space. */}
@@ -1037,31 +1053,8 @@ export function BarrierClose({ t, reduced }: SceneProps) {
         })}
       </g>
 
-      {/* Exchange: molecules cross every layer, the bloods themselves never do. */}
-      <g pointerEvents="none">
-        {o2 > 0 &&
-          molecules(o2, 1, 9, lerp(132, 168, push), 11, squeeze).map((m) =>
-            m.i % 3 === 2 ? (
-              <path key={m.i} d={hex(m.x, m.y, 5.2)} fill="#fef3c7" stroke="#7a5a12" strokeWidth={1} opacity={m.show} />
-            ) : (
-              <g key={m.i} opacity={m.show} stroke="#6b4a06" strokeWidth={1}>
-                <circle cx={m.x - 3.4} cy={m.y} r={4.2} fill="#fbbf24" />
-                <circle cx={m.x + 3.4} cy={m.y} r={4.2} fill="#fbbf24" />
-              </g>
-            ),
-          )}
-        {co2 > 0 &&
-          molecules(co2, -1, 8, lerp(352, 330, push), 23, squeeze).map((m) => (
-            <g key={m.i} opacity={m.show} stroke="#123a66" strokeWidth={1}>
-              <circle cx={m.x - 6.4} cy={m.y} r={3.6} fill="#93c5fd" />
-              <circle cx={m.x} cy={m.y} r={4.2} fill="#3b82f6" />
-              <circle cx={m.x + 6.4} cy={m.y} r={3.6} fill="#93c5fd" />
-            </g>
-          ))}
       </g>
       </g>
-      <Arrow from={[236, 104]} to={[748, 104]} bend={0} color="#fbbf24" show={o2} progress={o2} width={3.2} />
-      <Arrow from={[748, 540]} to={[236, 540]} bend={0} color="#60a5fa" show={co2} progress={co2} width={3.2} />
 
       {/* Frame: the close-up fades into the background at its edges. */}
       <g pointerEvents="none">
@@ -1075,19 +1068,15 @@ export function BarrierClose({ t, reduced }: SceneProps) {
       <Label id="sinzitiotrofoblastoa" x={190} y={226} ax={aSyn[0]} ay={aSyn[1]} text="4. Sinzitiotrofoblastoa" show={Math.max(pre, rv(3))} />
       <Label id="zitotrofoblastoa" x={190} y={278} ax={aCyto[0] + 4} ay={aCyto[1]} text="3. Zitotrofoblastoa" show={Math.max(pre, rv(2))} />
       <Label id="enbrioi-kanpoko-mesodermoa" x={190} y={372} ax={aMeso[0]} ay={aMeso[1]} text="2. Kanpoko mesodermoa" show={Math.max(pre, rv(1))} />
-      <Label id="karena-muga" x={190} y={462} ax={aKar[0]} ay={aKar[1]} show={Math.max(pre, done)} />
+      <Label id="karena-muga" x={190} y={462} ax={aKar[0]} ay={aKar[1]} show={Math.max(pre, exchange)} />
       <Label id="endotelioa" x={810} y={262} ax={aEndo[0]} ay={aEndo[1]} text="1. Endotelioa" show={Math.max(pre, rv(0))} />
       <Label id="biloxka-kapilarrak" x={810} y={400} ax={aCap[0]} ay={aCap[1]} />
-      <Note x={500} y={76} show={o2}>
-        O2 eta elikagaiak: amaren odoletik fetuarenera
+      <Transfer t={t} gas="o2" show={exchange} />
+      <Transfer t={t} gas="co2" show={Number(t >= W.co2[0])} />
+      <Note x={500} y={604} tone="warn" show={exchange} size={15}>
+        Molekulak igarotzen dira. Bi odolak ez dira nahasten.
       </Note>
-      <Note x={500} y={572} tone="accent" show={co2}>
-        CO2 eta hondakinak: fetuaren odoletik amarenera
-      </Note>
-      <Note x={500} y={606} tone="warn" show={Math.max(o2, co2)}>
-        Bi odolak ez dira inoiz nahasten: karena mugak beti bereizten ditu
-      </Note>
-      <Note x={500} y={606} show={Math.max(1 - seg(t, W.heartbeat[0] - 0.04, W.heartbeat[0]), seg(t, b0, b0 + 0.02) * (1 - seg(t, W.o2[0] - 0.01, W.o2[0] + 0.01)))}>
+      <Note x={500} y={606} show={Math.max(1 - seg(t, W.heartbeat[0] - 0.04, W.heartbeat[0]), seg(t, b0, b0 + 0.02) * (1 - seg(t, W.o2[0] - 0.024, W.o2[0] - 0.014)))}>
         Karena muga: biloxka tertziarioen paretetan dauden zelula geruzak
       </Note>
       <Note x={500} y={572} tone="accent" show={hb * (1 - seg(t, b0, b0 + 0.015))}>
@@ -1097,18 +1086,13 @@ export function BarrierClose({ t, reduced }: SceneProps) {
   );
 }
 
-const hex = (x: number, y: number, r: number) =>
-  'M' +
-  Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i;
-    return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
-  }).join('L') +
-  'Z';
-
 function BarrierDefs() {
   const bg = '#101828';
   return (
     <defs>
+      <clipPath id="w3c-frame">
+        <rect width={1000} height={640} />
+      </clipPath>
       <linearGradient id="w3c-syn-deep" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stopColor="#000" stopOpacity="0" />
         <stop offset="1" stopColor="#000" stopOpacity="0.18" />

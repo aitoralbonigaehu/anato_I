@@ -31,6 +31,8 @@ interface ViewportProps {
   onFullscreenChange?: (on: boolean) => void;
   /** A card sits over the left of the scene (the stage preview): the specimen glides aside to stay in view. */
   makeRoom?: boolean;
+  /** Told the side word on the frame's left edge whenever it changes (a 3D model turning included). */
+  onLeftEdge?: (left: string | null) => void;
   /**
    * Name whatever the pointer is on when the scene shows no label for it, so nothing drawn is ever
    * unnamed. Off while names are hidden on purpose (labels off, the find quiz).
@@ -79,6 +81,11 @@ const FROM: Record<string, string> = {
   Atzea: 'Atzetik',
   Goia: 'Goitik',
   Behea: 'Behetik',
+  // The embryo lying on its yolk sac (topic 4): above is its back, not its head.
+  'Dortsala (bizkarra)': 'Bizkarretik',
+  'Bentrala (sabela)': 'Sabeletik',
+  'Kraneala (burua)': 'Burutik',
+  'Kaudala (buztana)': 'Buztanetik',
 };
 const fromWord = (name: string) => FROM[name] ?? `${name}etik`;
 /** Key order: front and back, the two sides (the embryo's left first), above and below. */
@@ -193,7 +200,7 @@ const sameMarks = (a: Mark[], b: Mark[]) =>
 
 /** SVG stage with wheel/drag zoom-pan, orientation edges and a feathered specimen backdrop. */
 export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewport(
-  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, hoverNames, onTurn, reveal, revealKey, interactive3d },
+  { orientation, children, resetKey, onBackgroundClick, overlay, marks, nameOf, fullscreenRef, onFullscreenChange, makeRoom, onLeftEdge, hoverNames, onTurn, reveal, revealKey, interactive3d },
   svgRef,
 ) {
   const [tag, setTag] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -259,6 +266,13 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   }, []);
   const zoomed = z.k > 1.01;
   const [orbitCommand, setOrbitCommand] = useState<{ key: string; request: NonNullable<Underlay['orbitRequest']> } | null>(null);
+  const [zoomKey, setZoomKey] = useState(resetKey);
+  // Never paint a new section at the previous section's magnification.
+  if (zoomKey !== resetKey) {
+    setZoomKey(resetKey);
+    setZ(HOME);
+    setOrbitCommand(null);
+  }
   const orbitRequest = orbitCommand?.key === resetKey ? orbitCommand.request : undefined;
   // A 3D view keeps the edge pills true to its camera as it turns (the view's own words otherwise).
   const [liveOrient, setLiveOrient] = useState<{ key: string; o: Orientation } | null>(null);
@@ -320,8 +334,6 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
     cancelAnimationFrame(zRaf.current);
     cancelReveal();
     zGoal.current = null;
-    setZ(HOME);
-    setOrbitCommand(null);
   }, [resetKey, cancelReveal]);
 
   // The step names structures that the zoomed frame may cut off: back off just enough to show them, hold,
@@ -389,6 +401,9 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
   const labelK = Math.round(Math.min(1.5, Math.max(1, 1 / (fit * z.k * room.k))) * 50) / 50;
   const edges = orientation && liveOrient?.key === resetKey ? liveOrient.o : orientation;
   const pillL = !!edges?.left;
+  const leftEdge = edges?.left ?? null;
+  const tellLeftEdge = useEffectEvent((l: string | null) => onLeftEdge?.(l));
+  useEffect(() => tellLeftEdge(leftEdge), [leftEdge]);
   const pillR = !!edges?.right;
   // What sits over the picture, in frame units: the named camera keys (bottom right, over the frame above
   // 820 px), the scene tools, the 3D turn button and drag hint (top right), Kimu (bottom left) and a 3D
@@ -437,9 +452,13 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
     mo.observe(svg, { childList: true, subtree: true });
     return () => (window.clearTimeout(timer), ro.disconnect(), mo.disconnect());
   }, [size, look, interactive3d]);
+  // Wide screens have free space beyond the original 1000:640 image.
+  // Leave the outer 178 CSS px for camera keys and other floating tools.
+  const gutter = size && fit > 0 && z.k === 1 && !z.x && !z.y && room.k === 1 && !makeRoom
+    ? Math.max(0, Math.min(115, Math.floor(((size.w - W * fit) * .5 - 178) / fit))) : 0;
   const labelScale = useMemo(
-    () => ({ k: labelK, left: pillL, right: pillR, keysTop: chrome.keys?.y0, keysLeft: chrome.keys?.x0, chrome: chrome.boxes }),
-    [labelK, pillL, pillR, chrome],
+    () => ({ k: labelK, left: pillL, right: pillR, gutter, keysTop: chrome.keys?.y0, keysLeft: chrome.keys?.x0, chrome: chrome.boxes }),
+    [labelK, pillL, pillR, gutter, chrome],
   );
 
   const changed = useEffectEvent((on: boolean) => onFullscreenChange?.(on));
@@ -574,7 +593,8 @@ export const Viewport = forwardRef<SVGSVGElement, ViewportProps>(function Viewpo
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
         onClick={onBackgroundClick}
-        role="img"
+        role="group"
+        aria-label="Eszena"
       >
         <Defs />
         <g transform={`translate(${z.x} ${z.y}) scale(${z.k})`}>

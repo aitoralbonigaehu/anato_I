@@ -1,0 +1,266 @@
+[
+  {
+    "topic": 14,
+    "title": "Peritoneoa eta mesogastrioak",
+    "cue": "Zein organo dago barruan? Eta zein geratzen da atzean?",
+    "points": [
+      "Barruan → urdaila, barea, jejunoa, ileona, zeharkako kolona eta sigmoidea.",
+      "Atzean → duodenoaren zatirik handiena, area buztana izan ezik, kolon gorakorra eta beherakorra.",
+      "Aurrekoa → epiploi txikia eta lotailu faltziformea. Atzekoa → epiploi handia, gastroesplenikoa eta esplenoerrenala."
+    ],
+    "trap": "Barruan edo kanpoan hautatzea lau ohikoetan ageri da. Kokatu poltsa omentala urdailaren atzean.",
+    "figure": "14.02"
+  },
+  {
+    "topic": 8,
+    "title": "Esfenoidea eta tenporala",
+    "cue": "Zein kartilagok ematen du esfenoidearen atal bakoitza?",
+    "points": [
+      "Hipofisi-kartilagoak → gorputza.",
+      "Hego tenporala → hego handia. Begizulo-hegoa → hego txikia.",
+      "Kapsula periotikoa → tenporalaren harkaitza eta apofisi mastoidea."
+    ],
+    "trap": "«Tenporala» izenak engaina zaitzake. Hego tenporalak esfenoidearen atal bat sortzen du.",
+    "figure": "08.01"
+  },
+  {
+    "topic": 6,
+    "title": "Koriona eta karena",
+    "cue": "Zein korion da mintzarena eta zein trukearena?",
+    "points": [
+      "Korion leuna + amniosa → mintz amniokorionikoa.",
+      "Korion hostotsua + dezidua basala → karena.",
+      "5. hilabetean biloxka askeetan → fetuaren kapilar-endotelioa eta sinzitiotrofoblastoa."
+    ],
+    "trap": "Biloxkak mantentzen dituen aldeak parte hartzen du trukean. Begiratu amaren odola biloxken artean dagoela.",
+    "figure": "06.01"
+  },
+  {
+    "topic": 16,
+    "title": "Wolff eta Müller",
+    "cue": "Zein hoditatik datoz deferentea eta utero-hodia?",
+    "points": [
+      "Hodi mesonefrikoa, Wolff → epididimoaren hodia, deferentea, semen-xixkua eta eiakulazio-hodia.",
+      "Hodi paramesonefrikoa, Müller → utero-hodiak, uteroa eta umetoki-lepoa.",
+      "Hodixka eferenteak → mesonefrosaren hodixkak."
+    ],
+    "trap": "«Hodia» eta «hodixkak» aldatzea nahikoa da erantzuna aldatzeko.",
+    "figure": "16.03"
+  },
+  {
+    "topic": 17,
+    "title": "Faringe-arkuak eta poltsak",
+    "cue": "Zer aldatzen da II. arkutik II. poltsara?",
+    "points": [
+      "Arkuak eta nerbioak → I: V. II: VII. III: IX. IV eta VI: X.",
+      "I. arkua → mailua eta ingudea. II. arkua → estribua eta mimikako muskuluak.",
+      "I. poltsa → tinpano-barrunbea eta entzumen-tronpa. II.a → amigdala palatinoaren epitelioa. III.a → timoa eta beheko paratiroideak. IV.a → goiko paratiroideak."
+    ],
+    "trap": "Ingudea eta mailua I. arkukoak dira. I. poltsak haien inguruko barrunbea sortzen du.",
+    "figure": "17.02"
+  },
+  {
+    "topic": 20,
+    "title": "Entzefalo-xixkuak",
+    "cue": "Zein xixkutatik datoz talamoa, garuntxoa eta erraboila?",
+    "points": [
+      "Prosentzefaloa → telentzefaloa eta dientzefaloa. Lehenetik hemisferioak, bigarrenetik talamoa.",
+      "Erronbentzefaloa → metentzefaloa (zubia eta garuntxoa) eta mielentzefaloa (erraboila).",
+      "Rathkeren poltsa → adenohipofisia. Dientzefaloaren infundibulua → neurohipofisia."
+    ],
+    "trap": "Metentzefaloa eta mesentzefaloa ondo bereizi. Garuntxoa metentzefalotik dator.",
+    "figure": "20.01"
+  },
+  {
+    "topic": 10,
+    "title": "Bihotz-hodia",
+    "cue": "Zer ematen du atal bulbarraren erdiko zatiak?",
+    "points": [
+      "Arteria-konoa → bi bentrikuluetako irteera leunak.",
+      "Enbor arteriosoa → aortaren eta birika-enborraren hasierako zatiak.",
+      "Zain-sinuaren eskuineko adarra → eskuineko aurikularen pareta leuna. Ezkerrekoa → sinu koronarioa, besteak beste."
+    ],
+    "trap": "Irudian, bi endokardio-hodiak elkartzen ari badira, zeharkako tolespena ikusten duzu.",
+    "figure": "10.01"
+  },
+  {
+    "topic": 12,
+    "title": "Arteria-arkuak eta nerbioak",
+    "cue": "Zer inguratzen du nerbio laringeo atzekari bakoitzak?",
+    "points": [
+      "Eskuinekoa → eskuineko subklabioa. Ezkerrekoa → aortaren makoaren azpitik, lotailu arteriosoaren ondoan.",
+      "III. arkua → karotida komuna eta barnekoaren hasiera. IV.a → ezkerrean makoaren zati bat, eskuinean subklabioaren hasiera.",
+      "VI. arkua → birika-arterien hasiera. Ezkerreko atal distala → hodi arteriosoa."
+    ],
+    "trap": "Gogoratu fetuan hodia eta jaio ondoren lotailua. Sabeleko hiru adarrak goitik behera identifikatu.",
+    "figure": "12.05"
+  },
+  {
+    "topic": 13,
+    "title": "Zainak eta jaiotza",
+    "cue": "Nondik nora doa hodi benosoa? Eta zer geratzen da jaiotzean?",
+    "points": [
+      "Ezkerreko zilbor-zaina → hodi benosoa → beheko kaba. Odolaren zati batek gibeleko sarearen zatirik handiena saihesten du.",
+      "Zilbor-zaina → lotailu biribila. Hodi benosoa → zain-lotailua. Hodi arteriosoa → arteria-lotailua.",
+      "Apunteen sailkapenean, eskuineko kardinal azpiko zaina → beheko kabaren giltzurrun-segmentua."
+    ],
+    "trap": "Jaiotzean ezkerreko aurikulako presioa handitzen da eta zulo obalaren balbula ixten da.",
+    "figure": "13.01"
+  },
+  {
+    "topic": 19,
+    "title": "Gandor neurala eta muina",
+    "cue": "Zer dator gandorretik? Eta zer geratzen da hodian?",
+    "points": [
+      "Gandor neurala → gongoil sentsitiboak, Schwannen zelulak eta melanozitoak.",
+      "Hodi neurala → nerbio-sistema zentrala. Oinalde-plaka bentrala motorra da. Hego-plaka dortsala informazio sentsitiboarekin lotuta dago.",
+      "Bizkarrezur-muinean, mantua → gai grisa. Geruza marginala → gai zuria."
+    ],
+    "trap": "Aurretik galdetutako eratorri bat aukera oker bihur daiteke enuntziatuak EZ esaten badu.",
+    "figure": "19.03"
+  },
+  {
+    "topic": 15,
+    "title": "Giltzurrunaren bi jatorriak",
+    "cue": "Non amaitzen da nefrona eta zer hasten da gero?",
+    "points": [
+      "Blastema metanefrikoa → nefronaren osagai epitelialak, Bowmannen kapsulatik urrutiko hodixkaraino.",
+      "Ureter-kimua → ureterra, giltzurrun-pelbisa, kalizak eta hodi biltzaileak.",
+      "Ureter-kimua hodi mesonefrikoaren mutur kaudaletik ateratzen da."
+    ],
+    "trap": "Iraizlea eta biltzailea aldatuz gero, jatorria ere aldatu behar da.",
+    "figure": "15.03"
+  },
+  {
+    "topic": 4,
+    "title": "Somitak eta tolespenak",
+    "cue": "Zein hazkundek eragiten du tolespen bakoitza?",
+    "points": [
+      "Somiten hazkundea → zeharkako tolespena. Nerbio-sistemaren luzetarako hazkundea → zefalokaudala.",
+      "Somita bikoteak → 4 okzipital, 8 zerbikal, 12 toraziko, 5 lunbar, 5 sakro eta 8–10 kokzigeo.",
+      "Esklerotoma → ornoak. Miotoma → muskuluak. Dermatoma → bizkarreko dermisa."
+    ],
+    "trap": "Guztira 42–44 bikote sortzen dira. Ez nahastu 28. eguneko kopuruarekin.",
+    "figure": "04.01"
+  },
+  {
+    "topic": 21,
+    "title": "Belarriaren jatorria",
+    "cue": "Zein ataletatik garatzen da koklea-hodia?",
+    "points": [
+      "Otozistoaren atal bentrala, sakulu-atala → koklea-hodia. Bertan dago Cortiren organoa.",
+      "Utrikulu-atala → hodi erdizirkularrak.",
+      "I. arraila → kanpoko entzumen-hodia. I. poltsa → tinpano-barrunbea."
+    ],
+    "trap": "Tinpano-mintzean kanpoko ektodermoa, tarteko mesenkima eta barneko endodermoa elkartzen dira.",
+    "figure": "21.01"
+  },
+  {
+    "topic": 18,
+    "title": "Ezpaina, ahosabaia eta mihia",
+    "cue": "Zer dute komunean goiko ezpainaren erdialdeak eta hasierako aho-sabaiak?",
+    "points": [
+      "Sudur-luzapen medialak → maxilar arteko segmentua → bi egiturak.",
+      "Luzapen maxilarren gandorrak → bigarren mailako aho-sabaia.",
+      "Mihi-gorputza → V3 sentsibilitate orokorrerako eta VII dastamenerako."
+    ],
+    "trap": "Eremu bera galdetu arren, ukimena eta dastamena bereizi.",
+    "figure": "18.01"
+  },
+  {
+    "topic": 2,
+    "title": "Bigarren astea",
+    "cue": "Zein aukera kenduko zenuke bigarren asteko zerrendatik?",
+    "points": [
+      "Epiblastoa eta hipoblastoa → bi orriko diskoa.",
+      "Amniosa epiblastoaren aldean dago. Hasierako bitelo-zakua hipoblastoak eta Heuserren mintzak mugatzen dute.",
+      "Lerro primitiboa, notokorda eta biloxka sekundarioak → 3. astea."
+    ],
+    "trap": "2. astean primarioak agertzen dira. Zein biloxka mota den ikusteko, aztertu erdigunea.",
+    "figure": "02.01"
+  },
+  {
+    "topic": 1,
+    "title": "Seigarren eguna",
+    "cue": "Zer falta zaio blastozistoari 6. egunean?",
+    "points": [
+      "Mintz peluzidoa galdu du. Endometrioarekin kontaktuan jar daiteke.",
+      "Kanpoan trofoblastoa dago, polo batean enbrioblastoa eta barruan blastozelea.",
+      "Ernalkuntza → tronparen anpulua. Habiratzea → endometrioa."
+    ],
+    "trap": "Morula trinkoa da. Blastozelea agertzeak bereizten du blastozistoa.",
+    "figure": "01.01"
+  },
+  {
+    "topic": 3,
+    "title": "Gastrulazioa eta biloxkak",
+    "cue": "Zein geruzak sortzen ditu hiru ernetze-orriak?",
+    "points": [
+      "Epiblastoak. Hipoblastoa ordezkatzen duten zelulek endodermoa eratzen dute.",
+      "Tartean gelditzen direnek mesodermoa eta azalean geratzen direnek ektodermoa eratzen dute.",
+      "Biloxka primarioa → zitotrofoblastoa. Sekundarioa → mesodermoa ere bai. Tertziarioa → fetuaren hodiak ere bai."
+    ],
+    "trap": "Amaren odola biloxken artean dabil eta fetuarena barruko kapilarretan.",
+    "figure": "03.01"
+  },
+  {
+    "topic": 11,
+    "title": "Trenkadak",
+    "cue": "Zein bi trenkadak ixten dute aurikulen arteko komunikazioa?",
+    "points": [
+      "Septum primuma septum secundumaren kontra estutzen da jaiotzean.",
+      "Ostium secunduma primumean dago. Zulo obala secundumean dago.",
+      "Bentrikulu arteko zatirik handiena muskularra da. Goian mintzezko zatia dago. Trenkada aortikopulmonarra kiribila da."
+    ],
+    "trap": "Ezkerreko zain-balbulak ere septum secundumarekin bat egiten du, beste prozesu batean.",
+    "figure": "11.01"
+  },
+  {
+    "topic": 22,
+    "title": "Begia",
+    "cue": "Zer dator azaleko ektodermotik eta zer ikusmen-kopatik?",
+    "points": [
+      "Azaleko ektodermoa → kristalino-plakoda → kristalino-xixkua → kristalinoa.",
+      "Koparen kanpoko geruza → pigmentu-epitelioa. Barrukoa → erretina neurala. Ildo koroidetik arteria hialoidea igarotzen da.",
+      "Begi-globoa mugitzeko, IV goiko zeiharrari dagokio, VI alboko zuzenari eta III gainerakoei."
+    ],
+    "trap": "Kristalinoa eta erretina bi jatorritatik datoz. Irudian, hasi kopa eta haren barruko xixkua bereizten.",
+    "figure": "22.01"
+  },
+  {
+    "topic": 7,
+    "title": "Gorputz-barrunbeak",
+    "cue": "Zer banatzen du septum transversumak?",
+    "points": [
+      "Hasierako perikardio-barrunbea eta peritoneo-barrunbea partzialki banatzen ditu.",
+      "Atze-alboetan bi erreten perikardioperitoneal geratzen dira.",
+      "Pleuroperikardikoak → pleura eta perikardioa. Pleuroperitonealak → pleura eta peritoneoa."
+    ],
+    "trap": "Zeloma alboko mesodermoaren bi orrien artean dago. Mintzaren izenak esaten du zer bereizten duen.",
+    "figure": "07.02"
+  },
+  {
+    "topic": 5,
+    "title": "Garapenaren mugak",
+    "cue": "Noiz bukatzen da enbrioi-aroa?",
+    "points": [
+      "3.–8. asteetan organogenesia gertatzen da nagusiki. 9. astean fetu-aroa hasten da.",
+      "4. astearen amaiera inguruan ageri dira gorputz-adarren hasikinak. Goikoak lehenik eta behekoak 2–3 egun geroago.",
+      "Ernalkuntzatik 266 egun. Azken hilekoaren hasieratik 280."
+    ],
+    "trap": "Bereizi hasikina eta jada segmentuak dituen gorputz-adarra.",
+    "figure": "05.01"
+  },
+  {
+    "topic": 9,
+    "title": "Muskuluak",
+    "cue": "Zein adarrek inerbatzen du bizkarreko muskulatura sakona?",
+    "points": [
+      "Epaxialak → nerbio espinalen atzeko adarrak. Hipaxialak → aurreko adarrak.",
+      "Hestearen muskulu leuna eta miokardioa → alboko mesodermoaren errai-orria.",
+      "Iriseko esfinterra eta dilatatzailea → neuroektodermoa."
+    ],
+    "trap": "Bereizi begi-ninia aldatzen duten muskuluak eta begi-globoa mugitzen dutenak.",
+    "figure": "09.01"
+  }
+]

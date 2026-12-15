@@ -1,0 +1,153 @@
+{
+  "topic": 14,
+  "rule": "Lotailua izendatzeko, jarraitu bi muturrei. Hodietarako, begiratu non irekitzen diren. Heste-lakioan, aurkitu biraketaren ardatza eta bereizi bi adarrak.",
+  "items": [
+    {
+      "name": "Lotailu esplenoerrenala",
+      "reason": "Eutsi bareari erreferentzia gisa. Atzeko paretara eta ezkerreko giltzurrunera doan tolesak arearen buztana hartzen du.",
+      "uid": "14.03-0",
+      "refs": [
+        "#E13"
+      ]
+    },
+    {
+      "name": "Poltsa omentala",
+      "reason": "Urdailaren atzean eta arearen aurrean dagoen tartea bilatu. Horma bat seinalatzea eta barrunbea seinalatzea bereizi.",
+      "uid": "14.25-0",
+      "refs": [
+        "#F7",
+        "F4"
+      ]
+    },
+    {
+      "name": "Arearen atzeko hasikina",
+      "reason": "Duodenoaren alde dortsalean dago. Buruaren goialdea, gorputza eta buztana ematen ditu. Bi hasikinak aurreko hestetik datoz.",
+      "uid": "14.01-0",
+      "refs": [
+        "#D13",
+        "C12"
+      ]
+    },
+    {
+      "name": "Hodi koledokoa",
+      "reason": "Jarraitu hodi zistikoaren eta gibel-hodi komunaren elkargunetik duodenoraino. Arearen hasikin bentrala ondoan du.",
+      "uid": "14.01-1",
+      "refs": [
+        "#E12"
+      ]
+    },
+    {
+      "name": "Kloaka",
+      "reason": "Atzeko hestearen azken zabalgunea da. Alantoidea aurrean du. Gezia barrunbean edo hura bitan banatzen duen trenkadan amaitu daiteke.",
+      "uid": "14.01-2",
+      "refs": [
+        "#F2"
+      ]
+    },
+    {
+      "name": "Lotailu gastroesplenikoa",
+      "reason": "Baretik urdailaren makurdura nagusira doa. Poltsa omentalaren ezkerreko mugan dago eta atzeko mesogastriotik dator.",
+      "uid": "14.03-1",
+      "refs": [
+        "D4",
+        "F4"
+      ]
+    },
+    {
+      "name": "Atzeko mesogastrioa",
+      "reason": "Urdaila atzeko paretari lotzen dio. Bertan garatzen da barea. Bertatik sortzen dira epiploi handia eta barearen bi lotailuak.",
+      "uid": "14.14-0",
+      "refs": [
+        "D4"
+      ]
+    },
+    {
+      "name": "Aurreko mesogastrioa",
+      "reason": "Urdailaren eta aurreko hormaren artean bilatu gibela. Gibelak epiploi txikia eta igitai-formako lotailua bereizten ditu.",
+      "uid": "14.14-1",
+      "refs": [
+        "A12",
+        "C6"
+      ]
+    },
+    {
+      "name": "Epiploi handia",
+      "reason": "Urdailaren makurdura nagusitik behera zintzilik doa. Atzeko orriak zeharkako kolonarekin eta haren mesoarekin fusionatzen dira.",
+      "uid": "14.27-0",
+      "refs": [
+        "D4",
+        "E11"
+      ]
+    },
+    {
+      "name": "Epiploi txikia",
+      "reason": "Gibeletik urdailaren makurdura txikira eta duodenora doa. Eskuineko ertz librea jarraitu hiatoa aurkitzeko.",
+      "uid": "14.28-0",
+      "refs": [
+        "A12",
+        "C6"
+      ]
+    },
+    {
+      "name": "Arearen aurreko hasikina",
+      "reason": "Koledokoaren ondoan du jatorria. Duodenoarekin atzerantz mugitzen da eta buruaren behealdea eta gakoa ematen ditu.",
+      "uid": "14.01-4",
+      "refs": []
+    },
+    {
+      "name": "Trenkada uroerrektala",
+      "reason": "Kloakara jaisten den ehun-ziria da. Aurrean sinu urogenitala eta atzean uzki-ondesteko hodia geratuko dira.",
+      "uid": "14.08-0",
+      "refs": []
+    },
+    {
+      "name": "Goiko arteria mesenterikoa",
+      "reason": "Heste-lakioaren erdiko ardatza da. Aurretik ikusita, lakioak 90° eta gero 180° biratzen du erlojuaren kontrako noranzkoan.",
+      "uid": "14.21-0",
+      "refs": [
+        "B11"
+      ]
+    },
+    {
+      "name": "Winslowren hiatoa",
+      "reason": "Epiploi txikiaren eskuineko ertz librearen atzean dagoen pasabidea da. Poltsa omentala peritoneo-barrunbe nagusiarekin lotzen du.",
+      "uid": "14.27-1",
+      "refs": []
+    },
+    {
+      "name": "Lotailu duodenohepatikoa",
+      "reason": "Epiploi txikiaren ertz librean, gibelaren eta duodenoaren artean dago. Porta-zaina, gibel-arteria eta koledokoa bertatik igarotzen dira.",
+      "uid": "14.27-2",
+      "refs": []
+    },
+    {
+      "name": "Lotailu faltziformea",
+      "reason": "Gibeletik aurreko paretarantz doa. Igitai-formakoa da eta ertz librean gibeleko lotailu biribila darama.",
+      "uid": "14.28-1",
+      "refs": [
+        "A12",
+        "C6"
+      ]
+    },
+    {
+      "name": "Hodi onfalomesenterikoa",
+      "reason": "Heste-lakioaren erpina bitelo-zakuarekin lotzen du. Ardatz baskularra baino urrunago jarraitu, zilborrerantz.",
+      "uid": "14.24-0",
+      "refs": []
+    },
+    {
+      "name": "Hodi laringotrakialaren eskualdea",
+      "reason": "Aurreko hestearen alde bentralean bilatu arnasbidearen hasiera. Zerrendak ez du zehazten geziaren muturra. Ondoko trakea erreferentzia da.",
+      "uid": "",
+      "refs": [
+        "#D14"
+      ]
+    },
+    {
+      "name": "Trakea",
+      "reason": "Hestegorriaren aurreko hodia da. Beheko muturrean bi bronkio nagusietan banatzen da. Arnas-aparatuaren zatia da.",
+      "uid": "14.04-1",
+      "refs": []
+    }
+  ]
+}

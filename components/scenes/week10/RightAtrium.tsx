@@ -1,6 +1,6 @@
 'use client';
 
-import { Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, useScene, type SceneProps } from '@/components/kit';
 import { Cells, Defs11, K, Tissue } from '@/components/scenes/week11/common';
 import { FaceArt, FACE, type FaceState } from '@/components/scenes/week11/septal';
 import { H0, HeartArt, hp, type HeartState } from '@/components/scenes/week11/heart';
@@ -91,9 +91,17 @@ const WHOLE: Cam = { fx: 470, fy: 330, s: 0.98 };
 const TOP: Cam = { fx: 470, fy: 238, s: 1.32 };
 const LOW: Cam = { fx: 510, fy: 470, s: 1.55 };
 const LAT: Cam = { fx: 320, fy: 250, s: 1.35 };
-const NODE: Cam = { fx: 400, fy: 190, s: 1.75 };
+const NODE: Cam = { fx: 416, fy: 326, s: 1.15 };
 const TABLE: Cam = { fx: 470, fy: 330, s: 0.5, tx: 176 };
 const S = S10;
+// Keep the three landmarks readable together until the summary starts moving the atrium.
+function terminalLandmarks(t: number) {
+  return {
+    crista: seg(t, S[7] + 0.015, S[7] + 0.038),
+    node: seg(t, S[7] + 0.038, S[7] + 0.055),
+  };
+}
+const landmarkName = (t: number, delay: number) => vis(t, S[7] + delay, S[8] + 0.01, 0.01);
 const KEYS: [number, Cam][] = [
   [0, WHOLE],
   [S[1] + 0.01, WHOLE],
@@ -107,8 +115,8 @@ const KEYS: [number, Cam][] = [
   [S[6] + 0.005, WHOLE],
   [S[6] + 0.03, LAT],
   [S[7] - 0.005, LAT],
-  [S[7] + 0.025, NODE],
-  [S[8] - 0.005, NODE],
+  [S[7] + 0.015, NODE],
+  [S[8], NODE],
   [S[8] + 0.03, TABLE],
 ];
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
@@ -144,17 +152,16 @@ export function RightAtriumInside({ t }: SceneProps) {
   const spur = seg(t, S[1] + 0.05, S[1] + 0.1);
   const toSeptum = seg(t, S[2] + 0.02, S[2] + 0.1);
   const rightTopGone = seg(t, S[3] + 0.03, S[3] + 0.07);
-  const lowSplit = seg(t, S[3] + 0.06, S[3] + 0.11);
+  const lowSplit = seg(t, S[3] + 0.043, S[3] + 0.087);
   const incorp = seg(t, S[4] + 0.015, S[4] + 0.1);
   const pect = seg(t, S[6] + 0.01, S[6] + 0.08);
-  const crista = seg(t, S[7] + 0.005, S[7] + 0.05);
-  const node = seg(t, S[7] + 0.04, S[7] + 0.07);
+  const { crista, node } = terminalLandmarks(t);
   const table = seg(t, S[8], S[8] + 0.03);
 
   // The orifice narrows a little once the valves grow, and is taken into the wall with the sinus.
   const rx = lerp(64, 50, valves);
   const orificeShow = 1 - seg(t, S[4] + 0.02, S[4] + 0.08);
-  const holes = seg(t, S[3] + 0.04, S[3] + 0.09);
+  const holes = seg(t, S[3] + 0.035, S[3] + 0.078);
   const svc = seg(t, S[4] + 0.05, S[4] + 0.1);
   const smoothK = incorp;
   // Smooth (violet) area: at first just the sinus seen through the orifice.
@@ -302,15 +309,15 @@ export function RightAtriumInside({ t }: SceneProps) {
       {lab('sinu-koronarioaren-balbula', Rx, 520, CS.cx + 10, CS.cy - CS.ry - 6, vis(t, S[3] + 0.07, S[4]))}
       {lab('atal-lisoa', Rx, 284, 540, 300, vis(t, S[4] + 0.06, S[6]) + vis(t, S[7], S[8]))}
       {lab('eskuineko-aurikula', Lx, 470, 290, 470, vis(t, S[4] + 0.06, S[5]), { text: 'Behin betiko eskuineko aurikula' })}
-      {lab('goiko-kaba-zaina', Rx, 90, SVC.cx + 20, SVC.cy, vis(t, S[5], S[6]))}
+      {lab('goiko-kaba-zaina', Rx, 90, SVC.cx + 20, SVC.cy, vis(t, S[5], S[6]) + landmarkName(t, 0.015))}
       {lab('beheko-kaba-zaina', Lx, 600, IVC.cx - 10, IVC.cy + 4, vis(t, S[5], S[6]))}
       {lab('sinu-koronarioa', Rx, 470, CS.cx, CS.cy, vis(t, S[5], S[6]))}
       {lab('atal-trabekulatua', Lx, 380, 290, 400, vis(t, S[6], S[7] + 0.02))}
       {lab('atal-trabekulatua', Lx, 400, CRISTA[4][0] - 40, CRISTA[4][1], vis(t, S[7] + 0.02, S[8]))}
       {lab('belarritxoa', Lx, 120, 200, 160, vis(t, S[6], S[7]))}
       {lab('muskulu-pektinioak', Lx, 250, 260, 290, vis(t, S[6] + 0.03, S[7]))}
-      {lab('gandor-terminala', Lx, 284, CRISTA[6][0], CRISTA[6][1], vis(t, S[7], S[8]))}
-      {lab('nodulu-sinusala', Lx, 160, CRISTA[0][0] + 18, CRISTA[0][1] + 18, vis(t, S[7] + 0.04, S[8]))}
+      {lab('gandor-terminala', Lx, 284, CRISTA[6][0], CRISTA[6][1], landmarkName(t, 0.03))}
+      {lab('nodulu-sinusala', Lx, 160, CRISTA[0][0] + 18, CRISTA[0][1] + 18, landmarkName(t, 0.05))}
 
       <Steps
         t={t}
@@ -349,7 +356,7 @@ export function RightAtriumInside({ t }: SceneProps) {
         Gainerako pareta trabekulatua (hasierako eskuineko aurikulatik): belarritxoa eta muskulu pektinioak
       </Note>
       <Note x={500} y={616} tone="accent" show={vis(t, S[7], S[8])}>
-        Bi atalen artean gandor terminala; haren goiko muturrean nodulu sinusala (bihotzaren markapasoa)
+        Nodulu sinusala gandor terminalaren goiko muturrean dago, goiko kabaren ondoan
       </Note>
 
       <AtriumTable t={t} show={table} />
@@ -405,19 +412,18 @@ export function RightAtrium3D({ t }: SceneProps) {
     secundum: seg(t, S[2] + 0.01, S[2] + 0.05),
     primum: seg(t, S[2] + 0.02, S[2] + 0.06),
     rightTopGone: seg(t, S[3] + 0.03, S[3] + 0.07),
-    lowSplit: seg(t, S[3] + 0.06, S[3] + 0.11),
+    lowSplit: seg(t, S[3] + 0.043, S[3] + 0.087),
     orifice: 1 - seg(t, S[4] + 0.02, S[4] + 0.08),
-    holes: seg(t, S[3] + 0.04, S[3] + 0.09),
+    holes: seg(t, S[3] + 0.035, S[3] + 0.078),
     svc: seg(t, S[4] + 0.05, S[4] + 0.1),
     incorp: seg(t, S[4] + 0.015, S[4] + 0.1),
     pect: seg(t, S[6] + 0.01, S[6] + 0.08),
-    crista: seg(t, S[7] + 0.005, S[7] + 0.05),
-    node: seg(t, S[7] + 0.04, S[7] + 0.07),
+    ...terminalLandmarks(t),
     lateralGlass: seg(t, S[2], S[2] + 0.03) * (1 - seg(t, S[3], S[3] + 0.03)),
   };
   const table = seg(t, S[8], S[8] + 0.03);
   const whole = orbit(-8, 12, 7.4, [0, 0, -0.3]);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, whole],
     // The valves and the spurium up to the roof.
     [S[1], orbit(-10, 16, 6.2, [0, 0.4, -0.45])],
@@ -429,7 +435,7 @@ export function RightAtrium3D({ t }: SceneProps) {
     // The lateral wall from inside: from the front and the embryo's left.
     [S[6], orbit(40, 10, 7.2, [-0.3, 0.15, -0.1])],
     // The crista's top, by the SVC: the sinus node.
-    [S[7], orbit(28, 16, 6, [-0.35, 0.55, -0.45])],
+    [S[7], orbit(28, 10, 5.85, [-0.35, 0.01, -0.45]), 0.015],
     // The table: the atrium steps aside to the left.
     [S[8], orbit(-8, 12, 12, [0, 0, -0.3], [-372, 10])],
   ]);
@@ -450,14 +456,14 @@ export function RightAtrium3D({ t }: SceneProps) {
     { id: 'sinu-koronarioaren-balbula', p: 'sinu-koronarioaren-balbula', show: on(vis(t, S[3] + 0.07, S[4])) },
     { id: 'atal-lisoa', p: 'atal-lisoa', show: on(vis(t, S[4] + 0.06, S[6]) + vis(t, S[7], S[8])) },
     { id: 'eskuineko-aurikula', p: 'eskuineko-aurikula', show: on(vis(t, S[4] + 0.06, S[5])), text: 'Behin betiko eskuineko aurikula' },
-    { id: 'goiko-kaba-zaina', p: 'goiko-kaba-zaina', show: on(vis(t, S[5], S[6])) },
+    { id: 'goiko-kaba-zaina', p: 'goiko-kaba-zaina', show: on(vis(t, S[5], S[6]) + landmarkName(t, 0.015)) },
     { id: 'beheko-kaba-zaina', p: 'beheko-kaba-zaina', show: on(vis(t, S[5], S[6])) },
     { id: 'sinu-koronarioa', p: 'sinu-koronarioa', show: on(vis(t, S[5], S[6])) },
     { id: 'atal-trabekulatua', p: 'atal-trabekulatua', show: on(vis(t, S[6], S[8])) },
     { id: 'belarritxoa', p: 'belarritxoa', show: on(vis(t, S[6], S[7])) },
     { id: 'muskulu-pektinioak', p: 'muskulu-pektinioak', show: on(vis(t, S[6] + 0.03, S[7])) },
-    { id: 'gandor-terminala', p: 'gandor-terminala', show: on(vis(t, S[7], S[8])) },
-    { id: 'nodulu-sinusala', p: 'nodulu-sinusala', show: on(vis(t, S[7] + 0.04, S[8])) },
+    { id: 'gandor-terminala', p: 'gandor-terminala', show: on(landmarkName(t, 0.03)) },
+    { id: 'nodulu-sinusala', p: 'nodulu-sinusala', show: on(landmarkName(t, 0.05)) },
   ];
   return (
     <ModelView
@@ -507,7 +513,7 @@ export function RightAtrium3D({ t }: SceneProps) {
             Gainerako pareta trabekulatua (hasierako eskuineko aurikulatik): belarritxoa eta muskulu pektinioak
           </Note>
           <Note x={500} y={616} tone="accent" show={vis(t, S[7], S[8])}>
-            Bi atalen artean gandor terminala; haren goiko muturrean nodulu sinusala (bihotzaren markapasoa)
+            Nodulu sinusala gandor terminalaren goiko muturrean dago, goiko kabaren ondoan
           </Note>
           <AtriumTable t={t} show={table} x={60} />
         </>

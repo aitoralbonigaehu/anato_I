@@ -1,3 +1,5 @@
+import { EARLY_REFERENCE_TABLES } from './reference-tables-1-6';
+
 /** Concise relationships. Source ids point to the original notes in content/notes-text. */
 /** 1 funtsezkoa · 2 garrantzitsua · 3 osagarria. Rows render most important first. */
 export type ReferenceLevel = 1 | 2 | 3;
@@ -32,6 +34,7 @@ const HEAD = 'https://embryology.med.unsw.edu.au/embryology/index.php/Head_Devel
 const PARATHYROID = 'https://embryology.med.unsw.edu.au/embryology/index.php/Endocrine_-_Parathyroid_Development';
 
 export const REFERENCE_TABLES: ReferenceTable[] = [
+  ...EARLY_REFERENCE_TABLES,
   {
     id: 'zeloma-eta-tolespena', topic: 7, title: 'Zeloma eta gorputzaren tolespena',
     originHeading: 'Egitura / prozesua', derivativeHeading: 'Kokapena / ondorioa',

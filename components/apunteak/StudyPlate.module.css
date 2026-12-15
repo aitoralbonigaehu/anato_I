@@ -1,0 +1,80 @@
+.practice,
+.detail {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  margin: 6px 0;
+  color: var(--text-2);
+  line-height: 1.4;
+  font-size: 13px;
+  text-wrap: pretty;
+}
+
+.practice {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.practice span:first-child {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.detail {
+  background: color-mix(in srgb, var(--part) 8%, var(--surface));
+  border-inline-start: 3px solid var(--part);
+  border-radius: 0 10px 10px 0;
+  padding: 8px 6px 8px 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.detail > div {
+  max-height: clamp(64px, 12dvh, 132px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.detail strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.detail p {
+  margin: 3px 0 0;
+}
+
+.detail button,
+.practice button {
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  padding-inline: 10px;
+  cursor: pointer;
+}
+
+.detail button {
+  font-size: 20px;
+  padding: 0;
+  background: transparent;
+}
+
+.detail button:hover,
+.practice button:hover {
+  background: var(--surface-3);
+}
+
+.detail button:focus-visible,
+.practice button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}

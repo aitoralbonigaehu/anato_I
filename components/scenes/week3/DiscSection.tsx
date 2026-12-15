@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { ellipseD } from './dorsalKit';
 import { C, Part, clamp, lerp, mix, rand, type Pt } from '@/components/kit';
 import { Cells } from '@/components/scenes/section/Section';
+import { rollPoint } from './notochord-roll';
 
 /**
  * Realistic transverse section of the week-3 germ disc, drawn like the course figures (Langman,
@@ -37,6 +38,7 @@ export interface DiscParams {
   pre?: number;
   plate?: number;
   rod?: number;
+  lift?: number;
   close?: number;
   /** Epiblast is now called ectoderm. */
   ecto?: number;
@@ -68,10 +70,11 @@ const MT = 40; // full mesoderm thickness
 const TEN = 13; // endoderm (cuboidal)
 const THY = 8; // hypoblast (flatter)
 const R_ROD = 15;
+const PLATE_HALF = 18;
 const HYPO = '#c4a86e'; // hypoblast: paler, flatter than the endoderm that replaces it
 
 export function makeDisc(params: DiscParams) {
-  const p = { cx: 500, y: 290, k: 1.15, w: 270, amnionH: 140, yolkH: 170, streak: 0, groove: 0, invag: 0, phase: 0, endo: 0, meso: 0, pre: 0, plate: 0, rod: 0, close: 0, ecto: 0, meet: 0, ...params };
+  const p = { cx: 500, y: 290, k: 1.15, w: 270, amnionH: 140, yolkH: 170, streak: 0, groove: 0, invag: 0, phase: 0, endo: 0, meso: 0, pre: 0, plate: 0, rod: 0, lift: 0, close: 0, ecto: 0, meet: 0, ...params };
   const W = p.w;
   const bow = (x: number) => 16 * (x / W) ** 2;
   const map = (x: number, d: number): Pt => [p.cx + p.k * x, p.y + p.k * (d + bow(x))];
@@ -96,6 +99,8 @@ export function makeDisc(params: DiscParams) {
   };
   const dEnd = (x: number) => base(x) + gap(x);
   const midGap = (base(0) + dEnd(0)) / 2;
+  const plateDepth = lerp(dEnd(0) + TEN / 2, midGap + R_ROD / 2, p.lift);
+  const cordAt = map(0, plateDepth - (R_ROD / 2) * p.rod);
   const rx = W * p.k;
   // Sac walls and their extra-embryonic mesoderm coat: thick enough (in screen units) that a name's dot can sit
   // well inside each layer, never on the seam between the amnion (or yolk-sac lining) and its coat.
@@ -124,12 +129,12 @@ export function makeDisc(params: DiscParams) {
     extraMesoYolk: [p.cx + (rx + lay.wallY + lay.coatY / 2) * Math.cos(0.45), cyY + (p.yolkH * p.k + lay.wallY + lay.coatY / 2) * Math.sin(0.45)] as Pt,
     /** Middle of the coat at the disc margin (right side), level with the disc. */
     margin: [p.cx + rx + lay.wallA + lay.coatA / 2, (cyA + cyY) / 2] as Pt,
-    noto: map(0, midGap),
-    plate: map(0, dEnd(0) + 3),
+    noto: cordAt,
+    plate: cordAt,
     pre: map(0, lerp(midGap, dEnd(0) - 3, p.plate)),
     disc: map(W * 0.62, 0),
   };
-  return { p, W, map, top, tEpi, base, gap, dEnd, midGap, spread, rx, cyA, cyY, arc, eW, at, k: p.k, streakMid, lay };
+  return { p, W, map, top, tEpi, base, gap, dEnd, midGap, plateDepth, spread, rx, cyA, cyY, arc, eW, at, k: p.k, streakMid, lay };
 }
 
 export type Disc = ReturnType<typeof makeDisc>;
@@ -245,9 +250,7 @@ export function DiscDrawing({ s, ids = {}, tone = {} }: { s: Disc; ids?: DiscIds
   };
   const epi = band(-W, W, top, base, 120);
   const epiColor = mix(C.epiblast, C.ectoderm, ss((p.ecto - 0.25) / 0.5));
-  const plateOn = p.plate > 0.01 && p.rod < 0.99;
-  const pw = plateOn ? 18 : 18 * (1 - ss(p.close)) * (p.rod > 0.01 ? 1 : 0);
-  const bulge = (x: number) => 9 * p.plate * (1 - p.rod) * Math.exp(-((x / 12) ** 2));
+  const pw = p.plate > 0.01 ? PLATE_HALF * (1 - p.close) : 0;
   const eW = s.eW;
   // Endoderm spans [-eW, eW] minus the midline plate gap and any extra gaps.
   let endoPieces: [number, number][] = eW > 1 ? [[-eW, eW]] : [];
@@ -288,10 +291,6 @@ export function DiscDrawing({ s, ids = {}, tone = {} }: { s: Disc; ids?: DiscIds
         r: 4.2 * k,
       });
     }
-
-  // --- notochord
-  const [nx, ny] = s.at.noto;
-  const rodR = R_ROD * k * lerp(0.6, 1, p.rod);
 
   return (
     <g>
@@ -401,23 +400,9 @@ export function DiscDrawing({ s, ids = {}, tone = {} }: { s: Disc; ids?: DiscIds
           })}
         </Part>
       )}
-      {plateOn && (
-        <Part id={id.plate} show={ss(p.plate) * (1 - p.rod)}>
-          {(() => {
-            const bd = band(-18, 18, (x) => dEnd(x) - bulge(x), endoBot, 10);
-            return <Cells outer={bd.outer} inner={bd.inner} n={5} fill={C.notochord} nucleus="rgba(40,10,70,0.7)" nk={0.55} seed={50} />;
-          })()}
-        </Part>
-      )}
-      {p.rod > 0.01 && (
-        <Part id={id.rod} show={ss(p.rod)}>
-          <circle cx={nx} cy={ny} r={rodR} fill={C.notochord} stroke="rgba(40,10,70,0.8)" strokeWidth={1.2} />
-          {range(0, 1, 7)
-            .slice(0, 7)
-            .map((u, i) => {
-              const a = u * Math.PI * 2;
-              return <ellipse key={i} cx={nx + Math.cos(a) * rodR * 0.55} cy={ny + Math.sin(a) * rodR * 0.55} rx={rodR * 0.22} ry={rodR * 0.16} transform={`rotate(${f1((a * 180) / Math.PI)} ${f1(nx + Math.cos(a) * rodR * 0.55)} ${f1(ny + Math.sin(a) * rodR * 0.55)})`} fill="rgba(40,10,70,0.65)" />;
-            })}
+      {p.plate > 0.01 && (
+        <Part id={p.rod >= 0.5 ? id.rod : id.plate} show={ss(p.plate)}>
+          <RollingPlate s={s} />
         </Part>
       )}
 
@@ -500,19 +485,31 @@ export function CellCluster({ s, x, n = 9, color, span = 16 }: { s: Disc; x: num
   return <g>{cells}</g>;
 }
 
-/** Sagittal notochord: a solid rod of cells lying in the ecto–endo gap over [x0, x1]. */
-export function NotochordRod({ s, x0, x1, th = 17 }: { s: Disc; x0: number; x1: number; th?: number }) {
-  const xs = range(x0, x1, 40);
-  const c = (x: number) => (s.base(x) + s.dEnd(x)) / 2;
-  const outer = xs.map((x) => s.map(x, c(x) - th / 2));
-  const inner = xs.map((x) => s.map(x, c(x) + th / 2));
-  return <Cells outer={outer} inner={inner} n={Math.max(3, Math.round(((x1 - x0) * s.k) / 9))} fill={C.notochord} nucleus="rgba(40,10,70,0.7)" pseudo seed={61} />;
+/** Same arc as the transverse close-up. The inner faces meet at the axis, leaving no lumen. */
+function RollingPlate({ s }: { s: Disc }) {
+  const fold = s.p.rod;
+  // The turning cells briefly flatten, keeping the open fold legible in this small panel.
+  const half = lerp(TEN / 2, R_ROD / 2, fold) - 6 * fold * (1 - fold);
+  // Let the outside face lengthen only as it curls clear of the endoderm.
+  // The inside face can reach the axis, but must never cross it.
+  const outside = lerp(PLATE_HALF / Math.PI, R_ROD, fold * fold);
+  const radius = Math.max(half * fold, outside - half * fold);
+  const face = (offset: number) => range(-1, 1, 32).map(u => {
+    const [x, dy] = rollPoint(u, fold, radius, offset);
+    return s.map(x, s.plateDepth + dy);
+  });
+  return <Cells outer={face(-half)} inner={face(half)} n={8} fill={C.notochord} nucleus="rgba(40,10,70,0.7)" nk={0.55} seed={50} />;
 }
 
-/** Sagittal notochordal plate: notochord cells intercalated in the endoderm over [x0, x1]. */
-export function NotochordPlate({ s, x0, x1 }: { s: Disc; x0: number; x1: number }) {
+export function cordDepth(s: Disc, x: number, rise: number) {
+  return lerp(s.dEnd(x) + (TEN - 3) / 2, (s.base(x) + s.dEnd(x)) / 2, rise);
+}
+
+/** Longitudinal section of the same sheet throughout folding and detachment. */
+export function NotochordBand({ s, x0, x1, rise }: { s: Disc; x0: number; x1: number; rise: number }) {
   const xs = range(x0, x1, 40);
-  const outer = xs.map((x) => s.map(x, s.dEnd(x) - 3));
-  const inner = xs.map((x) => s.map(x, s.dEnd(x) + TEN));
+  const half = lerp((TEN + 3) / 2, 8.5, rise);
+  const outer = xs.map((x) => s.map(x, cordDepth(s, x, rise) - half));
+  const inner = xs.map((x) => s.map(x, cordDepth(s, x, rise) + half));
   return <Cells outer={outer} inner={inner} n={Math.max(3, Math.round(((x1 - x0) * s.k) / 10))} fill={C.notochord} nucleus="rgba(40,10,70,0.7)" nk={0.5} seed={62} />;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Arrow, Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Arrow, Label, Note, Part, lerp, seg, smoothPath, useScene, zoom, type Pt, type SceneProps } from '@/components/kit';
 import { Defs8, Q, f1, spline, vis } from './common';
 
 /**
@@ -103,17 +103,20 @@ export function LongBone({ t, reduced }: SceneProps) {
   const cid = useId().replace(/:/g, '');
   const p1 = seg(t, 0.02, 0.08);
   const reach0 = seg(t, 0.08, 0.13) * 0.15 + seg(t, HL_T.prenatal + 0.01, HL_T.prenatal + 0.11) * 0.85;
-  const Ld = 170 + 60 * seg(t, HL_T.prenatal + 0.01, HL_T.prenatal + 0.12) + 130 * seg(t, HL_T.plate + 0.02, HL_T.plate + 0.14);
+  const shaftLength = (u: number) => 170 + 60 * seg(u, HL_T.prenatal + 0.01, HL_T.prenatal + 0.12) + 130 * seg(u, HL_T.plate + 0.02, HL_T.plate + 0.14);
+  const Ld = shaftLength(t);
   const s2 = seg(t, HL_T.secondary + 0.01, HL_T.secondary + 0.08);
   const cmp = seg(t, HL_T.count + 0.01, HL_T.count + 0.06);
   // In the comparison the femur is shown again as a growing (child) bone, with both plates open.
   const fzRaw = seg(t, HL_T.fusion + 0.01, HL_T.fusion + 0.07);
   const fz = fzRaw * (1 - cmp);
   const fid = (id: string) => (cmp > 0.01 ? 'femurra' : id);
-  const push = seg(t, HL_T.plate + 0.04, HL_T.plate + 0.07) * (1 - seg(t, HL_T.fusion - 0.03, HL_T.fusion - 0.005));
+  const cameraTime = useScene().studyInterval?.[1] ?? t;
+  const push = seg(cameraTime, HL_T.plate + 0.04, HL_T.plate + 0.07) * (1 - seg(cameraTime, HL_T.fusion - 0.03, HL_T.fusion - 0.005));
   const top = MID - Ld / 2 - E;
   const bot = MID + Ld / 2 + E;
-  const plateT = top + E + 8; // upper growth plate (between epiphysis and diaphysis)
+  const upperPlate = (length: number) => MID - length / 2 + 8;
+  const plateT = upperPlate(Ld);
   const plateB = bot - E - 8;
   const PH = 14;
   const reach = reach0 * (Ld / 2 + 8);
@@ -126,7 +129,7 @@ export function LongBone({ t, reduced }: SceneProps) {
   const capBot = line(outline.filter((p) => p[1] > bot - E * 0.5));
   // Camera: in on the upper growth plate while the bone lengthens.
   const zs = lerp(1, 2.8, push);
-  const z = zoom(CX, lerp(320, plateT, push), zs, 500, 320);
+  const z = zoom(CX, lerp(320, upperPlate(shaftLength(cameraTime)), push), zs, 500, 320);
   const A = (p: Pt) => z.at(p[0], p[1]);
   const inFrame = (p: Pt) => 1 - Math.min(1, Math.max(30 - p[0], p[0] - 970, 40 - p[1], p[1] - 596, 0) / 24);
   // Comparison: the femur slides left and shrinks, a phalanx comes in on the right.

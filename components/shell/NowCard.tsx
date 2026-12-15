@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { LIFE, MILESTONES, TIMELINE_IDS, dayLabel, periodOf, presenceAt, weekOfDay, type Presence } from '@/content/chronology';
 import { structures } from '@/content/registry';
 import { categoryColor } from '@/lib/sim/palette';
+import styles from './now-sequence.module.css';
 
 export const PRESENCE_GROUPS: { key: Presence; title: string; hint: string }[] = [
   { key: 'berria', title: 'Berria', hint: 'Azken egunetan agertu da' },
@@ -17,8 +18,30 @@ export const PRESENCE_GROUPS: { key: Presence; title: string; hint: string }[] =
  * "Zer dago orain?" for the simulator's current moment: the temporal context behind the context bar
  * (period, week, the date milestones around it, and what is new / there / gone / still to come).
  */
-export function NowCard({ day, stageDays, onPick, onClose }: { day: number; stageDays: string; onPick: (id: string) => void; onClose: () => void }) {
+export function NowCard({ day, stageDays, landmarks, current, onPick, onClose, onSeek }: {
+  day: number | null;
+  stageDays: string;
+  landmarks: { k: number; idea: string; when: string }[];
+  current: number;
+  onSeek?: (k: number) => void;
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const card = ref.current;
+    if (!card) return;
+    const currentRow = card.querySelector<HTMLElement>('[aria-current="step"]');
+    if (currentRow) {
+      const offset = currentRow.getBoundingClientRect().top - card.getBoundingClientRect().top;
+      if (offset > card.clientHeight - currentRow.offsetHeight) card.scrollTop = offset - card.clientHeight / 2;
+    }
+    (currentRow?.querySelector('button') ?? card.querySelector('button'))?.focus({ preventScroll: true });
+    const trigger = card.parentElement?.querySelector<HTMLButtonElement>('.day-chip');
+    return () => {
+      if (document.activeElement === document.body || card.contains(document.activeElement)) trigger?.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => {
     const away = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node) && !(e.target as HTMLElement).closest?.('.day-chip')) onClose();
@@ -27,6 +50,37 @@ export function NowCard({ day, stageDays, onPick, onClose }: { day: number; stag
     return () => window.removeEventListener('pointerdown', away);
   }, [onClose]);
 
+  if (day === null) {
+    return (
+      <div className="now-card" ref={ref} role="dialog" aria-label="Etaparen urratsak eta datak">
+        <header className={styles.header}>
+          <div>
+            <p className="kicker">Etaparen urratsak</p>
+            <h3>{stageDays}</h3>
+            <p className="now-note">Urratsek azalpenaren ordenari jarraitzen diote. Data bera hainbat urratsetan ager daiteke.</p>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Itxi">×</button>
+        </header>
+        <ol className={styles.sequence}>
+          {landmarks.map(({ k, idea, when }) => {
+            const content = <>
+              <span className={styles.number}>{k + 1}</span>
+              <span>{when && when !== stageDays && <strong>{when}</strong>}{idea}</span>
+            </>;
+            return (
+              <li key={k} aria-current={k === current ? 'step' : undefined}>
+                {onSeek ? <button type="button" onClick={() => onSeek(k)}>{content}<span aria-hidden>→</span></button> : <div>{content}</div>}
+              </li>
+            );
+          })}
+        </ol>
+        <footer>
+          <small>{onSeek && 'Aukeratu urrats bat haren irudia ikusteko.'}</small>
+          <Link className="btn small ghost" href="/kronologia">Kronologia osoa →</Link>
+        </footer>
+      </div>
+    );
+  }
   const d = Math.round(day);
   const groups = new Map<Presence, string[]>(PRESENCE_GROUPS.map((g) => [g.key, []]));
   for (const id of TIMELINE_IDS) {
@@ -45,10 +99,10 @@ export function NowCard({ day, stageDays, onPick, onClose }: { day: number; stag
         <div>
           <p className="kicker">Zer dago orain?</p>
           <h3>
-            {d <= 56 ? `${d}. eguna` : `${weekOfDay(d)}. astea`} · {weekOfDay(d)}. astea · {period.name}
+            {d <= 56 && `${d}. eguna · `}{weekOfDay(d)}. astea · {period.name}
           </h3>
           <p className="now-note">
-            Etapa honek {stageDays} hartzen ditu. {period.note}
+            {period.note}
           </p>
         </div>
         <button className="icon-btn" onClick={onClose} aria-label="Itxi">

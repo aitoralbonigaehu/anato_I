@@ -2,7 +2,8 @@
 
 import { blobParts, mixHex, tubeParts } from '@/components/scenes/week10/model3d';
 import type { V3 } from '@/lib/three-d/math';
-import { curve3 } from '@/lib/three-d/mesh';
+import { cachedMesh } from '@/lib/three-d/mesh-cache';
+import { curve3, grid } from '@/lib/three-d/mesh';
 import type { Item3 } from '@/lib/three-d/scene';
 import { ADULT, VC, tintCells, type VeinPose } from './veins3d';
 import { orbit, veinStage } from './common';
@@ -55,7 +56,7 @@ const lower = (s: number) => ({
   leg: curve3([X(s, [1.6, -7.95, 0.22]), X(s, [1.42, -7.0, -0.15]), X(s, [1.28, -6.38, -0.55])], 12),
   pelvis: curve3([X(s, [0.45, -7.35, -0.42]), X(s, [0.85, -6.7, -0.62]), X(s, [1.08, -6.25, -0.66])], 10),
   /** Posterior sac → cisterna chyli. */
-  up: curve3([X(s, [1.12, -5.72, -0.7]), X(s, [0.62, -4.6, -0.95]), X(s, [0.22, -3.62, -1.0]), [0.08 * s, -3.18, -0.99]], 16),
+  up: curve3([X(s, [1.12, -5.72, -0.7]), X(s, [0.62, -4.6, -0.95]), X(s, [0.22, -3.62, -1.0]), [CIST[0] + 0.075 * s, -3.11, -0.99]], 16),
 });
 const GUT_IN = [
   curve3([[0.75, -3.85, 0.35], [0.55, -3.55, 0.08], [0.42, -3.38, -0.1]], 10),
@@ -64,9 +65,9 @@ const GUT_IN = [
 const RETRO_UP = curve3([[0.28, -3.08, -0.38], [0.18, -2.98, -0.7], [0.1, -2.95, -0.88]], 8);
 
 /** The two thoracic ducts (cisterna → each jugulo-subclavian junction) and the one kept (the left course). */
-const DUCT_R = curve3([[0.0, -2.32, -0.98], [-0.18, -1.0, -1.06], [-0.24, 0.5, -1.02], [-0.32, 1.6, -0.86], [-0.72, 2.3, -0.66], JSR], 40);
-const DUCT_L = curve3([[0.16, -2.32, -0.98], [0.3, -1.0, -1.06], [0.32, 0.5, -1.02], [0.4, 1.6, -0.9], [0.75, 2.3, -0.72], JSL], 40);
-const DUCT_KEPT = curve3([[0.08, -2.32, -0.98], [-0.04, -1.0, -1.06], [-0.1, 0.4, -1.02], [0.1, 1.25, -0.96], [0.48, 1.9, -0.86], [0.78, 2.62, -0.76], JSL], 40);
+const DUCT_R = curve3([[0.0, -2.42, -0.98], [-0.18, -1.0, -1.06], [-0.24, 0.5, -1.02], [-0.32, 1.6, -0.86], [-0.72, 2.3, -0.66], JSR], 40);
+const DUCT_L = curve3([[0.16, -2.42, -0.98], [0.3, -1.0, -1.06], [0.32, 0.5, -1.02], [0.4, 1.6, -0.9], [0.75, 2.3, -0.72], JSL], 40);
+const DUCT_KEPT = curve3([[0.08, -2.42, -0.98], [-0.04, -1.0, -1.06], [-0.1, 0.4, -1.02], [0.1, 1.25, -0.96], [0.48, 1.9, -0.86], [0.78, 2.62, -0.76], JSL], 40);
 
 export interface LymphState {
   /** The sacs and vessels starting (small buds and stubs). */
@@ -97,14 +98,18 @@ export function lymphModel(t: number, x: LymphState, dim: Dim) {
   const sac = (key: string, id: string, c: V3, r: V3, k: number, color = LY_SAC) => {
     if (k <= 0.01) return;
     const g = 0.35 + 0.65 * k;
-    items.push({ key: `ly-${key}`, id, ...blobParts({ center: c, radii: [r[0] * g, r[1] * g, r[2] * g], rings: 14, sides: 20 }), color, deep: LY_DEEP, tissue: 'epithelium', opacity: Math.min(1, k * 2) * 0.92 * dk(id), outline: true, thin: 0.45 });
+    items.push({ key: `ly-${key}`, id, ...blobParts({ center: c, radii: [r[0] * g, r[1] * g, r[2] * g], rings: 16, sides: 20,
+      shape: ([a, b, d]) => key === 'cist'
+        ? 1 - 0.16 * b + 0.12 * a * b - 0.14 * Math.exp(-18 * (b - 0.44) ** 2)
+        : 1 + 0.16 * a * b * Math.sign(c[0]) - 0.11 * d * b + 0.08 * Math.cos(5 * b),
+    }, 'ly-sac-' + key), color, deep: LY_DEEP, tissue: 'epithelium', opacity: Math.min(1, k * 2) * 0.92 * dk(id), outline: true, thin: 0.45 });
   };
   const vessel = (key: string, id: string, line: V3[], k: number, r = 0.034, flow = true) => {
     if (k <= 0.01) return;
     const l = part(line, k);
     lines[key] = l;
     items.push({ key: `ly-${key}`, id, ...tubeParts(l, { radius: (u) => r * (0.75 + 0.25 * Math.sin(u * 40) ** 2), ref: [0, 0, 1], sides: 8, capStart: true, capEnd: true }), color: LY, deep: LY_DEEP, tissue: 'vessel', opacity: 0.95 * dk(id), outline: false });
-    if (flow) items.push(...tintCells(key, line, phase * 0.5, ss(0.9, 1, k) * dk(id), mixHex(LY, '#ffffff', 0.35), LY_DEEP, Math.max(4, Math.round(line.length / 3))));
+    if (flow) items.push(...tintCells(key, l, phase * 0.5, ss(0.9, 1, k) * dk(id), mixHex(LY, '#ffffff', 0.35), LY_DEEP, Math.max(4, Math.round(line.length / 3))));
   };
 
   // ———— upper body → jugular sacs ————
@@ -144,28 +149,40 @@ export function lymphModel(t: number, x: LymphState, dim: Dim) {
 
   // ———— thoracic ducts ————
   if (x.ducts > 0.01) {
-    const gone = ss(0, 0.8, x.keep);
+    const gone = ss(0, 0.86, x.keep);
     const kept = ss(0.2, 1, x.keep);
-    // The right one regresses: thinner and fading, then gone.
-    if (gone < 0.98) {
-      const l = part(DUCT_R, x.ducts);
+    // The regressing duct retracts towards its reservoir. Only the
+    // intact course can carry drops all the way to the venous angle.
+    if (gone < 0.999) {
+      const l = part(DUCT_R, x.ducts * (1 - gone));
       lines.ductR = l;
-      items.push({ key: 'ly-ductR', id: 'hodi-toraxikoa', ...tubeParts(l, { radius: () => 0.045 * (1 - 0.6 * gone), ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }), color: LY, deep: LY_DEEP, tissue: 'vessel', opacity: 0.95 * (1 - gone) * dk('hodi-toraxikoa'), outline: false });
-      if (gone < 0.3) items.push(...tintCells('ductR', DUCT_R, phase * 0.5, ss(0.9, 1, x.ducts) * (1 - gone / 0.3), mixHex(LY, '#ffffff', 0.35), LY_DEEP, 12));
+      items.push({ key: 'ly-ductR', id: 'hodi-toraxikoa', ...tubeParts(l, { radius: u => 0.047 * (1 - 0.65 * gone) * (1 - 0.4 * u * gone), ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }), color: LY, deep: LY_DEEP, tissue: 'vessel', opacity: 0.95 * (1 - gone) * dk('hodi-toraxikoa'), outline: false });
+      if (gone < 0.001) items.push(...tintCells('ductR', l, phase * 0.5, ss(0.9, 1, x.ducts), mixHex(LY, '#ffffff', 0.35), LY_DEEP, 12));
     }
     // The left one takes its final course (crossing to the left in the mediastinum).
     const course = DUCT_L.map((p, i) => lerp3(p, DUCT_KEPT[i], kept));
     const l = part(course, x.ducts);
     lines.ductL = l;
     items.push({ key: 'ly-ductL', id: 'hodi-toraxikoa', ...tubeParts(l, { radius: () => 0.05 + 0.008 * kept, ref: [0, 0, 1], sides: 10, capStart: true, capEnd: true }), color: LY, deep: LY_DEEP, tissue: 'vessel', opacity: 0.97 * dk('hodi-toraxikoa'), outline: false });
-    items.push(...tintCells('ductL', course, phase * 0.5, ss(0.9, 1, x.ducts), mixHex(LY, '#ffffff', 0.35), LY_DEEP, 14));
-    pts['hodi-toraxikoa'] = course[20];
-    pts['hodi-toraxikoaR'] = DUCT_R[20];
+    items.push(...tintCells('ductL', l, phase * 0.5, ss(0.9, 1, x.ducts), mixHex(LY, '#ffffff', 0.35), LY_DEEP, 14));
+    pts['hodi-toraxikoa'] = l[Math.min(20, l.length - 1)];
+    if (lines.ductR) pts['hodi-toraxikoaR'] = lines.ductR[Math.min(20, lines.ductR.length - 1)];
   }
 
   // ———— diaphragm (the duct crosses it) ————
-  items.push({ key: 'ly-diaphragm', id: 'diafragma', ...blobParts({ center: [0, -1.2, -0.3], radii: [1.95, 0.62, 1.42], rings: 18, sides: 30, shape: (d) => (d[1] >= 0 ? 1 : 0.12) }, 'diaphragm13'), color: '#d49a86', deep: '#7a4234', tissue: 'muscle', opacity: 0.2 * dk('diafragma'), outline: true, thin: 0.4, quiet: true });
-  pts['diafragma'] = [1.05, -0.78, 0.1];
+  // A posterior opening around the route, in a domed muscular sheet.
+  // Leave the whole envelope of both ducts free during remodelling.
+  const diaphragm = (n: number) => cachedMesh('lymph diaphragm', [n], () => grid(n, n / 4, (u, v) => {
+    const a = 2 * Math.PI * u;
+    const c = Math.cos(a), s = Math.sin(a);
+    const x = (1 - v) * (0.04 + 0.42 * c) + v * 1.95 * c;
+    const z = (1 - v) * (-1.02 + 0.21 * s) + v * (-0.3 + 1.42 * s);
+    const y = -1.25 + 0.58 * (1 - (x / 1.95) ** 2 - ((z + 0.3) / 1.42) ** 2)
+      - 0.12 * Math.exp(-4 * x * x) - 0.16 * Math.exp(-13 * v);
+    return [x, y, z];
+  }, [0, 5, 0]));
+  items.push({ key: 'ly-diaphragm', id: 'diafragma', mesh: diaphragm(40), hit: diaphragm(20), color: '#d49a86', deep: '#7a4234', tissue: 'muscle', opacity: 0.36 * dk('diafragma'), outline: true, thin: 0.4, quiet: true });
+  pts['diafragma'] = [1.05, -0.88, 0.1];
   // The left jugulo-subclavian junction: a small bulb where the internal jugular meets the subclavian (the duct opens here).
   items.push({ key: 'ly-jsl', id: 'lotura-yugulosubklabikoa', ...blobParts({ center: JSL, radii: [0.1, 0.1, 0.1], rings: 10, sides: 14 }), color: VC.deo2, deep: VC.deo2Deep, tissue: 'vessel', opacity: 0.9 * dk('lotura-yugulosubklabikoa'), outline: false });
   pts['lotura-yugulosubklabikoa'] = JSL;
@@ -244,7 +261,7 @@ export const Lymph3D = veinStage({
     },
     {
       x: { join: 1, ducts: 1 },
-      run: [0.06, 0.85],
+      run: [0.06, 0.72],
       cam: C_ALL,
       glide: 0.08,
       opts: { faint: 0.6 },
@@ -254,9 +271,9 @@ export const Lymph3D = veinStage({
     },
     {
       x: { keep: 1 },
-      run: [0.08, 0.85],
-      cam: orbit(-14, 8, 15, [0, 0.2, -0.7], SH),
-      glide: 0.08,
+      run: [0.23, 0.72],
+      cam: orbit(-14, 8, 14, [0, 0.15, -0.7], SH),
+      glide: 0.022,
       dim: ['hodi-toraxikoa'],
       names: [{ id: 'hodi-toraxikoa', sub: '(bakarra mantentzen da)', from: 0.5 }],
       note: 'Garapenean bat bakarrik mantentzen da: toraxeko linfa hodia',

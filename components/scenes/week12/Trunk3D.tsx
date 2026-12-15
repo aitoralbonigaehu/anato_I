@@ -1,9 +1,11 @@
 'use client';
 
-import { Note, type SceneProps } from '@/components/kit';
+import { Note, useScene, type SceneProps } from '@/components/kit';
+import { SceneContext } from '@/components/kit/context';
+import { MotionPath, travelled } from '@/components/kit/three/MotionPath';
 import { seg } from '@/lib/sim/anim';
 import { ADULT } from './arteries3d';
-import { TC, TP0, trunkModel, type TrunkOpts, type TrunkPose } from './trunk-model';
+import { GUT_ROUTES, TC, TP0, trunkModel, type TrunkOpts, type TrunkPose } from './trunk-model';
 import { ArtView, ColourKey, cameraAt, orbit, vis, type CalloutSpec } from './common';
 
 /**
@@ -28,29 +30,50 @@ export function TrunkView({ pose, opts, ...rest }: { pose: TrunkPose; opts: Trun
 /** Steps 0–2 in the 5-week embryo (Embryo3D's Ventral3D), 3–5 in this adult frame. */
 export const S11 = [0, 0.16, 0.32, 0.5, 0.66, 0.82] as const;
 
+const TERRITORIES = [
+  ['celiac', 'enbor-zeliakoa', 'aurreko-hestea'],
+  ['sma', 'goiko-arteria-mesenterikoa', 'erdiko-hestea'],
+  ['ima', 'beheko-arteria-mesenterikoa', 'atzeko-hestea'],
+] as const;
+
+export function gutTour(t: number) {
+  return TERRITORIES.map(([branch, artery, gut], i) => {
+    const start = S11[5] + 0.03 + i * 0.025;
+    const progress = seg(t, start, start + 0.023);
+    return {
+      branch, artery, gut,
+      show: seg(t, start, start + 0.012),
+      reached: seg(t, start + 0.013, start + 0.025),
+      path: travelled(GUT_ROUTES[branch], progress),
+    };
+  });
+}
+
 export function Descending3D({ t }: SceneProps) {
+  const scene = useScene();
+  const { studyInterval, numberOf } = scene;
   const aorta = seg(t, 0.03, 0.14);
   const groups = seg(t, S11[3] + 0.05, S11[3] + 0.1);
   const oeso = seg(t, S11[4] + 0.02, S11[4] + 0.08);
-  const visc = (k: number) => seg(t, S11[5] + 0.02 + k * 0.025, S11[5] + 0.05 + k * 0.025);
+  const tour = gutTour(t);
   const pose: TrunkPose = {
     ...TP0,
     aorta,
     oeso,
-    celiac: Math.max(groups, visc(0)),
-    sma: Math.max(groups, visc(1)),
-    ima: Math.max(groups, visc(2)),
+    celiac: groups,
+    sma: groups,
+    ima: groups,
     renal: groups,
     lumb: groups,
     thor: groups,
   };
   const lit = (a: number, b?: number) => vis(t, a, b ?? 2);
-  const camera = cameraAt(t, [
+  const camera = cameraAt(studyInterval?.[1] ?? t, [
     [0, orbit(20, 8, 14, [0, -0.5, 0.0], [30, 0])],
     [0.03, orbit(24, 6, 22, [0, -4.5, -0.3], [30, 0]), 0.1],
     [S11[3] + 0.03, orbit(28, 10, 13.5, [0.1, -6.4, -0.6], [30, 0]), 0.07],
     [S11[4], orbit(52, 10, 11, [0, -3.5, -0.5], [30, 0]), 0.07],
-    [S11[5], orbit(34, 10, 14, [0.1, -6.2, -0.2], [30, 0])],
+    [S11[5], orbit(72, 10, 10, [0.1, -7.95, -0.2], [30, 0]), 0.03],
   ]);
   const names: CalloutSpec[] = [
     { id: 'aortaren-makoa', p: 'aortaren-makoa', show: lit(0, S11[3] + 0.05), small: true },
@@ -59,24 +82,34 @@ export function Descending3D({ t }: SceneProps) {
     { id: 'aurreko-errai-adarrak', p: 'goiko-arteria-mesenterikoa', show: lit(S11[3] + 0.08, S11[4]) },
     { id: 'alboko-errai-adarrak', p: 'giltzurrun-arteriak', show: lit(S11[3] + 0.08, S11[4]) },
     { id: 'segmentu-arteko-arteriak', p: 'arteria-lunbarrak', show: lit(S11[3] + 0.08, S11[4]), text: 'Atze alboko adarrak (segmentu arteko arteriak)' },
-    { id: 'hestegorriko-arteriak', p: 'hestegorriko-arteriak', show: lit(S11[4] + 0.04) },
+    { id: 'hestegorriko-arteriak', p: 'hestegorriko-arteriak', show: lit(S11[4] + 0.04, S11[5]) },
     { id: 'hestegorria', p: 'hestegorria', show: lit(S11[4] + 0.04, S11[5]), small: true },
-    { id: 'enbor-zeliakoa', p: 'enbor-zeliakoa', show: lit(S11[5] + 0.03) },
-    { id: 'goiko-arteria-mesenterikoa', p: 'goiko-arteria-mesenterikoa', show: lit(S11[5] + 0.05) },
-    { id: 'beheko-arteria-mesenterikoa', p: 'beheko-arteria-mesenterikoa', show: lit(S11[5] + 0.08) },
-    { id: 'aurreko-hestea', p: 'aurreko-hestea', show: lit(S11[5] + 0.03), small: true },
-    { id: 'erdiko-hestea', p: 'erdiko-hestea', show: lit(S11[5] + 0.05), small: true },
-    { id: 'atzeko-hestea', p: 'atzeko-hestea', show: lit(S11[5] + 0.08), small: true },
+    ...tour.flatMap(({ artery, gut, show, reached }) => [
+      { id: artery, p: artery, show },
+      { id: gut, p: gut, show: reached, small: true },
+    ]),
   ];
-  return (
+  // The narration mentions all six names at once. Let the timed callouts
+  // supply them, otherwise ModelView also adds them before their turn.
+  const context = t >= S11[5] && scene.mentioned && !numberOf
+    ? { ...scene, mentioned: scene.mentioned.filter(id => !tour.some(r => r.artery === id || r.gut === id)) }
+    : scene;
+  const view = (
     <TrunkView
       pose={pose}
-      opts={{ spine: 0.8 * groups, gut: Math.max(oeso, visc(0)) * 0.9, organs: 0.6 * groups, groupColour: vis(t, S11[3] + 0.04, S11[4] + 0.02) }}
+      opts={{
+        spine: 0.8 * groups, gut: oeso * 0.9, organs: 0.6 * groups,
+        groupColour: vis(t, S11[3] + 0.04, S11[4] + 0.02),
+        dim: { ids: ['beheranzko-aorta', ...tour.map(r => r.artery)], k: seg(t, S11[5], S11[5] + 0.03) },
+      }}
       camera={camera}
       names={names}
       caption="Beheranzko aorta eta haren adarrak (3D eredua)"
-      over={() => (
+      over={(at) => (
         <>
+          {!numberOf && tour.map(({ branch, path, show }) => (
+            <MotionPath key={branch} at={at} points={path} color={TC[branch]} opacity={show} />
+          ))}
           <ColourKey items={GROUPS} show={vis(t, S11[3] + 0.06, S11[4])} title="Hiru adar talde" />
           <Note x={500} y={612} tone="accent" show={vis(t, 0, S11[3] + 0.05)}>
             Aorta dortsalak torax mailatik behera fusionatuta: aorta bakarra, beheranzko aorta
@@ -87,13 +120,14 @@ export function Descending3D({ t }: SceneProps) {
           <Note x={500} y={612} tone="accent" show={vis(t, S11[4], S11[5])}>
             Torax mailan: 5 arteria bikote, toraxeko aortaren aurreko paretatik, heste gorrira
           </Note>
-          <Note x={500} y={612} tone="accent" show={vis(t, S11[5], 2)}>
-            Abdomenean: enbor zeliakoa (aurreko hestea) · goiko a. mesenterikoa (bitarteko hestea) · beheko a. mesenterikoa (atzeko hestea)
+          <Note x={500} y={612} tone="accent" show={studyInterval || numberOf ? 0 : vis(t, S11[5], 2)}>
+            Jarraitu geziei aortatik heste zati bakoitzera.
           </Note>
         </>
       )}
     />
   );
+  return <SceneContext.Provider value={context}>{view}</SceneContext.Provider>;
 }
 
 // ———————————————————————————— stage 12: lateral and posterolateral branches (notes 2.5.2–2.5.3) ————————————————————————————
@@ -111,15 +145,15 @@ export function Lateral3D({ t }: SceneProps) {
     : t < S12[3] ? { ids: ['arteria-gonadalak'], k: 1 }
     : { ids: [], k: 0 };
   const segs = seg(t, S12[3] + 0.02, S12[3] + 0.09);
-  const anast = seg(t, S12[4] + 0.03, S12[4] + 0.08);
-  const cervLoss = seg(t, S12[4] + 0.08, S12[4] + 0.14);
+  const anast = seg(t, S12[4] + 0.036, S12[4] + 0.08);
+  const cervLoss = seg(t, S12[4] + 0.08, S12[4] + 0.135);
   const pose: TrunkPose = { ...TP0, celiac: 1, sma: 1, ima: 1, supra, renal, gonadal, cerv: segs, thor: segs, lumb: segs, sacr: segs, anast, cervLoss };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(6, 14, 9, [0, -7.6, -0.6], [30, 0])],
     [S12[1], orbit(-14, 10, 7.5, [0, -7.2, -0.8], [30, 0])],
     [S12[2], orbit(16, 8, 8, [0, -8.3, -0.6], [30, 0])],
     [S12[3], orbit(128, 14, 20, [0, -3.6, -0.8], [30, 0]), 0.08],
-    [S12[4], orbit(120, 10, 9, [0.4, 2.1, -0.9], [30, 0]), 0.06],
+    [S12[4], orbit(120, 10, 10.8, [0.4, 2.25, -0.9], [30, 0]), 0.035],
     [S12[5], orbit(124, 12, 21.5, [0, -5.0, -0.8], [30, 0]), 0.06],
     [S12[6], orbit(48, 10, 10.5, [0.9, 0.2, -0.3], [30, 0]), 0.07],
   ]);
@@ -145,7 +179,7 @@ export function Lateral3D({ t }: SceneProps) {
   return (
     <TrunkView
       pose={pose}
-      opts={{ spine: 0.4 + 0.5 * seg(t, S12[3], S12[3] + 0.05), gut: 0.25 * (1 - seg(t, S12[3], S12[3] + 0.05)), organs: 1 - 0.6 * seg(t, S12[3], S12[3] + 0.05), ghosts: 1, dim, groupColour: vis(t, S12[3], S12[6]) }}
+      opts={{ spine: 0.4 + 0.5 * seg(t, S12[3], S12[3] + 0.05), gut: 0.25 * (1 - seg(t, S12[3], S12[3] + 0.05)), organs: 1 - 0.6 * seg(t, S12[3], S12[3] + 0.05), ghosts: 1 - seg(t, S12[5], S12[5] + 0.025), dim, groupColour: vis(t, S12[3], S12[6]) }}
       camera={camera}
       names={names}
       caption={t < S12[3] ? 'Abdomena aurretik · alboko errai adarrak' : 'Atzetik eta ezkerretik · segmentu arteko arteriak'}
@@ -192,7 +226,7 @@ export function Iliac3D({ t }: SceneProps) {
   const umbShift = seg(t, S13[3] + 0.07, S13[3] + 0.14);
   const birth = seg(t, S13[4] + 0.03, S13[4] + 0.09);
   const pose: TrunkPose = { ...TP0, celiac: 1, sma: 1, ima: 1, renal: 1, umb, common, ext, int, umbShift, birth, femoral, leg: 1, lumb: 1, sacr: 1 };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(56, 10, 10, [0, -9.2, 0.3], [30, 0])],
     [S13[1], orbit(9, 12, 8.5, [0.3, -9.4, -0.5], [30, 0])],
     [S13[2], orbit(40, 8, 10, [0.9, -10.3, 0.1], [30, 0])],
@@ -269,7 +303,7 @@ export function Limbs3D({ t }: SceneProps) {
     femoral,
     legTake,
   };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(24, 6, 26, [0.6, -5.4, 0.0], [30, 0])],
     [S14[1], orbit(44, 6, 7.5, [2.55, -0.6, 0.0], [30, 0]), 0.07],
     [S14[2], orbit(40, 6, 8.5, [2.65, -1.2, 0.2], [30, 0])],

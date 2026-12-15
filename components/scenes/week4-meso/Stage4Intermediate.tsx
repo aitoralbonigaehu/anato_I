@@ -1,6 +1,6 @@
 'use client';
 
-import { C, Label, Note, Part, clamp, lerp, seg, smoothPath, type Pt, type SceneProps } from '@/components/kit';
+import { C, Label, Note, Part, clamp, lerp, lin, seg, smoothPath, type Pt, type SceneProps } from '@/components/kit';
 import { Cells } from '@/components/scenes/section/Section';
 import { ParaxialDerivatives } from './Stage3Somite';
 import { Aortae, NOTO, NeuralTube, Notochord, SOMITE, TE, TP, TrunkSection, ellipsePts, f1, off, placer, trunkGeom, trunkRegions, type Place, type Trunk } from './trunk';
@@ -20,15 +20,25 @@ import { Aortae, NOTO, NeuralTube, Notochord, SOMITE, TE, TP, TrunkSection, elli
  */
 
 // Beats (week4b.ts): 0, .14 (craniocaudal) · .28, .42, .54, .66, .78, .9 (transverse).
+function urogenital(t: number) {
+  const growth = seg(t, 0.42, 0.51);
+  return {
+    growth,
+    show: seg(t, 0.42, 0.46),
+    tubuleScale: lerp(0.5, 1, growth),
+    lumen: lin(t, 0.44, 0.51),
+  };
+}
+
 function timing(t: number) {
   return {
     e: lerp(0.3, 1, seg(t, 0.29, 0.72)),
     split: seg(t, 0.28, 0.34),
-    uro: seg(t, 0.42, 0.49),
+    uro: urogenital(t),
     wall: seg(t, 0.54, 0.6),
     folded: seg(t, 0.66, 0.73),
     cav: seg(t, 0.78, 0.85),
-    mes: seg(t, 0.9, 0.96),
+    mes: lin(t, 0.9, 0.96),
   };
 }
 
@@ -41,13 +51,15 @@ const sides = [1, -1] as const;
 
 // ---------------------------------------------------------------- urogenital ridge (model, right side)
 
-function ridge(e: number) {
+function ridge(e: number, growth: number) {
   const k = clamp((e - 0.3) / 0.7);
-  return { cx: lerp(104, 86, k), cy: lerp(108, 150, k), rx: lerp(11, 22, k), ry: lerp(14, 18, k) };
+  // Keep the dorsolateral margins attached to the folding wall as the ridge expands ventromedially.
+  const rx = lerp(11, 22, growth);
+  const ry = lerp(14, 18, growth);
+  return { cx: lerp(115, 108, k) - rx, cy: lerp(94, 132, k) + ry, rx, ry, thickness: 4.8 * growth };
 }
 
-function UroRidge({ e, uro, M }: { e: number; uro: number; M: (p: Pt, sd?: 1 | -1) => Pt }) {
-  const r = ridge(e);
+function UroRidge({ r, uro, M }: { r: ReturnType<typeof ridge>; uro: ReturnType<typeof urogenital>; M: ReturnType<typeof placer> }) {
   const out = ellipsePts(r.cx, r.cy, r.rx, r.ry, 0, Math.PI * 2, 30).slice(0, -1);
   // Gonadal ridge: thickened coelomic epithelium on the ventromedial face.
   const arc = (d: number) => ellipsePts(r.cx, r.cy, r.rx - d, r.ry - d, 1.45, 2.95, 12);
@@ -73,26 +85,26 @@ function UroRidge({ e, uro, M }: { e: number; uro: number; M: (p: Pt, sd?: 1 | -
           );
         })}
       </Part>
-      {uro > 0.01 && (
-        <Part id="giltzurruna" show={uro}>
+      {uro.show > 0.01 && (
+        <Part id="giltzurruna" show={uro.show}>
           {sides.map((sd) =>
             [...tub, duct].map((q, i) => {
               const [x, y] = M([q.x, q.y], sd);
               const rr = q.rr * (M([1, 0])[0] - M([0, 0])[0]);
               return (
                 <g key={`${sd}${i}`}>
-                  <circle cx={f1(x)} cy={f1(y)} r={f1(rr)} fill={KIDNEY} stroke="#9a4a22" strokeWidth={1} />
-                  <circle cx={f1(x)} cy={f1(y)} r={f1(rr * 0.42)} fill="#3a1408" />
+                  <circle cx={f1(x)} cy={f1(y)} r={f1(rr * uro.tubuleScale)} fill={KIDNEY} stroke="#9a4a22" strokeWidth={1} />
+                  <circle cx={f1(x)} cy={f1(y)} r={f1(rr * 0.42 * uro.lumen)} fill="#3a1408" />
                 </g>
               );
             }),
           )}
         </Part>
       )}
-      {uro > 0.01 && (
-        <Part id="gonadak" show={uro}>
+      {uro.show > 0.01 && (
+        <Part id="gonadak" show={uro.show}>
           {sides.map((sd) => (
-            <Cells key={sd} outer={arc(0).map((p) => M(p, sd))} inner={arc(4.8).map((p) => M(p, sd))} n={6} fill={GONAD} nucleus="rgba(120,30,50,0.6)" edge="rgba(120,30,50,0.35)" seed={7 + sd} />
+            <Cells key={sd} outer={arc(0).map((p) => M(p, sd))} inner={arc(r.thickness).map((p) => M(p, sd))} n={6} fill={GONAD} nucleus="rgba(120,30,50,0.6)" edge="rgba(120,30,50,0.35)" seed={7 + sd} />
           ))}
         </Part>
       )}
@@ -120,7 +132,7 @@ export function IntermediateSection({ t }: SceneProps) {
   const reg = trunkRegions(g);
   const bar = sternalBar(g);
   const coel = sides.map((sd) => smoothPath(reg.coelomR.map((p) => M(p, sd)), true, 0.2)).join('');
-  const r = ridge(tm.e);
+  const r = ridge(tm.e, tm.uro.growth);
   // Anchors (left side for left-gutter names).
   const L_ = (p: Pt): Pt => M(p, -1);
   const a = {
@@ -129,7 +141,7 @@ export function IntermediateSection({ t }: SceneProps) {
     noto: L_([NOTO.cx + 6, NOTO.cy + 6]),
     inter: L_([r.cx + r.rx * 0.5, r.cy - r.ry * 0.5]),
     kid: L_([r.cx + r.rx * 0.6, r.cy + r.ry * 0.12]),
-    gon: L_([r.cx - r.rx * 0.55, r.cy + r.ry * 0.62]),
+    gon: L_([r.cx + (r.rx - r.thickness / 2) * Math.cos(2.2), r.cy + (r.ry - r.thickness / 2) * Math.sin(2.2)]),
     mes: L_(reg.mesR[Math.round(reg.mesR.length * 0.25)]),
     stern: L_(bar[Math.round(bar.length / 2)]),
     endo: L_(off(g.G[Math.round(g.iM * 0.75)], 4)),
@@ -146,10 +158,11 @@ export function IntermediateSection({ t }: SceneProps) {
         g={g}
         pl={PL}
         detail={1}
+        mesenteryTrace={tm.mes}
         mid={
           <>
             <ParaxialDerivatives g={g} pl={PL} />
-            <UroRidge e={tm.e} uro={tm.uro} M={M} />
+            <UroRidge r={r} uro={tm.uro} M={M} />
             {/* The section is at the mesonephros / midgut level: its coelom becomes the peritoneal cavity. */}
             {tm.cav > 0.01 && (
               <Part id="peritoneo-barrunbea" show={tm.cav}>
@@ -194,8 +207,8 @@ export function IntermediateSection({ t }: SceneProps) {
       {L('mesodermo-paraxiala', 190, 136, a.par, 1, true)}
       {L('notokorda', 190, 176, a.noto, 1, true)}
       {L('bitarteko-mesodermoa', 190, 236, a.inter)}
-      {L('giltzurruna', 190, 276, a.kid, tm.uro, true)}
-      {L('gonadak', 190, 360, a.gon, tm.uro, true)}
+      {L('giltzurruna', 190, 276, a.kid, tm.uro.show, true)}
+      {L('gonadak', 190, 360, a.gon, tm.uro.show, true)}
       {L('mesenterio-dortsala', 190, 400, a.mes, tm.mes)}
       {L('endodermoa', 190, 440, a.endo, 1, true)}
       {L('esternoia', 190, 500, a.stern, tm.wall, true)}
@@ -287,7 +300,7 @@ const cleftAt = (t: number, j: number) => seg(t, 0.008 + j * 0.007, 0.03 + j * 0
 
 export function IntermediateLongitudinal({ t }: SceneProps) {
   const cord = seg(t, 0.14, 0.22);
-  const uro = seg(t, 0.42, 0.5);
+  const uro = urogenital(t);
   const yOf = (i: number) => Y0 + i * PITCH;
   const yEnd = yOf(NS) + 4;
   const yTail = yEnd + 30;
@@ -318,6 +331,8 @@ export function IntermediateLongitudinal({ t }: SceneProps) {
   const stripX = (sd: 1 | -1) => (sd > 0 ? CXL + XI[0] : CXL - XI[1]);
   const wI = XI[1] - XI[0];
   const cordGrow = 1.5 * cord;
+  const gonadWidth = 6 * uro.growth;
+  const gonadCenter = XI[0] - cordGrow + 0.5 - gonadWidth / 2;
   const cordTop = yCord0 - 1 + 3.3 * cuts[nN - 1];
   return (
     <g>
@@ -410,26 +425,26 @@ export function IntermediateLongitudinal({ t }: SceneProps) {
           </g>
         ))}
       </Part>
-      {uro > 0.01 && (
-        <Part id="giltzurruna" show={uro}>
+      {uro.show > 0.01 && (
+        <Part id="giltzurruna" show={uro.show}>
           {sides.map((sd) =>
             Array.from({ length: 8 }, (_, j) => {
               const x = CXL + sd * (XI[0] + XI[1]) * 0.5;
               const y = yCord0 + 30 + j * 22;
               return (
                 <g key={`${sd}${j}`}>
-                  <ellipse cx={x} cy={f1(y)} rx={6} ry={7} fill={KIDNEY} stroke="#9a4a22" strokeWidth={0.9} />
-                  <ellipse cx={x} cy={f1(y)} rx={2.2} ry={2.8} fill="#3a1408" />
+                  <ellipse cx={x} cy={f1(y)} rx={6 * uro.tubuleScale} ry={7 * uro.tubuleScale} fill={KIDNEY} stroke="#9a4a22" strokeWidth={0.9} />
+                  <ellipse cx={x} cy={f1(y)} rx={2.2 * uro.lumen} ry={2.8 * uro.lumen} fill="#3a1408" />
                 </g>
               );
             }),
           )}
         </Part>
       )}
-      {uro > 0.01 && (
-        <Part id="gonadak" show={uro}>
+      {uro.show > 0.01 && (
+        <Part id="gonadak" show={uro.show}>
           {sides.map((sd) => (
-            <rect key={sd} x={sd > 0 ? CXL + XI[0] - 7 : CXL - XI[0] + 1} y={yOf(SEC) - 40} width={6} height={86} rx={3} fill={GONAD} />
+            <rect key={sd} x={CXL + sd * gonadCenter - gonadWidth / 2} y={yOf(SEC) - 40} width={gonadWidth} height={86} rx={gonadWidth / 2} fill={GONAD} />
           ))}
         </Part>
       )}
@@ -463,13 +478,13 @@ export function IntermediateLongitudinal({ t }: SceneProps) {
       </Note>
 
       <Label id="nefrotomak" x={190} y={196} ax={CXL - XI[1] + 4} ay={yOf(NEPH[0] + 2) + 7} />
-      <Label id="gonadak" x={190} y={540} ax={CXL - XI[0] + 4} ay={yOf(SEC) + 22} show={uro} small />
+      <Label id="gonadak" x={190} y={540} ax={CXL - gonadCenter} ay={yOf(SEC) + 22} show={uro.show} small />
       <Label id="hodi-neurala" x={810} y={250} ax={CXL + 4} ay={yOf(6)} small />
       <Label id="mesodermo-paraxiala" x={810} y={290} ax={CXL + XS[1] - 6} ay={yOf(9) + 8} small />
       <Label id="alboko-mesodermoa" x={810} y={330} ax={CXL + half(yOf(11)) - 22} ay={yOf(11)} small />
       <Label id="bitarteko-mesodermoa" x={810} y={370} ax={CXL + XI[1] - 4} ay={yCord0 + 60} show={1 - seg(t, 0.13, 0.15)} small />
       <Label id="kordoi-nefrogenoa" x={810} y={410} ax={CXL + XI[1] + cordGrow - 2} ay={yCord0 + 100} show={seg(t, 0.14, 0.17)} />
-      <Label id="giltzurruna" x={810} y={500} ax={CXL + (XI[0] + XI[1]) * 0.5 + 5} ay={yCord0 + 30 + 5 * 22} show={uro} small />
+      <Label id="giltzurruna" x={810} y={500} ax={CXL + (XI[0] + XI[1]) * 0.5 + 5 * uro.tubuleScale} ay={yCord0 + 30 + 5 * 22} show={uro.show} small />
     </g>
   );
 }

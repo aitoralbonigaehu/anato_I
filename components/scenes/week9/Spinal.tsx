@@ -1,7 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import { Label, Note, Part, lerp, seg, smoothPath, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, smoothPath, useScene, zoom, type Pt, type SceneProps } from '@/components/kit';
+import { MotionPath } from '@/components/kit/three/MotionPath';
 import { VertebraBack, VertebraTop } from '@/components/scenes/week8/Vertebra';
 import { HUE, Steps, SummaryTable, W, along, f1, vis } from './common';
 import { retell } from './Somite';
@@ -132,13 +133,19 @@ function Thread({ pts, color, u = 1, show = 1, w = 2.6 }: { pts: Pt[]; color: st
 }
 /** An impulse: a bright bead running along `pts`, repeating every `period` of stage time inside [a, b]. */
 function Impulse({ t, a, b, period, pts, color }: { t: number; a: number; b: number; period: number; pts: Pt[]; color: string }) {
+  const { studyMotion, numberOf } = useScene();
   if (t < a || t > b) return null;
   const u = ((t - a) / period) % 1;
   const p = along(pts, u);
+  // Sample the bead's last few positions in section coordinates. The enclosing
+  // SVG group projects both the nerve and its trail through the same zoom.
+  const trail = studyMotion && !numberOf && Array.from({ length: 13 }, (_, i): [number, number, number] =>
+    [...along(pts, u - (12 - i) / 100), 0]);
   return (
     <g>
       <circle cx={f1(p[0])} cy={f1(p[1])} r={11} fill={color} opacity={0.3} />
-      <circle cx={f1(p[0])} cy={f1(p[1])} r={5} fill="#fff" stroke={color} strokeWidth={2} />
+      {trail && <MotionPath at={([x, y, z]) => ({ x, y, z })} points={trail} color="#f0c674" />}
+      {(!trail || u < 0.025) && <circle cx={f1(p[0])} cy={f1(p[1])} r={5} fill="#fff" stroke={color} strokeWidth={2} />}
     </g>
   );
 }

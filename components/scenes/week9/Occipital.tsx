@@ -390,7 +390,7 @@ export function CranialWiring({ t }: SceneProps) {
 /* ------------------------------------------------------------------ */
 
 const TROWS: [string, string, string, string, string, number][] = [
-  ['1.–2. somitomeroak · begia', 'begiaren-kanpoko-muskuluak', 'Begiaren goiko, beheko, erdiko zuzenak + beheko laprana', 'nerbio-begi-eragilea', 'III · begi eragilea', 0.74],
+  ['1.–2. somitomeroak · begia', 'begiaren-kanpoko-muskuluak', 'Goiko, beheko, erdiko zuzenak + beheko laprana', 'nerbio-begi-eragilea', 'III · begi eragilea', 0.74],
   ['3. somitomeroa · begia', 'begi-goiko-laprana', 'Begiaren goiko muskulu laprana', 'nerbio-troklearra', 'IV · troklearra (patetikoa)', 0.745],
   ['4. somitomeroa · 1. arkua', 'muskulu-murtsikatzaileak', 'Barailaren jasotzaileak (murtsikatzaileak)', 'nerbio-trigeminoa', 'V · trigeminoa (3 adar)', 0.75],
   ['5. somitomeroa · begia', 'begi-alboko-zuzena', 'Begiaren alboko muskulu zuzena', 'nerbio-aldentzailea', 'VI · aldentzailea', 0.755],

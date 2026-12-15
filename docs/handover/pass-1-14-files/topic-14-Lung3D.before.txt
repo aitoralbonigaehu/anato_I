@@ -1,0 +1,226 @@
+'use client';
+
+import { LOOK_V2 } from '@/lib/three-d/scene';
+import { AC, AP0, HERO, acinusModel, type AcinusOpts, type AcinusPose } from './acinus-model';
+import { orbit, poseStage, type StageSpec } from './common';
+import { LC, TP0, treeModel, type TreeOpts, type TreePose } from './lung-model';
+
+/**
+ * Topic 14, stages 25–26 (the notes' "ARNAS APARATUA"): the bronchial tree branching generation by
+ * generation, then its end very enlarged: bronchioles, sacs and capillaries, and one sac sliced open. Seen from the front (the embryo's right on the viewer's left, as the notes' figures).
+ */
+
+const SH: [number, number] = [30, 0];
+const FRONT = (target: [number, number, number], dist: number, yaw = -8, elev = 4) => orbit(yaw, elev, dist, target, SH);
+
+export const KEY_TREE = [
+  { color: LC.gut, text: 'aurreko hestea (endodermoa)' },
+  { color: LC.resp, text: 'arnas aparatua (endodermoa)' },
+  { color: LC.cartilage, text: 'kartilagoa' },
+  { color: LC.lobeR, text: 'lobuluak' },
+] as const;
+
+export const S25 = [0, 0.18, 0.38, 0.58, 0.78] as const;
+
+const spec25: StageSpec<TreePose, TreeOpts> = {
+  where: { th: 1.1, at: [0, 1.75, -1.0], scale: 3, planes: [{ center: [0, 1.4, -0.1], a: [0, 0, 1.4], b: [0, 1.9, 0] }], note: 'Arnas dibertikulua: aurreko hestearen horma bentraletik, bihotzaren atzean; eskuinetik ikusita' },
+  S: S25,
+  pose: TP0,
+  opts: {},
+  caption: 'Bronkio zuhaitza (3D eredua, aurretik: enbrioiaren eskuina zure ezkerrean)',
+  key: KEY_TREE,
+  keyTitle: 'Kolorea',
+  steps: [
+    {
+      to: { bud: 0.45 },
+      run: [0.1, 0.8],
+      cam: orbit(-90, 4, 4.4, [0, 1.75, -0.1], SH),
+      glide: 0.07,
+      dim: ['arnas-hastapena', 'aurreko-hestea'],
+      names: [
+        { id: 'aurreko-hestea', sub: '(aurreko pareta)' },
+        { id: 'arnas-hastapena', sub: 'ebaginazio endodermikoa (22. eguna)', from: 0.3 },
+      ],
+      note: '22. egunean (4. astearen hasieran) aurreko hestearen aurreko paretatik ebaginazio endodermiko bat: arnas aparatuaren hastapena',
+    },
+    {
+      to: { bud: 1, primary: 1 },
+      run: [0.05, 0.75],
+      cam: FRONT([0, 1.2, 0], 5.2),
+      glide: 0.06,
+      dim: ['birika-hastapenak', 'arnas-hastapena'],
+      names: [
+        { id: 'arnas-hastapena', sub: 'luzatu egiten da' },
+        { id: 'birika-hastapenak', sub: '= bronkio primarioen hastapenak', from: 0.45 },
+      ],
+      note: 'Luzatu egiten da, eta urrutiko ataletik bi alboko hastapen: birika hastapenak (bronkio primarioen hastapenak). Gero ≈16 aldiz adarkatzen dira',
+    },
+    {
+      to: { secondary: 1, lobes: 1 },
+      run: [0.05, 0.7],
+      cam: FRONT([0, 0.55, 0.05], 5.6),
+      glide: 0.06,
+      dim: ['bronkio-lobarrak', 'birikak'],
+      names: [
+        { id: 'bronkio-lobarrak', text: 'Bronkio sekundarioak', sub: '5. astea: eskuinean 3, ezkerrean 2', from: 0.15 },
+        { id: 'eskuineko-birika', sub: '3 lobulu', from: 0.5 },
+        { id: 'ezkerreko-birika', sub: '2 lobulu', from: 0.6 },
+      ],
+      marks: [{ p: 'eskuineko-birika', text: '3', dy: -40 }, { p: 'ezkerreko-birika', text: '2', dy: -40 }],
+      note: '5. astean bronkio sekundarioen hastapenak: eskuinean 3 (3 lobulu), ezkerrean 2 (2 lobulu)',
+    },
+    {
+      to: { tertiary: 1, more: 1 },
+      run: [0.05, 0.8],
+      cam: FRONT([0, 0.45, 0.05], 6.7, 14, 8),
+      glide: 0.06,
+      dim: ['bronkio-segmentarioak', 'bronkio-zuhaitza'],
+      names: [
+        { id: 'bronkio-segmentarioak', text: 'Bronkio tertziarioak', sub: '6. astea: lobuluetako segmentuetara (bronkio segmentarioak)', from: 0.1 },
+        { id: 'bronkio-zuhaitza', sub: '≈16 adarkadura', from: 0.6 },
+      ],
+      note: 'Aste bat beranduago (6. astea) bronkio tertziarioen hastapenak: lobuluetako segmentuetara hedatzen dira (bronkio segmentarioak)',
+    },
+    {
+      to: { cartilage: 1 },
+      run: [0.05, 0.5],
+      cam: FRONT([0, 0.92, 0.05], 8.2),
+      glide: 0.06,
+      dim: ['laringea', 'trakea', 'kartilago-eraztunak', 'bronkio-nagusiak', 'bronkio-lobarrak', 'bronkio-segmentarioak'],
+      names: [
+        { id: 'laringea', sub: 'faringearen jarraipena', from: 0.25 },
+        { id: 'trakea', text: 'Trakea (zintzurrestea)', from: 0.3 },
+        { id: 'kartilago-eraztunak', text: 'C itxurako kartilagoak', from: 0.35 },
+        { id: 'bronkio-nagusiak', sub: 'birika kanpokoak (eskuina, ezkerra)', from: 0.42 },
+        { id: 'bronkio-lobarrak', small: true, from: 0.5 },
+        { id: 'bronkio-segmentarioak', small: true, from: 0.58 },
+      ],
+      note: 'Laringea → trakea (C itxurako kartilagoak) → bronkio nagusiak (birika kanpoan) → bronkio lobarrak → bronkio segmentarioak (birika barruan)',
+    },
+  ],
+};
+export const Tree3D = poseStage(spec25, (pose, opts) => treeModel(pose, opts));
+
+const KA = {
+  airway: { color: LC.resp, text: 'bronkioloak (endodermoa)' },
+  cart: { color: LC.cartilage, text: 'kartilagoa' },
+  sac: { color: AC.sac, text: 'zakuak' },
+  cap: { color: LC.capO2, text: 'kapilarrak (errai orria)' },
+  one: { color: AC.one, text: 'I. mailakoak' },
+  two: { color: AC.two, text: 'II. mailakoak' },
+  surf: { color: LC.surf, text: 'surfaktantea' },
+  fluid: { color: AC.fluid, text: 'likidoa' },
+  mucus: { color: AC.mucus, text: 'mukia' },
+};
+
+export const S26 = [0, 0.14, 0.28, 0.42, 0.56, 0.71, 0.86] as const;
+
+const AT = (yaw: number, elev: number, dist: number, target: [number, number, number]) => orbit(yaw, elev, dist, target, [0, 0]);
+const INTO = (dist: number, yaw = 6, elev = 9) => AT(yaw, elev, dist, [HERO[0], HERO[1], HERO[2]]);
+
+const spec26: StageSpec<AcinusPose, AcinusOpts> = {
+  S: S26,
+  pose: AP0,
+  opts: {},
+  look: LOOK_V2,
+  right: [236, 540],
+  fit: false,
+  strictAnchors: true,
+  caption: 'Bronkio zuhaitzaren bukaera (3D eredua, oso handitua)',
+  key: [KA.airway, KA.sac, KA.cap],
+  keyTitle: 'Kolorea',
+  steps: [
+    {
+      cam: AT(-8, 3, 7, [-0.2, 2.02, -0.05]),
+      glide: 0.07,
+      key: [KA.airway, KA.cart],
+      names: [
+        { id: 'bronkio-segmentarioak', text: 'Bronkio tertziarioa', sub: '14 aldiz gehiago adarkatzen da', small: true },
+        { id: 'bukaerazko-bronkioloa', sub: '16. asterako; kartilagorik gabe', from: 0.3 },
+        { id: 'kartilago-eraztunak', text: 'Kartilagoa', sub: 'bronkioan bakarrik', small: true, from: 0.55 },
+      ],
+      note: '16. asterako bukaerazko bronkioloak: jada ez dago kartilagorik',
+    },
+    {
+      to: { resp: 1 },
+      run: [0.1, 0.75],
+      cam: AT(-6, 4, 4.7, [0, 0.72, 0]),
+      glide: 0.06,
+      key: [KA.airway],
+      names: [
+        { id: 'bukaerazko-bronkioloa', small: true },
+        { id: 'arnas-bronkioloak', sub: '16. astetik 28. astera', from: 0.25 },
+      ],
+      note: 'Bukaerazko bronkiolotik arnas bronkioloak: 16. astetik 28. astera',
+    },
+    {
+      to: { sacs: 1 },
+      run: [0.08, 0.75],
+      cam: AT(-4, 4, 5.5, [0, 0.16, 0.1]),
+      glide: 0.06,
+      key: [KA.airway, KA.sac],
+      names: [
+        { id: 'arnas-bronkioloak', small: true },
+        { id: 'bukaerazko-zakuak', sub: '= hasierako albeoloak (28.–36. astea)', from: 0.3 },
+      ],
+      note: 'Arnas bronkioloetatik bukaerazko zakuak: 28. astetik 36. astera',
+    },
+    {
+      to: { caps: 1 },
+      run: [0.05, 0.75],
+      cam: AT(8, 5, 5, [0, 0.06, 0.1]),
+      glide: 0.06,
+      names: [
+        { id: 'bukaerazko-zakuak', small: true },
+        { id: 'kapilarrak', sub: 'alboko mesodermoaren errai orritik (36. astea)', from: 0.25 },
+      ],
+      note: '36. astea: kapilarrek zakuak inguratzen dituzte, haiekin kontaktuan',
+    },
+    {
+      to: { open: 1, surf: 1 },
+      run: [0.04, 0.7],
+      cam: INTO(1.75),
+      glide: 0.07,
+      key: [KA.one, KA.two, KA.surf, KA.cap],
+      caption: 'Zaku bat aurretik moztuta: barrua eta pareta',
+      names: [
+        { id: 'pneumozitoak-1', text: 'I. mailako pneumozitoak', sub: 'zapalak', from: 0.28 },
+        { id: 'pneumozitoak-2', text: 'II. mailako pneumozitoak', sub: 'surfaktantea ekoizten dute', from: 0.4 },
+        { id: 'surfaktantea', sub: '7. hilabetetik; gainazaleko tentsioa ↓', from: 0.64 },
+        { id: 'kapilarrak', small: true, from: 0.75 },
+      ],
+      note: 'Surfaktanteak pareta estaltzen du: gainazaleko tentsioa jaisten du, eta zakua ez da kolapsatzen',
+    },
+    {
+      to: { mature: 1 },
+      run: [0.08, 0.7],
+      cam: INTO(1.62, -6, 6),
+      glide: 0.06,
+      key: [KA.one, KA.two, KA.surf, KA.cap],
+      caption: 'Zaku bat aurretik moztuta: barrua eta pareta',
+      names: [
+        { id: 'bukaerazko-zakuak', text: 'Hasierako albeoloa', small: true, until: 0.36 },
+        { id: 'pneumozitoak-1', text: 'I. mailako pneumozitoak', sub: 'meheago' },
+        { id: 'kapilarrak', sub: 'albeolorantz proiektatzen dira', from: 0.3 },
+        { id: 'albeoloak', text: 'Albeolo helduak', sub: '36. astetik jaio ondoko 2–3 urtera', from: 0.6 },
+      ],
+      note: 'Pareta mehetu eta kapilarrak barrurantz: hasierako albeoloa albeolo heldu bihurtzen da',
+    },
+    {
+      to: { fluid: 1 },
+      run: [0.03, 0.85],
+      cam: INTO(1.7, 4, 10),
+      glide: 0.06,
+      key: [KA.fluid, KA.mucus, KA.surf, KA.cap],
+      caption: 'Albeolo bat jaiotzean, aurretik moztuta',
+      names: [
+        { id: 'albeoloetako-likidoa', text: 'Likidoa jaiotzean', sub: 'kloruroa, proteinak, mukia, surfaktantea', from: 0.12 },
+        { id: 'kapilarrak', sub: 'likidoa zirkulaziora', small: true, from: 0.42 },
+        { id: 'arnas-bronkioloak', text: 'Arnasbidea', sub: 'mukia kanpora', small: true, from: 0.5 },
+        { id: 'surfaktantea', sub: 'bera bakarrik geratzen da', from: 0.7 },
+      ],
+      note: 'Likidoa zirkulaziora eta mukia arnasbidetik kanpora; surfaktantea geratzen da: espirazioan kolapsorik ez',
+    },
+  ],
+};
+export const Acinus3D = poseStage(spec26, (pose, opts) => acinusModel(pose, opts));

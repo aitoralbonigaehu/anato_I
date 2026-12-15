@@ -706,15 +706,15 @@ export const LESSON_W9: Lesson = {
           'nerbio-ertaina',
           'nerbio-kubitala',
         ], { plain: 'Hankan, nerbio femorala eta ziatikoa; besoan, nerbio erradiala, ertaina eta kubitala.' }),
-        L(0.88, 'Nerbio espinalek gorputzeko muskulu guztiak inerbatzen dituzte, burukoak izan ezik.', n('2.2.2/p30/s1'), [], {
+        L(0.88, 'Nerbio espinalek enborreko eta gorputz-adarretako muskulu eskeletiko gehienak inerbatzen dituzte.', n('2.2.2/p30/s1'), [], {
           tone: 'emphasis',
           writes: 'b-espinalak',
-          plain: 'Nerbio espinalek gorputzeko muskulu guztiak mugitzen dituzte, buruko muskuluak izan ezik.',
+          plain: 'Enborreko eta gorputz-adarretako muskulu gehienak nerbio espinalek mugitzen dituzte.',
         }),
       ],
       board: [
         { id: 'b-sareak', kind: 'line', text: 'Saihets artekoak: metamerikoak. Gorputz-adarrak: nerbio sareak', notes: n('2.2.2/p28/s2', '2.2.2/p28/s3'), key: true },
-        { id: 'b-espinalak', kind: 'line', text: 'Nerbio espinalak: muskulu guztiak, burukoak izan ezik', notes: n('2.2.2/p30/s1'), key: true },
+        { id: 'b-espinalak', kind: 'line', text: 'Nerbio espinalak: enborreko eta gorputz-adarretako muskulu gehienak', notes: n('2.2.2/p30/s1'), key: true },
       ],
       checks: [
         {

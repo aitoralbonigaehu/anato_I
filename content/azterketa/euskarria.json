@@ -1,0 +1,522 @@
+[
+  {
+    "topic": 7,
+    "title": "Barrunbeei muga jarri",
+    "lead": "Hiru barrunbeak lotzeko bi gauza egin. Lehenik kokatu hasierako hutsunea. Gero izendatu pasabide bakoitza ixten duen mintza.",
+    "trap": "«Perikardio» eta «peritoneo» hitz bakarreko aldaketak erantzun osoa aldatzen du.",
+    "keys": [
+      {
+        "cue": "Non dago enbrioi barruko zeloma?",
+        "answer": "Alboko mesodermoaren paretako eta erraietako orrien artean.",
+        "why": "Paretako orria gorputz-paretara begira dago eta erraietakoa hestera begira. Hutsunea bien artean geratzen da.",
+        "anchors": [
+          "w7/1/p4",
+          "w7/1/p5"
+        ],
+        "exams": [
+          "E2",
+          "#D16"
+        ],
+        "bank": [
+          "30.1c"
+        ]
+      },
+      {
+        "cue": "Zer bereizten du septum transversumak hasieran?",
+        "answer": "Perikardio-barrunbea eta peritoneo-barrunbea, partzialki.",
+        "why": "Oraindik bi alboetako erretenak irekita daude. «Erabat banatzen ditu» esaldia ez litzateke zuzena.",
+        "anchors": [
+          "w7/2/p8",
+          "w7/2/p9",
+          "w7/2/p10"
+        ],
+        "exams": [],
+        "bank": [
+          "28.1d"
+        ]
+      },
+      {
+        "cue": "Zer lotzen dute bi erreten perikardioperitonealek?",
+        "answer": "Zelomaren goiko eta beheko zatiak.",
+        "why": "Septum transversumaren atze-alboetan geratzen diren bi pasabide dira. Bertara hedatzen dira birika-hasikinak.",
+        "anchors": [
+          "w7/2/p10",
+          "w7/2.2/p7"
+        ],
+        "exams": [],
+        "bank": [
+          "29.1a"
+        ]
+      },
+      {
+        "cue": "Pleura eta perikardioa bereizteko, zein mintz?",
+        "answer": "Mintz pleuroperikardikoa.",
+        "why": "Mintzaren izenak banatuko dituen bi barrunbeak aipatzen ditu. Bihotzaren eta birikaren arteko muga da.",
+        "anchors": [
+          "w7/2.2/p9"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Pleura eta peritoneoa bereizteko, zein mintz?",
+        "answer": "Mintz pleuroperitoneala.",
+        "why": "Sabelaren eta toraxaren arteko pasabidea ixtean diafragmaren eraketan parte hartzen du.",
+        "anchors": [
+          "w7/3.1/p4"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein dira diafragmaren lau ekarpenak?",
+        "answer": "Septum transversuma, mintz pleuroperitonealak, aurreko hestearen inguruko mesenkima eta gorputz-paretako muskulu-ekarpena.",
+        "why": "Jarri lehenengoa erdian, mintzak atze-alboetan, mesenkima hestegorriaren inguruan eta muskulua periferian.",
+        "anchors": [
+          "w7/3.1/p3",
+          "w7/3.1/p4",
+          "w7/3.1/p5",
+          "w7/3.1/p6"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 3,
+        "label": "Hutsunearen jatorria",
+        "why": "Alboko mesodermoa bitan irekitzean sortzen den espazioa zeloma da."
+      },
+      {
+        "to": 14,
+        "label": "Paretatik erraira",
+        "why": "Mesoa jarraituz ikusten da nola igarotzen den peritoneoa paretatik organora."
+      }
+    ]
+  },
+  {
+    "topic": 8,
+    "title": "Ezker-eskuin begiratu aurretik, erditik hasi",
+    "lead": "Kondrokranioaren erdiko ardatza ikasi eta alboetan hiru pieza ordenatu, aurretik atzera.",
+    "trap": "Hego tenporala esfenoidearen zatia da. Kapsula periotikoa da tenporalaren jatorrietako bat.",
+    "keys": [
+      {
+        "cue": "Zer dator hipofisi-kartilagoetatik?",
+        "answer": "Esfenoidearen gorputza.",
+        "why": "Erdiko ardatzeko erantzuna da. Hegoa galdetuz gero, irten ardatzetik eta bilatu alboetako kartilagoa.",
+        "anchors": [
+          "w8/3.1.2/p5"
+        ],
+        "exams": [
+          "#E15"
+        ],
+        "bank": [
+          "31.1d"
+        ]
+      },
+      {
+        "cue": "Begizulo-hegoak zer ematen du?",
+        "answer": "Esfenoidearen hego txikia.",
+        "why": "Aurreko hegoa da. Izenak begizuloa aipatzen du, baina galderaren hezurra esfenoidea da.",
+        "anchors": [
+          "w8/3.1.2/p6"
+        ],
+        "exams": [
+          "C14",
+          "#F10"
+        ],
+        "bank": [
+          "33.1a"
+        ]
+      },
+      {
+        "cue": "Nola eratzen da esfenoidearen hego handia?",
+        "answer": "Hego tenporalaren kartilagotik, hezurtze endokondralaren bidez.",
+        "why": "Hego txikiaren atzean dago. Jatorria eta hezurtze mota bereizita galdetu dituzte.",
+        "anchors": [
+          "w8/3.1.2/p6"
+        ],
+        "exams": [
+          "B9",
+          "F15"
+        ],
+        "bank": [
+          "34.1c"
+        ]
+      },
+      {
+        "cue": "Zein piezak ematen ditu harkaitza eta apofisi mastoidea?",
+        "answer": "Kapsula periotikoak.",
+        "why": "Atzeko alboko pieza da, belarriaren inguruan. Bi eratorriak galdera berean egon daitezke.",
+        "anchors": [
+          "w8/3.1.2/p6"
+        ],
+        "exams": [
+          "A7",
+          "D7"
+        ],
+        "bank": [
+          "36.1e"
+        ]
+      },
+      {
+        "cue": "Kartilago parakordalak zein hezurrekin lotu?",
+        "answer": "Okzipitalaren oinaldearekin.",
+        "why": "Atzeko erdiko lerroan kokatu. Ez nahastu alboetan dauden kapsula periotikoekin.",
+        "anchors": [
+          "w8/3.1.2/p5"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer jatorri du okzipitalaren ezkatako mesenkimak apunteen arabera?",
+        "answer": "Mesodermo paraxiala.",
+        "why": "Hipofisiaren atzeko eskualdea eta aurrekoa bereizi. Atzekoan mesodermo paraxialaren ekarpena nabarmentzen da eta aurrekoan gandor neuralarena.",
+        "anchors": [
+          "w8/3.1.2/p10",
+          "w8/3.1.2/p11",
+          "w8/3.1.1/p5"
+        ],
+        "exams": [
+          "E5"
+        ],
+        "bank": [
+          "38.1a"
+        ]
+      },
+      {
+        "cue": "Nola elkartzen dira esklerotomak orno bat eratzeko?",
+        "answer": "Baten erdi kaudala hurrengoaren erdi kranialarekin batzen da.",
+        "why": "Berriz segmentatzean ornoaren mugak somiten hasierako mugekiko desplazatuta geratzen dira.",
+        "anchors": [
+          "w8/5.2.1/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer geratzen da notokordatik ornoarteko diskoan?",
+        "answer": "Nukleo mamitsua.",
+        "why": "Erdigunea notokordarekin lotu eta inguruko eraztun fibrosoa esklerotomarekin.",
+        "anchors": [
+          "w8/5.2.1/p7"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 4,
+        "label": "Esklerotomatik ornora",
+        "why": "Somitaren atal bentromediala berriz segmentatzen da ornoa sortzeko."
+      },
+      {
+        "to": 21,
+        "label": "Belarriaren inguruan",
+        "why": "Kapsula periotikoa belarriaren inguruko hezurraren eredua da. Koklea-hodia otozistotik dator."
+      }
+    ]
+  },
+  {
+    "topic": 9,
+    "title": "Muskuluaren jatorria eta nerbioa",
+    "lead": "Muskulua non dagoen esan eta ondoren zein adar iristen zaion. Jatorriaren galderan, iriseko salbuespena begiratu.",
+    "trap": "Begi-ninia aldatzen duten muskuluak eta begi-globoa mugitzen dutenak ez dira talde bera.",
+    "keys": [
+      {
+        "cue": "Zein muskulu ez dira mesodermotik eratzen?",
+        "answer": "Iriseko esfinterra eta dilatatzailea.",
+        "why": "Neuroektodermotik datoz. Kanpoko begi-muskuluak, aldiz, ildaskatuak eta mesodermikoak dira.",
+        "anchors": [
+          "w9/1/p3"
+        ],
+        "exams": [],
+        "bank": [
+          "39.1a"
+        ]
+      },
+      {
+        "cue": "Zer inerbazio du eremu epaxialak?",
+        "answer": "Nerbio espinalen atzeko adarrak.",
+        "why": "Bizkarreko muskulatura sakonera iristen dira. Ez nahastu nerbioaren adarra eta muinaren sustraia.",
+        "anchors": [
+          "w9/2.2.2/p23"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Eta eremu hipaxialak?",
+        "answer": "Nerbio espinalen aurreko adarrak.",
+        "why": "Gorputz-paretaren aurre-alboetara eta gorputz-adarretara doan bidea jarraitu.",
+        "anchors": [
+          "w9/2.2.2/p24"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nondik datoz mihiko muskulu gehienak?",
+        "answer": "Somita okzipitaletako mioblastoetatik.",
+        "why": "Aurrealderantz migratzen dute. Muskuluen jatorria eta mihi-mukosaren arku-jatorria bereizi.",
+        "anchors": [
+          "w9/2.1/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein nerbio lotu begi-globoa mugitzen duten muskuluekin?",
+        "answer": "III, IV eta VI bikote kranialak.",
+        "why": "IV.a goiko zeiharrarekin eta VI.a alboko zuzenarekin lotu. Gainerako begi-mugimenduak III.arekin.",
+        "anchors": [
+          "w9/2.1.1/p4",
+          "w9/2.1.3/p15"
+        ],
+        "exams": [
+          "E6"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Hesteko muskulu leunak eta miokardioak zer dute komunean?",
+        "answer": "Alboko mesodermoaren errai-orritik garatzen dira.",
+        "why": "Egitura helduak desberdinak dira. Galderak ernetze-jatorria bilatzen du.",
+        "anchors": [
+          "w9/3/p7",
+          "w9/4/p3"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 18,
+        "label": "Mihia",
+        "why": "Bereizi muskuluaren mugimendua, mukosaren ukimena eta dastamena."
+      },
+      {
+        "to": 22,
+        "label": "Ninia eta globoa",
+        "why": "Niniaren diametroa irisari dagokio. Begi-globoaren norabidea kanpoko muskuluei dagokie."
+      }
+    ]
+  },
+  {
+    "topic": 10,
+    "title": "Bihotz-hodiaren bost erantzunak",
+    "lead": "Lehenik bereizi sarrera eta irteera. Gero zatitu atal bulbarra hiru zatitan eta esan bakoitzaren eratorria.",
+    "trap": "«Leuna» hitza ez da nahikoa. Begiratu aurikula ala bentrikulua den eta zein aldetan dagoen.",
+    "keys": [
+      {
+        "cue": "Zergatik ikusten dira hasieran bi endokardio-hodi eta gero bakarra?",
+        "answer": "Zeharkako tolespenak bi hodiak erdiko lerroan elkartzen ditu.",
+        "why": "Hodi pareak enbrioiaren bi aldeetan hasten dira. Erdira iristean fusionatu egiten dira.",
+        "anchors": [
+          "w10/1/p10"
+        ],
+        "exams": [
+          "#D15",
+          "#E11"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer norabidetan tolesten da bihotz-hodia?",
+        "answer": "Mutur kraniala aurrera, behera eta eskuinera doa. Zain-muturreko aurikula atzera, gora eta ezkerrera.",
+        "why": "Hasieran lerroan zeuden egiturak lakioan berrantolatzen dira. Horregatik aurikulak bentrikuluen atzean eta gainean geratzen dira.",
+        "anchors": [
+          "w10/2/p10",
+          "w10/2/p11"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein da bentrikuluetako zati trabekulatuen jatorria?",
+        "answer": "Eskuinekoa bulboaren hurbileko zatitik dator. Ezkerrekoa hasierako bentrikulutik.",
+        "why": "Hiru atal bulbarren artean, eskuineko zati trabekulatua lehenengoari dagokio.",
+        "anchors": [
+          "w10/3.1/p4",
+          "w10/3.2/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Eta bulboaren erdiko zatia?",
+        "answer": "Arteria-konoa. Bi bentrikuluen irteera leunak ematen ditu.",
+        "why": "Bi aldeak batera galdetu daitezke edo eskuineko infundibulua bakarrik. Enbor arteriosoa hurrengo zatia da.",
+        "anchors": [
+          "w10/3.1/p5"
+        ],
+        "exams": [
+          "B7",
+          "D19"
+        ],
+        "bank": [
+          "40.1c",
+          "40.2e"
+        ]
+      },
+      {
+        "cue": "Zer ematen du enbor arteriosoak?",
+        "answer": "Aortaren eta birika-enborraren hasierako zatiak.",
+        "why": "Urrutiko atala da. Konoa bentrikuluaren barruko irteerarekin lotu eta enborra arterien hasierarekin.",
+        "anchors": [
+          "w10/3.1/p6"
+        ],
+        "exams": [
+          "E7",
+          "F17"
+        ],
+        "bank": [
+          "46.1b"
+        ]
+      },
+      {
+        "cue": "Zer eratzen du zain-sinuaren eskuineko adarrak?",
+        "answer": "Eskuineko aurikularen zati leuna.",
+        "why": "Ezkerreko adarra, berriz, sinu koronarioarekin lotu. Irudiko sarrera eta aurikula primitiboa elkarren segidan daude.",
+        "anchors": [
+          "w10/3.4/p7",
+          "w10/3.4/p13"
+        ],
+        "exams": [
+          "C15",
+          "#F13"
+        ],
+        "bank": [
+          "41.1c"
+        ]
+      },
+      {
+        "cue": "Zein da ezkerreko aurikularen atal leunaren jatorria?",
+        "answer": "Birika-zainen paretak aurikulara barneratzea.",
+        "why": "Bi aurikulak batera ikasi. Eskuinean zain-sinua eta ezkerrean birika-zainak.",
+        "anchors": [
+          "w11/2.2/p14"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 11,
+        "label": "Bi irteera",
+        "why": "Konoa eta enborra banatzen dituen trenkadaren kiribilak bi odol-bide sortzen ditu."
+      },
+      {
+        "to": 13,
+        "label": "Sarrera benosoa",
+        "why": "Zainak sinusaren adarretara heltzen dira. Jarraitu eskuinerako berrantolaketa."
+      }
+    ]
+  },
+  {
+    "topic": 11,
+    "title": "Trenkadak, zuloak eta itxierak",
+    "lead": "Aukeratu lehenengo planoa. Aurikulen artekoa, bentrikuluen artekoa edo arterien irteerakoa.",
+    "trap": "Zuloa eta hura mugatzen duen trenkada bereizi. «Secundum» hitza bi izenetan agertzen da.",
+    "keys": [
+      {
+        "cue": "Zein trenkadatan irekitzen da ostium secunduma?",
+        "answer": "Septum primumean.",
+        "why": "Hasierako zuloa ixten ari den bitartean beste komunikazio bat sortzen da lehen trenkadan.",
+        "anchors": [
+          "w11/2.2/p4"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Non dago zulo obala?",
+        "answer": "Septum secundumak uzten duen irekiduran.",
+        "why": "Septum primumaren gerakinak balbula egiten du. Bi irekidurak ez daude parez pare.",
+        "anchors": [
+          "w11/2.2/p4",
+          "w11/2.2/p7"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zerk ixten du komunikazioa jaiotzean?",
+        "answer": "Ezkerreko aurikulako presioak septum primuma secundumaren kontra estutzen du.",
+        "why": "Birika-zirkulazioa handitzean ezkerreko aurikulara odol gehiago itzultzen da. Lehenengo itxiera funtzionala da.",
+        "anchors": [
+          "w11/2.2/p7"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zerekin elkartzen da ezkerreko zain-balbula?",
+        "answer": "Septum secundumarekin.",
+        "why": "Septum spuriumak ere bat egiten du harekin. Ez da jaiotzean presioz ixten den balbularen galdera bera.",
+        "anchors": [
+          "w11/2.2/p3"
+        ],
+        "exams": [
+          "F12"
+        ],
+        "bank": [
+          "43.1c"
+        ]
+      },
+      {
+        "cue": "Zer ematen dute erreten atriobentrikularreko kuxinek bat egitean?",
+        "answer": "Hasierako pasabide bakarra eskuineko eta ezkerreko erretenetan banatzen dute.",
+        "why": "Kuxinak erdiko elkargunean daude. Kokatu aurikulak goian eta bentrikuluak behean.",
+        "anchors": [
+          "w11/3/p7"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nola bereizi bentrikulu arteko bi zatiak?",
+        "answer": "Behean muskulu-zati zabala eta goian mintzezko zati txikia daude.",
+        "why": "E7ren kopia batek muskularra dio eta besteak mintzezkoa. Irteeren azpiko azken tartea ixteko egiturak elkartzen dira.",
+        "anchors": [
+          "w11/4/p5",
+          "w11/4/p6",
+          "w11/5.1/p4"
+        ],
+        "exams": [
+          "#E7"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer banatzen du trenkada aortikopulmonarrak?",
+        "answer": "Aortaren eta birika-enborraren irteerak.",
+        "why": "Kiribildu egiten da. Irudian jarraitu bi geziak goialderaino, eta ez nahastu bentrikuluen arteko muskulu-paretarekin.",
+        "anchors": [
+          "w11/5.2/p3"
+        ],
+        "exams": [
+          "#F14"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 10,
+        "label": "Konoaren eta enborraren arteko muga",
+        "why": "Bereizi bentrikuluen irteera leunak eta arterien hasierak."
+      },
+      {
+        "to": 13,
+        "label": "Lehen arnasaldia",
+        "why": "Plazentako zirkulazioa eten eta birikakoa handitzen denean, aurikulen arteko presio-aldea aldatzen da."
+      }
+    ]
+  }
+]

@@ -1,22 +1,31 @@
 'use client';
 
-import { firstSentence } from '@/content/generate';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { firstSentence } from '@/content/sentence';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { Beat, MicroQuestion, StageDef, StructureDef, ViewGuide } from '@/lib/sim/types';
+import { microQuestionOrder } from '@/lib/sim/question-order';
 import { ModelGuide } from './ModelGuide';
+import styles from './frame-comparison.module.css';
 import { structures } from '@/content/registry';
-import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconVoice, IconVoiceOff } from './icons';
+import { IconBolt, IconCalendar, IconChevron, IconClose, IconQuiz, IconCaptions, IconGuide, IconInfo, IconLoop, IconNext, IconNotes, IconPause, IconPlay, IconPrev, IconRestart, IconSkipNext, IconSkipPrev, IconTree, IconVoice, IconVoiceOff } from './icons';
 import { Popover } from './Popover';
 import { categoryColor } from '@/lib/sim/palette';
 import type { AudioSnapshot } from './narrate';
 import { setPref, usePref, type PlayMode } from './prefs';
-import { recordAnswer } from './answers';
 import { linkTerms, termsOf, type Term } from './terms';
 import type { ExamDate } from '@/content/examDates';
+import type { StudyRange } from '@/lib/sim/process-study';
+import { DiagramPractice, type useDiagramPractice } from './DiagramPractice';
+import { StudyPlate } from './StudyPlate';
 
 interface PlayerProps {
+  plate?: string;
+  plateSpace?: RefObject<HTMLDivElement | null>;
+  clauses?: { index: number; count: number; quote: string; move: (delta: -1 | 0 | 1) => void };
   modelGuide?: { key: string; content: ViewGuide; onOpen: () => void };
   stage: StageDef;
+  /** "Skip blue" mode: steps whose notes are all blue (not taught this year), shown faded on the timeline. */
+  skipped?: boolean[];
   stageIndex: number;
   stageCount: number;
   nextTitle?: string;
@@ -27,6 +36,18 @@ interface PlayerProps {
   autoContinue: boolean;
   day: string;
   onSeek: (t: number) => void;
+  onSlowReplay?: () => void;
+  slowReplaying?: boolean;
+  identify?: {
+    start: () => void; close: () => void; resume?: () => void;
+    round: ReturnType<typeof useDiagramPractice> | null;
+  };
+  study?: StudyRange & {
+    open: boolean; toggle: () => void; previous?: () => void; next?: () => void; position: string;
+    play?: () => void; pause: () => void; running: boolean;
+    retry?: () => void;
+  };
+  onCompare?: (t: number) => void;
   onTogglePlay: () => void;
   onStage: (delta: number) => void;
   onBeat: (delta: number) => void;
@@ -57,6 +78,12 @@ interface PlayerProps {
   onAskDone?: () => void;
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
+  /** Whether this topic has a live-building scheme (enables the "Eskema" mode in the selector). */
+  hasScheme?: boolean;
+  /** Eskema mode with its panel open: steps where the drawing changes, marked on the steps bar. */
+  marks?: ReadonlySet<number>;
+  /** Eskema mode with its panel open: its «Gogoratu» line holds the fact to keep, so «Funtsezkoa» steps aside. */
+  quietExam?: boolean;
   onVoice: (v: boolean) => void;
   onContinue: () => void;
   onNextStage: () => void;
@@ -112,9 +139,16 @@ export const MODES: { id: PlayMode; label: string; title: string; hint: string }
     title: 'Modu azkarra: prozesua 20–60 segundotan berriz ikusteko, ideia nagusiak soilik',
     hint: 'Errepasoa: prozesu osoa 20–60 segundotan, ideia nagusiak soilik',
   },
+  {
+    id: 'eskema',
+    label: 'Eskema',
+    title: 'Eskema modua: azalpenarekin batera eskema eraikitzen doa izkinan, eta tarteka arbel bisualean laburpena egiten du',
+    hint: 'Eskema zuzenean izkinan + tarteka arbel bisuala',
+  },
 ];
 
-export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) => (mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : <IconPlay size={size - 3} />);
+export const ModeIcon = ({ mode, size = 15 }: { mode: PlayMode; size?: number }) =>
+  mode === 'gidatua' ? <IconGuide size={size} /> : mode === 'azkarra' ? <IconBolt size={size} /> : mode === 'eskema' ? <IconTree size={size} /> : <IconPlay size={size - 3} />;
 
 /** The date tag in front of the step's idea (exam dates, "HITO-DATAK"). */
 function DateTag({ dates }: { dates: ExamDate[] }) {
@@ -142,6 +176,7 @@ function Caption({
   terms,
   onPick,
   onTermHover,
+  quietExam = false,
 }: {
   beat: Beat | undefined;
   quick: boolean;
@@ -153,9 +188,11 @@ function Caption({
   terms: readonly Term[];
   onPick: (id: string) => void;
   onTermHover?: (id: string | null) => void;
+  quietExam?: boolean;
 }) {
   const [openKey, setOpenKey] = useState('');
   if (!beat) return null;
+  const exam = quietExam ? undefined : beat.exam;
   const key = `${stageId}-${k}`;
   // The structures the step names, each linked once (hover: lit in the scene; click: its card).
   const used = new Set<string>();
@@ -169,12 +206,20 @@ function Caption({
     );
   const open = openKey === key;
   const recall = (beat.recall ?? []).map((id) => structures.get(id)).filter((r): r is StructureDef => !!r);
-  const side = recall.length > 0 || !!(beat.key || beat.exam || beat.caution || beat.more) || !!extra;
+  const side = recall.length > 0 || !!(beat.key || exam || beat.caution || beat.more) || !!extra;
   // What is always shown beside the text: the fact to keep and the trap. The rest (the key idea, what to
   // recall, the step's structures, the longer detail) waits behind one «Gehiago» so the panel stays quiet.
   const hasMore = !!beat.key || recall.length > 0 || !!extra || !!beat.more;
+  // Closed, with no fact or trap to show: the side column would hold the «Gehiago» key alone behind
+  // its rule. The key then sits under the text, and the column opens with what it brings.
+  const sideNow = !!(exam || beat.caution) || (open && (!!beat.key || recall.length > 0 || !!extra));
+  const moreBtn = hasMore && (
+    <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
+      {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
+    </button>
+  );
   return (
-    <div className={`cap-text cap-v2${side ? ' has-side' : ''}`} key={key}>
+    <div className={`cap-text cap-v2${side && sideNow ? ' has-side' : ''}`} key={key}>
       <div className="cap-main">
         {beat.idea ? (
           <p className="cap-idea">
@@ -190,8 +235,9 @@ function Caption({
         )}
         <p>{link(beat.text)}</p>
         {open && beat.more && <p className="cap-more">{beat.more}</p>}
+        {!sideNow && moreBtn}
       </div>
-      {side && (
+      {side && sideNow && (
         <div className="cap-side">
           {open && beat.key && (
             <p className="cap-note is-key">
@@ -199,10 +245,10 @@ function Caption({
               {beat.key}
             </p>
           )}
-          {beat.exam && (
+          {exam && (
             <p className="cap-note is-exam">
               <b>Funtsezkoa</b>
-              {beat.exam}
+              {exam}
             </p>
           )}
           {beat.caution && (
@@ -231,11 +277,7 @@ function Caption({
             </p>
           )}
           {open && extra && <div className="cap-extra">{extra}</div>}
-          {hasMore && (
-            <button className="cap-more-btn" aria-expanded={open} onClick={() => setOpenKey(open ? '' : key)} title="Ulertzeko gakoa, gogoratzekoak, urratsaren egiturak eta xehetasunak">
-              {open ? 'Gutxiago' : 'Gehiago'} <span aria-hidden>{open ? '−' : '+'}</span>
-            </button>
-          )}
+          {moreBtn}
         </div>
       )}
     </div>
@@ -355,15 +397,99 @@ function SpokenCaption({ beat, audio, configured, fullText, onFullText, onRepeat
   );
 }
 
-/**
- * Playback dock under the viewport: the current step as a subtitle, then transport controls and a
- * scrubber split into one chapter per step (like chapters on a video timeline).
- */
+/** The slider only moves this process. Its endpoints are also single-tap controls. */
+function MotionStudy({ range, beat, time, seek, identify, reference }: {
+  reference: ReactNode;
+  identify?: () => void;
+  range: NonNullable<PlayerProps['study']>; beat: Beat; time: number; seek: (t: number) => void;
+}) {
+  const [answeredAt, setAnsweredAt] = useState<string | null>(null);
+  const answer = answeredAt === range.position;
+  if (answeredAt && !answer) setAnsweredAt(null);
+  const progress = Math.max(0, Math.min(1, (time - range.from) / (range.to - range.from)));
+  const action = range.running ? 'Mugimendua pausatu' : progress >= 1 ? 'Mugimendua berriro ikusi' :
+    progress > 0 ? 'Mugimenduarekin jarraitu' : 'Mugimendua ikusi';
+  const move = (u: number) => seek(u === 1 ? range.end : range.from + u * (range.to - range.from));
+  const subject = beat.focus?.[0] && structures.get(beat.focus[0])?.name;
+  const [question, explanation] = range.prompt ?? [
+    subject ? `«${subject}» · Zer aldatu da hasieratik amaierara?` : 'Zer aldatu da? Alderatu hasiera eta amaiera.',
+    ideaOf(beat),
+  ];
+  return (
+    <section className={styles.study} aria-label="Aztertu mugimendua">
+      <div className={styles.challenge}>
+        <p aria-live="polite"><span className={styles.stepCount}>{range.position}</span>{answer ? explanation : question}</p>
+        {reference}
+        {range.retry ? <button type="button" className={styles.check} onClick={range.retry}>Berriz saiatu</button>
+          : identify && <button type="button" onClick={identify}>Egiturak</button>}
+        <button type="button" onClick={() => { range.pause(); setAnsweredAt(answer ? null : range.position); }} className={range.retry ? undefined : styles.check} aria-pressed={answer}>{answer ? 'Galdera' : 'Egiaztatu'}</button>
+        <button type="button" onClick={range.toggle} aria-label="Itxi azterketa"><IconClose size={16} /></button>
+      </div>
+      <div className={styles.motion}>
+        {range.previous && <button aria-label="Aurreko mugimendua" onClick={range.previous}><IconPrev size={16}/></button>}
+        {range.play && <button className={styles.run} type="button" onClick={range.play} aria-label={action} title={action}>
+          {range.running ? <IconPause size={17} /> : progress >= 1 ? <IconRestart size={19} /> : <IconPlay size={16} />}
+        </button>}
+        <button type="button" aria-pressed={progress === 0} onClick={() => move(0)}>Hasiera</button>
+        <input type="range" min={0} max={200} value={Math.round(200 * progress)}
+          style={{ '--traversed': Math.round(progress * 1000) / 10 + '%' } as CSSProperties}
+          aria-label="Urratsaren mugimendua" aria-valuetext={Math.round(progress * 100) + '%'}
+          onPointerDown={range.pause}
+          onKeyDown={e => {
+            if (e.key === 'Escape') range.toggle();
+            if (e.key === ' ' && range.play) {
+              e.preventDefault();
+              if (!e.repeat) range.play();
+            }
+          }}
+          onChange={e => move(e.currentTarget.valueAsNumber / 200)} />
+        <output className={styles.progress} aria-hidden="true">{Math.round(progress * 100)}%</output>
+        <button type="button" aria-pressed={progress >= 1} onClick={() => move(1)}>Amaiera</button>
+        {range.next && <button aria-label="Hurrengo mugimendua" onClick={range.next}><IconNext size={16}/></button>}
+      </div>
+    </section>
+  );
+}
+
+/** Keep the relevant words with the image when the notes drawer has closed. */
+function ClauseStrip({ index, count, quote, move }: NonNullable<PlayerProps['clauses']>) {
+  return <div data-clauses className={styles.clauses} role="group" aria-label="Esaldia zatika"
+    onKeyDown={event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      event.stopPropagation();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }}>
+    <button type="button" onClick={() => move(-1)} disabled={!index} aria-label="Aurreko esaldi zatia"><IconPrev size={17} /></button>
+    <button type="button" id="reading-clause" onClick={() => move(0)}
+      title="Itzuli zati honen unera" aria-live="polite">
+      <span><IconNotes size={15}/>{index + 1}/{count}</span>
+      <q lang="eu">{quote}</q>
+    </button>
+    <button type="button" onClick={() => move(1)} disabled={index === count - 1} aria-label="Hurrengo esaldi zatia"><IconNext size={17} /></button>
+  </div>;
+}
+
+/** Current caption and stage transport. */
 export function Player(p: PlayerProps) {
   const bar = useRef<HTMLDivElement>(null);
+  const captionBody = useRef<HTMLDivElement>(null);
+  const captionStack = useRef<HTMLDivElement>(null);
+  // The tablet scrolls the outer body, the desktop scrolls the stack. Sizers keep both
+  // mounted as the scene changes, so an expanded step can leave the next one mid-sentence.
+  useLayoutEffect(() => {
+    if (captionBody.current) captionBody.current.scrollTop = 0;
+    if (captionStack.current) captionStack.current.scrollTop = 0;
+  }, [p.stage.id, p.activeBeat]);
   const [fullText, setFullText] = useState(false);
-  const [hover, setHover] = useState<{ x: number; k: number } | null>(null);
+  const [pointer, setHover] = useState<{ x: number; k: number; stage: string } | null>(null);
+  const hover = pointer?.stage === p.stage.id ? pointer : null;
+  if (pointer && !hover) setHover(null);
   const beats = p.stage.beats;
+  const frames = useMemo(() => beats.flatMap((b) => b.compareLabel && b.completeAt !== undefined
+    ? [{ label: b.compareLabel, t: b.compareAt ?? b.completeAt }]
+    : []), [beats]);
   const n = beats.length;
   const beat = beats[p.activeBeat];
   const atEnd = p.t >= 1;
@@ -371,7 +497,7 @@ export function Player(p: PlayerProps) {
   const terms = p.noTerms ? NO_TERMS : allTerms;
   const showText = !p.voice || fullText;
   // The 3D view's reading guide belongs to one step of one view: playing on or moving to another step closes it.
-  const guideKey = p.modelGuide && !p.ask && !p.tourCard && !p.intro ? `${p.modelGuide.key}|${p.stage.id}|${p.activeBeat}` : null;
+  const guideKey = p.modelGuide && !p.ask && !p.tourCard && !p.intro && !p.identify?.round && !p.study?.open ? `${p.modelGuide.key}|${p.stage.id}|${p.activeBeat}` : null;
   const [guideFor, setGuideFor] = useState<string | null>(null);
   if (guideFor !== null && (p.playing || guideFor !== guideKey)) setGuideFor(null);
   const guideOpen = guideKey !== null && guideFor === guideKey;
@@ -421,17 +547,23 @@ export function Player(p: PlayerProps) {
             onRecall={recall ? noop : undefined}
             terms={terms}
             onPick={noop}
+            quietExam={p.quietExam}
             extra={<StepKnow fresh={extras?.[k]?.fresh ?? []} tour={tourOf(b, extras?.[k]?.fresh ?? [])} onTour={noop} k={`s-${k}`} />}
           />
         </div>
       )),
-    [showText, beats, quick, p.stage.id, extras, recall, terms],
+    [showText, beats, quick, p.stage.id, extras, recall, terms, p.quietExam],
   );
 
-  const tAt = (clientX: number) => {
-    const r = bar.current!.getBoundingClientRect();
-    return Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+  // A stylus can send several samples before a single model frame is drawn.
+  // Keep the latest one. A tap and the final pointer position stay immediate.
+  const pendingScrub = useRef<{ frame: number; x: number; drag: boolean; touch: boolean } | null>(null);
+  const cancelScrub = () => {
+    if (pendingScrub.current) cancelAnimationFrame(pendingScrub.current.frame);
+    pendingScrub.current = null;
   };
+  useEffect(() => cancelScrub, [p.stage.id]);
+  const tAt = (x: number, r: DOMRect) => Math.min(1, Math.max(0, (x - r.left) / Math.max(1, r.width)));
   const beatAt = (t: number) => {
     let k = 0;
     beats.forEach((b, i) => {
@@ -439,13 +571,57 @@ export function Player(p: PlayerProps) {
     });
     return k;
   };
+  const drawScrub = () => {
+    const sample = pendingScrub.current;
+    pendingScrub.current = null;
+    if (!sample || !bar.current) return;
+    const r = bar.current.getBoundingClientRect();
+    const t = tAt(sample.x, r);
+    if (!sample.touch) setHover({ stage: p.stage.id, x: Math.min(r.width - 150, Math.max(150, sample.x - r.left)), k: beatAt(t) });
+    if (sample.drag) p.onSeek(t);
+  };
 
+  const replayLabel = p.slowReplaying ? 'Gelditu errepikapena' : 'Urratsa berriro ikusi abiadura erdian';
+  const reference = p.plate && <StudyPlate key={p.plate} id={p.plate} title={p.stage.title} onOpen={p.study?.pause} beside={p.plateSpace} />;
+  const studyPanel = p.identify?.round
+    ? <DiagramPractice {...p.identify} round={p.identify.round} idea={ideaOf(beat)} reference={reference} />
+    : p.study?.open && <MotionStudy key={p.stage.id} range={p.study} beat={beat} time={p.t} seek={p.onSeek} identify={p.identify?.start} reference={reference} />;
+  const inspect = !studyPanel && (p.study
+    ? <button data-study-control className={styles.slowReplay} onClick={p.study.toggle} aria-label="Aztertu" data-tip="Alderatu urratsaren hasiera eta amaiera" data-tip-pos="top">Aztertu</button>
+    : p.identify && <button data-study-control className={styles.slowReplay} onClick={p.identify.start} aria-label="Egiturak" data-tip="Aurkitu egiturak irudian" data-tip-pos="top">Egiturak</button>);
+  const replay = p.onSlowReplay && (
+    <button data-study-control className={styles.slowReplay} onClick={p.onSlowReplay} aria-label={replayLabel} data-tip={replayLabel} data-tip-pos="top" aria-pressed={!!p.slowReplaying}>
+      {p.slowReplaying ? <IconPause size={15} /> : <IconRestart size={15} />} 0,5×
+    </button>
+  );
   return (
     <div className={`dock${p.travelling ? ' is-travel' : ''}${p.guided ? ' is-guided' : ''}${p.mode === 'azkarra' ? ' is-quick' : ''}`}>
+      {!studyPanel && p.clauses && <ClauseStrip {...p.clauses} />}
+      {!studyPanel && !p.clauses && p.onCompare && frames.length > 1 && (!p.ask || p.askState === 'answered') && !p.tourCard && !p.travelling && (
+        <div className={styles.strip} role="group" aria-label="Alderatu uneak">
+          <span aria-hidden="true">Alderatu</span>
+          {frames.map(({ label, t }, i) => (
+            <button key={label} type="button" aria-pressed={!p.playing && !p.intro && Math.abs(p.t - t) < 0.0001}
+              onClick={() => p.onCompare?.(t)}
+              onKeyDown={(event) => {
+                if (event.key === ' ') event.stopPropagation();
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const next = i + (event.key === 'ArrowLeft' ? -1 : 1);
+                const target = event.currentTarget.parentElement?.querySelectorAll('button')[next];
+                if (target) { target.focus(); target.click(); }
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {/* The step's text takes the card's whole width: the pager lives in the control row below, so it
           never moves and the text wraps (and reserves) fewer lines. */}
-      <div className="cap" aria-live="polite">
-        <div className={`cap-body${guideOpen ? ' has-guide' : ''}`}>
+      {studyPanel ? <div className={styles.studyDock}>{studyPanel}</div> : <div className="cap" aria-live="polite">
+        <div className={`cap-body${guideOpen ? ' has-guide' : ''}`} ref={captionBody}>
           {guideOpen && p.modelGuide && <ModelGuide guide={p.modelGuide.content} onClose={closeGuide} />}
           {!p.voice && p.voiceConfigured !== false && (
             <button className="voice-cta" onClick={() => p.onVoice(true)} title="Urrats bakoitza ahoz azaldu, irudiari begira">
@@ -456,7 +632,7 @@ export function Player(p: PlayerProps) {
           {(p.ask || p.tourCard || showText) && (
             // Every step of the stage sits invisibly in the same cell, so the card keeps the stage's
             // tallest height: the scene and the pager stay put from step to step.
-            <div className="cap-stack" key={p.stage.id}>
+            <div className="cap-stack" key={p.stage.id} ref={captionStack}>
               {sizers}
               {p.ask ?? p.tourCard ?? (
                 <Caption
@@ -469,13 +645,14 @@ export function Player(p: PlayerProps) {
                   terms={terms}
                   onPick={p.onPick}
                   onTermHover={p.onTermHover}
+                  quietExam={p.quietExam}
                   extra={p.onTour && <StepKnow fresh={p.fresh} tour={tourOf(beat, p.fresh)} onTour={p.onTour} onHover={p.onTermHover} k={`f-${p.stage.id}-${p.activeBeat}`} />}
                 />
               )}
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
       <div className="transport" data-tour="erreprodukzioa">
         {/* The stage's chapters run along the card's seam, one per step (like chapters on a video). */}
@@ -490,19 +667,26 @@ export function Player(p: PlayerProps) {
           aria-valuenow={Math.round(p.t * 100)}
           aria-valuetext={`${p.activeBeat + 1}. urratsa`}
           onPointerDown={(e) => {
-            (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-            p.onSeek(tAt(e.clientX));
+            if (!e.isPrimary || e.button !== 0) return;
+            cancelScrub();
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            p.onSeek(tAt(e.clientX, e.currentTarget.getBoundingClientRect()));
           }}
           onPointerMove={(e) => {
-            const t = tAt(e.clientX);
-            const r = bar.current!.getBoundingClientRect();
-            setHover({
-              x: Math.min(r.width - 150, Math.max(150, e.clientX - r.left)),
-              k: beatAt(t),
-            });
-            if (e.buttons & 1) p.onSeek(t);
+            if (!e.isPrimary) return;
+            const frame = pendingScrub.current?.frame ?? requestAnimationFrame(drawScrub);
+            pendingScrub.current = { frame, x: e.clientX, drag: !!(e.buttons & 1), touch: e.pointerType === 'touch' };
           }}
-          onPointerLeave={() => setHover(null)}
+          onPointerUp={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            cancelScrub();
+            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+              const t = tAt(e.clientX, e.currentTarget.getBoundingClientRect());
+              if (Math.abs(t - p.t) > 1e-6) p.onSeek(t);
+            }
+          }}
+          onPointerCancel={() => { cancelScrub(); setHover(null); }}
+          onPointerLeave={() => { cancelScrub(); setHover(null); }}
           onKeyDown={(e) => {
             if (e.key === 'Home') p.onSeek(0);
             if (e.key === 'End') p.onSeek(1);
@@ -514,7 +698,7 @@ export function Player(p: PlayerProps) {
             return (
               <span
                 key={k}
-                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}`}
+                className={`scrub-seg${k === p.activeBeat ? ' is-on' : k < p.activeBeat ? ' is-past' : ''}${hover?.k === k ? ' is-hover' : ''}${p.skipped?.[k] ? ' is-skipped' : ''}${p.marks?.has(k) ? ' is-change' : ''}`}
                 style={{
                   left: `${b.at * 100}%`,
                   width: `${(end - b.at) * 100}%`,
@@ -609,7 +793,7 @@ export function Player(p: PlayerProps) {
               up
               className="tp-set"
               trigger={({ open, toggle }) => (
-                <button className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
+                <button data-tour="modua" className={`tp-set-btn${open ? ' is-on' : ''}`} onClick={toggle} aria-expanded={open} aria-haspopup="dialog" data-tip="Erreprodukzio modua, abiadura eta ahotsa · G" data-tip-pos="top-end">
                   <ModeIcon mode={p.mode} />
                   <span>{MODES.find((m) => m.id === p.mode)?.label}</span>
                   {p.speed !== 1 && <em>{p.speed}×</em>}
@@ -621,7 +805,7 @@ export function Player(p: PlayerProps) {
                 <div className="menu tp-menu">
                   <p className="menu-h">Erreprodukzio modua</p>
                   <div role="radiogroup" aria-label="Erreprodukzio modua" className="tp-modes">
-                    {MODES.map((m) => (
+                    {MODES.filter((m) => m.id !== 'eskema' || p.hasScheme).map((m) => (
                       <button key={m.id} role="radio" aria-checked={p.mode === m.id} className={p.mode === m.id ? 'is-on' : ''} onClick={() => p.onMode(m.id)} title={m.title}>
                         <ModeIcon mode={m.id} />
                         <span>
@@ -670,6 +854,8 @@ export function Player(p: PlayerProps) {
             {/* Step pager: one Next key whose state says what happens next, in the card's bottom-right
                 corner at a fixed width, so it never moves under the pointer. */}
             <div className="tp-pager" role="group" aria-label="Urratsak">
+              {inspect}
+              {replay}
               <button className="tp-prev" onClick={() => p.onBeat(-1)} aria-label="Aurreko urratsa" data-tip="Aurreko urratsa · ←" data-tip-pos="top">
                 <IconPrev />
               </button>
@@ -690,9 +876,10 @@ export function Player(p: PlayerProps) {
           </div>
         </div>
       </div>
-      <nav className="mobile-study-nav" aria-label="Urratsen nabigazioa" data-tour="erreprodukzioa-mugikorra">
+      {!studyPanel && <nav className="mobile-study-nav" aria-label="Urratsen nabigazioa" data-tour="erreprodukzioa-mugikorra">
         <div className="mobile-study-status">
           <span>Urratsa {p.activeBeat + 1}/{n}</span>
+          <div className={styles.stepTools}>{inspect}{replay}</div>
           {p.ask && p.askState === 'open' && <span>Erantzun edo saltatu galdera</span>}
         </div>
         <div className="mobile-study-actions">
@@ -708,7 +895,7 @@ export function Player(p: PlayerProps) {
             {next.label} <IconNext size={15} />
           </button>
         </div>
-      </nav>
+      </nav>}
     </div>
   );
 }
@@ -768,13 +955,26 @@ export function TourCard({ item, idx, n, auto, onStep, onClose, onPick, kicker =
  * one and going on are the pager's Next key ("Saltatu", then a lit "Jarraitu"); "Saltatu guztiak" turns
  * the questions off for every step at once.
  */
-export function AskCard({ id, ask, onAnswer, onSkipAll }: { id: string; ask: MicroQuestion; onAnswer: () => void; onSkipAll?: () => void }) {
-  const [picked, setPicked] = useState<number | null>(null);
+export function AskCard({ ask, picked, onAnswer, onSkipAll, onReview, retry }: {
+  ask: MicroQuestion; picked: number | null; onAnswer: (pick: number) => void; onSkipAll?: () => void;
+  onReview?: () => void; retry?: boolean;
+}) {
   const ok = picked === ask.answer;
+  const shown = microQuestionOrder(ask.options.length, ask.q, retry);
+  const rightLetter = String.fromCharCode(65 + shown.indexOf(ask.answer));
+  // Existing questions often prefix both reasons with a verdict. The card
+  // already gives one, so keep the two explanations together and in context.
+  const reason = (k: number) => ask.why[k].replace(/^(?:Hori da|Bai|Ez)[:.;,]\s+(.?)/u,
+    (_, c: string) => c.toUpperCase());
   return (
     <div className="tour ask" role="dialog" aria-label="Galdera txikia">
       <div className="tour-top">
-        <span className="tour-kicker">Egiaztatu · galdera txikia</span>
+        <span className="tour-kicker">{retry ? 'Berriro · lehen erantzuna bakarrik zenbatzen da' : 'Egiaztatu · galdera txikia'}</span>
+        {picked !== null && !ok && onReview && (
+          <button type="button" className={styles.reviewReason} onClick={onReview}>
+            <IconRestart size={16}/> Ikusi ereduan
+          </button>
+        )}
         {/* One press stops them all (not one "Saltatu" per step); the mode menu turns them back on. */}
         {onSkipAll && picked === null && (
           <button className="btn small ghost ask-skip-all" onClick={onSkipAll} title="Galdera txikirik gabe jarraitu urrats guztietan (moduaren menuan berriro piztu daitezke)">
@@ -784,25 +984,22 @@ export function AskCard({ id, ask, onAnswer, onSkipAll }: { id: string; ask: Mic
       </div>
       <p className="ask-q">{ask.q}</p>
       <div className="ask-options">
-        {ask.options.map((o, k) => (
+        {shown.map((k, pos) => (
           <button
             key={k}
             disabled={picked !== null}
             className={picked === null ? '' : k === ask.answer ? 'is-right' : k === picked ? 'is-wrong' : 'is-faded'}
-            onClick={() => {
-              setPicked(k);
-              recordAnswer(id, k === ask.answer, ask.options[k]);
-              onAnswer();
-            }}
+            onClick={() => onAnswer(k)}
           >
-            <span className="opt-letter">{String.fromCharCode(65 + k)}</span>
-            {o}
+            <span className="opt-letter">{String.fromCharCode(65 + pos)}</span>
+            {ask.options[k]}
           </button>
         ))}
       </div>
       {picked !== null && (
-        <p className={`ask-why${ok ? ' ok' : ' bad'}`}>
-          <b>{ok ? 'Bai!' : 'Ez horixe.'}</b> {ok ? ask.why[ask.answer] : `${ask.why[picked]} ${ask.why[ask.answer]}`}
+        <p className={`ask-why${ok ? ' ok' : ' bad'}`} role="status">
+          <b>{ok ? 'Ongi.' : rightLetter + ' da zuzena.'}</b>{' '}
+          {ok ? reason(ask.answer) : `${reason(picked)} ${reason(ask.answer)}`}
         </p>
       )}
     </div>

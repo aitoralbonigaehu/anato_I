@@ -18,7 +18,7 @@ const SH: [number, number] = [30, 0];
 
 /** The venous side at term: everything in its adult place, but the left umbilical vein and the ductus venosus still open. */
 const TERM: VeinPose = { ...ADULT, sinus: 0, intercostal: 0, teres: 0, venosum: 0, colour: 0, names: { ...ADULT.names } };
-const VOPTS = { heart: 0, liverOp: 0.42, gut: 0.15, kidneys: 0.55, ghosts: 0, glass: 0.55 };
+const VOPTS = { heart: 0, liverOp: 0.42, gut: 0.15, kidneys: 0.55, ghosts: 0, glass: 0.3, venous: '#7893fa' };
 
 /** Vein walls by what they are (umbilical red, the rest blue; the cells carry the mixing, never a purple wall), turning grey as they close. */
 const blood = (pose: VeinPose) => {
@@ -40,7 +40,7 @@ const base = (S: readonly number[]): Pick<StageSpec, 'S' | 'pose' | 'opts' | 'ex
   extra: circExtra,
   blood,
   key: ORIGIN_KEY13.blood,
-  dimStrength: 0.62,
+  dimStrength: 0.36,
   cellGap: 0.42,
 });
 
@@ -166,6 +166,7 @@ export const Fetal3D = veinStage({
       names: [{ id: 'birikak', p: 'birikakR', text: 'Birikak', sub: '(erresistentzia handia)' }, { id: 'birika-arteria', small: true }, { id: 'hodi-arteriosoa', from: 0.3 }],
       note: 'Biriketan erresistentzia handia: odol gutxi heltzen da; gehiena hodi arteriosotik aortara pasatzen da',
       flows: [TO_PT, DUCT, ...LUNG_TRICKLE],
+      trace: 1,
     },
     {
       cam: C_HEAD,
@@ -183,6 +184,7 @@ export const Fetal3D = veinStage({
       note: 'Zilborreko arterietako odola (%58 inguru) karenara itzultzen da berriz oxigenatzeko',
       marks: [{ p: 'zilbor-arteriakR', text: '%58', dx: -18, dy: -12 }],
       flows: [DESC, ...TO_PLACENTA],
+      trace: 1,
     },
     {
       cam: orbit(-20, 4, 9, [0, -5.4, -0.2], SH),
@@ -268,7 +270,7 @@ export const Birth3D = veinStage({
       cam: C_GREAT,
       glide: 0.08,
       dim: ['lotailu-arteriosoa', 'hodi-arteriosoa', 'birika-enborra', 'birika-arteria', 'aortaren-makoa', 'beheranzko-aorta', 'aorta'],
-      names: [{ id: 'lotailu-arteriosoa', sub: '(2–3 hilabete beranduago)', from: 0.45 }, { id: 'birika-enborra', small: true }, { id: 'aortaren-makoa', small: true }],
+      names: [{ id: 'lotailu-arteriosoa', sub: '(hirugarren hilabeterako)', from: 0.45 }, { id: 'birika-enborra', small: true }, { id: 'aortaren-makoa', small: true }],
       note: 'Hodi arteriosoa ixten da: lotailu arteriosoa. Birika arteriaren eta aortaren arteko komunikazioa eteten da',
       flows: TO_LUNGS,
     },
@@ -322,7 +324,7 @@ export const Postnatal3D = veinStage({
   extra: circExtra,
   blood,
   key: ORIGIN_KEY13.blood,
-  dimStrength: 0.62,
+  dimStrength: 0.36,
   cellGap: 0.42,
   x0: { ...CS0, ...BORN },
   caption: 'Jaio osteko zirkulazioa',
@@ -364,7 +366,7 @@ export const Postnatal3D = veinStage({
       warn: true,
       dim: ['goranzko-aorta', 'aortaren-makoa', 'beheranzko-aorta', 'aorta', 'ezkerreko-bentrikulua'],
       names: ['goranzko-aorta', 'aortaren-makoa', { id: 'beheranzko-aorta', from: 0.3 }],
-      note: 'Aortatik (goranzkoa, makoa, beheranzkoa) odol OXIGENATUA gorputz osora. KONTUZ: apunteek «zain-odola» diote, baina arteria odola da',
+      note: 'Hasi ezkerreko bentrikuluan. Goranzko aortatik makora, handik beheranzko aortara eta adarretatik ehunetara.',
       flows: OUT_RED,
     },
     {

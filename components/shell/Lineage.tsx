@@ -1,9 +1,10 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { appearances, structures } from '@/content/registry';
 import { categoryColor } from '@/lib/sim/palette';
 import { LandFoot, LandNav } from './LandNav';
+import { GuideButton } from './tour/TourHost';
 import { MigrationMap } from './MigrationMap';
+import { MarkChip } from './eratorriak/MarkChip';
 import { EARLY as ROOT, LAYERS, type LNode } from '@/content/lineage';
 
 /** The page starts the early tree at the blastocyst (cleavage is shown in the simulator). */
@@ -32,14 +33,26 @@ function Chip({ node }: { node: N }) {
       {node.note && <em>{node.note}</em>}
     </>
   );
-  return first ? (
-    <Link className="ln-chip" href={`/astea/${first.week.week}?etapa=${first.stage.id}&egitura=${node.id}`} title={s?.definition}>
+  return (
+    <MarkChip
+      week={0}
+      tree="ernetze-orriak"
+      item={{ id: node.id, label: node.label }}
+      href={first ? `/astea/${first.week.week}?etapa=${first.stage.id}&egitura=${node.id}` : null}
+      className={first ? 'ln-chip' : 'ln-chip is-plain'}
+      title={s?.definition}
+    >
       {body}
-    </Link>
-  ) : (
-    <span className="ln-chip is-plain" title={s?.definition}>
-      {body}
-    </span>
+    </MarkChip>
+  );
+}
+
+/** Opens the same tree in the "Bisualak" tab, one step at a time on the simulator's pictures. */
+function ToVisual({ flow }: { flow: string }) {
+  return (
+    <a className="ln-to-visual" href={`#orriak-bisualak/orriak-${flow}`}>
+      Ikusi irudietan <span aria-hidden>→</span>
+    </a>
   );
 }
 
@@ -64,12 +77,16 @@ function EarlyLayers() {
         <div className="section-head">
           <p className="eyebrow">1.–2. asteak</p>
           <h2>Blastozistotik bi orriko diskora</h2>
+          <p>Sakatu lauki bat gorriz markatzeko, berriro laranjaz eta hirugarrenez marka kentzeko.</p>
         </div>
         <div className="ln-card">
           <Chip node={EARLY[0]} />
           <div className="ln-split">
             {EARLY[0].kids!.map((k) => (
-              <Tree key={k.id} nodes={[k]} />
+              <div key={k.id}>
+                <Tree nodes={[k]} />
+                {k.id && <ToVisual flow={k.id} />}
+              </div>
             ))}
           </div>
         </div>
@@ -88,6 +105,7 @@ function EarlyLayers() {
                 <Chip node={{ id: l.id }} />
               </header>
               <Tree nodes={l.kids} />
+              <ToVisual flow={l.id} />
             </article>
           ))}
         </div>
@@ -99,7 +117,7 @@ function EarlyLayers() {
 export function Lineage() {
   return (
     <div className="landing ln-page">
-      <LandNav current="eratorriak" />
+      <LandNav current="eratorriak" help={<GuideButton tour="era" />} />
       <header className="ln-hero ln-head-hero">
         <p className="eyebrow">Eratorriak · gai bakoitzaren funtsezkoa</p>
         <h1>Nondik datoz, zer bihurtzen dira</h1>

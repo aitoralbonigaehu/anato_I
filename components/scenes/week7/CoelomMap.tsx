@@ -523,7 +523,7 @@ export const CoelomMapThorax = coelomMap({
     zc: 0.7,
   }),
   notes: [
-    { a: 0, b: 0.24, text: 'Hasierako perikardio barrunbea: septumaren gainean, torax osoa' },
+    { a: 0, b: 0.24, text: 'Hasierako perikardio barrunbea: septumaren gainean' },
     { a: 0.24, b: 0.36, text: 'Birika hastapenak atze-alboko aldeetan sartzen dira' },
     { a: 0.36, b: 0.6, text: 'Mintz pleuroperikardikoak: alboko paretatik hestegorri inguruko mesenkimara' },
     { a: 0.6, b: 2, text: 'Bi pleura barrunbe (atze-alboetan) + perikardio barrunbea (aurrean, erdian)' },

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ARCH_GRID, ARCH_SYSTEMS, ARCH_TABLE_IDS, REFERENCE_TABLES, type ReferenceRow } from '@/content/eratorriak/reference-tables';
+import { w1 } from '@/content/notes-text/w1';
+import { w2 } from '@/content/notes-text/w2';
+import { w3 } from '@/content/notes-text/w3';
+import { w4 } from '@/content/notes-text/w4';
+import { w5 } from '@/content/notes-text/w5';
+import { w6 } from '@/content/notes-text/w6';
 import { w7 } from '@/content/notes-text/w7';
 import { w8 } from '@/content/notes-text/w8';
 import { w9 } from '@/content/notes-text/w9';
@@ -9,7 +15,7 @@ import { w12 } from '@/content/notes-text/w12';
 import { w13 } from '@/content/notes-text/w13';
 import { w14 } from '@/content/notes-text/w14';
 
-const sentenceIds = new Set([w7, w8, w9, w10, w11, w12, w13, w14]
+const sentenceIds = new Set([w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14]
   .flatMap((blocks) => blocks.flatMap((block) => block.sentences.map((sentence) => sentence.id))));
 const rowsOf = (topic: number) => REFERENCE_TABLES.filter((table) => table.topic === topic).flatMap((table) => table.rows);
 const textOf = (row: ReferenceRow) => `${row.origin} ${row.derivative} ${row.note ?? ''}`;
@@ -21,7 +27,7 @@ const findRow = (topic: number, origin: RegExp) => {
 
 describe('Eratorriak · reference relationships', () => {
   it('covers every requested topic with unique, nonempty table and row identifiers', () => {
-    expect([...new Set(REFERENCE_TABLES.map((table) => table.topic))].sort((a, b) => a - b)).toEqual([7, 8, 9, 10, 11, 12, 13, 14]);
+    expect([...new Set(REFERENCE_TABLES.map((table) => table.topic))].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     expect(new Set(REFERENCE_TABLES.map((table) => table.id)).size).toBe(REFERENCE_TABLES.length);
     for (const table of REFERENCE_TABLES) {
       for (const value of [table.id, table.title, table.originHeading, table.derivativeHeading]) expect(value.trim(), table.id).not.toBe('');

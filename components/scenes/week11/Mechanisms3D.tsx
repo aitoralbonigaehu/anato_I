@@ -1,6 +1,6 @@
 'use client';
 
-import { Note, seg, type SceneProps } from '@/components/kit';
+import { Note, seg, useScene, type SceneProps } from '@/components/kit';
 import type { Camera3, V3 } from '@/lib/three-d/math';
 import type { Item3 } from '@/lib/three-d/scene';
 import { ModelView, cameraAt, orbit, type CalloutSpec } from '@/components/scenes/week10/Heart3D';
@@ -74,7 +74,7 @@ export function Mechanisms3D({ t }: SceneProps) {
   const X = SPECIMEN_X;
   /** Back to the three side by side, to compare what each mechanism gave. */
   const end = P0[6] + 0.13;
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     // The loop turns a little as it is recalled: its segments one behind the other, then face on.
     [0, orbit(-38, 10, 9.8, [0, HEART_Y + 0.1, 0])],
     [0.02, CAM.heart],

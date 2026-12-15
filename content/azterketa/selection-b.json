@@ -1,0 +1,192 @@
+[
+  {
+    "topic": 12,
+    "rule": "Aortaren makoan, jarraitu lehen adarrari bitan banatu arte. Sabelean, zenbatu aurrealdeko hiru adar bakoitiak goitik behera.",
+    "items": [
+      {"name":"Enbor brakiozefalikoa","reason":"Makoaren lehen adarra da, eskuineko karotida komuna eta subklabioa banandu aurretik. D15ek arteria aipatzen du, baina gordetako aukera zainari dagokio.","uid":"12.08-0","refs":["#F8","D15"]},
+      {"name":"Eskuineko karotida komuna","reason":"Lehen sardexkatik leporantz igotzen da. III. arkutik dator. D9ko irudi-zerrendak karotida komuna aipatzen du, aldea zehaztu gabe.","uid":"12.08-1","refs":["#D9"]},
+      {"name":"Enbor zeliakoa","reason":"Aortatik aurrerantz doazen hiru adar bakoitietatik gorena da. Aurreko hestearen eratorriak odoleztatzen ditu.","uid":"12.01-0","refs":["#E3"]},
+      {"name":"Beheko arteria mesenterikoa","reason":"Bilatu hirugarren adar bakoitia, isatsaren inguruko hesterantz doana. Atzeko hesteari dagokio.","uid":"12.01-1","refs":["#D4"]},
+      {"name":"Birika-arteriaren hasiera","reason":"Geziak sardexkaren ondoko adarra markatzen du, VI. arkuaren hurbileko zatitik datorrena. D10eko zerrendak «enborra / arteria» dio, bien artean zehaztu gabe.","uid":"12.02-0","refs":["#D10"]},
+      {"name":"Eskuineko arteria subklabioa","reason":"Sardexkan albora doa, karotida leporantz doan bitartean. Eskuineko nerbio laringeo atzekariak IV. arkutik datorren hasiera inguratzen du.","uid":"12.08-4","refs":["D1"]},
+      {"name":"Aortaren makoa","reason":"Bilatu ezkerreko karotida komunaren eta subklabioaren arteko kurba. Ezkerreko nerbio laringeo atzekaria makoaren azpitik itzultzen da.","uid":"12.08-2","refs":["C2"]},
+      {"name":"Zilbor-arteria","reason":"Maskuriaren alde banatan zilborrerantz doa. Barneko iliakoarekin lotuta dago eta urrutiko zatia zilbor-lotailu medial bihurtzen da.","uid":"","refs":["D16","F6"]},
+      {"name":"Goiko arteria mesenterikoa","reason":"Zeliakoaren eta beheko mesenterikoaren artean ateratzen da. Erdiko hestearen lakioak haren inguruan egiten du bira.","uid":"12.01-2","refs":[]},
+      {"name":"Hodi arteriosoa","reason":"Ezkerreko birika-arteria aortarekin lotzen duen zubi laburra da. Ezkerreko VI. arkuaren urrutiko zatitik dator.","uid":"12.08-3","refs":[]},
+      {"name":"IV. aorta-arkua","reason":"III. eta VI. arkuen artean dago. Ezkerrean makoaren zati bat ematen du eta eskuinean subklabioaren hasiera.","uid":"12.01-4","refs":[]},
+      {"name":"VI. aorta-arkua","reason":"Beheko arkua da, birika-hasikinera adarra bidaltzen duena. Urrutiko zatia ezkerrean bakarrik mantentzen da fetuan.","uid":"12.01-5","refs":[]},
+      {"name":"III. aorta-arkua","reason":"Bilatu karotidarantz luzatzen den goiko arkua. Karotida komuna eta barneko karotidaren hasiera ematen ditu.","uid":"12.01-3","refs":[]}
+    ]
+  },
+  {
+    "topic": 13,
+    "rule": "Gibeleko gezia interpretatzeko, jarraitu hodiari organotik kanpora. Hestetik datorrena, zilborretik datorrena eta bihotzera doana bereiziko dituzu.",
+    "items": [
+      {"name":"Porta zaina","reason":"Duodenoaren ondotik sartzen da gibelean. Duodenoa inguratzen duen bitelo-zainen saretik garatzen da.","uid":"13.01-0","refs":["#E2"]},
+      {"name":"Hodi benosoa","reason":"Gibeleko bide zeiharrak zilbor-zaina beheko kabarekin lotzen du. Plazentako odolaren zati batek sinusoideak saihesten ditu.","uid":"13.01-1","refs":["C10","E9"]},
+      {"name":"Eskuineko kardinal azpiko zaina","reason":"Bilatu mesonefrosaren barrualdeko zain parearen eskuineko adarra. Apunteetan beheko kabaren giltzurrun-segmentuari dagokio.","uid":"13.05-0","refs":["C3","E8"]},
+      {"name":"Beheko kaba zaina","reason":"Gibelaren goiko ertzetik bihotzerantz irteten da. Haren gibel-segmentua eskuineko hodi hepatokardiakotik dator.","uid":"13.01-3","refs":["C3","E8","E9"]},
+      {"name":"Ezkerreko zilbor-zaina","reason":"Zilborretik gibelera doan hodi bakarra da. Hodi benosoarekin komunikatzen da eta jaio ondoren gibelaren lotailu biribila ematen du.","uid":"13.01-2","refs":["C10","E9"]},
+      {"name":"Ezkerreko zain brakiozefalikoa","reason":"Goiko kabaraino zeharka doan zubiari begiratu. Aurreko bi zain kardinalen arteko anastomositik dator.","uid":"","refs":["F14"]},
+      {"name":"Azigos zaina","reason":"Bizkarrezurraren eskuinetik igo eta arku bat egiten du birikaren sustraiaren gainean. Goiko kaba zainean irekitzen da.","uid":"","refs":["B8"]},
+      {"name":"Eskuineko aurikula","reason":"Bi kaba zainen sarrerak dituen barrunbea da. Lehen arnasketekin ezkerreko aurikulak presio handiagoa hartzen du eta zulo obalaren balbula ixten da.","uid":"","refs":["B6","F8"]},
+      {"name":"Eskuineko hodi hepatokardiakoa","reason":"Jarraitu gibeleko irteerari zain-sinuaren eskuineko adarreraino. Hodi benosoak ezkerreko zilbor-zainarekin lotzen du.","uid":"","refs":["C10"]},
+      {"name":"Zain esplenikoa","reason":"Duodenoaren azpian, bilatu alboko adar laburra. Goiko zain mesenterikoarekin elkartuta porta zaina osatzen du.","uid":"13.01-4","refs":[]},
+      {"name":"Hodi arteriosoa","reason":"Toraxean birika-arteriatik aortara doan pasabidea da. Lotailu arterioso bihurtzen da eta gibeleko hodi benosoa zain-lotailu.","uid":"12.08-3","refs":[]},
+      {"name":"Zulo obala","reason":"Aurikulen arteko trenkadan dago. Fetuan odola eskuinetik ezkerrera igarotzen da eta jaiotzean balbula trenkadaren kontra bermatzen da.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 15,
+    "rule": "Jarraitu hodiari bi noranzkoetan. Maskuriraino heltzen den bidea eta glomerulua inguratzen duen hodixka bi hasikin desberdinetatik datoz.",
+    "items": [
+      {"name":"Hodi mesonefrikoa (Wolff)","reason":"Ebakian, hodixka bihurgunetsuak alboko zirkulu ilunean amaitzen dira. Gizonezkoan hodi deferentea haren eratorria da.","uid":"15.02-0","refs":["#D3","B16","C4","D2"]},
+      {"name":"Ureterra","reason":"Giltzurrunaren barneko ertzetik maskuriraino jaisten da. Ureter-kimuaren zurtoinetik dator eta uretra maskuritik ateratzen da.","uid":"15.01-1","refs":["#F3"]},
+      {"name":"Giltzurruna","reason":"Bilatu bizkarrezurraren ondoan ureterra ematen duen masa obala. Behin betiko giltzurruna metanefrosetik garatzen da.","uid":"15.01-0","refs":["#D2"]},
+      {"name":"Blastema metanefrikoa","reason":"Ureter-kimuaren muturra inguratzen duen masa da. Nefronaren epitelioa eratzen du, Bowmannen kapsulatik urrutiko hodixkaraino.","uid":"15.05-2","refs":["C9","E13","F11"]},
+      {"name":"Ureter-kimua","reason":"Hodi mesonefrikoaren mutur kaudaletik blastemarantz ateratzen da. Adarkatzean pelbisa, kalizak eta hodi biltzaileak sortzen ditu.","uid":"15.05-1","refs":[]},
+      {"name":"Gernu-maskuria","reason":"Bi ureterrak hartzen dituen zaku zabala da. Sinu urogenitalaren goiko ataletik garatzen da.","uid":"15.01-5","refs":["A17"]},
+      {"name":"Hodixka mesonefrikoa","reason":"Glomerulutik Wolff hodiraino doa bihurguneak eginez. Hodixka horietako batzuek barrabileko hodixka eferenteak ematen dituzte.","uid":"15.02-4","refs":[]},
+      {"name":"Glomerulua","reason":"Hodixkaren muturrak inguratzen duen kapilar multzoa da. Bowmannen kapsularekin batera giltzurrun-korpuskulua osatzen du.","uid":"15.02-1","refs":[]},
+      {"name":"Nefrona","reason":"Bilatu kapsulatik abiatu eta Henleren lakioa osatzen duen hodixka. Urrutiko muturra beste jatorri bateko hodi biltzailearekin elkartzen da.","uid":"","refs":["C9","E13","F11"]},
+      {"name":"Giltzurrun-pelbisa","reason":"Ureterraren goialdeko inbutua da. Kimuaren mutur zabaldu horretatik kaliza nagusiak adarkatzen dira.","uid":"15.01-2","refs":[]},
+      {"name":"Kloaka","reason":"Atzeko hestea eta alantoidea elkartzen diren barrunbea da. Bere zati bentraletik sinu urogenitala eratuko da.","uid":"15.05-4","refs":["#F2"]},
+      {"name":"Trenkada urorektala","reason":"Atzeko hestearen eta alantoidearen artean jaisten den zirian bilatu. Sinu urogenitala eta uzki-ondesteko hodia bereizten ditu.","uid":"15.05-5","refs":[]},
+      {"name":"Hodi biltzailea","reason":"Hainbat nefronaren urrutiko hodixkak hartzen dituen hodi zuzenari jarraitu. Ureter-kimutik sortzen da.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 16,
+    "rule": "Hodiaren goiko muturrari begiratu. Barrabilarekin hodixken bidez lotutako bidea Wolffena da. Mutur kranial irekia duen bidea Müllerrena da.",
+    "items": [
+      {"name":"Hodi deferentea","reason":"Epididimoaren isatsetik gorantz abiatzen den hodi luze eta zuzena da. Wolff hodiaren jarraipena da.","uid":"16.01-0","refs":["#E14","B16","C4","D2"]},
+      {"name":"Hodi mesonefrikoa (Wolff)","reason":"Mesonefrosaren hodixkak hartzen dituen hodi bertikala da. Haren goiko zatia kiribildu eta epididimoaren hodia eratzen da.","uid":"16.01-3","refs":["#D3","B16","C4","D2"]},
+      {"name":"Umetoki-tronparen hasikina","reason":"Müller hodiaren goiko mutur irekia da. Alde bakoitzeko atal kraniala bereizita mantentzen da.","uid":"16.02-0","refs":["#F12","F18"]},
+      {"name":"Hodi paramesonefrikoa (Müller)","reason":"Goialdean mesonefrosaren kanpotik jaisten da. Bi aldeetako zati kaudalak erdiko lerroan fusionatzen dira.","uid":"16.02-1","refs":["F18"]},
+      {"name":"Goragune ezpain-eskrotala","reason":"Tolespen urogenitaletik kanpora dagoen goragune zabala da. Eskrotoa edo ezpain handiak sortzen ditu.","uid":"16.09-2","refs":["A16"]},
+      {"name":"Umetokiaren gorputza","reason":"Tronpen artean zabaltzen den zatia da, umetoki-lepo estuaren gainean. Müllerren bi hodien bat-egitetik dator.","uid":"16.02-2","refs":["F18"]},
+      {"name":"Epididimoa","reason":"Barrabilaren alboan, hodixka eferenteen ondoren, hodi oso kiribildua ageri da. Isatsetik hodi deferente zuzenagoa ateratzen da.","uid":"16.01-2","refs":[]},
+      {"name":"Barrabil-kordoiak","reason":"Barrabilaren muinean sarerantz luzatzen dira. Pubertaroan argia ireki eta hodixka seminiferoak eratzen dituzte.","uid":"","refs":["E14"]},
+      {"name":"Obulutegiko hasierako sexu-kordoiak","reason":"Gonadaren muinean bilatu. Obulutegian endekatu egiten dira eta azaleko kordoi berriak kortexean sortzen dira.","uid":"","refs":["B17"]},
+      {"name":"Semen-xixkua","reason":"Hodi deferentearen amaiera inguruko albo-zakutxoa da. Hodi mesonefrikoaren ebaginazio batetik garatzen da.","uid":"16.01-1","refs":[]},
+      {"name":"Hodixka eferenteak","reason":"Barrabil-saretik epididimorako lotura laburrak dira. Mesonefrosaren hodixka epigenitaletatik datoz.","uid":"","refs":[]},
+      {"name":"Tolespen urogenitala","reason":"Ildo urogenitalaren bi ertzak mugatzen ditu. Emakumezkoan ezpain txikiak eratzen dira bertatik.","uid":"16.09-0","refs":[]},
+      {"name":"Tuberkulu genitala","reason":"Ildo urogenitalaren aurreko erdiko irtengunea da. Emakumezkoan klitoriaren glandea ematen du eta alboko goraguneek ezpain handiak.","uid":"16.09-1","refs":[]}
+    ]
+  },
+  {
+    "topic": 17,
+    "rule": "Kokatu geziaren muturra ehunaren lodieran, barruko sakongunean edo kanpoko koskan. Horrela bereizten dira arkua, poltsa eta arraila.",
+    "items": [
+      {"name":"I. faringe-arkua","reason":"Lehen goragunea ahoaren azpian dago. Murtxikatzeko muskuluak ematen ditu eta Meckelen kartilagotik mailua eta ingudea garatzen dira.","uid":"17.03-0","refs":["A13"]},
+      {"name":"I. faringe-poltsa","reason":"Lehen bi arkuen arteko barneko sakonunea da. Urrutiko zatitik tinpano-kutxa sortzen da. Mailua eta ingudea I. arkukoak dira.","uid":"17.03-4","refs":["B13","C18","D8"]},
+      {"name":"Aurpegi-nerbioa (VII)","reason":"Trigeminoaren gongoilaren atzetik II. arkura makurtzen da. Aurpegiko mimikaren muskuluak inerbatzen ditu.","uid":"17.02-0","refs":["#F15","E15","F10"]},
+      {"name":"Luzapen maxilarra","reason":"Lehen arkuaren goiko zatia ahoaren eta begiaren artean dago. Luzapen mandibularra beherago geratzen da.","uid":"18.03-0","refs":["#D11"]},
+      {"name":"II. faringe-poltsa","reason":"Jarraitu barruko endodermoari II. eta III. arkuen arteko sakonuneraino. Aho-sabaiko amigdalaren epitelioa eratzen du.","uid":"17.03-2","refs":["F9"]},
+      {"name":"I. faringe-arraila","reason":"Kanpotik sartzen den lehen koska da. Kanpoko entzumen-bidea ematen du eta I. poltsa tinpano-mintzaren beste aldean dago.","uid":"17.03-1","refs":[]},
+      {"name":"Trigeminoaren gongoila","reason":"Begiaren atzean, hiru adar ematen dituen zabalgunea da. V3 adarrak daramatza I. arkuko muskuluetarako zuntz motorrak.","uid":"17.02-2","refs":[]},
+      {"name":"III. faringe-arkua","reason":"Bigarren arrailaz azpiko goragunea da. Nerbio glosofaringeoarekin eta muskulu estilofaringeoarekin lotzen da.","uid":"17.03-3","refs":[]},
+      {"name":"Nerbio bagoa (X)","reason":"IX. nerbioaren atzetik jaisten da. IV. arkurako goiko laringe-nerbioa eta VI. arkurako laringeo atzekaria ematen ditu.","uid":"17.02-1","refs":["#E10","C17"]},
+      {"name":"Nerbio laringeo atzekaria","reason":"Bilatu bagoaren adar itzulkaria, laringerantz berriro igotzen dena. Laringeko barne-muskuluak inerbatzen ditu, krikotiroideoa izan ezik.","uid":"19.05-2","refs":["B15"]},
+      {"name":"II. faringe-arkua","reason":"Lehen arrailaz azpian, jarraitu VII. nerbioari. Reicherten kartilagoak estribuaren eraketan parte hartzen du.","uid":"","refs":["E15","F10"]},
+      {"name":"III. faringe-poltsa","reason":"III. eta IV. arkuen artean bereizi poltsaren bi hegoak. Dortsaletik beheko paratiroideak sortzen dira eta bentraletik timoa.","uid":"","refs":[]},
+      {"name":"IV. faringe-poltsa","reason":"III. poltsaren azpian bilatu. Haren hego dortsalak goiko paratiroideak ematen ditu, III.ekoak baino gorago geratzen direnak.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 18,
+    "rule": "Bilatu lehenik lau ebakortzen atzeko triangelua. Aurretik ikusita, sudur-zuloaren bi ertzak bereizi eta jarraitu ezpainaren erdialderaino.",
+    "items": [
+      {"name":"Hasierako aho-sabaia","reason":"Lau ebakortzen atzean dagoen aurreko triangelua da. Maxilar arteko segmentutik dator, atzeko bi plakak berriz luzapen maxilarretatik.","uid":"18.01-0","refs":["#F11"]},
+      {"name":"Aho-sabaiko gandorra","reason":"Mihiaren bi aldeetan hazten diren plaketako bat da. Luzapen maxilarretatik datoz eta bat egitean bigarren mailako aho-sabaia osatzen dute.","uid":"E9-0","refs":["#E9"]},
+      {"name":"Luzapen maxilarra","reason":"Sudur-luzapen lateralaren eta barailaren arteko ziria da. Goiko ezpainaren alboak eratzen ditu eta erdialdea sudur-luzapen medialek ematen dute.","uid":"18.03-0","refs":["#D11","E16"]},
+      {"name":"Sudur-luzapen mediala","reason":"Sudur-zuloaren barneko ertzean dago, erdiko lerroari begira. Bi aldeetakoak elkartzean goiko ezpainaren erdialdea sortzen da.","uid":"18.03-1","refs":["F16"]},
+      {"name":"Maxilar arteko segmentua","reason":"Bi luzapen maxilarren artean sartzen den erdiko pieza da. Sudur-luzapen medialek osatzen dute eta hasierako aho-sabaia ematen du.","uid":"18.01-2","refs":[]},
+      {"name":"Sudur-luzapen laterala","reason":"Sudur-zuloaren kanpoko ertzean dago eta sudur-hegoa ematen du. Ildo nasolakrimalak luzapen maxilarretik bereizten du.","uid":"18.03-2","refs":[]},
+      {"name":"Aho-sabaiko plaka fusionatuak","reason":"Triangeluaren erpinetik atzera, erdiko josturaren bi aldeetan daude. Alboko gandorren elkarguneak bigarren mailako aho-sabaia markatzen du.","uid":"18.01-1","refs":[]},
+      {"name":"Goiko ezpainaren ildoa (filtruma)","reason":"Sudurraren azpiko erdiko ildoa da. Sudur-luzapen medialetatik dator eta luzapen maxilarrek haren alboak osatzen dituzte.","uid":"","refs":["E16","F16"]},
+      {"name":"Goiko maxilarra","reason":"Begi-zuloaren azpian eta goiko hortzen gainean kokatzen da. Hura eratzen duen mesenkima buruko gandor neuraletik dator.","uid":"","refs":["B12"]},
+      {"name":"Ildo nasolakrimala","reason":"Sudur-luzapen lateralaren eta maxilarraren artean begiaren barneko ertzerantz doa. Haren ektodermoak hodi nasolakrimala ematen du.","uid":"","refs":[]},
+      {"name":"Mihiaren gorputza","reason":"V formako ildoaren aurreko bi herenak dira. Sentsibilitate orokorra V3ren mihi-nerbioak darama eta dastamena VII.aren tinpano-kordak.","uid":"","refs":["A14","B14"]},
+      {"name":"Mihiaren sustraia","reason":"V formako ildoaren atzetik epiglotiserantz luzatzen da. Atzeko herenaren zatirik handienean IX. nerbioak jasotzen ditu dastamena eta sentsibilitate orokorra.","uid":"","refs":[]}
+    ]
+  },
+  {
+    "topic": 19,
+    "rule": "Erabili belarri-xixkua VII., IX. eta X. nerbioak bereizteko. Muineko ebakian, bilatu atzeko sustraiaren gongoila alde dortsala kokatzeko.",
+    "items": [
+      {"name":"Aurpegi-nerbioa (VII)","reason":"Trigeminoaren eta belarri-xixkuaren artean kakoa egiten du. II. arkura doa eta tinpano-kordak mihiaren aurreko bi herenen dastamena darama.","uid":"19.01-1","refs":["#F15","E15","F10","B14"]},
+      {"name":"Nerbio bagoa (X)","reason":"IX.aren atzetik irten eta lepotik toraxera jaisten den sorta luzea da. Erraietara zuntz parasinpatikoak eramaten ditu.","uid":"19.01-0","refs":["#E10","C17"]},
+      {"name":"Gongoil espinala","reason":"Atzeko sustraiaren zabalgunea da, muinetik kanpo. Gandor neuraletik datozen neurona sentsitibo primarioen gorputzak biltzen ditu.","uid":"19.09-0","refs":["B1","C8"]},
+      {"name":"Oinalde-plaka","reason":"Ildo mugatzailearen alde bentralean dago. Aurreko adarreko neurona motorrak sortzen dira bertan eta axoiak aurreko sustraitik ateratzen dira.","uid":"19.03-0","refs":["D13","F13"]},
+      {"name":"Nerbio espinala","reason":"Bi sustraien elkargunetik ateratzen den enbor mistoa da. D1eko irudi-zerrendak «Espinala» baino ez dio. Gezia nerbioan, sustraian ala gongoilean zegoen ez dakigu.","uid":"19.02-0","refs":["#D1"]},
+      {"name":"Nerbio glosofaringeoa (IX)","reason":"Belarri-xixkuaren atzean, bagoaren aurretik jaisten den adar laburra da. III. arkuari eta mihiaren atzeko herenari dagokie.","uid":"19.01-2","refs":[]},
+      {"name":"Nerbio trigeminoa (V)","reason":"Begiaren atzean hiru adarretan banatzen da. V1 begirantz doa eta V3 I. arkuko barailarantz.","uid":"19.01-3","refs":[]},
+      {"name":"Atzeko sustraia","reason":"Gongoila duen adarra muinaren alde dortsalean sartzen da. Zuntz sentsitiboek informazioa muinera daramate.","uid":"19.02-2","refs":["E17"]},
+      {"name":"Aurreko sustraia","reason":"Gongoilik gabeko zuntz sorta muinaren alde bentraletik ateratzen da. Aurreko adarreko neurona motorren axoiak biltzen ditu.","uid":"19.02-1","refs":[]},
+      {"name":"Hegal-plaka","reason":"Ildo mugatzailearen alde dortsalean bilatu. Muinaren atzeko adarra eratzen du eta lehen neurona sentsitiboaren gorputza kanpoko gongoilean dago.","uid":"","refs":[]},
+      {"name":"Mantu-geruza","reason":"Hodi zentralaren inguruan, geruza marginalaren barrualdean dago. Neuroblastoen gorputzak biltzen ditu eta gai grisa ematen du.","uid":"","refs":["E17"]},
+      {"name":"Geruza marginala","reason":"Mantuaren kanpoko ertza inguratzen du. Axoiak nagusitzen dira eta garapenean gai zuria eratzen da.","uid":"","refs":["E17"]},
+      {"name":"Aorta aurreko gongoilak","reason":"Sabeleko aortaren aurrean, adar bakoitien jatorrien ondoan bilatu. Gandor neuraletik datoz eta bizkarrezurraren alboko kate sinpatikotik bereizita daude.","uid":"","refs":["B20"]},
+      {"name":"Giltzurrun gaineko guruinaren kortexa","reason":"Guruinaren kanpoko geruza da eta mesodermotik dator. Barruko muineko zelula kromafinak gandor neuraletik datoz.","uid":"","refs":["E1"]}
+    ]
+  },
+  {
+    "topic": 20,
+    "rule": "Hasi buruaren bihurguneko xixku laburretik. Mesentzefaloa bere horretan mantentzen da, eta haren bi aldeetako xixku primarioak bitan banatzen dira.",
+    "items": [
+      {"name":"Metentzefaloa","reason":"Istmoaren eta mielentzefaloaren artean dago. Zubia alde bentralean eta garuntxoa alde dortsalean garatzen dira.","uid":"20.01-0","refs":["#E8","C7"]},
+      {"name":"Talamoa","reason":"III. bentrikuluaren alboko hormako goragunea da, hipotalamoaren gainean. Dientzefaloan bilatu, mesentzefaloaren aurretik.","uid":"20.02-0","refs":["#E1"]},
+      {"name":"Mesentzefaloa","reason":"Buruaren goiko bihurguneko xixku laburra da. Haren barrunbea III. eta IV. bentrikuluak lotzen dituen akueduktu bihurtzen da.","uid":"20.03-0","refs":["#D12"]},
+      {"name":"Telentzefaloa","reason":"Aurreko muturreko bi irtenguneek hemisferioak ematen dituzte. Barruko espazioak alboko bentrikuluak izango dira.","uid":"20.01-1","refs":["#F1"]},
+      {"name":"Mielentzefaloa","reason":"Metentzefaloaren eta orno-muinaren arteko zati kaudala da. Erraboila eta IV. bentrikuluaren beheko zatia ematen ditu.","uid":"20.01-4","refs":["E18"]},
+      {"name":"Dientzefaloa","reason":"Hemisferioen eta mesentzefaloaren artean dago. Hormetan talamoa eta hipotalamoa sortzen dira, eta alboetatik ikusmen-xixkuak irteten dira.","uid":"20.01-3","refs":[]},
+      {"name":"Erronbentzefaloa","reason":"Mesentzefaloaren eta orno-muinaren arteko xixku primarioa da. Metentzefaloa eta mielentzefaloa ematen ditu, IV. bentrikuluaren inguruan.","uid":"20.03-2","refs":["A19"]},
+      {"name":"Garuntxoa","reason":"IV. bentrikuluaren gainean, zubiaren atzeko aldean ageri da. Metentzefaloaren ezpain erronbikoetatik garatzen da.","uid":"","refs":["C7"]},
+      {"name":"Hipofisia","reason":"Dientzefaloaren azpian bilatu bi hasikinen elkargunea. Estomodeoaren sabaiko ektodermoak adenohipofisia ematen du eta infundibuluak neurohipofisia.","uid":"","refs":["A18"]},
+      {"name":"Hipotalamoa","reason":"Talamoaren azpian dago, III. bentrikuluaren behealdean. Infundibulua hipofisirantz jaisten da handik.","uid":"20.02-1","refs":[]},
+      {"name":"Guruin pineala","reason":"Dientzefaloaren sabaiaren atzeko irtengunea da. Epitalamotik dator eta hipofisiaren infundibulua kontrako aldean dago.","uid":"20.02-2","refs":[]},
+      {"name":"Prosentzefaloa","reason":"Mutur zefalikoko lehen xixkua da. Telentzefaloa eta dientzefaloa ematen ditu, alboko bentrikuluekin eta III. bentrikuluarekin.","uid":"20.03-1","refs":[]},
+      {"name":"IV. bentrikulua","reason":"Garuntxoaren eta garun-enborraren arteko barrunbea da. Erronbentzefaloaren barrunbetik dator eta goialdean akueduktuarekin jarraitzen du.","uid":"","refs":["A19"]}
+    ]
+  },
+  {
+    "topic": 21,
+    "rule": "Koklearen ebakian aurkitu erdiko triangelua. Begiratu geziak barrunbea, zorua ala zoruaren gaineko zelulak seinalatzen dituen.",
+    "items": [
+      {"name":"Koklea-hodia","reason":"Sakuluaren beheko muturretik hazten den kiribilari jarraitu. Cortiren organoa hodi horren barruan garatzen da.","uid":"21.03-0","refs":["E20","C16","D14"]},
+      {"name":"Cortiren organoa","reason":"Bilatu koklea-hodiaren zoruko zelula multzoa. Oinalde-mintzaren gainean dago eta entzumen-hartzaileak biltzen ditu.","uid":"21.07-5","refs":["C16","D14"]},
+      {"name":"Sakulua","reason":"Kiribilaren gaineko zakutxo obala da. Xixku otikoaren alde bentraletik dator eta koklea-hodia haren luzapena da.","uid":"21.03-1","refs":["E20"]},
+      {"name":"Koklea-hodia zeharkako ebakian","reason":"Bi arrapalen arteko triangelua da. Barruan endolinfa dauka eta haren gaineko eta azpiko arrapaletan perilinfa dago.","uid":"21.07-0","refs":[]},
+      {"name":"Tinpano-mintza","reason":"Kanpoko entzumen-bidearen eta tinpano-kutxaren mugan dago. Kanpotik barrura ektodermoa, tarteko ehun mesodermikoa eta endodermoa ditu.","uid":"21.08-0","refs":["A15"]},
+      {"name":"Oinalde-mintza","reason":"Triangeluaren beheko ertza da, Cortiren organoaren azpian. Tinpano-arrapalatik bereizten du koklea-hodia.","uid":"21.07-3","refs":[]},
+      {"name":"Bestibulu-arrapala","reason":"Koklea-hodiaren goiko mintz zeiharraren gaineko barrunbe zabala da. Perilinfa dauka eta bestibulu-mintzak endolinfatik bereizten du.","uid":"21.07-1","refs":[]},
+      {"name":"Tinpano-arrapala","reason":"Koklea-hodiaren zoruaren azpiko barrunbea da. Oinalde-mintzaren beste aldean dago Cortiren organoa.","uid":"21.07-2","refs":[]},
+      {"name":"Tinpano-kutxa","reason":"Tinpano-mintzaren barnealdeko barrunbean daude hezurtxoak. I. faringe-poltsaren urrutiko zatitik dator.","uid":"","refs":["B13"]},
+      {"name":"Mailua eta ingudea","reason":"Tinpano-mintzari lotzen zaion lehen hezurtxoa mailua da eta hurrengoa ingudea. Biak I. arkuarekin lotzen dira. I. poltsak kutxa ematen du.","uid":"","refs":["C18","D8"]},
+      {"name":"Utrikulua","reason":"Hiru uztaiak hartzen dituen goiko zabalgunea da. Xixku otikoaren alde dortsaletik sortzen da eta beheko sakuluarekin komunikatzen da.","uid":"","refs":[]},
+      {"name":"Hodi erdizirkularrak","reason":"Utrikulutik ateratzen diren hiru uztaiak dira. Aurrekoak eta atzekoak adar komuna dute eta albokoak berezko ibilbidea.","uid":"","refs":[]},
+      {"name":"Gongoil kiribila","reason":"Koklearen ardatzean, Cortiren organotik datozen zuntzen ondoan dago. Entzumen-neuronen gorputzak biltzen ditu.","uid":"21.07-4","refs":[]},
+      {"name":"I. faringe-arraila","reason":"Lehen bi arkuen kanpoko koskak entzumen-bidea ematen du. I. poltsaren urrutiko zatia tinpanoaren beste aldean dago.","uid":"17.03-1","refs":[]}
+    ]
+  },
+  {
+    "topic": 22,
+    "rule": "Aurkitu kristalinoaren eraztuna eta jarraitu koparen beheko ertzari txorteneraino. Ildoa eta barrutik doan arteria bi gezi desberdinez seinala daitezke.",
+    "items": [
+      {"name":"Kristalino-xixkua","reason":"Koparen ahoan, azaletik askatutako eraztun biribila da. Azaleko ektodermotik dator eta kopa neuroektodermotik.","uid":"F4-0","refs":["#F4","E19"]},
+      {"name":"Ildo koroideoa","reason":"Koparen beheko ertzetik txortenean zehar luzatzen den zirrikitua da. Arteria hialoidea handik sartzen da.","uid":"E5-0","refs":["#E5"]},
+      {"name":"Arteria hialoidea","reason":"Jarraitu lerro gorriari beheko ildotik kristalinoaren atzealderaino. Garatzen ari den kristalinoa odoleztatzen du.","uid":"F4-1","refs":[]},
+      {"name":"Ikusmen-txortena","reason":"Koparen atzealdetik dientzefalorantz doan lotura estua da. Erretinako gongoil-zelulen axoiak hartzean ikusmen-nerbioa eratzen da.","uid":"E5-2","refs":[]},
+      {"name":"Ikusmen-kopa","reason":"Kristalinoa atzetik inguratzen duten bi geruzak bilatu. Kanpokoak pigmentu-epitelioa ematen du eta barnekoak erretina neurala.","uid":"F4-2","refs":[]},
+      {"name":"Nerbio oftalmikoa (V1)","reason":"Trigeminoaren goiko adarra da, begi-zulorantz doana. Kornearen sentsibilitatea darama eta begi-globoaren mugimendua III., IV. eta VI. nerbioei dagokie.","uid":"","refs":["E6"]},
+      {"name":"Kristalinoaren plakoda","reason":"Ikusmen-xixkuaren parean loditzen den azaleko ektodermoa da. Barrurantz tolestu eta azaletik askatzean kristalino-xixkua eratzen du.","uid":"","refs":[]},
+      {"name":"Erretinaren pigmentu-epitelioa","reason":"Koparen kanpoko geruza mehea da, koroideari begira. Barneko geruza lodiagoan bereizten dira erretinako neuronak.","uid":"","refs":[]},
+      {"name":"Erretina neurala","reason":"Koparen barrunbera begiratzen duen geruza lodia da. Bertako gongoil-zelulen axoiak ikusmen-txortenean elkartzen dira.","uid":"","refs":[]},
+      {"name":"Irisa","reason":"Kristalinoaren aurrean, ninia inguratzen duen eraztuna da. Niniaren esfinterra eta dilatatzailea koparen ertzeko neuroektodermotik datoz.","uid":"","refs":[]},
+      {"name":"Nerbio okulomotorra (III)","reason":"Mesentzefaloaren alde bentraletik begi-zulorantz doa. Begi-globoa mugitzen duten muskulu gehienak inerbatzen ditu, goiko zeiharra eta alboko zuzena izan ezik.","uid":"19.01-5","refs":[]},
+      {"name":"Nerbio troklearra (IV)","reason":"Mesentzefaloaren atzealdetik irten eta begi-zulorantz inguratzen du garun-enborra. Goiko muskulu zeiharra inerbatzen du.","uid":"19.01-6","refs":[]},
+      {"name":"Nerbio aldentzailea (VI)","reason":"Zubiaren eta erraboilaren arteko mugatik begirantz doa. Alboko muskulu zuzena inerbatzen du eta begia kanporantz mugitzen du.","uid":"19.01-7","refs":[]}
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+.main {
+  max-width: 1230px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 42px);
+  color: var(--text);
+  line-height: 1.5;
+}
+.main h1 { font-size: clamp(1.7rem, 3.7vw, 3rem); line-height: 1.1; margin: .45em 0; }
+.main h2 { font-size: 1.25rem; line-height: 1.22; margin: 0; }
+.main a, .info summary { color: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.info { max-width: 76ch; font-size: .94rem; }
+.filters, .navigation, .layout { display: grid; gap: 12px; }
+.filters { margin: 24px 0 16px; grid-template-columns: minmax(0, 2fr) 1fr 1fr auto; align-items: end; }
+.filters label { display: grid; min-width: 0; gap: 5px; font-size: .88rem; font-weight: 600; }
+.main select, .main button {
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+.main button:hover { border-color: currentColor; }
+.main button[aria-pressed=true], .main button.primary { background: #13514b; color: white; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.navigation { grid-template-columns: auto minmax(0, 1fr) auto; margin: 14px 0; }
+.layout { grid-template-columns: minmax(0, 1fr) minmax(295px, 31%); align-items: start; gap: 20px; }
+.paper { background: white; border-radius: 14px; padding: 12px; overflow: auto; border: 1px solid #d5dedb; }
+.paper svg { width: 100%; max-height: 68vh; display: block; overflow: hidden; }
+.paper rect { cursor: pointer; }
+.side { display: grid; gap: 14px; min-width: 0; }
+.side p { margin: 0; }
+.side i { width: .8em; height: .8em; display: inline-block; border-radius: 50%; margin-right: .4em; flex: none; }
+.key { font-size: .81rem; }
+.history { border-left: 3px solid #619788; padding-left: 12px; font-size: .88rem; }
+.history p { margin-top: .5em; }
+.list { display: grid; gap: 4px; max-height: 34vh; overflow-y: auto; }
+.list button { display: flex; align-items: center; font-size: .88rem; text-align: left; }
+@media (max-width: 850px) {
+  .filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .filters label:first-child, .filters > button { grid-column: 1 / -1; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .paper svg { max-height: 49vh; }
+  .side { gap: 10px; }
+}

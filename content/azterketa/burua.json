@@ -1,0 +1,765 @@
+[
+  {
+    "topic": 17,
+    "title": "Arkua, poltsa ala arraila?",
+    "lead": "Estali nerbioen izenak eta esan arku bakoitzaren nerbioa eta muskulu bat. Gero alderantziz egin, muskulu edo hezur batetik hasita.",
+    "trap": "Arkuek kartilagoa, muskuluak eta nerbio bat dituzte. Poltsak barruko endodermozko irtenguneak dira eta arrailak kanpoko ektodermozko sarguneak.",
+    "keys": [
+      {
+        "cue": "Nondik datoz mailua eta ingudea?",
+        "answer": "I. arkuko Meckelen kartilagotik.",
+        "why": "I. arkuari trigeminoa dagokio. V3 adarrak muskulu murtxikatzaileak inerbatzen ditu. I. poltsak, berriz, tinpano-kutxa ematen du.",
+        "anchors": [
+          "w17/2.2.1/p3",
+          "w17/2.2.2/p7",
+          "w17/2.2.3/p3"
+        ],
+        "exams": [
+          "A13",
+          "C18",
+          "D8"
+        ],
+        "bank": [
+          "103.1c",
+          "105.1e"
+        ]
+      },
+      {
+        "cue": "Nola lotzen dira mimika, estribua eta VII. nerbioa?",
+        "answer": "Hirurak II. faringe-arkuarekin lotuta daude.",
+        "why": "Reicherten kartilagoak estribuaren eraketan parte hartzen du. Aurpegi-nerbioak muskulu mimikoak inerbatzen ditu. Irudian VII ikusten baduzu, itzuli II. arkura.",
+        "anchors": [
+          "w17/2.3.1/p3",
+          "w17/2.3.2/p3",
+          "w17/2.3.3/p3"
+        ],
+        "exams": [
+          "E15",
+          "F10",
+          "#F15"
+        ],
+        "bank": [
+          "110.1d",
+          "110.2b"
+        ]
+      },
+      {
+        "cue": "Zein da III. arkuaren bikote bereizgarria?",
+        "answer": "IX. nerbio glosofaringeoa eta muskulu estilofaringeoa.",
+        "why": "Irenstean faringea altxatzen du. III. poltsaren eratorrien artean, aldiz, timoa dago.",
+        "anchors": [
+          "w17/2.4.2/p3",
+          "w17/2.4.3/p4",
+          "w18/1.1.3/p5"
+        ],
+        "exams": [],
+        "bank": [
+          "106.1c"
+        ]
+      },
+      {
+        "cue": "Bagoaren zein adar dagokio IV. arkuari eta zein VI.ari?",
+        "answer": "IV.ari goiko laringe-nerbioa eta VI.ari laringe-nerbio atzekaria.",
+        "why": "Atzekariak laringeko barne-muskuluak inerbatzen ditu, krikotiroideoa izan ezik. Azken hori goiko laringe-nerbioaren kanpoko adarrak inerbatzen du.",
+        "anchors": [
+          "w17/2.6.1/p3",
+          "w17/2.6.1/p4",
+          "w17/2.6.1/p5",
+          "w17/2.6.3/p4",
+          "w17/2.6.3/p5"
+        ],
+        "exams": [
+          "B15"
+        ],
+        "bank": [
+          "51.1d"
+        ]
+      },
+      {
+        "cue": "Irudian luzakin maxilarra markatuz gero, zein arku aukeratuko zenuke?",
+        "answer": "I. arkua. Goiko luzakina maxilarra da eta behekoa barailakoa.",
+        "why": "Maxilarretatik barrurantz hazten dira ahosabai sekundarioaren plakak. Bereizi luzakin osoa eta haren luzapen mediala.",
+        "anchors": [
+          "w17/2.2.1/p4",
+          "w18/4.1/p15"
+        ],
+        "exams": [
+          "#D11"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer bereizten du «urrutiko atala» esamoldeak I. poltsan?",
+        "answer": "Urrutiko atalak tinpano-kutxa ematen du. Hurbilekoak Eustakioren tronpa.",
+        "why": "Tronpak faringearekiko lotura gordetzen du. Kanpoko entzumen-bidea I. arrailari dagokio.",
+        "anchors": [
+          "w18/1.1.1/p3",
+          "w23/3.1/p3",
+          "w23/3.1/p9",
+          "w23/4/p5"
+        ],
+        "exams": [
+          "B13"
+        ],
+        "bank": [
+          "107.1b"
+        ]
+      },
+      {
+        "cue": "Zer ematen du II. faringe-poltsak?",
+        "answer": "Ahosabaiko amigdalaren epitelioa.",
+        "why": "«Ahosabaiko» hitzak kokalekua adierazten du. Ahosabaiaren plaken jatorria beste galdera bat da.",
+        "anchors": [
+          "w18/1.1.2/p3"
+        ],
+        "exams": [
+          "F9"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zergatik daude III. poltsaren paratiroideak beherago?",
+        "answer": "III. poltsaren alde dortsaleko guruinek timoarekin batera behera egiten dute.",
+        "why": "III.aren alde bentralak timoa ematen du. IV. poltsako paratiroideak goian gelditzen dira.",
+        "anchors": [
+          "w18/1.1.3/p5",
+          "w18/1.1.4/p8"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 18,
+        "label": "Luzakin maxilarra",
+        "why": "Jarraitu I. arkuari ahosabairaino eta ondoren bereizi mihiaren sentsibilitatea eta dastamena."
+      },
+      {
+        "to": 21,
+        "label": "Belarriaren hiru piezak",
+        "why": "Kokatu I. poltsa, I. arraila eta lehen bi arkuen hezurtxoak tinpanoaren inguruan."
+      }
+    ]
+  },
+  {
+    "topic": 18,
+    "title": "Ezpaina, ahosabaia eta mihia",
+    "lead": "Irudian aurkitu erdiko pieza, bi alboetako plakak eta mihiaren kokapena. Testean identifikatu lehenik zein zati eta zein funtzio eskatzen diren.",
+    "trap": "Goiko ezpainaren erdialdea eta alboak jatorri desberdinekoak dira. Mihian, eremu berean bi nerbio egon daitezke funtzioaren arabera.",
+    "keys": [
+      {
+        "cue": "Zer elkartzen da goiko ezpainaren erdialdea eratzeko?",
+        "answer": "Bi sudur-luzakin medialak. Erdian ezpainaren ildoa edo filtruma geratzen da.",
+        "why": "Goiko ezpainaren alboetako zatiak luzakin maxilarrekin lotu. Sudur-luzakin lateralak sudurraren hegalekin lotzen dira.",
+        "anchors": [
+          "w18/4.1/p10",
+          "w18/4.1/p14"
+        ],
+        "exams": [
+          "E16",
+          "F16"
+        ],
+        "bank": [
+          "117.2a"
+        ]
+      },
+      {
+        "cue": "Zer jatorri du goiko maxilarra eratzen laguntzen duen mesenkimak?",
+        "answer": "Buruko gandor neuraleko zeluletatik dator.",
+        "why": "Gandor neuralaren jatorria ektodermikoa da. Aukeretan biak badaude, galdetutako mesenkimaren iturri zehatza hautatu.",
+        "anchors": [
+          "w19/4/p10",
+          "w17/2.2.1/p4"
+        ],
+        "exams": [
+          "B12"
+        ],
+        "bank": [
+          "115.1b"
+        ]
+      },
+      {
+        "cue": "Ahoaren aurrealdeko triangelua markatu dute. Zer da?",
+        "answer": "Ahosabai primarioa, maxilar arteko segmentuaren zatia.",
+        "why": "Bi sudur-luzakin medialak elkartzean eratzen da segmentua. Goiko lau ebakortzen eremua ere berarekin lotu.",
+        "anchors": [
+          "w18/4.1/p14",
+          "w18/4.1/p10"
+        ],
+        "exams": [
+          "#F11"
+        ],
+        "bank": [
+          "114.1b"
+        ]
+      },
+      {
+        "cue": "Zer dira mihiaren alboetan ikusten diren bi plakak?",
+        "answer": "Luzakin maxilarretatik datozen ahosabai-plakak. Ahosabai sekundarioa ematen dute.",
+        "why": "Hasieran mihiaren alboetan daude. Mihia beheratzean horizontal jarri, erdialdera hurbildu eta bat egiten dute.",
+        "anchors": [
+          "w18/4.1/p15",
+          "w18/4.1/p17"
+        ],
+        "exams": [
+          "#E9",
+          "#D11"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein nerbiok eramaten du mihiaren aurreko bi herenen ukimena?",
+        "answer": "Trigeminoaren V3 adarreko mihi-nerbioak.",
+        "why": "Sentsibilitate orokorra da. I. arkuarekin lotzen da. Hitz bakarra aldatuta, «dastamena» galdetuz gero, erantzuna aldatu egiten da.",
+        "anchors": [
+          "w18/2.2/p5",
+          "w18/2.2/p6"
+        ],
+        "exams": [
+          "A14"
+        ],
+        "bank": [
+          "121.1c"
+        ]
+      },
+      {
+        "cue": "Eta mihi-gorputzaren dastamena?",
+        "answer": "VII. aurpegi-nerbioak, tinpano-kordaren bidez.",
+        "why": "Mihi-nerbioarekin batera doaz zuntzak. V3 ukimenarekin eta VII dastamenarekin lotu aurreko bi herenetan.",
+        "anchors": [
+          "w18/2.2/p7",
+          "w18/2.2/p8"
+        ],
+        "exams": [
+          "B14"
+        ],
+        "bank": [
+          "120.1d"
+        ]
+      },
+      {
+        "cue": "Zer gertatzen da mihiaren atzeko herenean eta epiglotisaren ondoan?",
+        "answer": "Atzeko herenean IX.ak daramatza sentsibilitate orokorra eta dastamena. Epiglotisaren inguruan X.ak.",
+        "why": "Mugimendua galdetuz gero, muskulu gehienak XII. hipoglosoak inerbatzen ditu. Bereizi beti zer funtzio eskatzen den.",
+        "anchors": [
+          "w18/2.2/p9",
+          "w18/2.2/p10",
+          "w18/2.2/p11",
+          "w18/2.2/p12",
+          "w18/2.2/p15"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer adierazten du mihiaren zulo itsuak?",
+        "answer": "Tiroidearen hasikinaren abiapuntua.",
+        "why": "Jarraitu erdiko lerroari. Guruina leporantz jaisten da eta hodi tiroglosoak hasierako lotura markatzen du.",
+        "anchors": [
+          "w18/2.1/p7",
+          "w18/3/p4"
+        ],
+        "exams": [],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 17,
+        "label": "Mihia eta arkuak",
+        "why": "I. arkua eta V3, II.a eta VII, III.a eta IX. Lotu hiru bikoteak mihiaren eremu eta funtzioekin."
+      },
+      {
+        "to": 19,
+        "label": "Maxilarraren mesenkima",
+        "why": "Gandor neuralak nerbio-sistemaz kanpoko egiturak ere ematen ditu. Adibide bat aurpegiko eskeletoa da."
+      }
+    ]
+  },
+  {
+    "topic": 19,
+    "title": "Muinetik periferiara",
+    "lead": "Hasi orno-muineko ebaki batekin. Bereizi hodi neuralak ematen duena eta gandorretik migratzen dena. Gero kokatu neurona motorrak eta sentsitiboak.",
+    "trap": "Gongoil espinaleko lehen neurona sentsitiboa eta atzeko adarreko neurona ez dira gauza bera. Gongoila gandorretik dator, adarra hodi neuraletik.",
+    "keys": [
+      {
+        "cue": "Zein gongoil lotu behar dituzu gandor neuralarekin?",
+        "answer": "Gongoil espinalak eta gongoil autonomo sinpatiko eta parasinpatikoak.",
+        "why": "Atzeko sustraiaren gongoilean daude neurona sentsitibo primarioen gorputzak. Orno-muina hodi neuraletik eratzen da.",
+        "anchors": [
+          "w19/4/p6",
+          "w19/5/p11"
+        ],
+        "exams": [
+          "B1",
+          "C8"
+        ],
+        "bank": [
+          "123.1b",
+          "123.3c"
+        ]
+      },
+      {
+        "cue": "Zer zati aukeratu «EZ dator gandor neuraletik» galdetzean giltzurrun gaineko guruinean?",
+        "answer": "Kortexa. Muineko zelula kromafinak gandorretik datoz.",
+        "why": "Katekolaminak ekoizten dituzten zelulak muinean daude. Bereizi guruin osoa eta bere bi atalak.",
+        "anchors": [
+          "w19/4/p7",
+          "w19/4/p9"
+        ],
+        "exams": [
+          "E1"
+        ],
+        "bank": [
+          "130.2c"
+        ]
+      },
+      {
+        "cue": "Zer dute komunean melanozitoek eta Schwann zelulek?",
+        "answer": "Biak gandor neuralaren eratorriak dira.",
+        "why": "Batzuk larruazalera doaz eta besteek nerbio periferikoetako axoiak inguratzen dituzte. Zerrendari gehitu aurpegiko eskeletoaren zati bat ere.",
+        "anchors": [
+          "w19/4/p12",
+          "w19/4/p13",
+          "w19/4/p10"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein plakatan garatzen dira orno-muineko neurona motorrak?",
+        "answer": "Oinalde-plakan, alde bentralean.",
+        "why": "Aurreko adarra eta aurreko sustraitik ateratzen diren axoiak lotu. Zoru-plaka erdiko lerroan dago.",
+        "anchors": [
+          "w19/5/p10"
+        ],
+        "exams": [
+          "D13",
+          "F13"
+        ],
+        "bank": [
+          "122.1d"
+        ]
+      },
+      {
+        "cue": "Eta orno-muinaren alde sentsitiboa?",
+        "answer": "Hegal-plaka dortsalean. Atzeko adarra eratuko du.",
+        "why": "Ildo mugatzaileak bereizten ditu hegal-plaka eta oinalde-plaka. «Espinala» soilik jaso zen irudi-zerrenda batean, ezin da zein egitura zen zehaztu.",
+        "anchors": [
+          "w19/5/p11",
+          "w19/4/p6"
+        ],
+        "exams": [
+          "#D1"
+        ],
+        "bank": [
+          "126.1e"
+        ]
+      },
+      {
+        "cue": "Geruza marginala ala mantua, zeinek ematen du gai zuria?",
+        "answer": "Geruza marginalak gai zuria ematen du eta mantuak gai grisa.",
+        "why": "Kanpoaldean axoiak nagusitzen dira eta barnealdean neuronen gorputzak. Erdiko barrunbea ependimoak inguratzen du.",
+        "anchors": [
+          "w19/5/p4",
+          "w19/5/p6",
+          "w19/5/p7"
+        ],
+        "exams": [
+          "E17"
+        ],
+        "bank": [
+          "134.1b"
+        ]
+      },
+      {
+        "cue": "Zer adierazten du toraxeko orno-muinaren ebakiko alboko adarrak?",
+        "answer": "Neurona sinpatiko gongoilaurrekoen somak han daude.",
+        "why": "Sistema autonomoaren atal motorra da. Adar grisaren kokapena eta kanpoko gongoil sinpatikoa bereizi.",
+        "anchors": [
+          "w19/5/p17",
+          "w19/2/p12"
+        ],
+        "exams": [
+          "B20"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Nola bereizi hiru zutabe eferenteak?",
+        "answer": "Somatikoa gorputzeko eskeleto-muskuluetara doa. Errai-eferente berezia faringe-arkuetako muskulu ildaskatuetara doa.",
+        "why": "Errai-eferente orokorra autonomoa da. Muskulu leuna, bihotza eta guruinak kontrolatzen ditu. Eferenteak irteera adierazten du.",
+        "anchors": [
+          "w19/2/p11",
+          "w19/2/p12",
+          "w19/2/p13",
+          "w17/2.3.2/p3"
+        ],
+        "exams": [
+          "B18",
+          "D5"
+        ],
+        "bank": [
+          "127.1a",
+          "125.1e"
+        ]
+      },
+      {
+        "cue": "Zein da X. nerbioaren osagai parasinpatikoa?",
+        "answer": "Errai-eferente orokorra.",
+        "why": "Bagoaren zuntzak toraxeko eta abdomeneko erraietaraino iristen dira. VII. nerbioaren ibilbidea, aldiz, II. arkuarekin lotu.",
+        "anchors": [
+          "w20/3.2/p4",
+          "w20/3.2/p5",
+          "w17/2.3.3/p3"
+        ],
+        "exams": [
+          "C17",
+          "#E10",
+          "#F15"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 17,
+        "label": "Muskulu ildaskatuak",
+        "why": "Mimikako muskuluak ildaskatuak dira, baina arku batekoak direnez haien inerbazio motorra errai-eferente berezia da."
+      },
+      {
+        "to": 20,
+        "label": "Hodiaren barrunbea",
+        "why": "Orno-muineko erdiko kanala buru aldera jarraituz bentrikuluak eta akueduktua aurkituko dituzu."
+      }
+    ]
+  },
+  {
+    "topic": 20,
+    "title": "Xixkua, eratorria eta barrunbea",
+    "lead": "Irakurri eskema aurretik atzera, gero kontrako noranzkoan. Zati bakoitzari lotu garatzen den egitura eta barruan gelditzen den barrunbea.",
+    "trap": "Mesen-, meten- eta mielen- bereizi. Mesentzefaloak izena mantentzen du. Metentzefaloak zubia eta garuntxoa ematen ditu eta mielentzefaloak erraboila.",
+    "keys": [
+      {
+        "cue": "Nola pasatzen da hiru xixkutatik bostera?",
+        "answer": "Prosentzefaloa bitan banatzen da, telentzefaloa eta dientzefaloa. Mesentzefaloak izena mantentzen du.",
+        "why": "Erronbentzefaloak metentzefaloa eta mielentzefaloa ematen ditu. Begiratu marrazkian aurreko eta atzeko muturrak identifikatu dituzun.",
+        "anchors": [
+          "w19/6/p4",
+          "w19/6/p5",
+          "w19/6/p6",
+          "w20/2.3/p3",
+          "w19/7/p6"
+        ],
+        "exams": [
+          "B19"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein egitura da aurrean bi alboetara hazten den xixkua?",
+        "answer": "Telentzefaloa. Hemisferioak ematen ditu eta barruan alboko bi bentrikuluak ditu.",
+        "why": "Kanpotik inguratu egiten du dientzefaloa. Apunteetan «alboko bentrikuluak» izena erabiltzen da.",
+        "anchors": [
+          "w19/7/p4",
+          "w19/7/p5",
+          "w19/7/p7"
+        ],
+        "exams": [
+          "#F1"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Non kokatu talamoa eta III. bentrikulua?",
+        "answer": "Dientzefaloan. Hipotalamoa ere eskualde horretakoa da.",
+        "why": "Telentzefaloaren bi alboetako xixkuen artean dago. Begiaren ikusmen-xixkua ere dientzefaloarekin lotu.",
+        "anchors": [
+          "w20/2.3/p3",
+          "w20/2.3/p4",
+          "w19/7/p5",
+          "w24/1/p4"
+        ],
+        "exams": [
+          "D9",
+          "E18",
+          "#E1"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Non dago III. eta IV. bentrikuluen arteko akueduktua?",
+        "answer": "Mesentzefaloan.",
+        "why": "Hodiaren pareta loditu eta barrunbea estutzen da. Alde dortsalean goiko eta beheko kolikuluak kokatzen dira.",
+        "anchors": [
+          "w19/7/p6",
+          "w20/2.1.3/p3"
+        ],
+        "exams": [
+          "#D12"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zein xixkutatik sortzen dira zubia eta garuntxoa?",
+        "answer": "Metentzefalotik.",
+        "why": "Zubia IV. bentrikuluaren zoruaren aldean dago eta garuntxoa dortsalean. Irudi berean gezia aurreko muturrera mugituz gero telentzefaloa izan daiteke.",
+        "anchors": [
+          "w20/2.1.2/p3",
+          "w19/7/p6"
+        ],
+        "exams": [
+          "C7",
+          "D9",
+          "#E8"
+        ],
+        "bank": [
+          "136.1d"
+        ]
+      },
+      {
+        "cue": "Zer dago zubiaren eta orno-muinaren artean?",
+        "answer": "Erraboila, mielentzefaloaren eratorria.",
+        "why": "Metentzefaloa eta mielentzefaloa erronbentzefaloaren bi zatiak dira. Haien barrunbea IV. bentrikuluarekin lotzen da.",
+        "anchors": [
+          "w19/10.1/p3",
+          "w19/7/p6",
+          "w20/2.1.2/p3"
+        ],
+        "exams": [
+          "E18",
+          "A19"
+        ],
+        "bank": [
+          "139.1a"
+        ]
+      },
+      {
+        "cue": "Zer ematen dute Rathkeren poltsak eta infundibuluak?",
+        "answer": "Rathkeren poltsak adenohipofisia ematen du eta infundibuluak neurohipofisia.",
+        "why": "Ahoko ektodermoa gorantz doa poltsa eratuz. Hipotalamoaren neuroektodermoa beherantz doa infundibulua eratuz. Elkarren ondoan amaitzen dute.",
+        "anchors": [
+          "w20/2.3/p7",
+          "w20/2.3.1/p3"
+        ],
+        "exams": [
+          "A18",
+          "F5"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 19,
+        "label": "Hegal-plaka eta oinalde-plaka",
+        "why": "Hodiaren bi eremuak bilatu bai orno-muinean bai garun-enborrean."
+      },
+      {
+        "to": 22,
+        "label": "Dientzefaloaren luzapena",
+        "why": "Jarraitu xixkutik kopara eta erretinara. Kristalinoak azaleko ektodermoan du jatorria."
+      }
+    ]
+  },
+  {
+    "topic": 21,
+    "title": "Belarria kanpotik barrura",
+    "lead": "Marraztu hiru tarte. Kanpoko entzumen-bidea I. arrailarekin lotu, tinpano-kutxa I. poltsarekin eta barne-belarria plakoda otikoarekin.",
+    "trap": "Koklea-hodia sakulutik dator. Utrikulua hodi erdizirkularrekin lotzen da. Tinpano-mintza da hiru geruzak batera dituen muga.",
+    "keys": [
+      {
+        "cue": "Nondik dator barne-belarriko labirinto mintzatsua?",
+        "answer": "Azaleko ektodermoko plakoda otikotik.",
+        "why": "Plakoda barrurantz sartu eta askatzean xixku otikoa edo otozistoa eratzen da. Bereizi gero alde bentrala eta dortsala.",
+        "anchors": [
+          "w23/2.1/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zer hazten da xixku otikoaren alde bentraletik?",
+        "answer": "Sakulua eta, haren luzapen gisa, koklea-hodia.",
+        "why": "Seigarren astean luzapen hori hazten eta kiribiltzen hasten da. Koklea-hodia da espiralean bilatu beharreko egitura.",
+        "anchors": [
+          "w23/2.1.1/p3"
+        ],
+        "exams": [
+          "E20"
+        ],
+        "bank": [
+          "146.1b"
+        ]
+      },
+      {
+        "cue": "Eta alde dortsaletik?",
+        "answer": "Utrikulua eta hodi erdizirkularrak.",
+        "why": "Hiru norabidetako uztaiak ikusten badituzu, oreka-aparatuaren atal hori da. Bereizi koklearen espiraletik.",
+        "anchors": [
+          "w23/2.1.2/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Non dago Cortiren organoa?",
+        "answer": "Koklea-hodiaren barnean, mintz basilaren gainean.",
+        "why": "Mintz bestibularra hodiaren beste mugan dago. Galderak organoa, mintza, kokapena edo jatorria alda ditzake.",
+        "anchors": [
+          "w23/2.1.1/p6",
+          "w23/2.1.1/p7"
+        ],
+        "exams": [
+          "C16",
+          "D14"
+        ],
+        "bank": [
+          "143.1b",
+          "143.2b"
+        ]
+      },
+      {
+        "cue": "Nola eratzen da tinpano-mintza?",
+        "answer": "Kanpotik barrura, ektodermoa, tarteko ehun mesodermikoa eta endodermoa.",
+        "why": "I. arrailaren eta I. poltsaren arteko mugan dago. Mintz osoaren jatorria galdetuz gero, hiru osagaiak behar dira.",
+        "anchors": [
+          "w23/3.1/p5",
+          "w23/3.1/p6"
+        ],
+        "exams": [
+          "A15"
+        ],
+        "bank": [
+          "145.1e"
+        ]
+      },
+      {
+        "cue": "Zer dago tinpano-mintzaren bi aldeetan?",
+        "answer": "Kanpoan I. arrailatik eratutako entzumen-bidea eta barnean I. poltsatik eratutako tinpano-kutxa.",
+        "why": "Eustakioren tronpa poltsaren hurbileko zatia da. Kutxako hezurtxoak I. eta II. arkuetatik datoz.",
+        "anchors": [
+          "w23/4/p5",
+          "w23/3.1/p3",
+          "w23/3.1/p9",
+          "w17/2.2.1/p3",
+          "w17/2.3.1/p3"
+        ],
+        "exams": [
+          "B13"
+        ],
+        "bank": []
+      }
+    ],
+    "bridges": [
+      {
+        "to": 17,
+        "label": "I. arkua eta I. poltsa",
+        "why": "Mailua eta ingudea arkuaren eratorriak dira. Inguratzen dituen kutxaren epitelioa poltsatik dator."
+      },
+      {
+        "to": 22,
+        "label": "Bi plakoda",
+        "why": "Otikoak barne-belarriko labirinto mintzatsua ematen du. Kristalinoarenak lentearen xixkua eratzen du."
+      }
+    ]
+  },
+  {
+    "topic": 22,
+    "title": "Kopa, kristalinoa eta nerbioa",
+    "lead": "Bilatu hiru aztarna. Aurrean bola biribila dago, atzean bi geruzako kopa eta behean odol-hodi bat sartzeko arraildura.",
+    "trap": "Begiaren barruan egonda ere, kristalinoa azaleko ektodermotik dator. Erretina, ordea, dientzefaloaren luzapenetik dator.",
+    "keys": [
+      {
+        "cue": "Aurreko xixku biribila markatzen badute, zein da jatorria?",
+        "answer": "Kristalinoaren xixkua azaleko ektodermotik dator.",
+        "why": "Ikusmen-xixkua hurbiltzean ektodermoa loditzen da, kristalinoaren plakoda eratu eta barrurantz sartzen da. Ondoren azaletik askatzen da.",
+        "anchors": [
+          "w24/2.1/p3",
+          "w24/2.1/p4"
+        ],
+        "exams": [
+          "E19",
+          "#F4"
+        ],
+        "bank": [
+          "147.1b"
+        ]
+      },
+      {
+        "cue": "Zein egitura sartzen da ikusmen-koparen beheko arrailduratik?",
+        "answer": "Arteria hialoidea, arraildura koroideoan zehar.",
+        "why": "Bereizi irekidura eta barrutik igarotzen den odol-hodia. Irudiaren gezia ertzean ala hodiaren gainean dagoen begiratu.",
+        "anchors": [
+          "w24/2/p3"
+        ],
+        "exams": [
+          "#E5"
+        ],
+        "bank": []
+      },
+      {
+        "cue": "Zer ematen dute ikusmen-koparen bi geruzek?",
+        "answer": "Kanpoko geruzak erretinaren epitelio pigmentatua eta barnekoak erretina neurala.",
+        "why": "Biak neuroektodermotik datoz. Geruza mehe pigmentatua kanpoaldean bilatu eta geruza lodiagoa kristalinoari begira.",
+        "anchors": [
+          "w24/1/p4",
+          "w24/1/p13",
+          "w24/3.1/p3",
+          "w24/3.1/p4"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Nola bihurtzen da ikusmen-txortena ikusmen-nerbio?",
+        "answer": "Erretinako gongoil-zelulen axoiak txortenean sartzen dira eta garunerantz doaz.",
+        "why": "Jarraitu koparen atzealdeko lotura estuari. Nerbioa axoiek eratzen dute eta II. bikote kraniala da.",
+        "anchors": [
+          "w24/6/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein da iriseko muskuluen salbuespena?",
+        "answer": "Niniaren esfinterra eta dilatatzailea neuroektodermotik datoz.",
+        "why": "Muskulu leunak izan arren ikusmen-koparen ertzeko epitelioarekin lotuta daude. Kanpoko begi-muskulu ildaskatuen jatorria bestelakoa da.",
+        "anchors": [
+          "w24/3.2.2/p4",
+          "w9/1/p3"
+        ],
+        "exams": [],
+        "bank": []
+      },
+      {
+        "cue": "Zein nerbio baztertu begia mugitzen duten muskulu ildaskatuen galderan?",
+        "answer": "V1 nerbio oftalmikoa. Motor nagusiak III, IV eta VI dira.",
+        "why": "IV.ak goiko zeiharra eta VI.ak alboko zuzena inerbatzen dituzte. Begi-globoa mugitzen duten gainerako muskuluak III.ari dagozkio.",
+        "anchors": [
+          "w9/2.1.1/p4",
+          "w9/2.1.3/p15"
+        ],
+        "exams": [
+          "E6"
+        ],
+        "bank": [
+          "150.1b"
+        ]
+      }
+    ],
+    "bridges": [
+      {
+        "to": 20,
+        "label": "Dientzefalotik erretinara",
+        "why": "Dientzefaloa, ikusmen-xixkua, kopa eta erretina lotu. Gero konparatu aurreko kristalinoarekin."
+      },
+      {
+        "to": 9,
+        "label": "Begiko muskuluak",
+        "why": "Bereizi irisaren muskulu leunak eta begi-globoa mugitzen duten muskulu ildaskatuak."
+      }
+    ]
+  }
+]

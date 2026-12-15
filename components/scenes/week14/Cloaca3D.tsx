@@ -1,5 +1,6 @@
 'use client';
 
+import { seg } from '@/lib/sim/anim';
 import { orbit, poseStage, type StageSpec } from './common';
 import { CC, CP0, cloacaModel, type CloacaOpts, type CloacaPose } from './cloaca-model';
 
@@ -9,7 +10,7 @@ import { CC, CP0, cloacaModel, type CloacaOpts, type CloacaPose } from './cloaca
  */
 
 const SH: [number, number] = [30, 0];
-const SIDE = (dist = 4.6, target: [number, number, number] = [0, 0.3, 0.05], yaw = -90, elev = 4) => orbit(yaw, elev, dist, target, SH);
+const SIDE = (dist = 4.6, target: [number, number, number] = [0, 0.3, 0.05], yaw = -90, elev = 0) => orbit(yaw, elev, dist, target, SH);
 
 export const KEY_C = [
   { color: CC.endo, text: 'endodermoa' },
@@ -47,7 +48,7 @@ const spec22: StageSpec<CloacaPose, CloacaOpts> = {
       cam: SIDE(4.6, [0, 0.15, 0.05]),
       glide: 0.05,
       dim: ['trenkada-uroerrektala', 'kloaka', 'kloaka-mintza'],
-      names: [{ id: 'trenkada-uroerrektala', sub: 'alantoidearen eta atzeko hestearen artetik → kloaka mintzeraino', from: 0.2 }],
+      names: [{ id: 'trenkada-uroerrektala', from: 0.2 }],
       note: 'Alantoidearen hurbileko atalaren eta atzeko hestearen artean mesodermozko trenkada uroerrektala; hazten da kloaka mintzeraino eta kloaka bitan banatzen du',
     },
     {
@@ -79,11 +80,12 @@ const spec22: StageSpec<CloacaPose, CloacaOpts> = {
     {
       to: { open: 1, bladder: 1 },
       run: [0.08, 0.7],
-      cam: SIDE(4.6, [0, 0.0, 0.05]),
+      cam: SIDE(4.9, [0, -0.07, 0.05]),
       glide: 0.05,
       dim: ['uzki-mintza', 'proktodeoa', 'perineoa', 'gernu-maskuria', 'uretra'],
       names: [
         { id: 'perineoa', sub: 'sinu urogenitalaren eta hodi anoerrektalaren artean', from: 0.2 },
+        { id: 'uzki-mintza', p: 'uzki-mintzaren-lekua', text: 'Uzki mintza zegoen lekua', small: true, from: 0.4 },
         { id: 'proktodeoa', text: 'Uzki zuloa', sub: '(uzki mintza desagertu da)', from: 0.45 },
         { id: 'gernu-maskuria', small: true, from: 0.6 },
         { id: 'uretra', small: true, from: 0.7 },
@@ -92,4 +94,10 @@ const spec22: StageSpec<CloacaPose, CloacaOpts> = {
     },
   ],
 };
-export const Cloaca3D = poseStage(spec22, (pose, opts) => cloacaModel(pose, opts));
+// Let the opening read against a stationary sinus, then remodel the
+// ventral side as its two labels arrive. Scrubbing uses the same pose.
+export const Cloaca3D = poseStage(spec22, (pose, opts) => cloacaModel({
+  ...pose,
+  open: seg(pose.open, 0, 0.54),
+  bladder: seg(pose.bladder, 0.54, 1),
+}, opts));

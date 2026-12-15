@@ -1,6 +1,6 @@
 'use client';
 
-import { Label, Note, Part, lerp, seg, type Pt, type SceneProps } from '@/components/kit';
+import { Label, Note, Part, lerp, seg, type Pt, useScene, type SceneProps } from '@/components/kit';
 import type { V3 } from '@/lib/three-d/math';
 import { Cells, Defs11 } from '@/components/scenes/week11/common';
 import { H0, HK, HeartArt, hp, type HeartState } from '@/components/scenes/week11/heart';
@@ -140,7 +140,7 @@ export function AtriaScene({ t }: SceneProps) {
     ghost: t < S8[1] ? { ...pose, truncusMid: 0 } : null,
     flow: vis(t, S8[3]) > 0.01 ? { phase: t * 26, show: vis(t, S8[3]), mixed: true } : null,
   };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     [0, orbit(0, 10, 10.4, [0, 0.2, 0], [40, 0])],
     [S8[1], orbit(10, 14, 9.6, [0, 0.35, -0.1], [40, 0])],
     [S8[2], orbit(-86, 8, 10.2, [0, 0.15, -0.1], [40, 0])],
@@ -253,7 +253,7 @@ export function SinusBack({ t }: SceneProps) {
     aortas: 0.35,
     flow: mixing > 0.01 || rerouting > 0.01 ? { phase: t * 26, show: mixing, mixed: true, vessels: rerouting } : null,
   };
-  const camera = cameraAt(t, [
+  const camera = cameraAt(useScene().studyInterval?.[1] ?? t, [
     // Stage 8 ends seen from behind (and says so): start there, then settle straight behind.
     [0, orbit(165, 20, 10.4, [0, 0, -0.3], [40, 0])],
     [0.03, orbit(180, 14, 10.2, [0, -0.1, -0.3], [40, 0])],

@@ -1,0 +1,33 @@
+/* Interface pass (2026-12-07): simulator — loading, controls and feedback. Loaded after flow-site.css. */
+
+/* 3D loading state (Stage3D.tsx Loading3D: g.stage3d-loading > circle track, path arc, text).
+   CSS wins over the SVG presentation attributes: warm arc on a faint warm track, soft glow, quiet text.
+   The group keeps its own delayed fade-in from globals.css:13384 (0.35s delay, so fast loads never flash). */
+.stage3d-loading circle {
+  stroke: color-mix(in srgb, var(--warm) 18%, transparent);
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--warm) 34%, transparent));
+}
+.stage3d-loading path {
+  stroke: var(--warm);
+}
+.stage3d-loading text {
+  fill: var(--text-2);
+}
+
+/* A slow breath on the words only (opacity; the arc already turns). */
+@media (prefers-reduced-motion: no-preference) {
+  .stage3d-loading text {
+    animation: flow-sim-loading-breathe 1.8s var(--ease-in-out) 0.6s infinite alternate;
+  }
+}
+@keyframes flow-sim-loading-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.58;
+  }
+}
+
+/* Picture tool column (.zoom-controls / .view-tools .icon-btn): nothing added on purpose. Hover
+   (globals.css:10605), press (finish.css:99) and keyboard focus (finish.css:69) already exist. */

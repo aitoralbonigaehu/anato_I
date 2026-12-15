@@ -30,6 +30,21 @@
 > descending colon "kanpokoa" (§5) vs "atzekoa" (summary); arnas p4 s2 calls the week-16 bronchi "arnas
 > bronkioloak" (they are terminal). `zilbor-hestea` is the existing structure `zilborrestea`. Still open: tablet
 > shots 768/1024 of 17–26; `inPreparation: true` still set on the week (home card says "Prestatzen"); week quiz empty.
+>
+> **2026-12-07: `albeoloak`, `irrigazioa` and `arnas-zuhaitza` rebuilt (pass over topics 1–14, stopped at 20:00).**
+> - `albeoloak` (`acinus-model.ts`, `spec26`): a tertiary bronchus with cartilage plates → terminal bronchioles →
+>   respiratory bronchioles → sacs → capillary net; one sac sliced open with type I and II cells, the surfactant film,
+>   the maturing wall, and the fluid filling then draining at birth. All opaque, no `dim`. Seen at 1440 and 768,
+>   119 fps. The capillary net is the cost: tubes without caps, branches computed once, about 80k triangles.
+>   Guard `tests/topic14-acinus.test.ts`. `NameSpec.until` (common.tsx): a name leaves before its step ends.
+> - `irrigazioa` (`spec23`): each artery beside its gut in solid colours; the superior rectal artery in lilac
+>   (`MC.rectalUp`) with two branches round the rectum, the other two rectal arteries in iliac red.
+> - `arnas-zuhaitza` (`tree-model.ts`, new; `spec25`; `lung-model.ts` is now only the `LC` colours): foregut with
+>   the bud from its ventral wall, two lung buds, 3 + 2 lobar bronchi each growing its lobe, segmental bronchi and
+>   four more generations inside lungs cut open from the front (opaque, no glass), larynx and C-shaped cartilages.
+>   Guard `tests/topic14-tree.test.ts`.
+> - `mesenterioa` (`gut3d.ts`): the cavity is an opaque half trough with its parietal lining instead of glass.
+> - **What was seen on a real screen and what is open: `docs/handover/pass-1-14.md`.**
 
 Source: `C:\Users\aitor\Downloads\14.GAIA_DIGESTIO APARATUA 1.ATALA (Zuzenduta).pdf` (12 pages, a Google Docs
 export). The owner's bar: this topic is the culmination of every topic so far: the strengths of each, none of

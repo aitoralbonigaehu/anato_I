@@ -1,0 +1,1408 @@
+[
+  {
+    "topic": 1,
+    "practice": 2,
+    "tip": "W36 eta A1/C1 galderetan egun bera da gakoa. Gero alderatu 003 eta 155 fitxak. Aste osoa galdetzean, kokatu aukera bakoitza denbora-lerroan.",
+    "patterns": [{"same":true,"name":"Blastozistoa 6. egunean","refs":["A1","C1"]}],
+    "root": "Blastozistoa",
+    "branches": [
+      {
+        "origin": "4.–5. eguna",
+        "link": "kanpoan galtzen du",
+        "result": "Mintz peluzidoa",
+        "refs": [
+          "A1",
+          "C1"
+        ]
+      },
+      {
+        "origin": "Barruko zelula multzoa",
+        "link": "diska eratuko du",
+        "result": "Enbrioblastoa",
+        "refs": []
+      },
+      {
+        "origin": "Kanpoko geruza",
+        "link": "endometrioarekin kontaktuan",
+        "result": "Trofoblastoa",
+        "refs": []
+      }
+    ],
+    "questions": [
+      {
+        "id": "A1",
+        "text": "Seigarren egunean, zer falta zaio blastozistoari?"
+      },
+      {
+        "id": "C1",
+        "text": "Seigarren egunean, zer falta zaio blastozistoari?"
+      }
+    ],
+    "test": "Bi ohikoetan enuntziatu bera ageri da. Egin denbora-lerro bat morulatik habiaratzera eta identifikatu zer desagertzen den tartean.",
+    "partial": "1. partziala 26–27 · Lehen astean gertatzen ez dena.",
+    "photos": "Marrazkian bilatu kanpoko geruza eta barruko zelula multzoa. Aldatu galdera egun bat aurrera edo atzera."
+  },
+  {
+    "topic": 2,
+    "practice": 5,
+    "tip": "W1 eta W27 galderetan enuntziatua ia bera da. Azken aukera lerro primitiboa edo notokorda da. Biak hirugarren astekoak direla jakinda, ez duzu letra buruz ikasi behar.",
+    "patterns": [{"same":true,"name":"Bigarren astean falta dena","refs":["A2","D10"]},{"same":true,"name":"Hasierako bitelo-zakua","refs":["#E6","#F5"]}],
+    "root": "Bi orriko diskoa",
+    "branches": [
+      {
+        "origin": "Epiblastoaren aldea",
+        "link": "goiko barrunbea",
+        "result": "Amnios-barrunbea",
+        "refs": [
+          "A2",
+          "D10"
+        ]
+      },
+      {
+        "origin": "Hipoblastoaren aldea",
+        "link": "beheko barrunbea",
+        "result": "Hasierako bitelo-zakua",
+        "refs": [
+          "#E6",
+          "#F5"
+        ]
+      },
+      {
+        "origin": "Notokorda",
+        "link": "noiz agertzen da?",
+        "result": "3. astean, ez bigarrenean",
+        "refs": [
+          "A2",
+          "D10"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A2",
+        "text": "Zein egitura ez da agertzen bigarren astean?"
+      },
+      {
+        "id": "D10",
+        "text": "Zein egitura ez da agertzen bigarren astean?"
+      }
+    ],
+    "test": "Bi ohikoetan muga kronologiko bera. Aukerak nahasten badituzte ere, bereizi astearen amaieran jada dauden barrunbeak eta geroagoko egiturak.",
+    "partial": "1. partziala 26–27 · Galdera bera, aukera multzo desberdinekin.",
+    "photos": "Bi deialdietan eskatu dute hasierako bitelo-zakua. Bereizi diskoaren beste aldeko amnios-barrunbetik."
+  },
+  {
+    "topic": 3,
+    "practice": 7,
+    "tip": "W25 galderak egitura baten falta planteatzen du. Lotu notokorda eta plakaren indukzioa. Gero itzuli jatorriari buruzko 011 eta 012 fitxetara.",
+    "patterns": [{"same":false,"name":"Geruza germinatiboak","refs":["B5","D17","D18","F1"]},{"same":false,"name":"Biloxken ingurunea","refs":["#D7","#D8","#F9"]}],
+    "root": "Gastrulazioa eta biloxkak",
+    "branches": [
+      {
+        "origin": "Epiblastoa",
+        "link": "hipoblastoa ordezkatzen du",
+        "result": "Behin betiko endodermoa",
+        "refs": [
+          "F1"
+        ]
+      },
+      {
+        "origin": "Epiblastoa",
+        "link": "tartean kokatzen da",
+        "result": "Enbrioi barruko mesodermoa",
+        "refs": [
+          "D17",
+          "D18"
+        ]
+      },
+      {
+        "origin": "Epiblastoa",
+        "link": "azalean gelditzen da",
+        "result": "Ektodermoa",
+        "refs": [
+          "B5"
+        ]
+      },
+      {
+        "origin": "Biloxka tertziarioa",
+        "link": "bere barruan",
+        "result": "Fetuaren hodiak. Amaren odola biloxken artean dago.",
+        "refs": [
+          "#F9"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A3",
+        "text": "Noiz hasten da enbrioi-aroa?"
+      },
+      {
+        "id": "B5",
+        "text": "Ektodermoaren ezaugarriak."
+      },
+      {
+        "id": "D17",
+        "text": "Mesodermoaren jatorria."
+      },
+      {
+        "id": "D18",
+        "text": "Zein egitura dator mesodermotik?"
+      },
+      {
+        "id": "F1",
+        "text": "Endodermoa noiz eta nondik sortzen da?"
+      }
+    ],
+    "test": "Geruza germinatiboetan galderaren norabidea aldatzen da, jatorritik eratorrira eta alderantziz.",
+    "partial": "—",
+    "photos": "Biloxkaren ebaki berean hiru helburu daude. Bereizi amaren odolaren gunea, kanpoko zorroa eta plaka."
+  },
+  {
+    "topic": 4,
+    "practice": 14,
+    "tip": "W30 galderan «gorputz-adarrak» eta «gorputz-adarren hasikinak» bereizi. 006 fitxan, berriz, egiaztatu somita bikoteen kopurua eskualdez eskualde.",
+    "patterns": [{"same":true,"name":"Tolespenaren kausa, zeharkakoa","refs":["C11","D6"]},{"same":true,"name":"Somita bikoteak","refs":["A5","D11"]},{"same":false,"name":"Tolespenaren planoa","refs":["A4","C11","D6"]}],
+    "root": "Diskotik gorputzera",
+    "branches": [
+      {
+        "origin": "Somiten hazkundea",
+        "link": "alboko ertzak elkartu",
+        "result": "Zeharkako tolespena",
+        "refs": [
+          "C11",
+          "D6"
+        ]
+      },
+      {
+        "origin": "Nerbio-sistemaren hazkundea",
+        "link": "luzetara",
+        "result": "Tolespen zefalokaudala",
+        "refs": [
+          "A4"
+        ]
+      },
+      {
+        "origin": "Somitak",
+        "link": "burutik isatsera",
+        "result": "4 okzipital, 8 lepoko, 12 toraxeko, 5 gerriko, 5 sakro eta 8–10 kokzigeo",
+        "refs": [
+          "A5",
+          "D11"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A4",
+        "text": "Zergatik gertatzen da tolespen zefalokaudala?"
+      },
+      {
+        "id": "A5",
+        "text": "Zenbat somita bikote daude eskualde bakoitzean?"
+      },
+      {
+        "id": "C11",
+        "text": "Zerk eragiten du zeharkako tolespena?"
+      },
+      {
+        "id": "D6",
+        "text": "Zerk eragiten du zeharkako tolespena?"
+      },
+      {
+        "id": "D11",
+        "text": "Somita bikoteen kopurua eta banaketa."
+      }
+    ],
+    "test": "Somiten banaketa bi ohikoetan. Hiru ohikoetan tolespena. Azken bietan plano bera ageri da. Lehenengoan ardatza aldatu zuten eta antzeko aukerak mantendu zituzten.",
+    "partial": "1. partziala 26–27 · Lehen hilabetearen amaierako egiturak.",
+    "photos": "Konparatu ebaki sagitala eta zeharkakoa. Kokatu bitelo-zakua eta hestea tolespenaren aurretik eta ondoren."
+  },
+  {
+    "topic": 5,
+    "practice": 18,
+    "tip": "W26, W33 eta W43 galderetan muga bera hiru ikuspegitatik lantzen da. Esan enbrioi-aroaren hasiera, amaiera eta ondoko aroa.",
+    "patterns": [{"same":false,"name":"Garapenaren unea","refs":["E4","F7"]}],
+    "root": "Kanpoko mugarriak",
+    "branches": [
+      {
+        "origin": "4. astearen amaiera",
+        "link": "lehenengo hasikinak",
+        "result": "Goiko gorputz-adarrak",
+        "refs": [
+          "E4"
+        ]
+      },
+      {
+        "origin": "2–3 egun geroago",
+        "link": "hurrengo hasikinak",
+        "result": "Beheko gorputz-adarrak",
+        "refs": [
+          "E4"
+        ]
+      },
+      {
+        "origin": "9. astearen hasiera",
+        "link": "hazkundea eta heltzea",
+        "result": "Fetu-aroa",
+        "refs": [
+          "F7"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "E4",
+        "text": "Noiz agertzen dira gorputz-adarren hasikinak?"
+      },
+      {
+        "id": "F7",
+        "text": "Noiz hasten da fetu-aroa?"
+      }
+    ],
+    "test": "Bi galderak kronologiakoak dira, baina mugarri desberdinak dituzte. Ikasi astea eta hura bereizteko kanpoko ezaugarria batera.",
+    "partial": "—",
+    "photos": "Alderatu ondoz ondoko bi enbrioi. Bilatu gorputz-adarrak, begia eta arkuak."
+  },
+  {
+    "topic": 6,
+    "practice": 26,
+    "tip": "021, 026 eta 027 fitxetan hilabetea aldatzen da. Marraztu karena-muga bi unetan eta alderatu zer geruza mehetzen diren.",
+    "patterns": [{"same":true,"name":"Mintz amniokorionikoa","refs":["B4","C13","E3"]},{"same":true,"name":"Haurdunaldiaren iraupena","refs":["B2","F2"]},{"same":true,"name":"Korion hostotsua","refs":["#D6","#F6"]}],
+    "root": "Korionaren bi aldeak",
+    "branches": [
+      {
+        "origin": "Korion leuna",
+        "link": "amniosarekin elkartzen da",
+        "result": "Mintz amniokorionikoa",
+        "refs": [
+          "B4",
+          "C13",
+          "E3"
+        ]
+      },
+      {
+        "origin": "Korion hostotsua",
+        "link": "biloxkak mantentzen ditu",
+        "result": "Karenaren fetu-atala",
+        "refs": [
+          "#D6",
+          "#F6"
+        ]
+      },
+      {
+        "origin": "Haurdunaldiaren iraupena",
+        "link": "nondik zenbatu?",
+        "result": "Ernalketatik 266 egun inguru. Azken hilekoaren hasieratik 280.",
+        "refs": [
+          "B2",
+          "F2"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A6",
+        "text": "Zein geruzak osatzen dute karena-muga bosgarren hilabetean?"
+      },
+      {
+        "id": "B2",
+        "text": "Zenbat egun irauten du haurdunaldiak?"
+      },
+      {
+        "id": "B3",
+        "text": "Zer falta da hasierako zilborrestearen eraztunean?"
+      },
+      {
+        "id": "B4",
+        "text": "Zein korionek osatzen du mintz amniokorionikoa?"
+      },
+      {
+        "id": "C13",
+        "text": "Zein korionek osatzen du mintz amniokorionikoa?"
+      },
+      {
+        "id": "D12",
+        "text": "Nola gertatzen da amaren eta fetuaren arteko trukea?"
+      },
+      {
+        "id": "E3",
+        "text": "Zein korionek osatzen du mintz amniokorionikoa?"
+      },
+      {
+        "id": "F2",
+        "text": "Zenbat egun irauten du haurdunaldiak eta nondik zenbatzen dira?"
+      }
+    ],
+    "test": "Sei deialdietan ageri da gaia. Mintz amniokorionikoa hirutan eta haurdunaldiaren iraupena bi ez-ohikoetan. Bereizi hasierako erreferentzia eta hilabetea.",
+    "partial": "1. partziala 26–27 · Iraupena, zilbor-eraztuna eta karena-mugaren geruzak.",
+    "photos": "Irudian korion hostotsua bi deialditan. Testean mintzaren osagaia bilatzen dute. Konparatu bi korion motak eta ondoko dezidua."
+  },
+  {
+    "topic": 7,
+    "practice": 28,
+    "tip": "W15 eta W44 elkarrekin egin. Lehenik adierazi zein barrunbe bereizten dituen septumak eta, ondoren, zer komunikazio geratzen den alboetan.",
+    "patterns": [],
+    "root": "Enbrioi barruko zeloma",
+    "branches": [
+      {
+        "origin": "Alboko mesodermoa",
+        "link": "bi orri bereizten dira",
+        "result": "Paretako orria eta erraietako orria",
+        "refs": [
+          "E2"
+        ]
+      },
+      {
+        "origin": "Bi orrien artean",
+        "link": "irekitzen den espazioa",
+        "result": "Zeloma. 3. gaiko ebakian ere ikus daiteke.",
+        "refs": [
+          "#D16"
+        ]
+      },
+      {
+        "origin": "Perikardio eta peritoneo arteko erretenak",
+        "link": "birikak haztean",
+        "result": "Pleura-barrunbeak",
+        "refs": []
+      }
+    ],
+    "questions": [
+      {
+        "id": "E2",
+        "text": "Non dago enbrioi barruko zeloma eta zer erlazio ditu?"
+      }
+    ],
+    "test": "Test bakarra dago jasota. Zelomaren kokapena eta septum transversumak mugatzen dituen barrunbeak lotuta ikasteak aukera aldakorrak lantzen ditu.",
+    "partial": "2. partzialak · Erreten perikardioperitoneala (22–23) eta septum transversuma (26–27).",
+    "photos": "3. gaiko zelomaren ebakia ere ikusi. Jarraitu hutsunea alboko mesodermoaren bi orrien artean."
+  },
+  {
+    "topic": 8,
+    "practice": 34,
+    "tip": "W81 eta W164 fitxa berean daude. W51ek hego txikia galdetzen du eta W6k gorputza. Seinalatu hirurak marrazki berean.",
+    "patterns": [{"same":true,"name":"Tenporalaren jatorria","refs":["A7","D7"]},{"same":true,"name":"Esfenoidearen hego handia","refs":["B9","F15"]},{"same":false,"name":"Esfenoidearen hegoak","refs":["B9","C14","F15"]},{"same":false,"name":"Garezurraren oinaldea","refs":["#E15","#F10"]}],
+    "root": "Garezurraren oinaldea",
+    "branches": [
+      {
+        "origin": "Hego tenporala",
+        "link": "hezurtzean",
+        "result": "Esfenoidearen hego handia",
+        "refs": [
+          "B9",
+          "F15"
+        ]
+      },
+      {
+        "origin": "Begizulo-hegoa",
+        "link": "hezurtzean",
+        "result": "Esfenoidearen hego txikia",
+        "refs": [
+          "C14",
+          "#F10"
+        ]
+      },
+      {
+        "origin": "Hipofisi-kartilagoak",
+        "link": "erdiko lerroan",
+        "result": "Esfenoidearen gorputza",
+        "refs": [
+          "#E15"
+        ]
+      },
+      {
+        "origin": "Kapsula periotikoa",
+        "link": "belarriaren inguruan",
+        "result": "Tenporalaren harkaitza eta apofisi mastoidea",
+        "refs": [
+          "A7",
+          "D7"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A7",
+        "text": "Nondik datoz tenporalaren zati petrosoa eta mastoideoa?"
+      },
+      {
+        "id": "B9",
+        "text": "Esfenoidearen hego handien sorrera eta hezurtzea."
+      },
+      {
+        "id": "C14",
+        "text": "Esfenoidearen hego txikiaren jatorria."
+      },
+      {
+        "id": "D7",
+        "text": "Apofisi mastoidearen eta zati petrosoaren jatorria."
+      },
+      {
+        "id": "E5",
+        "text": "Okzipitalaren ezkataren mesenkimaren jatorria."
+      },
+      {
+        "id": "F15",
+        "text": "Esfenoidearen hego handia nondik eratzen da?"
+      }
+    ],
+    "test": "Sei deialdietan garezurraren garapena. Esfenoidea hirutan, tenporala bitan eta okzipitala behin. Prestatu hezurra, zatia eta aitzindaria hirukoteka.",
+    "partial": "2. partzialak · Esfenoidearen gorputza (22–23) eta hego txikia (26–27).",
+    "photos": "Garezurraren oinaldean bi gezi aldatu dituzte. Konparatu hipofisi-kartilagoa, begizulo-hegoa eta hego tenporala."
+  },
+  {
+    "topic": 9,
+    "practice": 39,
+    "tip": "W178k mesodermotik ez datorren muskulua bilatzen du. Bereizi begi-niniko muskuluak eta begi-globoa mugitzen dutenak. Azken horiek 22. gaikoak ere badira.",
+    "patterns": [],
+    "root": "Miotoma",
+    "branches": [
+      {
+        "origin": "Atal epaxiala",
+        "link": "atzeko adarrak inerbatuta",
+        "result": "Bizkarreko muskulu sakonak",
+        "refs": []
+      },
+      {
+        "origin": "Atal hipaxiala",
+        "link": "aurreko adarrak inerbatuta",
+        "result": "Gorputz-paretako eta gorputz-adarretako muskuluak",
+        "refs": []
+      }
+    ],
+    "questions": [],
+    "test": "Ez dago gai honi bakarrik esleitutako testik. Muskuluen inerbazioa ere aztertzen da 17., 19. eta 22. gaietan. Hasi bereizketa horiek ulertzeko behar duzunetik.",
+    "partial": "—",
+    "photos": "Zeharkako ebakian jarraitu nerbioaren adarrak muskuluetara. Ikasi atal epaxiala eta hipaxiala elkarrekin."
+  },
+  {
+    "topic": 10,
+    "practice": 40,
+    "tip": "W79b eta B7 galderetan arteria-konoa da gakoa. 042 fitxak «atal bulbarraren erdiko atala» dio. Ez nahastu 047ko enbor arteriosoarekin.",
+    "patterns": [{"same":true,"name":"Enbor arteriosoa","refs":["E7","F17"]},{"same":true,"name":"Arteria-konoa","refs":["B7","D19"]},{"same":false,"name":"Hodiaren eratorriak","refs":["B7","C15","D19","E7","F17"]},{"same":false,"name":"Endokardio-hodia(k)","refs":["#D15","#E11"]}],
+    "root": "Bihotz-hodiaren atalak",
+    "branches": [
+      {
+        "origin": "Enbor arteriosoa",
+        "link": "trenkadatu ondoren",
+        "result": "Aortaren eta birika-enborraren hasierako zatiak",
+        "refs": [
+          "E7",
+          "F17"
+        ]
+      },
+      {
+        "origin": "Arteria-konoa",
+        "link": "bi irteera-bide",
+        "result": "Bi bentrikuluetako atal leunak",
+        "refs": [
+          "B7",
+          "D19"
+        ]
+      },
+      {
+        "origin": "Zain-sinua",
+        "link": "eskuineko eta ezkerreko adarrak",
+        "result": "Eskuineko aurikularen pareta leuna eta sinu koronarioa, hurrenez hurren",
+        "refs": [
+          "C15",
+          "#F13"
+        ]
+      },
+      {
+        "origin": "Bi endokardio-hodi",
+        "link": "zeharkako tolespenean",
+        "result": "Bihotz-hodi bakarra",
+        "refs": [
+          "#D15",
+          "#E11"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "B7",
+        "text": "Zer eratzen da arteria-konotik?"
+      },
+      {
+        "id": "C15",
+        "text": "Zer eratzen du zain-sinuak?"
+      },
+      {
+        "id": "D19",
+        "text": "Zer dator atal bulbarraren erdiko zatitik?"
+      },
+      {
+        "id": "E7",
+        "text": "Zer eratzen da enbor arteriosotik?"
+      },
+      {
+        "id": "F17",
+        "text": "Enbor arteriosoaren eratorriak."
+      }
+    ],
+    "test": "Bost deialditan bihotz-hodiaren atala eta haren eratorria lotu behar dira. 25–26ko bietan enborra. Konparatu konoa, enborra eta zain-sinua.",
+    "partial": "—",
+    "photos": "Bi ohikoetan endokardio-hodiak ageri dira, behin unitate gisa eta bestean binaka. Ikusi fusioaren aurrekoa eta ondorengoa."
+  },
+  {
+    "topic": 11,
+    "practice": 43,
+    "tip": "W120k ezkerreko zain-balbularen fusioa galdetzen du. F12k zulo obalaren itxiera. Idatzi zein bi egitura elkartzen diren kasu bakoitzean.",
+    "patterns": [{"same":false,"name":"Bihotz-trenkadak","refs":["#E7","#F14"]}],
+    "root": "Hiru trenkada",
+    "branches": [
+      {
+        "origin": "Septum primuma",
+        "link": "jaio ondoren lotzen zaio",
+        "result": "Septum secundumari. Zulo obala ixten da.",
+        "refs": [
+          "F12"
+        ]
+      },
+      {
+        "origin": "Bentrikulu arteko trenkada",
+        "link": "behetik gora",
+        "result": "Muskulu-zatia. Goialdean mintzezko zatia bereizi.",
+        "refs": [
+          "#E7"
+        ]
+      },
+      {
+        "origin": "Trenkada aortikopulmonarra",
+        "link": "irteerak bereizten ditu",
+        "result": "Aorta eta birika-enborra",
+        "refs": [
+          "#F14"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "F12",
+        "text": "Zer fusionatzen da aurikulen arteko komunikazioa ixtean?"
+      }
+    ],
+    "test": "Galdera bakarra berreskuratu da. Testak itxiera eskatzen du eta irudiek beste trenkada batzuk. Ikasi kokapena eta itxiera bakoitza bereizita.",
+    "partial": "—",
+    "photos": "Bereizi bentrikulu arteko zatia eta irteera-hodien trenkada. Ohikoaren bigarren kopiak mintzezko zatia aipatzen du. Irudidun kopiak muskularra dio."
+  },
+  {
+    "topic": 12,
+    "practice": 49,
+    "tip": "W47 eta W57 galderak elkarren ispilu dira. W87 eta W169 galderetan ibilbidetik inerbaziora pasatzen dira. Ikusi 17. gaiko 051 fitxa.",
+    "patterns": [{"same":false,"name":"Nerbio atzekariaren aldea","refs":["C2","D1"]},{"same":true,"name":"Iliakoa eta zilbor-arteria","refs":["D16","F6"]},{"same":false,"name":"Sabeleko arteriak","refs":["#D4","#E3"]},{"same":false,"name":"Aortaren adarrak","refs":["#D9","#F8"]}],
+    "root": "Aldea eta adarkadura",
+    "branches": [
+      {
+        "origin": "Eskuineko nerbio laringeo atzekaria",
+        "link": "azpitik pasatzen da",
+        "result": "Eskuineko subklabioa",
+        "refs": [
+          "D1"
+        ]
+      },
+      {
+        "origin": "Ezkerreko nerbio laringeo atzekaria",
+        "link": "makoaren azpian",
+        "result": "Hodi arteriosoaren ondoan. Jaio ondoren, lotailu arteriosoa.",
+        "refs": [
+          "C2"
+        ]
+      },
+      {
+        "origin": "Zilbor-arteria",
+        "link": "jaio ondoren",
+        "result": "Zati proximala irekita geratzen da. Distala zilbor-lotailu medial bihurtzen da.",
+        "refs": [
+          "D16",
+          "F6"
+        ]
+      },
+      {
+        "origin": "Aorta-zakua",
+        "link": "eskuineko adarra",
+        "result": "Enbor brakiozefalikoa",
+        "refs": [
+          "#F8"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "C2",
+        "text": "Zer inguratzen du ezkerreko nerbio laringeo atzekariak?"
+      },
+      {
+        "id": "D1",
+        "text": "Zer inguratzen du eskuineko nerbio laringeo atzekariak?"
+      },
+      {
+        "id": "D15",
+        "text": "Enbor brakiozefalikoaren jatorria (kopia zalantzazkoa)."
+      },
+      {
+        "id": "D16",
+        "text": "Iliakoaren eta zilbor-arteriaren arteko lotura."
+      },
+      {
+        "id": "F6",
+        "text": "Barneko iliakoaren eta zilbor-arteriaren arteko lotura."
+      }
+    ],
+    "test": "Bi ohikoetan alde bakarra aldatu dute nerbioaren galderan. Iliakoaren lotura bi deialditan. D15eko aukerek zainak aipatzen ditu eta ezin da erantzuna ziurtatu.",
+    "partial": "2. partziala 22–23, 4. galdera · Ezkerreko nerbioa, 2023ko ohikoan bezala.",
+    "photos": "Jarraitu enbor bakoitza lehen adarkaduraraino. Bereizi lepoan eta sabelean elkarren ondoan dauden adarrak."
+  },
+  {
+    "topic": 13,
+    "practice": 60,
+    "tip": "W116k beheko kabaren zatitik zainera eramaten zaitu. W143k kontrako norabidea eskatzen du. Egin biak segidan, aukerak irakurri aurretik.",
+    "patterns": [{"same":true,"name":"Eskuineko kardinal azpikoa","refs":["C3","E8"]},{"same":true,"name":"Jaiotzean gertatzen ez dena","refs":["B6","F8"]}],
+    "root": "Fetuaren zainak",
+    "branches": [
+      {
+        "origin": "Eskuineko kardinal azpiko zaina",
+        "link": "apunteetako banaketan",
+        "result": "Beheko kabaren giltzurrun-segmentua",
+        "refs": [
+          "C3",
+          "E8"
+        ]
+      },
+      {
+        "origin": "Hodi benosoa",
+        "link": "gibela neurri batean saihestuta",
+        "result": "Zilbor-zainetik beheko kabara. Gero, zain-lotailua.",
+        "refs": [
+          "C10"
+        ]
+      },
+      {
+        "origin": "Ezkerreko zilbor-zaina",
+        "link": "jaio ondoren",
+        "result": "Gibelaren lotailu biribila",
+        "refs": [
+          "B6",
+          "F8"
+        ]
+      },
+      {
+        "origin": "Zain bitelinoak",
+        "link": "duodenoaren inguruko sarea",
+        "result": "Porta zaina",
+        "refs": [
+          "#E2"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "B6",
+        "text": "Zer ez da gertatzen jaiotzean?"
+      },
+      {
+        "id": "B8",
+        "text": "Non irekitzen da azigos zaina?"
+      },
+      {
+        "id": "C3",
+        "text": "Eskuineko kardinal azpiko zainaren eratorria."
+      },
+      {
+        "id": "C10",
+        "text": "Hodi benosoaren ibilbidea."
+      },
+      {
+        "id": "E8",
+        "text": "Eskuineko kardinal azpiko zainaren eratorria."
+      },
+      {
+        "id": "E9",
+        "text": "Fetuaren zirkulazioa eta zilbor-hodiak."
+      },
+      {
+        "id": "F8",
+        "text": "Zer ez da gertatzen jaiotzean?"
+      },
+      {
+        "id": "F14",
+        "text": "Ezkerreko zain brakiozefalikoaren jatorria."
+      }
+    ],
+    "test": "Bi ohikoetan eskuineko kardinal azpikoa. Bi ez-ohikoetan jaiotzako aldaketa negatiboan. Bereizi hodia ixtea eta gero lotailua eratzea.",
+    "partial": "2. partzialak 22–23 eta 26–27 · Hodi benosoaren ibilbidea.",
+    "photos": "Gibeleko eskeman identifikatu porta zaina, hodi benosoa eta zilbor-zaina geziaren bi muturrei begiratuta."
+  },
+  {
+    "topic": 14,
+    "practice": 68,
+    "tip": "068 fitxan Wuolah-ko hamar aipamen daude. Konparatu 073rekin. «Kanpokoa» ordez «barrukoa» jartzeak erantzuna aldatzen du.",
+    "patterns": [{"same":false,"name":"Peritoneo barruan ala kanpoan","refs":["A11","B10","C5","D3","E12"]},{"same":true,"name":"Aurreko mesogastrioa","refs":["A12","C6"]},{"same":false,"name":"Mesogastrioaren aldea","refs":["A12","C6","D4"]},{"same":false,"name":"Heste-lakioa","refs":["B11","E10","F3"]},{"same":false,"name":"Area eta behazun-bideak","refs":["#D13","#E12"]},{"same":false,"name":"Urdailaren ingurua","refs":["#E13","#F7"]},{"same":true,"name":"Peritoneo barruko egitura","refs":["A11","D3","E12"]},{"same":true,"name":"Peritoneo kanpoko egitura","refs":["B10","C5"]}],
+    "root": "Peritoneoa eta heste-lakioa",
+    "branches": [
+      {
+        "origin": "Peritoneo barruan",
+        "link": "mesoa mantentzen dute",
+        "result": "Urdaila, jejunoa, ileona eta zeharkako kolona, besteak beste",
+        "refs": [
+          "A11",
+          "B10",
+          "C5",
+          "D3",
+          "E12"
+        ]
+      },
+      {
+        "origin": "Bigarren mailako atzeko kokapena",
+        "link": "atzeko paretari lotuta",
+        "result": "Kolon gorakorra eta beherakorra. Duodenoaren zatirik handiena ere bai.",
+        "refs": [
+          "A11",
+          "B10",
+          "C5",
+          "D3",
+          "E12"
+        ]
+      },
+      {
+        "origin": "Aurreko mesogastrioa",
+        "link": "gibelaren bi aldeetan",
+        "result": "Epiploi txikia eta lotailu faltziformea",
+        "refs": [
+          "A12",
+          "C6"
+        ]
+      },
+      {
+        "origin": "Atzeko mesogastrioa",
+        "link": "urdailaren eta barearen inguruan",
+        "result": "Epiploi handia, lotailu gastroesplenikoa eta esplenoerrenala",
+        "refs": [
+          "D4",
+          "#E13"
+        ]
+      },
+      {
+        "origin": "Heste-lakioa",
+        "link": "biraketa-ardatza",
+        "result": "Goiko arteria mesenterikoa",
+        "refs": [
+          "B11"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A11",
+        "text": "Zein da peritoneo barruko egitura?"
+      },
+      {
+        "id": "A12",
+        "text": "Mesogastrio bentralaren eratorriak."
+      },
+      {
+        "id": "B10",
+        "text": "Zein da peritoneo kanpoko egitura?"
+      },
+      {
+        "id": "B11",
+        "text": "Zein egituraren inguruan biratzen da heste-lakioa?"
+      },
+      {
+        "id": "C5",
+        "text": "Zein da peritoneo kanpoko egitura?"
+      },
+      {
+        "id": "C6",
+        "text": "Aurreko mesogastrioaren eratorriak."
+      },
+      {
+        "id": "C12",
+        "text": "Lotu heste-zatia eta haren eratorriak. Zein da okerra?"
+      },
+      {
+        "id": "D3",
+        "text": "Zein da peritoneo barruko egitura?"
+      },
+      {
+        "id": "D4",
+        "text": "Mesogastrio dortsalaren eratorriak."
+      },
+      {
+        "id": "E10",
+        "text": "Heste-lakioaren adar kaudalaren eratorriak."
+      },
+      {
+        "id": "E11",
+        "text": "Zerekin fusionatzen da epiploi handiaren atzeko aldea?"
+      },
+      {
+        "id": "E12",
+        "text": "Zein da peritoneo barruko egitura?"
+      },
+      {
+        "id": "F3",
+        "text": "Heste-lakioaren itzuleran zein da azken atala?"
+      },
+      {
+        "id": "F4",
+        "text": "Zer dago poltsa omentalaren ezkerreko horman?"
+      }
+    ],
+    "test": "Lau ohikoetan peritoneo barrukoa edo kanpokoa hautatu behar da. Sei deialdietatik bostetan ageri da bereizketa hori. Mesogastrioan aldea aldatzen da. Heste-lakioan ardatza, adarra edo itzulera galdetzen dute.",
+    "partial": "2. partzialak 22–23 eta 26–27 · Mesogastrio dortsala eta peritoneo kanpoko egiturak.",
+    "photos": "Bereizi poltsa, lotailua eta ondoko organoa. Belortzioan jarraitu koledokoa eta arearen bi hasikinak."
+  },
+  {
+    "topic": 15,
+    "practice": 82,
+    "tip": "W58, W122 eta W148 galderetan aukerak sailkatu. Nefrona eta blastema alde batean, ureter-kimua eta sistema biltzailea bestean.",
+    "patterns": [{"same":false,"name":"Nefrona eta jatorria","refs":["C9","E13","F11"]},{"same":false,"name":"Giltzurruna eta irteera","refs":["#D2","#F3"]}],
+    "root": "Metanefrosa",
+    "branches": [
+      {
+        "origin": "Blastema metanefrikoa",
+        "link": "iraizketa",
+        "result": "Nefronak",
+        "refs": [
+          "C9",
+          "E13",
+          "F11"
+        ]
+      },
+      {
+        "origin": "Ureter-kimua",
+        "link": "bilketa",
+        "result": "Ureterra, pelbisa, kalizak eta hodi biltzaileak",
+        "refs": [
+          "#F3"
+        ]
+      },
+      {
+        "origin": "Hodi mesonefrikoa",
+        "link": "mutur kaudaletik hazten da",
+        "result": "Ureter-kimua",
+        "refs": [
+          "#D3"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A17",
+        "text": "Gernu-maskuriaren jatorria eta loturak."
+      },
+      {
+        "id": "C9",
+        "text": "Sistema iraizlearen jatorria eta nefronak."
+      },
+      {
+        "id": "E13",
+        "text": "Gernu-sistemari buruzko baieztapen zuzena."
+      },
+      {
+        "id": "F11",
+        "text": "Gernu-sistema eta metanefrosaren atal iraizlea."
+      }
+    ],
+    "test": "Hiru deialditan sistema iraizlearen jatorria. 25–26ko bi azterketetan aukera komunak daude. Bereizi nefrona eta sistema biltzailea.",
+    "partial": "3. partziala 26–27 · Blastema metanefrikoaren eratorriak.",
+    "photos": "Jarraitu ureterra giltzurrunetik behera. Bilatu hodi mesonefrikoa plano berean eta bereizi bi bideak."
+  },
+  {
+    "topic": 16,
+    "practice": 89,
+    "tip": "089 fitxako sei W aipamenek galdera bera indartzen dute. Jarraitu 090 eta 094 fitxekin, hodi paramesonefrikoa galdetzen denean zer aldatzen den ikusteko.",
+    "patterns": [{"same":true,"name":"Wolffen hodia","refs":["B16","C4","D2"]},{"same":false,"name":"Bi hodi genitalak","refs":["B16","C4","D2","E14","F18"]},{"same":false,"name":"Hodi genitalak","refs":["#E14","#F12"]}],
+    "root": "Hodi genitalak",
+    "branches": [
+      {
+        "origin": "Wolffen hodia",
+        "link": "gizonezkoan mantentzen da",
+        "result": "Epididimoaren hodia, hodi deferentea, semen-xixkua eta eiakulazio-hodia",
+        "refs": [
+          "B16",
+          "C4",
+          "D2",
+          "F18",
+          "#E14"
+        ]
+      },
+      {
+        "origin": "Müllerren hodia",
+        "link": "fusionatu gabeko zatia",
+        "result": "Utero-hodia",
+        "refs": [
+          "F18",
+          "#F12"
+        ]
+      },
+      {
+        "origin": "Müllerren bi hodiak",
+        "link": "erdialdean elkartuta",
+        "result": "Uteroa eta haren lepoa",
+        "refs": [
+          "F18"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A16",
+        "text": "Goragune genitalen eratorriak."
+      },
+      {
+        "id": "B16",
+        "text": "Wolffen hodiaren eratorriak."
+      },
+      {
+        "id": "B17",
+        "text": "Sexu-kordoiak eta kanpoko genitalak."
+      },
+      {
+        "id": "C4",
+        "text": "Wolffen hodiaren eratorriak."
+      },
+      {
+        "id": "D2",
+        "text": "Wolffen hodiaren eratorriak."
+      },
+      {
+        "id": "E14",
+        "text": "Barrabil-kordoiak eta hodi genitalen garapena."
+      },
+      {
+        "id": "F18",
+        "text": "Hodi paramesonefrikoaren eta mesonefrikoaren eratorriak."
+      }
+    ],
+    "test": "Sei deialdietan ageri da sistema genitala. Wolffen hodiaren galdera hirutan. Azken ez-ohikoan bi hodiak gurutzatzen dira aukera berean.",
+    "partial": "3. partziala 26–27 · Hodi paramesonefrikoaren eratorriak.",
+    "photos": "Hodi deferentea eta utero-hodia bi ereduetan kokatu. Jarraitu hodi bakoitzaren jarraitutasuna."
+  },
+  {
+    "topic": 17,
+    "practice": 106,
+    "tip": "W74 eta W138 galderetan III. arkuaren nerbioa eskatzen dute. E15 eta F10 galderetan, II.arena. Gehitu arku bakoitzaren muskulu bat.",
+    "patterns": [{"same":true,"name":"II. arkuaren nerbioa","refs":["E15","F10"]},{"same":false,"name":"Arkua eta eratorria","refs":["A13","C18","D8"]},{"same":false,"name":"Poltsaren zenbakia","refs":["B13","F9"]}],
+    "root": "Faringe-aparatua",
+    "branches": [
+      {
+        "origin": "II. arkua",
+        "link": "inerbazioa",
+        "result": "VII. nerbioa, faziala",
+        "refs": [
+          "E15",
+          "F10"
+        ]
+      },
+      {
+        "origin": "II. poltsa",
+        "link": "epitelioa",
+        "result": "Amigdala palatinoa",
+        "refs": [
+          "F9"
+        ]
+      },
+      {
+        "origin": "I. poltsa",
+        "link": "urrutiko zatia",
+        "result": "Tinpano-barrunbea",
+        "refs": [
+          "B13"
+        ]
+      },
+      {
+        "origin": "I. eta II. arkuak",
+        "link": "erdiko belarrian",
+        "result": "I. arkutik mailua eta ingudea. II. arkutik estribua.",
+        "refs": [
+          "C18",
+          "D8"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A13",
+        "text": "Faringe-arkuen eta poltsen arteko erlazio zuzena."
+      },
+      {
+        "id": "B13",
+        "text": "Lehen faringe-poltsaren urrutiko atala."
+      },
+      {
+        "id": "B15",
+        "text": "Nerbio laringeo atzekariaren inerbazioa."
+      },
+      {
+        "id": "C18",
+        "text": "Arkua, poltsa eta eratorria. Zein da okerra?"
+      },
+      {
+        "id": "D8",
+        "text": "Arkua, poltsa eta eratorria. Zein da okerra?"
+      },
+      {
+        "id": "E15",
+        "text": "Zein da bigarren faringe-arkuaren nerbioa?"
+      },
+      {
+        "id": "F9",
+        "text": "Bigarren faringe-poltsaren eratorria."
+      },
+      {
+        "id": "F10",
+        "text": "Zein nerbiok inerbatzen du bigarren arkua?"
+      }
+    ],
+    "test": "Sei deialdietan arkuak edo poltsak. C18 eta D8 galderetan aukera bera errepikatzen da hezurtxoekin. E15 eta F10 galderetan bigarren arkuko nerbio bera eskatzen da.",
+    "partial": "3. partziala 26–27 · Hirugarren arkuaren nerbioa. Aldatu zenbakia eta errepikatu ariketa.",
+    "photos": "Luzapen maxilarra aurpegiko irudian eta arkuaren eskeman ikusi. Nerbioetarako, ikusi 19. gaiko belortzioak."
+  },
+  {
+    "topic": 18,
+    "practice": 117,
+    "tip": "117 fitxan bost W aipamen daude. Lotu ezpainaren erdialdea 114ko hasierako aho-sabaiarekin. Biak maxilar arteko segmentuarekin erlazionatu.",
+    "patterns": [{"same":false,"name":"Mihi-gorputzeko zentzumena","refs":["A14","B14"]},{"same":false,"name":"Ezpainaren erdialdea","refs":["E16","F16"]},{"same":false,"name":"Aho-sabaia","refs":["#E9","#F11"]}],
+    "root": "Aurpegia eta mihia",
+    "branches": [
+      {
+        "origin": "Mihi-gorputza",
+        "link": "ukimena eta mina",
+        "result": "V3, mihi-nerbioaren bidez",
+        "refs": [
+          "A14"
+        ]
+      },
+      {
+        "origin": "Mihi-gorputza",
+        "link": "dastamena",
+        "result": "VII, tinpano-kordaren bidez",
+        "refs": [
+          "B14"
+        ]
+      },
+      {
+        "origin": "Sudur-luzapen medialak",
+        "link": "maxilar arteko segmentua",
+        "result": "Goiko ezpainaren erdialdea eta hasierako aho-sabaia",
+        "refs": [
+          "E16",
+          "F16",
+          "#F11"
+        ]
+      },
+      {
+        "origin": "Luzapen maxilarrak",
+        "link": "aho-sabaiko gandorrak",
+        "result": "Bigarren mailako aho-sabaia",
+        "refs": [
+          "#E9"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A14",
+        "text": "Mihi-gorputzaren sentsibilitate orokorra."
+      },
+      {
+        "id": "B12",
+        "text": "Goiko maxilarraren mesenkimaren jatorria."
+      },
+      {
+        "id": "B14",
+        "text": "Mihi-gorputzaren dastamenaren inerbazioa."
+      },
+      {
+        "id": "E16",
+        "text": "Ezpainaren erdialdea, mihia eta poltsak. Zein erlazio da okerra?"
+      },
+      {
+        "id": "F16",
+        "text": "Goiko ezpainaren erdiko zatiaren jatorria."
+      }
+    ],
+    "test": "Mihiaren eremua bera da 2021ean, baina zentzumen mota aldatzen da. 25–26an ezpainaren erdialdea lehenik aukera gisa eta gero zuzenean ageri da.",
+    "partial": "3. partziala 26–27 · Hasierako aho-sabaiaren jatorria.",
+    "photos": "Ahosabaiaren aurreko zatia eta alboko gandorrak bi gezi posible dira. Kokatu bien arteko muga."
+  },
+  {
+    "topic": 19,
+    "practice": 122,
+    "tip": "122 eta 126 fitxetan neurona mota aldatzen da. Lotu motorra oinalde-plakarekin eta sentsitiboa hego-plakarekin. Ondoren konparatu 125 eta 127ko zutabeak.",
+    "patterns": [{"same":false,"name":"Gandor neurala eta ezezkoa","refs":["B1","C8","E1"]},{"same":false,"name":"Plaka motorra","refs":["D13","F13"]},{"same":false,"name":"Nerbio kranialak","refs":["#E10","#F15"]}],
+    "root": "Hodi neurala eta gandorra",
+    "branches": [
+      {
+        "origin": "Gandor neurala",
+        "link": "migratu ondoren",
+        "result": "Melanozitoak, Schwannen zelulak eta bizkarrezur-gongoiletako neuronak, besteak beste",
+        "refs": [
+          "B1",
+          "C8",
+          "E1"
+        ]
+      },
+      {
+        "origin": "Oinalde-plaka",
+        "link": "bentralean",
+        "result": "Neurona motorrak",
+        "refs": [
+          "D13",
+          "F13"
+        ]
+      },
+      {
+        "origin": "Hego-plaka",
+        "link": "dortsalean",
+        "result": "Informazio sentsitiboa jasotzen duen eremua",
+        "refs": []
+      },
+      {
+        "origin": "Mantoa eta geruza marginala",
+        "link": "bizkarrezur-muinean",
+        "result": "Substantzia grisa eta zuria, hurrenez hurren",
+        "refs": [
+          "E17"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "B1",
+        "text": "Gandor neuralaren eratorriak."
+      },
+      {
+        "id": "B18",
+        "text": "Zutabe eferente somatikoaren funtzioa."
+      },
+      {
+        "id": "B20",
+        "text": "Sistema autonomoari buruzko baieztapen zuzena."
+      },
+      {
+        "id": "C8",
+        "text": "Gandor neuralaren eratorriak."
+      },
+      {
+        "id": "C17",
+        "text": "Nerbio bagoaren osagai parasinpatikoa."
+      },
+      {
+        "id": "D5",
+        "text": "Errai-eferente orokorraren inerbazioa."
+      },
+      {
+        "id": "D13",
+        "text": "Non daude neurona motorrak?"
+      },
+      {
+        "id": "E1",
+        "text": "Zein EZ da gandor neuralaren eratorria?"
+      },
+      {
+        "id": "E17",
+        "text": "Mantoa, geruza marginala, adarrak eta sustraiak."
+      },
+      {
+        "id": "F13",
+        "text": "Oinalde-plakaren funtzioa (kopia laburra)."
+      }
+    ],
+    "test": "Gandor neurala hirutan, azken aldian ezezkoan. Bi deialditan plaka motorra, behin kokapen gisa eta bestean baieztapen gisa. Zutabeen izenetan bereizi somatikoa eta erraietakoa.",
+    "partial": "1. partziala 2020 eta 26–27ko partzialak · Gandor neuralaren eratorriak. 3. partzialean geruza marginala ere bai.",
+    "photos": "Jarraitu VII. eta X. nerbioen bidea. 23–24ko «Espinala» aipamena laburregia da kokapen bakarra baieztatzeko."
+  },
+  {
+    "topic": 20,
+    "practice": 136,
+    "tip": "W59, W123 eta W147 galderetan garuntxoaren jatorria bilatzen da. 137 fitxak okerreko bikotea antzematea eskatzen du. Saiatu bi norabideetan.",
+    "patterns": [{"same":false,"name":"Xixkuak eta eratorriak","refs":["A18","A19","B19","C7","D9","E18","F5"]},{"same":false,"name":"Hipofisia","refs":["A18","E18","F5"]},{"same":false,"name":"Entzefaloaren eskualdeak","refs":["#D12","#E1","#E8","#F1"]}],
+    "root": "Entzefalo-xixkuak",
+    "branches": [
+      {
+        "origin": "Prosentzefaloa",
+        "link": "dientzefaloaren bidez",
+        "result": "Talamoa",
+        "refs": [
+          "D9",
+          "E18",
+          "#E1"
+        ]
+      },
+      {
+        "origin": "Erronbentzefaloa",
+        "link": "metentzefaloaren bidez",
+        "result": "Garuntxoa eta zubia",
+        "refs": [
+          "C7",
+          "D9",
+          "#E8"
+        ]
+      },
+      {
+        "origin": "Erronbentzefaloa",
+        "link": "mielentzefaloaren bidez",
+        "result": "Erraboila",
+        "refs": [
+          "E18"
+        ]
+      },
+      {
+        "origin": "Rathkeren poltsa",
+        "link": "ahoko ektodermotik",
+        "result": "Adenohipofisia. Neurohipofisia dientzefalotik dator.",
+        "refs": [
+          "A18",
+          "F5"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A18",
+        "text": "Hipofisia, dientzefaloa eta plexuak (osatugabea)."
+      },
+      {
+        "id": "A19",
+        "text": "Erronbentzefaloa eta IV. bentrikulua (aukera bakarra jasota)."
+      },
+      {
+        "id": "B19",
+        "text": "Entzefaloaren garapenari buruzko baieztapen okerra."
+      },
+      {
+        "id": "C7",
+        "text": "Nondik eratzen da garuntxoa?"
+      },
+      {
+        "id": "D9",
+        "text": "Talamoa eta garuntxoa. Zein erlazio da okerra?"
+      },
+      {
+        "id": "E18",
+        "text": "Erraboila, talamoa eta hipofisia. Zein da zuzena?"
+      },
+      {
+        "id": "F5",
+        "text": "Rathkeren poltsa eta entzefaloaren eratorriak."
+      }
+    ],
+    "test": "Sei deialdietan garunaren jatorriari edo antolaketari buruzko zerbait. Errepikatuena besikula eta eratorria parekatzea da. Konparatu garuntxoa, talamoa eta erraboila.",
+    "partial": "—",
+    "photos": "Hiru deialdietan garunaren eskualdeak. Ikasi besikulen segida eta ondoren barneko egiturak, bereziki talamoa."
+  },
+  {
+    "topic": 21,
+    "practice": 143,
+    "tip": "W69, W133 eta W150 galderetan koklea-hodia da ardatza. 146k jatorria galdetzen du eta 144k Cortiren organoaren kokapena aipatzen du.",
+    "patterns": [{"same":false,"name":"Koklea eta Cortiren organoa","refs":["C16","D14","E20"]}],
+    "root": "Belarriaren jatorriak",
+    "branches": [
+      {
+        "origin": "Otozistoa",
+        "link": "atal bentraletik",
+        "result": "Koklea-hodia. Barruan Cortiren organoa dago.",
+        "refs": [
+          "C16",
+          "D14",
+          "E20"
+        ]
+      },
+      {
+        "origin": "Lehen arraila eta lehen poltsa",
+        "link": "tarteko mesenkimarekin",
+        "result": "Tinpano-mintzaren hiru geruzak",
+        "refs": [
+          "A15"
+        ]
+      },
+      {
+        "origin": "Lehen poltsa",
+        "link": "erdiko belarrian",
+        "result": "Tinpano-barrunbea",
+        "refs": [
+          "B13"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "A15",
+        "text": "Tinpano-mintzaren jatorria."
+      },
+      {
+        "id": "C16",
+        "text": "Koklea-hodiaren ezaugarriak."
+      },
+      {
+        "id": "D14",
+        "text": "Cortiren organoa eta begiko bi aukera dituen galdera mistoa."
+      },
+      {
+        "id": "E20",
+        "text": "Koklearen jatorria."
+      }
+    ],
+    "test": "Lau ohikoetan belarriarekin lotutako galdera, horietako bat begiarekin nahasia. Azken hiruretan koklea edo haren edukia ageri da. D14 behin bakarrik zenbatu da.",
+    "partial": "—",
+    "photos": "Hiru irudi-zerrendetan belarriko aipamenik ez dugu aurkitu. Koklea-hodiaren jatorria eta ebakia landu, testean behin eta berriro ageri direlako."
+  },
+  {
+    "topic": 22,
+    "practice": 147,
+    "tip": "W14 galderan ektodermotik abiatu eta E19an kristalinotik. Ondoren egin 148 eta 149 fitxak, geruza eta egitura ez nahasteko.",
+    "patterns": [{"same":false,"name":"Ikusmen-kopa eta ingurua","refs":["#E5","#F4"]}],
+    "root": "Begia eta haren ingurua",
+    "branches": [
+      {
+        "origin": "Gainazaleko ektodermoa",
+        "link": "kristalino-plakoda",
+        "result": "Kristalino-xixkua eta gero kristalinoa",
+        "refs": [
+          "E19",
+          "#F4"
+        ]
+      },
+      {
+        "origin": "Ikusmen-kopa",
+        "link": "bi geruzatan",
+        "result": "Kanpoan pigmentu-epitelioa. Barruan erretina neurala.",
+        "refs": []
+      },
+      {
+        "origin": "Ildo koroidea",
+        "link": "bertatik igarotzen da",
+        "result": "Arteria hialoidea",
+        "refs": [
+          "#E5"
+        ]
+      },
+      {
+        "origin": "Begi-globoaren mugimendua",
+        "link": "muskulu bakoitzaren nerbioa",
+        "result": "IV goiko zeiharra, VI alboko zuzena eta III gainerakoak",
+        "refs": [
+          "E6"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "E6",
+        "text": "Zein nerbiok ez du parte hartzen begi inguruko muskulu ildaskatuen inerbazioan?"
+      },
+      {
+        "id": "E19",
+        "text": "Kristalinoaren jatorria."
+      }
+    ],
+    "test": "Bi galderak deialdi berekoak dira. 23–24ko galdera mistoak fotohartzaileak eta arteria hialoidea ere aipatzen ditu, 21. gaian zenbatuta.",
+    "partial": "3. partziala 26–27 · Begiko muskuluak inerbatzen ez dituen nerbioa.",
+    "photos": "Bi deialdietan ikusmen-koparen eskema erabilgarria da. Bilatu kristalino-xixkua, ildo koroidea eta pedikulua batera."
+  }
+]

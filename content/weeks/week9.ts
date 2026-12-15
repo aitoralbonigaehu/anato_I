@@ -7,6 +7,7 @@ import { HeadEmbryo, OrbitScene } from '@/components/scenes/week9/Head';
 import { AdultHead } from '@/components/scenes/week9/Adult';
 import { CranialWiring, HeadTable, OccipitalHead } from '@/components/scenes/week9/Occipital';
 import { ConnectivePatterns, LimbMuscles, LimbTurn } from '@/components/scenes/week9/Connective';
+import { SomiteWalls3D } from '@/components/scenes/week9/SomiteWalls3D';
 import { SomiteWalls } from '@/components/scenes/week9/Walls';
 import { DomainSection, DomainTable } from '@/components/scenes/week9/Domains';
 import { Domains3D } from '@/components/scenes/week9/Domains3D';
@@ -497,7 +498,7 @@ export const week9: WeekDef = {
         {
           at: 0.2,
           exam: '2.–5. somita okzipitalak → mihiaren muskulu guztiak (ildaskatuak); XII. nerbioa (hipoglosoa), motorea soilik.',
-          notes: ['w9/2.1.2/p6/s1', 'w9/2.1.2/p6/s2'],
+          notes: ['w9/2.1.2/p6/s1', 'w9/2.1.2/p6/s2', 'w9/2.1.2/p7/s1'],
           idea: '2.–5. somita okzipitalak → mihiaren muskulu guztiak (ildaskatuak) · XII. hipoglosoa, motorea soilik.',
           text: 'Azken somita okzipitaletako (2.–5.) mesodermotik mihiaren muskulu guztiak sortzen dira, denak ildaskatuak: zelulak faringearen atzetik behera eta aurrera migratzen dute mihiraino. 12. bikote kranialak, nerbio hipoglosoak, inerbatzen ditu, eta zuntz motoreak bakarrik ditu.',
           focus: ['mihiaren-muskuluak', 'nerbio-hipoglosoa'],
@@ -586,7 +587,12 @@ export const week9: WeekDef = {
             q: 'Zein baieztapen da zuzena?',
             options: ['Trigeminoak zuntz mota anitz ditu; hipoglosoak motoreak soilik', 'Nerbio kranial bakoitzak zuntz mota bakarra du', 'Hipoglosoak aurpegiko sentsibilitatea jasotzen du', '12 bikote kranialek zuntz motoreak dituzte'],
             answer: 0,
-            why: ['Hori da.', 'Ez: taulak ez du hori esan nahi; asko mistoak dira.', 'Ez: hori trigeminoaren zuntz sentsorialena da.', 'Ez: I eta II sentsorialak dira, adibidez.'],
+            why: [
+              'Trigeminoak aurpegiko sentikortasuna ere jasotzen du. Hipoglosoak mihiko muskuluak mugitzen ditu.',
+              'Trigeminoak, adibidez, zuntz sentsorialak eta motoreak ditu.',
+              'Aurpegiko sentikortasuna trigeminoak jasotzen du. Hipoglosoa motorea da.',
+              'I. eta II. nerbioek usaimenaren eta ikusmenaren seinaleak daramatzate. Biak sentsorialak dira.',
+            ],
           },
         },
       ],
@@ -799,12 +805,20 @@ export const week9: WeekDef = {
       id: 'somitaren-paretak',
       day: '4.–5. asteak',
       dayRange: [22, 35],
-      title: 'Somitaren paretak: birpasoa',
+      title: 'Somitaren paretak eta zelulen migrazioa',
       subtitle: 'Bizkarreko, paretetako eta gorputz-adarretako muskuluak: pareta bakoitzetik zer sortzen den',
-      intro: '4. gaiko somita bera, irudi berean: orain haren hiru paretak izendatuta, eta muga berdea gurutzatzen duten zelulak (saihets kartilagoa eta paretetako muskuluak).',
+      intro: 'Kokatu 4. gaian ikusitako somitaren hiru paretak. Jarraitu muga berdea zeharkatzen duten zelulei eta alderatu haien jatorria eta helmuga.',
       duration: 70,
       source: src('2.2. Bizkarreko, gorputz paretetako eta gorputz adarretako muskuluen jatorria'),
       views: [
+        {
+          id: '3d',
+          label: 'Zelulen bideak 3Dn',
+          plane: 'zeharkakoa',
+          description: 'Biratu somita eta jarraitu zelulei. Ikusi zein geratzen diren miotoman eta zeinek zeharkatzen duten muga berdea.',
+          scene: SomiteWalls3D,
+          travel: false,
+        },
         {
           id: 'somita',
           label: 'Somita gertutik',
@@ -823,7 +837,7 @@ export const week9: WeekDef = {
           idea: 'Birpasoa: bizkarreko, paretetako eta gorputz-adarretako muskulu guztiak somiten mesodermotik; hasieran somita guztiak berdinak.',
           text: 'Enbriologia orokorreko birpasoa. Hasieran muskulu horiek guztiak somitetako mesodermotik sortzen dira. Hasieran somita guztiak berdinak dira (zelula mesodermiko paraxialak), baina somitaren eskualde desberdinetako zelulek desberdintzean zelula mota desberdinak sortzen dituzte.',
           focus: ['somitak'],
-          view: 'somita',
+          view: '3d',
         },
         {
           at: 0.1,
@@ -863,9 +877,9 @@ export const week9: WeekDef = {
         {
           at: 0.52,
           exam: 'Atzeko pareta: erdikoak dermatoma; ertzetakoak muskulu zelulen aintzindariak.',
-          notes: ['w9/2.2/p9/s1', 'w9/2.2/p9/s3', 'w9/2.2/p9/s4'],
-          idea: 'Atzeko paretaren erdiko zelulak → dermatoma; ertzetakoak → zelula muskularren aintzindariak.',
-          text: 'Atzeko paretako zelulak: erdikoek, desberdintze-prozesu baten bidez, dermatoma osatzen dute. Atzeko paretaren ertzetan dauden zelulak, berriz, zelula muskularren aintzindariak dira, eta bi prozesu egiten dituzte.',
+          notes: ['w9/2.2/p9/s1-s4'],
+          idea: 'Atzeko pareta → dermomiotoma → dermatoma eta muskulu-zelulen aitzindariak.',
+          text: 'Somitaren alde dortsalean dermomiotoma eratzen da. Hortik dermatoma eta muskulu-zelulen aitzindariak bereizten dira. Aitzindari horiek atzeko paretaren ertzetan daude eta bi bide hartzen dituzte.',
           focus: ['dermatoma', 'muskulu-zelula-atze-erdialdekoak', 'aurre-alboko-muskulu-zelulak'],
         },
         {
@@ -879,15 +893,20 @@ export const week9: WeekDef = {
         {
           at: 0.76,
           exam: 'Aurre-alboko zelulak alboko mugaz haratago, paretako orrira → gorputz paretako eta gorputz-adarretako muskuluak.',
-          notes: ['w9/2.2/p9/s6'],
+          notes: ['w9/2.2/p9/s6', 'w9/2.2.1/p44/s1'],
           idea: '2) Aurre-alboko zelula batzuk albora: muga gurutzatu → paretako orria → gorputz paretako eta gorputz-adarretako muskuluak.',
-          text: 'Bestetik, somitaren aurre-alboko zelula batzuek albora migratzen dute, somitaren alboko muga gurutzatu eta alboko mesodermoaren paretako orrira heltzen dira, gorputz paretako muskulu ildaskatuak eta gorputz-adarretako muskulu ildaskatuak sortzeko.',
+          text: 'Bestetik, somitaren aurre-alboko zelula batzuek albora migratzen dute, somitaren alboko muga gurutzatu eta alboko mesodermoaren paretako orrira heltzen dira, gorputz-paretako eta gorputz-adarretako muskulu ildaskatu gehienak sortzeko.',
           focus: ['aurre-alboko-muskulu-zelulak', 'paretako-orria'],
           ask: {
-            q: 'Saihets arteko muskulu bat eta abdomeneko muskulu bat: zein bidetatik?',
-            options: ['Saihets artekoa miotomatik; abdomenekoa muga gurutzatutako aurre-alboko zeluletatik', 'Biak esklerotomatik', 'Biak dermatomatik', 'Saihets artekoa paretako orritik; abdomenekoa miotomatik'],
+            q: 'Zein bideri jarraitu diote saihets arteko muskuluen eta gorputz-adarretako muskulu gehienen aitzindariek?',
+            options: ['Saihets artekoak miotomatik eta gorputz-adarretako gehienak muga gurutzatutako aurre-alboko zeluletatik', 'Biak esklerotomatik', 'Biak dermatomatik', 'Saihets artekoak paretako orritik eta gorputz-adarretako gehienak miotomatik'],
             answer: 0,
-            why: ['Hori da.', 'Ez: esklerotomak hezurra eta kartilagoa ematen ditu.', 'Ez: dermatomak larruazaleko dermisa.', 'Alderantziz da.'],
+            why: [
+              'Gorputz-adarretako muskulu gehienen aitzindariek somitaren alboko muga zeharkatzen dute. Saihets artekoak miotomatik sortzen dira.',
+              'Esklerotomatik ornoak eta saihetsen kartilagoak sortzen dira.',
+              'Dermatomatik dermisa sortzen da. Muskuluen aitzindariak somitaren atzeko paretaren ertzetan daude.',
+              'Muga zeharkatzen duten aurre-alboko zelulek gorputz-adarretako muskulu gehienak eratzen dituzte.',
+            ],
           },
         },
       ],
@@ -916,7 +935,7 @@ export const week9: WeekDef = {
         'Hasieran somita guztiak berdinak; hiru pareta: atzekoa, erdialdekoa, aurrekoa.',
         'Erdialdekoa + aurrekoa → esklerotoma → erdikaldera → ornoak; batzuk albora, muga gurutzatu → saihets kartilagoak.',
         'Saihetsa: hezurra + kartilagoa (jarraiak); kartilagoen bidez esternoiarekin.',
-        'Atzeko paretaren erdia → dermatoma; ertzak → muskulu aintzindariak.',
+        'Atzeko pareta → dermomiotoma. Hortik dermatoma eta ertzetako muskulu-zelulen aitzindariak bereizten dira.',
         'Ertzak bentralera → miotoma: bizkarra, eskapula ingurua, saihets artekoak · aurre-albokoak muga gurutzatu → paretak eta gorputz-adarrak.',
       ],
       cautions: ['Saihets kartilagoa: muga gurutzatzen duten esklerotoma zeluletatik (ez paretako orritik zuzenean); esternoia, aldiz, paretako orritik.'],
@@ -1013,17 +1032,17 @@ export const week9: WeekDef = {
         {
           at: 0.5,
           notes: ['w9/2.2.1/p11/s1', 'w9/2.2.1/p12/s1', 'w9/2.2.1/p13/s1', 'w9/2.2.1/p14/s1', 'w9/2.2.1/p15/s1', 'w9/2.2.1/p16/s1'],
-          idea: 'Muskuluen izenak ez dira ikasi behar! Lepoan: eskalenoak, genihioideoak eta ornoaurrekoak primaxialak; hioide azpikoak abaxialak.',
-          key: 'Izenak ez: araua bai. Taulako kolorea = domeinua.',
-          text: 'Taula: domeinu primaxiala (urdina) eta domeinu abaxiala (laranja), eskualdez eskualde. Muskuluen izenak ez dira ikasi behar! Lepoko eskualdean: eskalenoak, genihioideoak eta ornoaurrekoak primaxialak dira; hioide azpiko muskuluak, abaxialak.',
+          idea: 'Lepoan: eskalenoak, genihioideoak eta ornoaurrekoak primaxialak; hioide azpikoak abaxialak.',
+          key: 'Araua: taulako kolorea = domeinua.',
+          text: 'Taula: domeinu primaxiala (urdina) eta domeinu abaxiala (laranja), eskualdez eskualde. Lepoko eskualdean: eskalenoak, genihioideoak eta ornoaurrekoak primaxialak dira; hioide azpiko muskuluak, abaxialak.',
           focus: ['muskulu-eskalenoak', 'muskulu-genihioideoak', 'muskulu-prebertebralak', 'hioide-azpiko-muskuluak'],
           view: 'taula',
         },
         {
           at: 0.6,
-          notes: ['w9/2.2.1/p17/s1', 'w9/2.2.1/p18/s1', 'w9/2.2.1/p19/s1', 'w9/2.2.1/p20/s1', 'w9/2.2.1/p21/s1', 'w9/2.2.1/p22/s1', 'w9/2.2.1/p37/s1', 'w9/2.2.1/p24/s1', 'w9/2.2.1/p25/s1', 'w9/2.2.1/p26/s1', 'w9/2.2.1/p27/s1'],
-          idea: 'Toraxean eta abdomenean: saihets artekoak primaxialak; pektoralak, bularrezur giharra, abdomeneko muskulu guztiak eta pelbisekoak abaxialak.',
-          text: 'Eskualde torako-abdominalean: saihets artekoak (muskulu interkostalak) primaxialak dira. Abaxialak: bularreko gihar nagusia eta txikia (pektoralak), bularrezur giharra, abdomenean dauden muskulu ildaskatu guztiak (abdomeneko lapraneko kanpoko giharra, barruko giharra eta zeharkakoa) eta azpi diafragmaren giharrak (pelbisekoak).',
+          notes: ['w9/2.2.1/p17/s1', 'w9/2.2.1/p18/s1', 'w9/2.2.1/p19/s1', 'w9/2.2.1/p20/s1', 'w9/2.2.1/p21/s1', 'w9/2.2.1/p22/s1', 'w9/2.2.1/p23/s1', 'w9/2.2.1/p37/s1', 'w9/2.2.1/p24/s1', 'w9/2.2.1/p25/s1', 'w9/2.2.1/p26/s1', 'w9/2.2.1/p27/s1'],
+          idea: 'Toraxean eta abdomenean: saihets artekoak primaxialak; pektoralak, bularrezur giharra, abdomeneko muskulu gehienak eta pelbisekoak abaxialak.',
+          text: 'Eskualde torako-abdominalean: saihets artekoak (muskulu interkostalak) primaxialak dira. Abaxialak: bularreko gihar nagusia eta txikia (pektoralak), bularrezur giharra, abdomenean dauden muskulu ildaskatu gehienak (abdomeneko lapraneko kanpoko giharra, barruko giharra eta zeharkakoa) eta azpi diafragmaren giharrak (pelbisekoak).',
           focus: ['saihets-arteko-muskuluak', 'muskulu-pektoralak', 'bularrezur-giharra', 'abdomeneko-muskuluak', 'azpil-diafragma'],
         },
         {
@@ -1060,7 +1079,7 @@ export const week9: WeekDef = {
             q: 'Abdomeneko kanpoko laprana eta saihets arteko muskulu bat: zein domeinutatik dator bakoitza?',
             options: ['Laprana abaxiala; saihets artekoa primaxiala', 'Biak primaxialak', 'Biak abaxialak', 'Laprana primaxiala; saihets artekoa abaxiala'],
             answer: 0,
-            why: ['Hori da: abdomeneko guztiak abaxialak; saihets artekoak, miotometatik.', 'Ez: abdomeneko muskulu guztiak abaxialak dira.', 'Ez: saihets artekoak primaxialak dira.', 'Alderantziz da.'],
+            why: ['Hori da: abdomeneko guztiak abaxialak; saihets artekoak, miotometatik.', 'Ez: abdomeneko muskulu gehienak abaxialak dira.', 'Ez: saihets artekoak primaxialak dira.', 'Alderantziz da.'],
           },
         },
       ],
@@ -1416,11 +1435,11 @@ export const week9: WeekDef = {
         },
         {
           at: 0.88,
-          exam: 'Nerbio espinalek gorputzeko muskulu guztiak inerbatzen dituzte, burukoak izan ezik.',
+          exam: 'Nerbio espinalek enborreko eta gorputz-adarretako muskulu eskeletiko gehienak inerbatzen dituzte; buru eta lepoko zenbait, nerbio kranialek.',
           notes: ['w9/2.2.2/p29/s1', 'w9/2.2.2/p30/s1'],
-          idea: 'Behekoan: femorala, ziatikoa, bultzatzailea. Goikoan: erradiala, ertaina, kubitala. Nerbio espinalek gorputzeko muskulu guztiak inerbatzen dituzte, burukoak izan ezik.',
-          key: 'Buruko muskuluak: nerbio kranialak (4. urratsa). Gainerako guztiak: nerbio espinalak.',
-          text: 'Beheko gorputz-adarretan: nerbio femorala, nerbio ziatikoa, nerbio bultzatzailea… Goiko gorputz-adarretan: nerbio erradiala, nerbio ertaina, nerbio kubitala… Nerbio espinaletako zuntz motoreek gure gorputzeko muskulu guztiak inerbatzen dituzte, burukoak izan ezik.',
+          idea: 'Behekoan: femorala, ziatikoa, bultzatzailea. Goikoan: erradiala, ertaina, kubitala. Nerbio espinalek enborreko eta gorputz-adarretako muskulu eskeletiko gehienak inerbatzen dituzte.',
+          key: 'Enborra eta gorputz-adarrak: nerbio espinalak (gehienak). Buru eta lepoko zenbait muskulu: nerbio kranialak (4. etapa).',
+          text: 'Beheko gorputz-adarretan: nerbio femorala, nerbio ziatikoa, nerbio bultzatzailea… Goiko gorputz-adarretan: nerbio erradiala, nerbio ertaina, nerbio kubitala… Nerbio espinaletako zuntz motoreek enborreko eta gorputz-adarretako muskulu eskeletiko gehienak inerbatzen dituzte; buru eta lepoko zenbait muskuluk, aldiz, nerbio kranialen bidezko inerbazioa dute.',
           focus: ['nerbio-femorala', 'nerbio-ziatikoa', 'nerbio-bultzatzailea', 'nerbio-erradiala', 'nerbio-ertaina', 'nerbio-kubitala'],
           ask: {
             q: 'Besoko muskulu bat (adibidez, ukondoaren tolestatzailea): zein adarrek eta nola heltzen zaio?',
@@ -1513,8 +1532,8 @@ export const week9: WeekDef = {
           exam: 'Muskulu leuna: erraiak eta odol-hodiak; hestearen inguruko errai orritik.',
           notes: ['w9/3/p3/s1', 'w9/3/p3/s2', 'w9/3/p3/s3', 'w9/3/p3/s4', 'w9/3/p3/s5'],
           recall: ['errai-orria', 'muskulu-leuna'],
-          idea: 'Muskulu leuna: errai guztietan eta odol-hodien paretan (arteriak eta zainak ere erraiak dira). Orokorrean hestearen inguruko errai orritik.',
-          text: 'Muskulu leunak erraiekin erlazionatuta daude: gure gorputzaren errai guztietan daude, baita odol-hodien paretan ere (arteriak eta zainak ere erraitzat hartzen dira). Orokorrean, hestearen eta heste-eratorrien inguruko alboko mesodermoaren errai orritik sortzen da.',
+          idea: 'Muskulu leuna: errai guztietan (bihotzean izan ezik) eta odol-hodien paretan (arteriak eta zainak ere erraiak dira). Orokorrean hestearen inguruko errai orritik.',
+          text: 'Muskulu leunak erraiekin erlazionatuta daude: gure gorputzaren errai guztietan daude, bihotzean izan ezik, baita odol-hodien paretan ere (arteriak eta zainak ere erraitzat hartzen dira). Orokorrean, hestearen eta heste-eratorrien inguruko alboko mesodermoaren errai orritik sortzen da.',
           focus: ['muskulu-leuna', 'errai-orria', 'aurreko-hestea'],
           view: 'jatorria',
         },
@@ -1566,7 +1585,12 @@ export const week9: WeekDef = {
             q: 'Aortaren paretako muskulu leuna eta hestearen paretakoa: jatorri bera dute?',
             options: ['Ez: hestearena errai orritik; aortarena paretako orritik eta gandor neuraletik', 'Bai: biak errai orritik', 'Ez: aortarena ektodermotik zuzenean', 'Bai: biak gandor neuraletik'],
             answer: 0,
-            why: ['Hori da.', 'Ez: aorta salbuespena da.', 'Ez: ektodermoko salbuespenak begi-ninia, zelula mioepitelialak eta izerdi guruinak dira.', 'Ez: hestearena errai orritik.'],
+            why: [
+              'Errai orriak hestea inguratzen du. Aortara paretako orritik eta gandor neuraletik datoz zelulak.',
+              'Errai orriak hesteko muskulu leuna eratzen du. Aortaren paretak beste jatorri batzuk ditu.',
+              'Gandor neuraleko zelulek aortara migratzen dute, eta paretako orrikoek ere parte hartzen dute.',
+              'Gandor neuralak aortaren paretan parte hartzen du. Hesteko muskulu leuna errai orritik dator.',
+            ],
           },
         },
       ],
@@ -1665,7 +1689,12 @@ export const week9: WeekDef = {
             q: 'Zerk bereizten du bihotzeko muskulua muskulu ildaskatu eskeletikotik?',
             options: ['Mioblastoak ez dira fusionatzen: disko interkalarrek lotzen dituzte', 'Ez du miofibrillarik', 'Ektodermotik dator', 'Mioblastoak fusionatu eta zuntz luze bat egiten dute'],
             answer: 0,
-            why: ['Hori da.', 'Ez: zitoplasman miofibrillak ditu.', 'Ez: errai orritik dator.', 'Hori ildaskatu eskeletikoan gertatzen da.'],
+            why: [
+              'Disko interkalarrek ondoko zelulak lotzen dituzte, bakoitzak bere mintza gordetzen duela.',
+              'Bi muskulu motek dituzte miofibrillak zitoplasman. Zelulen arteko loturak bereizten ditu.',
+              'Miokardioa bihotz hodiak inguratzen dituen errai orritik sortzen da.',
+              'Muskulu eskeletikoan fusionatzen dira mioblastoak. Bihotzean banaka bereiz daitezke zelulak.',
+            ],
           },
         },
         {
@@ -1706,7 +1735,12 @@ export const week9: WeekDef = {
             q: 'Nodulu sinusala eta nodulu aurikobentrikularra: zer ehun dira?',
             options: ['Zuntz muskular oso espezializatuak', 'Nerbio sistema begetatiboko gongoilak', 'Nerbio espinalen adarrak', 'Ehun konektiboa'],
             answer: 0,
-            why: ['Hori da: barneko inerbazioa, baina ez da nerbio-ehuna.', 'Ez: nerbio begetatiboak kanpotik iristen dira, erregulatzeko.', 'Ez: bihotzak ez du inerbazio espinalik.', 'Ez.'],
+            why: [
+              'Noduluetako muskulu zelulak kinadak sortzeko eta eroateko espezializatu dira.',
+              'Nerbio begetatiboak kanpotik iristen dira noduluen jarduera erregulatzera.',
+              'Noduluak bihotzaren barruko eroapen sistemaren parte dira eta muskulu zelulez osatuta daude.',
+              'Kinada sortu eta transmititzen duten zelulak miokardioko muskulu zelula espezializatuak dira.',
+            ],
           },
         },
         {
@@ -1729,7 +1763,12 @@ export const week9: WeekDef = {
             q: 'Zein bikote da zuzena?',
             options: ['Bihotzekoa: errai orria, ez fusionatu, begetatiboa', 'Leuna: paraxiala, kranial/espinala', 'Ildaskatua: errai orria, begetatiboa', 'Bihotzekoa: somitak, espinala'],
             answer: 0,
-            why: ['Hori da.', 'Ez: leuna errai orritik eta begetatiboa.', 'Ez: ildaskatua paraxiala eta kranial/espinala.', 'Ez: bihotzekoa errai orritik eta begetatiboa.'],
+            why: [
+              'Miokardioko zelulak disko interkalarrez lotzen dira. Nerbio begetatiboek erritmoa doitzen dute.',
+              'Erraietako muskulu leuna errai orritik sortu ohi da eta inerbazio begetatiboa du.',
+              'Muskulu eskeletikoa mesodermo paraxialetik dator eta nerbio kranialek edo espinalek inerbatzen dute.',
+              'Miokardioa bihotz hodien inguruko errai orritik dator eta bere eroapen sistema du.',
+            ],
           },
         },
       ],

@@ -29,6 +29,15 @@ const SP1 = 90; // first cleavage spindle, pole to pole
 type P2 = [number, number];
 const rad = (d: number) => (d * Math.PI) / 180;
 const pt = (r: number, deg: number): P2 => [CX + r * Math.cos(rad(deg)), CY + r * Math.sin(rad(deg))];
+// Irregular, deterministic stippling stays sharp at high zoom. Single paths
+// avoid a repeated bitmap pattern or hundreds of individual SVG nodes.
+const flecks = (offset: number, count: number) => Array.from({ length: count }, (_, i) => {
+  const x = Math.sin((i + offset) * 114.3) * 1831.725;
+  const r = (OO - 14) * Math.sqrt(x - Math.floor(x));
+  const [a, b] = pt(r, i * 137.507 + offset);
+  return `M${a.toFixed(2)} ${b.toFixed(2)}h0.12`;
+}).join('');
+const stipple = [flecks(127, 245), flecks(47, 105), flecks(1001, 84)];
 const angDist = (a: number, b: number) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
 const bump = (d: number, w: number) => (d >= w ? 0 : 0.5 * (1 + Math.cos((Math.PI * d) / w)));
 
@@ -51,11 +60,11 @@ const KEYS: [number, number, number, number][] = [
   [0.29, ...E(186), 2.65],
   [0.325, ...E(160), 2.55],
   [0.455, ...E(158), 2.55],
-  [0.5, CX, CY, 1.05],
-  [0.578, CX, CY, 1.05],
-  [0.618, ...E(132), 2.75],
-  [0.7, ...E(124), 2.75],
-  [0.718, (E(124)[0] + SPIN[0]) / 2, (E(124)[1] + SPIN[1]) / 2, 1.75],
+  [0.492, ...E(137), 2.85],
+  [0.578, ...E(124), 2.85],
+  [0.615, CX, CY, 1.05],
+  [0.7, CX, CY, 1.05],
+  [0.718, (CX + SPIN[0]) / 2, (CY + SPIN[1]) / 2, 1.55],
   [0.738, SPIN[0], SPIN[1] + 4, 3.3],
   [0.81, SPIN[0], SPIN[1] + 4, 3.3],
   [0.852, CX - 14, CY - 22, 1.85],
@@ -271,8 +280,8 @@ function winnerR(t: number) {
   if (t < 0.19) return lerp(224, 216, seg(t, 0.13, 0.19));
   if (t < 0.3) return lerp(216, ZO + 9, seg(t, 0.19, 0.285));
   if (t < 0.44) return lerp(ZO + 9, OO + 11, seg(t, 0.335, 0.44));
-  if (t < 0.6) return OO + 11;
-  if (t < 0.7) return lerp(OO + 11, 98, seg(t, 0.625, 0.7));
+  if (t < 0.48) return OO + 11;
+  if (t < 0.7) return lerp(OO + 11, 98, seg(t, 0.494, 0.562));
   return lerp(98, 84, seg(t, 0.7, 0.8));
 }
 
@@ -294,7 +303,7 @@ function winner(t: number): SpermState {
     coat: 1 - seg(t, 0.15, 0.215),
     cloud: seg(t, 0.31, 0.35) * (1 - seg(t, 0.42, 0.47)),
     wig: t * 150,
-    amp: 1 - 0.85 * seg(t, 0.62, 0.7),
+    amp: 1 - 0.85 * seg(t, 0.49, 0.574),
   };
 }
 
@@ -314,24 +323,25 @@ function loser(l: (typeof LOSERS)[number], t: number, i: number, wave: number): 
   const blocked = clamp((wave - angDist(l.deg, WIN)) / 40);
   const r = r0 + 10 * blocked;
   const [x, y] = pt(r, l.deg);
-  const fade = 1 - seg(t, 0.53, 0.6);
+  const fade = 1 - seg(t, 0.677, 0.743);
   return { x, y, deg: l.deg + 180, scale: 0.95, headO: fade, tailO: fade, acro: 1, coat: 1 - seg(tt, 0.2, 0.3), cloud: 0, wig: t * 150 + i * 1.7, amp: 1 - 0.6 * blocked };
 }
 
 // ---------------------------------------------------------------------------
 
 /** The three phases as a persistent checklist (the notes' order), lit as the camera reaches each. */
-function PhaseTrail({ t }: { t: number }) {
+export function PhaseTrail({ t, dx = 0, dy = 0 }: { t: number; dx?: number; dy?: number }) {
   const steps = [
     { n: 1, txt: 'Koroa erradiatua', a: 0.14, b: 0.3 },
-    { n: 2, txt: 'Mintz peluzidoa', a: 0.3, b: 0.58 },
-    { n: 3, txt: 'Mintzen fusioa', a: 0.58, b: 0.7 },
+    { n: 2, txt: 'Mintz peluzidoa', a: 0.3, b: 0.46 },
+    { n: 3, txt: 'Mintzen fusioa', a: 0.46, b: 0.58 },
   ];
-  const o = vis(t, 0.12);
+  const o = vis(t, 0.12, 0.699);
   if (o <= 0.02) return null;
   return (
     <OnTop>
-      <g opacity={o} pointerEvents="none" fontSize={12}>
+      <g opacity={o} pointerEvents="none" fontSize={12} transform={dx || dy ? `translate(${dx} ${dy})` : undefined}>
+        <rect x={800} y={489} width={154} height={99} rx={10} fill="#160f16" fillOpacity={0.78} />
         <text x={812} y={506} fill="#7c7870" fontSize={10.5} letterSpacing="0.12em" style={{ textTransform: 'uppercase' }}>
           Faseak
         </text>
@@ -365,12 +375,11 @@ export function Fertilization({ t }: SceneProps) {
 
   // Cortical reaction: a wave of granule release runs round the oocyte from the entry point
   // (degrees covered on each side), and the zona hardens behind it.
-  const wave = 180 * seg(t, 0.475, 0.548, (k) => k * k * (3 - 2 * k));
-  const sealed = seg(t, 0.475, 0.6);
+  const wave = 206 * seg(t, 0.6, 0.684);
 
   // Fertilization cone, then the oolemma closes over the sinking head.
-  const cone = seg(t, 0.585, 0.625) * (1 - seg(t, 0.66, 0.7));
-  const fuse = seg(t, 0.6, 0.64);
+  const cone = seg(t, 0.464, 0.502) * (1 - seg(t, 0.53, 0.578));
+  const fuse = seg(t, 0.481, 0.519);
 
   // Meiosis II completes: anaphase, the outer chromatids bud off in the second polar body.
   const ana = seg(t, 0.705, 0.74);
@@ -455,13 +464,6 @@ export function Fertilization({ t }: SceneProps) {
           <stop offset="0.8" stopColor="#060506" stopOpacity="0.52" />
           <stop offset="1" stopColor="#060506" stopOpacity="0.72" />
         </linearGradient>
-        <pattern id="w1f-gran" width="23" height="21" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="4" r="0.9" fill="#b0606c" fillOpacity="0.32" />
-          <circle cx="13" cy="9" r="0.6" fill="#b0606c" fillOpacity="0.28" />
-          <circle cx="19" cy="17" r="1.1" fill="#b0606c" fillOpacity="0.22" />
-          <circle cx="8" cy="15" r="0.5" fill="#b0606c" fillOpacity="0.3" />
-          <circle cx="17" cy="3" r="0.45" fill="#fff" fillOpacity="0.5" />
-        </pattern>
       </defs>
 
       <g>
@@ -479,14 +481,14 @@ export function Fertilization({ t }: SceneProps) {
             <circle cx={CX} cy={CY} r={(ZI + ZO) / 2} fill="none" stroke="url(#w1f-zona)" strokeWidth={ZO - ZI} />
             {wave > 0.5 && (
               <path
-                d={`M${pt((ZI + ZO) / 2, WIN - Math.min(wave, 179.9)).map((v) => v.toFixed(1)).join(',')} A${(ZI + ZO) / 2},${(ZI + ZO) / 2} 0 ${wave > 179 ? 1 : 0} 1 ${pt((ZI + ZO) / 2, WIN + Math.min(wave, 179.9)).map((v) => v.toFixed(1)).join(',')}`}
+                d={`M${pt((ZI + ZO) / 2, WIN - Math.min(wave, 179.9)).map((v) => v.toFixed(1)).join(',')} A${(ZI + ZO) / 2},${(ZI + ZO) / 2} 0 ${wave > 90 ? 1 : 0} 1 ${pt((ZI + ZO) / 2, WIN + Math.min(wave, 179.9)).map((v) => v.toFixed(1)).join(',')}`}
                 fill="none"
                 stroke="#b8395a"
                 strokeOpacity={0.42}
                 strokeWidth={ZO - ZI - 1}
               />
             )}
-            {wave > 179 && <circle cx={CX} cy={CY} r={(ZI + ZO) / 2} fill="none" stroke="#b8395a" strokeOpacity={0.42 * seg(t, 0.543, 0.548)} strokeWidth={ZO - ZI - 1} />}
+            {wave > 179 && <circle cx={CX} cy={CY} r={(ZI + ZO) / 2} fill="none" stroke="#b8395a" strokeOpacity={0.42 * seg(t, 0.654, 0.679)} strokeWidth={ZO - ZI - 1} />}
             <circle cx={CX} cy={CY} r={ZO} fill="none" stroke="#c4506d" strokeWidth={1.4} />
             <circle cx={CX} cy={CY} r={ZI} fill="none" stroke="#c4506d" strokeOpacity={0.75} strokeWidth={1} />
             <circle cx={CX} cy={CY} r={ZO - 1.8} fill="none" stroke="#fff" strokeOpacity={0.16} strokeWidth={1} />
@@ -495,7 +497,7 @@ export function Fertilization({ t }: SceneProps) {
               <path
                 d={`M${pt(ZO + 1, WIN + 1.2).join(',')} L${pt(Math.max(ZI - 1, Math.min(ZO, winnerR(t) - 4)), WIN - 0.4).join(',')}`}
                 stroke="#5a1430"
-                strokeOpacity={0.55}
+                strokeOpacity={0.55 * (1 - seg(t, 0.6, 0.66))}
                 strokeWidth={2.4}
                 strokeLinecap="round"
               />
@@ -528,7 +530,11 @@ export function Fertilization({ t }: SceneProps) {
           {/* Oocyte → ovum → zygote. */}
           <Part id={zygoteId}>
             <path d={oolD} fill="url(#w1f-cyto)" />
-            <path d={oolD} fill="url(#w1f-gran)" />
+            <g strokeLinecap="round" fill="none" pointerEvents="none">
+              <path d={stipple[0]} stroke="#aa5668" strokeWidth="1.25" opacity=".27" />
+              <path d={stipple[1]} stroke="#a05567" strokeWidth="1.9" opacity=".19" />
+              <path d={stipple[2]} stroke="#fff9ee" strokeWidth="1.35" opacity=".52" />
+            </g>
             <path d={oolD} fill="none" stroke="rgba(150,60,72,0.75)" strokeWidth={1.3} />
             <path d={oolD} fill="none" stroke="url(#w1f-rim)" strokeWidth={1.4} transform={`translate(${CX} ${CY}) scale(0.982) translate(${-CX} ${-CY})`} />
           </Part>
@@ -602,7 +608,7 @@ export function Fertilization({ t }: SceneProps) {
             <circle cx={CX} cy={CY} r={(ZI + ZO) / 2} fill="none" stroke={C.zona} strokeOpacity={0.3} strokeWidth={ZO - ZI - 2} pointerEvents="none" />
           </Part>
           <Part id={zygoteId}>
-            <path d={oolD} fill="#f7d2c9" fillOpacity={0.3 * seg(t, 0.62, 0.68)} pointerEvents="none" />
+            <path d={oolD} fill="#f7d2c9" fillOpacity={0.3 * seg(t, 0.51, 0.566)} pointerEvents="none" />
           </Part>
 
           {/* Membrane fusion: a brief glow where the two plasma membranes merge. */}
@@ -614,10 +620,10 @@ export function Fertilization({ t }: SceneProps) {
           <Mark id="akrosoma" x={pt(winnerR(t) - 7, WIN)[0]} y={pt(winnerR(t) - 7, WIN)[1]} rx={8} show={vis(t, 0.02, 0.46) * w.headO} />
           <Mark id="kapazitazioa" x={w.x} y={w.y} rx={16} show={vis(t, 0.1, 0.26)} />
           <Mark id="akrosoma-erreakzioa" x={pt(winnerR(t) - 16, WIN)[0]} y={pt(winnerR(t) - 16, WIN)[1]} rx={11} show={vis(t, 0.28, 0.46)} />
-          <Mark id="erreakzio-kortikala" show={vis(t, 0.44, 0.58)}>
+          <Mark id="erreakzio-kortikala" show={vis(t, 0.58, 0.7)}>
             <g>
               <path
-                d={`M${pt(OO - 3, WIN - Math.max(1, Math.min(wave, 179.9))).join(',')} A${OO - 3},${OO - 3} 0 ${wave > 179 ? 1 : 0} 1 ${pt(OO - 3, WIN + Math.max(1, Math.min(wave, 179.9))).join(',')}`}
+                d={`M${pt(OO - 3, WIN - Math.max(1, Math.min(wave, 179.9))).join(',')} A${OO - 3},${OO - 3} 0 ${wave > 90 ? 1 : 0} 1 ${pt(OO - 3, WIN + Math.max(1, Math.min(wave, 179.9))).join(',')}`}
                 fill="none"
                 stroke="#fde68a"
                 strokeOpacity={0.2}
@@ -625,7 +631,7 @@ export function Fertilization({ t }: SceneProps) {
               />
               <path
                 className="mark-light"
-                d={`M${pt(OO - 3, WIN - Math.max(1, Math.min(wave, 179.9))).join(',')} A${OO - 3},${OO - 3} 0 ${wave > 179 ? 1 : 0} 1 ${pt(OO - 3, WIN + Math.max(1, Math.min(wave, 179.9))).join(',')}`}
+                d={`M${pt(OO - 3, WIN - Math.max(1, Math.min(wave, 179.9))).join(',')} A${OO - 3},${OO - 3} 0 ${wave > 90 ? 1 : 0} 1 ${pt(OO - 3, WIN + Math.max(1, Math.min(wave, 179.9))).join(',')}`}
                 fill="none"
                 stroke="#fde68a"
                 strokeOpacity={0.85}
@@ -640,7 +646,7 @@ export function Fertilization({ t }: SceneProps) {
       {zoomed > 0.01 && (
         <g pointerEvents="none" opacity={zoomed}>
           <rect x={0} y={0} width={420} height={260} fill="url(#w1f-corner)" />
-          <rect x={0} y={380} width={1000} height={260} fill="url(#w1f-band)" />
+          <rect x={-900} y={380} width={2800} height={260} fill="url(#w1f-band)" />
         </g>
       )}
 
@@ -672,7 +678,7 @@ export function Fertilization({ t }: SceneProps) {
         const a = t > 0.76 && t < 0.85 ? at(...pb2) : at(...pb1);
         return <Label id="gorpuskulu-polarrak" x={790} y={150} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.02, 0.93) * viewFade(a)} />;
       })()}
-      <Label id="espermatozoidea" x={200} y={205} ax={head[0] - 10} ay={head[1] - 4} show={Math.max(vis(t, 0.02, 0.44), vis(t, 0.58, 0.7)) * viewFade(head)} />
+      <Label id="espermatozoidea" x={200} y={205} ax={head[0] - 10} ay={head[1] - 4} show={Math.max(vis(t, 0.02, 0.44), vis(t, 0.46, 0.58)) * viewFade(head)} />
       <Label id="akrosoma" x={200} y={250} ax={front[0]} ay={front[1]} show={vis(t, 0.02, 0.46) * viewFade(front)} />
       <Label id="kapazitazioa" x={200} y={292} ax={head[0]} ay={head[1] + 6} show={vis(t, 0.1, 0.26) * viewFade(head)} />
       {(() => {
@@ -681,7 +687,7 @@ export function Fertilization({ t }: SceneProps) {
       })()}
       {(() => {
         const a = ringAnchor(cam, OO - 3, [804, 470]);
-        return <Label id="erreakzio-kortikala" x={804} y={470} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.53, 0.58)} />;
+        return <Label id="erreakzio-kortikala" x={804} y={470} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.604, 0.7)} />;
       })()}
       {(() => {
         // On the pronucleus nearer the name (a short leader), never on the empty space between them.
@@ -691,8 +697,8 @@ export function Fertilization({ t }: SceneProps) {
         return <Label id="pronukleoak" x={804} y={286} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.79, 0.94) * viewFade(a)} />;
       })()}
       {(() => {
-        const a = ringAnchor(cam, 0, [804, 92], (d) => oolR(d, cone, 0) - 6);
-        return <Label id="ernalkuntza" x={804} y={92} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.58, 0.7)} />;
+        const a = at(...pt(oolR(WIN, cone, 0), WIN));
+        return <Label id="ernalkuntza" x={804} y={92} align="start" ax={a[0]} ay={a[1]} show={vis(t, 0.46, 0.58)} />;
       })()}
 
       <Note x={CX} y={606} tone="accent" show={vis(t, 0, 0.14)}>
@@ -705,10 +711,10 @@ export function Fertilization({ t }: SceneProps) {
         2. fasea — mintz peluzidoa zeharkatzea: akrosoma erreakzioa
       </Note>
       <Note x={CX} y={606} tone="accent" show={vis(t, 0.46, 0.58)}>
-        Erreakzio kortikala: mintz peluzidoa iragazgaitza bihurtzen da
+        3. fasea — mintz plasmatikoen fusioa
       </Note>
       <Note x={CX} y={606} tone="accent" show={vis(t, 0.58, 0.7)}>
-        3. fasea — mintz plasmatikoen fusioa
+        Gune erreakzioa — mintz peluzidoa iragazgaitza bihurtzen da
       </Note>
       <Note x={CX} y={606} tone="accent" show={vis(t, 0.7, 0.82)}>
         II. zatiketa meiotikoa amaitu da: obulua + 2. gorpuskulu polarra
@@ -721,8 +727,8 @@ export function Fertilization({ t }: SceneProps) {
       </Note>
 
       <PhaseTrail t={t} />
-      <MiniTract day={0.24} />
-      <Hud value="0." unit=" eguna" caption="Ernalkuntza" second={['Fasea', t < 0.14 ? '0' : t < 0.3 ? '1' : t < 0.58 ? '2' : t < 0.7 ? '3' : '—', t < 0.7 ? '/3' : '']} />
+      {t < 0.16 && <g opacity={1 - seg(t, 0.12, 0.16)}><MiniTract day={0.24} /></g>}
+      <Hud value="0." unit=" eguna" caption="Ernalkuntza" second={['Fasea', t < 0.14 ? '0' : t < 0.3 ? '1' : t < 0.46 ? '2' : t < 0.58 ? '3' : '—', t < 0.58 ? '/3' : '']} />
     </g>
   );
 }

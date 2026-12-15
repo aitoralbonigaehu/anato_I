@@ -2,6 +2,8 @@
 
 The owner sent new versions of the notes for topics 7–13. This file lists what changed **in a way that matters for the simulation**, and which parts of the app are now out of step with the notes. Punctuation, spelling and word-order edits are left out.
 
+**2026-12-07:** the facts of topics 7, 8, 9, 11 and 13 were checked again against these notes and corrected where the app was out of step; see docs/handover/topics-7-10.md.
+
 ## How the new notes are wired in
 
 | Topic | New source (in Downloads) | Replaces |

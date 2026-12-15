@@ -1,4 +1,5 @@
 import type { QuizQuestion, StageDef, StructureDef } from '@/lib/sim/types';
+import { VillusGrowth3D } from '@/components/scenes/week3-villi/Villus3D';
 import { VilliLongitudinal, VilliTip, VilliTransverse } from '@/components/scenes/week3-villi/Villi';
 import { ShellClose, ShellSection } from '@/components/scenes/week3-villi/Shell';
 import { BarrierClose, CirculationOverview } from '@/components/scenes/week3-villi/Circulation';
@@ -18,7 +19,7 @@ export const structuresB: StructureDef[] = [
     color: '#f4a07f',
     definition: 'Korion-plakako enbrioi kanpoko mesodermoko zelulak biloxka primarioaren zitotrofoblasto-erdigunean sartzean sortzen den biloxka: erdigunean enbrioi kanpoko mesodermoa, inguruan zitotrofoblastoa eta kanpoaldean sinzitiotrofoblastoa.',
     location: 'Korion-plakatik biloxka-arteko espaziora hedatzen den biloxka.',
-    origin: 'Biloxka primariotik (korion plakako enbrioi kanpoko mesodermoak inbaditzean), 3. astearen hasiera/erdian.',
+    origin: 'Biloxka primariotik (korion plakako enbrioi kanpoko mesodermoak inbaditzean), 3. astearen erdian.',
     fate: '3. astearen amaieran, mesodermoko zeluletatik odol-hodiak garatzen direnean, biloxka tertziario bihurtzen da.',
     caution: 'Biloxka mota bakoitzaren arteko ezberdintasun bakarra ERDIGUNEA da (kanpoko bi geruzak — zito eta sinzitio — berdinak dira hiruretan). Biloxka primarioa: erdigunean zitotrofoblastoa bakarrik. Biloxka sekundarioa: erdigunean mesodermoa (odol-hodirik gabe). Biloxka tertziarioa: erdigunean mesodermoa + odol-hodiak.',
     related: ['biloxka-primarioa', 'biloxka-tertziarioa', 'enbrioi-kanpoko-mesodermoa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa', 'korion-plaka'],
@@ -30,7 +31,7 @@ export const structuresB: StructureDef[] = [
     aka: ['Behin-betiko karena-biloxka'],
     category: 'enbrioi-kanpokoa',
     color: '#f4a07f',
-    definition: 'Biloxka sekundarioaren mesodermo-erdigunean, bertako zeluletatik (angioblastoak) odol-hodiak eta lehen odol-zelulak sortzean (baskulogenesia bidez, ez angiogenesiaz) osatzen den biloxka: erdigunean enbrioi kanpoko mesodermoa eta bertan barreiatutako odol-hodiak, horien inguruan zitotrofoblastoa eta kanpoaldean sinzitiotrofoblastoa. Biloxka mota behin-betikoa.',
+    definition: 'Biloxka sekundarioaren mesodermo-erdigunean, bertako zeluletatik odol-hodiak garatu eta odol-zelulak agertzean osatzen den biloxka: erdigunean enbrioi kanpoko mesodermoa eta bertan barreiatutako odol-hodiak, horien inguruan zitotrofoblastoa eta kanpoaldean sinzitiotrofoblastoa. Biloxka mota behin-betikoa.',
     location: 'Korion-plakatik biloxka-arteko espaziora hedatzen den biloxka; enborrezko zein askeak izan daitezke.',
     origin: 'Biloxka sekundariotik, 3. astearen amaieran (odol-hodien agerpenarekin).',
     fate: 'Korion-plakako eta finkapen-pedikuluko odol-hodiekin kontaktuan jarriz, enbrioiaren zirkulazio-sistema propioa osatzen du; 4. astean bihotzak taupada egiten hastean, odola benetan zirkulatzen hasten da barnean.',
@@ -44,9 +45,9 @@ export const structuresB: StructureDef[] = [
     aka: ['Biloxka barruko odol-hodiak', 'Biloxkako odol-hodiak'],
     category: 'enbrioi-kanpokoa',
     color: '#f5c9d4',
-    definition: 'Biloxka tertziarioaren erdigunean, enbrioi kanpoko mesodermoko zeluletatik (angioblastoen multzoak, "odol-uharteak") sortzen diren odol-hodiak; kapilar-sare bat osatzen dute.',
+    definition: 'Biloxka tertziarioaren erdigunean, enbrioi kanpoko mesodermoko zeluletatik sortzen diren odol-hodiak; kapilar-sare bat osatzen dute.',
     location: 'Biloxka tertziarioaren mesodermo-erdigunean.',
-    origin: 'Enbrioi kanpoko mesodermoko zelulen diferentziaziotik (angioblastoen multzoak, baskulogenesia bidez), 3. astearen amaieran.',
+    origin: 'Enbrioi kanpoko mesodermoko zelulen diferentziaziotik, 3. astearen amaieran.',
     fate: 'Korion-plakako eta finkapen-pedikuluko odol-hodiekin (etorkizuneko zilbor-hodiak) kontaktuan jarriz jarraitutasuna osatzen dute; 4. astean, bihotza taupaka hastean, enbrioiaren odola bertaraino iristen da elikagai eta oxigenoa hartzeko. Beren pareta (endotelioa) karena mugaren geruzetako bat da.',
     related: ['biloxka-tertziarioa', 'enbrioi-kanpoko-hodiak', 'zilbor-hodiak', 'karena-muga'],
   },
@@ -151,7 +152,7 @@ export const structuresB: StructureDef[] = [
     color: '#f5c9d4',
     definition: 'Korion-plakaren enbrioi kanpoko mesodermoko zeluletatik sortzen diren odol-hodiak.',
     location: 'Korion-plakan, sinzitio eta zitotrofoblastoaren azpian, enbrioi kanpoko mesodermoan.',
-    origin: 'Korion-plakako enbrioi kanpoko mesodermotik (baskulogenesia bidez).',
+    origin: 'Korion-plakako enbrioi kanpoko mesodermotik.',
     fate: 'Zilbor-hodiekin (finkapen pedikulutik) eta biloxka tertziarioetako kapilarrekin kontaktuan jarriz, enbrioiaren zirkulazio-sistema propioa osatzen dute.',
     related: ['zilbor-hodiak', 'biloxka-kapilarrak', 'korion-plaka', 'enbrioi-kanpoko-mesodermoa'],
   },
@@ -182,6 +183,14 @@ export const stagesB: StageDef[] = [
     source: { file: FILE, section: '4. Trofoblastoaren ondorengo garapena' },
     views: [
       {
+        id: '3d',
+        label: 'Biloxkaren erdigunea',
+        plane: 'zeharkakoa',
+        description: 'Biloxka beraren ebakia. Biratu erdigunea ikusteko eta bereizi nola sartzen den mesodermoa eta non garatzen diren odol-hodiak.',
+        scene: VillusGrowth3D,
+        travel: false,
+      },
+      {
         id: 'luzetarakoa',
         label: 'Biloxka bat, luzetara',
         plane: 'sagitala',
@@ -209,10 +218,21 @@ export const stagesB: StageDef[] = [
     beats: [
       { at: 0, notes: ['w3/4/p3/s1', 'w3/4/p4/s1'], text: '13. egunean (2. astearen amaieran), biloxka primarioak agertzen dira: erdigunean zitotrofoblastoa, inguruan sinzitiotrofoblastoa.', focus: ['biloxka-primarioa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
       { at: 0.07, notes: ['w3/4/p3/s1', 'w3/4/p10/s5'], text: 'Zitotrofoblasto-zelulak ugaldu egiten dira (mitosiak) eta biloxka hazi egiten da, korion-plakatik biloxkenarteko espaziorantz luzatuz.', focus: ['biloxka-primarioa', 'zitotrofoblastoa'] },
-      { at: 0.3, notes: ['w3/4/p5/s1'], text: '3. astearen hasiera/erdian, korion-plakako enbrioi kanpoko mesodermoko zelulak biloxka primarioetan sartzen dira: biloxka sekundarioa sortzen da.', focus: ['biloxka-sekundarioa', 'enbrioi-kanpoko-mesodermoa'] },
+      { at: 0.3, notes: ['w3/4/p5/s1'], text: '3. astearen erdian, korion-plakako enbrioi kanpoko mesodermoko zelulak biloxka primarioetan sartzen dira: biloxka sekundarioa sortzen da.', focus: ['biloxka-sekundarioa', 'enbrioi-kanpoko-mesodermoa'] },
       { at: 0.47, notes: ['w3/4/p5/s2-s3'], text: 'Biloxka sekundarioaren hiru geruzak: erdigunean enbrioi kanpoko mesodermoa, horren inguruan zitotrofoblastoa, kanpoaldean sinzitiotrofoblastoa.', focus: ['biloxka-sekundarioa', 'enbrioi-kanpoko-mesodermoa', 'zitotrofoblastoa', 'sinzitiotrofoblastoa'] },
-      { at: 0.56, notes: ['w3/4/p6/s1'], text: 'Mesodermoko zeluletatik angioblasto-multzoak ("odol-uharteak") agertzen dira erdigunean.', focus: ['enbrioi-kanpoko-mesodermoa', 'biloxka-kapilarrak'] },
-      { at: 0.67, notes: ['w3/4/p6/s2-s3'], text: '3. astearen amaieran, odol-hodi eta odol-zelula desberdinak garatuta daude: biloxka tertziarioa (behin-betiko karena-biloxka).', focus: ['biloxka-tertziarioa', 'biloxka-kapilarrak'] },
+      { at: 0.56, notes: ['w3/4/p6/s1'], text: 'Biloxka sekundarioaren erdigunean, enbrioi kanpoko mesodermoko zeluletatik odol-hodiak garatzen hasten dira.', focus: ['enbrioi-kanpoko-mesodermoa', 'biloxka-kapilarrak'] },
+      { at: 0.67, notes: ['w3/4/p6/s2-s3'], text: '3. astearen amaieran, odol-hodi eta odol-zelula desberdinak garatuta daude: biloxka tertziarioa (behin-betiko karena-biloxka).', focus: ['biloxka-tertziarioa', 'biloxka-kapilarrak'],
+        ask: {
+          q: 'Zer bilatu behar duzu ebakiaren erdigunean biloxka tertziarioa dela egiaztatzeko?',
+          options: ['Zitotrofoblastoa soilik', 'Mesodermoa, hodirik gabe', 'Odol-hodiak eta odol-zelulak mesodermoan'],
+          answer: 2,
+          why: [
+            'Biloxka primarioaren erdigunea betetzen du zitotrofoblastoak.',
+            'Mesodermoa sartu da, baina oraindik ez dago hodirik. Biloxka sekundarioa da.',
+            'Biloxka tertziarioan odol-hodiak eta odol-zelulak bereizten dira erdigunean.',
+          ],
+        },
+      },
       { at: 0.84, notes: ['w3/4/p4/s1', 'w3/4/p5/s2-s3', 'w3/4/p6/s3'], view: 'zeharkakoa', text: 'Hiru biloxka moten arteko ezberdintasun bakarra erdigunea da: zitotrofoblastoa bakarrik, mesodermoa, edo mesodermoa + odol-hodiak.', focus: ['biloxka-primarioa', 'biloxka-sekundarioa', 'biloxka-tertziarioa', 'zitotrofoblastoa', 'enbrioi-kanpoko-mesodermoa', 'biloxka-kapilarrak'] },
     ],
     structures: [
@@ -230,7 +250,7 @@ export const stagesB: StageDef[] = [
     ],
     keyPoints: [
       'Biloxka primarioa (13. eguna): erdigunean zitotrofoblastoa, inguruan sinzitiotrofoblastoa.',
-      'Biloxka sekundarioa (3. astearen hasiera/erdia): korion-plakako enbrioi kanpoko mesodermoak biloxka primarioaren erdigunea inbaditzen du.',
+      'Biloxka sekundarioa (3. astearen erdia): korion-plakako enbrioi kanpoko mesodermoak biloxka primarioaren erdigunea inbaditzen du.',
       'Biloxka tertziarioa (3. astearen amaiera): mesodermoko zeluletatik odol-hodiak garatzen dira erdigunean; behin-betiko biloxka mota da.',
       'Hiru biloxka moten kanpoko bi geruzak (zito + sinzitio) berdinak dira beti; ERDIGUNEA da aldatzen dena.',
     ],
@@ -391,7 +411,7 @@ export const quizB: QuizQuestion[] = [
     question: 'Nondik sortzen dira biloxka tertziarioaren erdiguneko odol-hodiak?',
     options: ['Zitotrofoblastotik', 'Sinzitiotrofoblastotik', 'Enbrioi kanpoko mesodermoko zeluletatik', 'Dezidua basaletik'],
     answer: 2,
-    explanation: 'Biloxka sekundarioaren erdiguneko enbrioi kanpoko mesodermoko zelulek angioblasto-multzoak sortzen dituzte, eta hauetatik odol-hodiak garatzen dira.',
+    explanation: 'Biloxka sekundarioaren erdiguneko enbrioi kanpoko mesodermoko zeluletatik garatzen dira odol-hodiak.',
     stageId: 'biloxkak',
   },
   {

@@ -124,6 +124,11 @@ const CARD = { x: 210, y: 290, w: 190, h: 236 };
 const KEY_H = 42;
 const STRIP = { syn0: CARD.x + 60, syn1: CARD.x + 76, lam: CARD.x + 77.5, endo1: CARD.x + 88 };
 
+/** The cotyledon whose blood has arrows (one array, so that the section is not drawn again every frame). */
+const MID_COT = [1];
+/** m-slab's side feather (a 14 px Gaussian blur of the slab edge at x = 205 / 795): [distance into the slab, alpha]. */
+const FEATHER: [number, number][] = [[-42, 0], [-28, 0.023], [-21, 0.067], [-14, 0.159], [-7, 0.309], [0, 0.5], [7, 0.691], [14, 0.841], [21, 0.933], [28, 0.977], [42, 1]];
+
 export function PlacentaCirculation({ t, reduced }: SceneProps) {
   const uid = useId().replace(/:/g, '');
   const z = zoom(500, 262, 1.3, 500, 318);
@@ -140,7 +145,25 @@ export function PlacentaCirculation({ t, reduced }: SceneProps) {
       <W3bDefs />
       <g mask="url(#m-slab)">
         <g transform={z.transform}>
-          <PlacentaSection id={`${uid}-s`} branch={1} septa={1} tint={0} cross={0} jets={jets} veins={veins} cordId="zilborrestea" reduced={reduced} arrowCots={[1]} />
+          <PlacentaSection id={`${uid}-s`} branch={1} septa={1} tint={0} cross={0} jets={jets} veins={veins} cordId="zilborrestea" reduced={reduced} arrowCots={MID_COT} layer="base" />
+        </g>
+      </g>
+      {/* The moving blood on its own layer: under the blurred m-slab the whole slab was painted again for every dot.
+          Same side feather (the blur's profile as gradient stops, no filter); the dots never reach the top or bottom. */}
+      <linearGradient id={`${uid}-fg`} gradientUnits="userSpaceOnUse" x1={163} y1={0} x2={837} y2={0}>
+        {FEATHER.map(([d, a]) => (
+          <stop key={d} offset={(d + 42) / 674} stopColor="#fff" stopOpacity={a} />
+        ))}
+        {[...FEATHER].reverse().map(([d, a]) => (
+          <stop key={-d - 1000} offset={1 - (d + 42) / 674} stopColor="#fff" stopOpacity={a} />
+        ))}
+      </linearGradient>
+      <mask id={`${uid}-fm`} maskUnits="userSpaceOnUse" x={0} y={0} width={1000} height={640}>
+        <rect x={163} y={0} width={674} height={640} fill={`url(#${uid}-fg)`} />
+      </mask>
+      <g mask={`url(#${uid}-fm)`}>
+        <g transform={z.transform}>
+          <PlacentaSection id={`${uid}-s`} branch={1} septa={1} tint={0} cross={0} jets={jets} veins={veins} cordId="zilborrestea" reduced={reduced} arrowCots={MID_COT} layer="flow" />
         </g>
       </g>
       <Mark id="karenaren-zirkulazioa" x={z.at(500, Y.ivs + 130)[0]} y={z.at(500, Y.ivs + 130)[1]} rx={70} ry={96} show={vis(t, 0.4)} />
